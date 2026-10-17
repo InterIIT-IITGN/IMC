@@ -10,3 +10,7 @@ quick_run/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+
+# Dashboard outputs
+web/runs/
+web/uploads/

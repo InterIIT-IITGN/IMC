@@ -32,6 +32,16 @@ python demo/run_demo.py --help                                          # every 
 
 The demo replays the same data every run, so a result on rows you tuned on is in-sample. See PARTICIPANTS.md §2 and §11 for testing your bot honestly.
 
+## Dashboard (data explorer + backtester)
+
+```bash
+python web/server.py          # then open http://127.0.0.1:8000
+```
+
+- **Dataset tab:** prices by tick, settlement-formula spread, tick moves, rolling volatility, distribution, correlations. Drag on a chart to zoom (all charts follow), shift+drag to pan.
+- **Backtest tab:** pick a file from `strategies/` or upload a `.py` dealer, set parameters and seeds, and run. It shows PnL by tick for every dealer, price with your fills, inventory against limits, fees and penalties, markup per fill, and the trade and RFQ tables. Several seeds give a per-seed table with the mean.
+- It runs `demo/run_demo.py` underneath, so results match the command line. Runs are kept in `web/runs/`.
+
 ## Contents
 
 | Path | What it is |

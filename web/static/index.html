@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dealer Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Dealer Lab</h1>
+  <nav>
+    <button class="tab active" data-tab="dataset">Dataset</button>
+    <button class="tab" data-tab="backtest">Backtest</button>
+  </nav>
+  <div class="range">
+    <label>Ticks <input id="rangeFrom" type="number" min="1" placeholder="from"> – <input id="rangeTo" type="number" min="1" placeholder="to"></label>
+    <button id="rangeReset" class="ghost" title="Show all ticks (drag on a chart to zoom, shift+drag to pan)">Reset zoom</button>
+  </div>
+</header>
+
+<main>
+<!-- ============================ DATASET ============================ -->
+<section id="tab-dataset" class="tabpane active">
+  <div class="toolbar">
+    <label>Data <select id="dsData"></select></label>
+    <label>Settlement rules <select id="dsRules"></select></label>
+    <label class="btn ghost">Upload CSV <input id="dsUpload" type="file" accept=".csv" hidden></label>
+    <label class="check"><input id="dsNorm" type="checkbox"> Rebase to 100</label>
+    <span id="dsInfo" class="muted"></span>
+  </div>
+  <div class="grid">
+    <div class="card wide"><h3>Exchange prices by tick</h3><div class="chart"><canvas id="chPrices"></canvas></div></div>
+    <div class="card wide" id="residCard"><h3>Trading price minus settlement-formula value</h3>
+      <p class="muted small">For a product settling on a formula (e.g. B = 2*A), the gap between its own price and the formula's value. This is the spread a basket-style position is exposed to.</p>
+      <div class="chart short"><canvas id="chResid"></canvas></div></div>
+    <div class="card"><h3>Price change per tick</h3><div class="chart short"><canvas id="chMoves"></canvas></div></div>
+    <div class="card"><h3>Rolling volatility (20 ticks, price units)</h3><div class="chart short"><canvas id="chVol"></canvas></div></div>
+    <div class="card"><h3>Distribution of tick moves</h3><div class="chart short"><canvas id="chHist"></canvas></div></div>
+    <div class="card"><h3>Statistics</h3><div id="dsStats"></div><div id="dsCorr"></div></div>
+  </div>
+</section>
+
+<!-- ============================ BACKTEST ============================ -->
+<section id="tab-backtest" class="tabpane">
+  <div class="layout">
+    <aside class="card" id="runForm">
+      <h3>Run a dealer</h3>
+      <label>Dealer file
+        <select id="btStrategy"></select>
+      </label>
+      <label class="btn ghost">Upload .py <input id="btUpload" type="file" accept=".py" hidden></label>
+      <div id="btUploaded" class="muted small"></div>
+      <label>Parameters (JSON for <code>Dealer(**params)</code>)
+        <textarea id="btParams" rows="2" placeholder='{"base_edge": 0.08}'>{}</textarea></label>
+      <label>Data <select id="btData"></select></label>
+      <label>Rules <select id="btRules"></select></label>
+      <div class="two">
+        <label>Seeds <input id="btSeeds" value="42" title="Comma separated; one session per seed"></label>
+        <label>Opponents <select id="btOpp"><option>2</option><option>1</option><option>0</option></select></label>
+        <label>Intervals <input id="btIntervals" type="number" value="12" min="1"></label>
+        <label>Sec / interval <input id="btInterval" type="number" value="1" step="0.5" min="0.2"></label>
+        <label>Start row <input id="btStart" type="number" value="0" min="0"></label>
+        <label>RFQs / interval <input id="btRfqs" type="number" value="3" min="0"></label>
+      </div>
+      <p class="muted small">1 s per interval is fast but the 2 s closing window then holds more ticks than a 5 s run; use 5 to match the real timing.</p>
+      <button id="btRun" class="primary">Run backtest</button>
+      <button id="btCancel" class="ghost" hidden>Cancel</button>
+      <h4>Past runs</h4>
+      <ul id="btRuns" class="runs"></ul>
+    </aside>
+
+    <div class="results">
+      <div id="btStatus" class="card muted">Pick a dealer file and press Run. Results appear here.</div>
+      <div id="btResults" hidden>
+        <div class="toolbar">
+          <label>Seed <select id="btSeedSel"></select></label>
+          <label>View dealer <select id="btDealer"></select></label>
+          <label>Product <select id="btProduct"></select></label>
+        </div>
+        <div id="btCards" class="cards"></div>
+        <div class="grid">
+          <div class="card wide" id="seedCard" hidden><h3>All seeds</h3><div id="seedTable"></div></div>
+          <div class="card wide"><h3>PnL by tick (mark-to-market; last point at settlement prices)</h3><div class="chart"><canvas id="chPnl"></canvas></div></div>
+          <div class="card wide"><h3>Price with fills <span class="muted small">▲ buy &nbsp; ▼ sell &nbsp; ◆ customer trade (filled), ● exchange trade</span></h3><div class="chart"><canvas id="chFills"></canvas></div></div>
+          <div class="card wide"><h3>Inventory by tick <span class="muted small">dashed = position limits</span></h3><div class="chart"><canvas id="chInv"></canvas></div></div>
+          <div class="card"><h3>Cumulative fees &amp; penalties</h3><div class="chart short"><canvas id="chCosts"></canvas></div></div>
+          <div class="card"><h3>Markup per customer fill <span class="muted small">(quote − exchange price, in your favour)</span></h3><div class="chart short"><canvas id="chEdge"></canvas></div></div>
+          <div class="card"><h3>Leaderboard</h3><div id="btBoard"></div></div>
+          <div class="card"><h3>RFQ outcomes</h3><div id="btRfqSummary"></div></div>
+          <div class="card wide"><h3>Trades</h3><div class="scroll" id="btTrades"></div></div>
+          <div class="card wide"><h3>RFQs</h3><div class="scroll" id="btRfqTable"></div></div>
+        </div>
+      </div>
+      <details class="card" id="logBox"><summary>Run log</summary><pre id="btLog"></pre></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="vendor/chart.umd.js"></script>
+<script src="vendor/hammer.js"></script>
+<script src="vendor/zoom.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
