@@ -154,6 +154,12 @@ def analyze_session(output_dir, me="dealer_1"):
     for recipient, ev in events:
         kind = ev["type"]
         if kind == "market":
+            # The price move at an interval boundary arrives only inside the market message.
+            if ev["price_version"] != version:
+                snapshot(version, interval, prices)
+                version = ev["price_version"]
+                prices = ev["prices"]
+                price_at[version] = dict(prices)
             for order in ev["active_orders"]:
                 orders[order["order_id"]] = {**order, "ref": ev["prices"][order["product_id"]], "version": ev["price_version"]}
             interval = ev["interval_id"]
