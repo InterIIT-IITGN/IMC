@@ -1,0 +1,12 @@
+# Local environment and caches
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Session outputs (results.json, audit.sqlite)
+run*/
+quick_run/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
