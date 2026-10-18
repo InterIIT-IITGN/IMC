@@ -1,0 +1,110 @@
+# Experiments log
+
+Every idea we tested, in order, with what we measured and what we decided. Include failures: they are the
+reason this file exists. Add new entries at the bottom with the next number. Setup details are in
+[backtesting_protocol.md](backtesting_protocol.md). Unless stated, PnL is the mean per session for
+`dealer_1`, 1 s intervals, 3 RFQs per interval, 12 intervals, 2 example opponents (markup 0.03-0.20).
+"n" is the number of sessions.
+
+| # | Date | Idea | Result | Decision |
+| --- | --- | --- | --- | --- |
+| 1 | 2026-10-18 | First market-making bot against the baseline | +11.9 vs +4.0 (`demo_data`), +14.9 vs +7.9 (holdout), n=32 | keep, tune |
+| 2 | 2026-10-18 | Tune the arbitrage thresholds | see below | `arb_entry` 0.07, `arb_fraction` 1.0 |
+| 3 | 2026-10-18 | Other parameters (`min_profit`, `prior_weight`, `hedge_threshold`, `inventory_skew`) | all +11.1 to +11.7 vs +11.9, within noise (n=32) | left unchanged |
+| 4 | 2026-10-18 | `win_bonus` (value placed on winning) | +10.0 / 27.4 orders at 0.02, +10.1 / 30.9 at 0.04, vs +13.3 / 22.4 at 0 (n=32, unpaired) | later adopted at 0.02 in v2; see #14 |
+| 5 | 2026-10-18 | Speed: `quote()` at 100 RFQs | first version lost about 640/session at 100 RFQs (8 sessions), probably from quoting off stale prices; after binary search and caching it takes 3 ms at 100 RFQs (20 ms at 500) | fixed |
+| 6 | 2026-10-18 | Penalise one-sided customer flow (`risk_aversion`) | inconclusive, see below | left off |
+| 7 | 2026-10-18 | Buy a long position early ("more market making opportunities") | looked great, then wasn't; see below | rejected |
+| 8 | 2026-10-18 | Sell everything in the closing window to avoid settlement | +9.4 vs +13.5 (`demo_data`), +7.9 vs +8.8 (holdout), 54 sessions | rejected |
+| 9 | 2026-10-18 | Lower the arbitrage threshold in the closing window | no gain; see below | rejected |
+| 10 | 2026-10-18 | Tighter opponents, mirror match, no-formula round | see [kalp_round1.md](kalp_round1.md#results) | informs submission |
+| 11 | 2026-10-18 | Where does a single session's PnL come from? | see below | explains the variance |
+| 12 | 2026-10-18 | Dashboard analysis check | PnL reconciles to the exchange's figure to 4 decimals; boundary ticks were missing (fixed) | done |
+| 13 | 2026-10-18 | Is the hedge keeping net exposure at zero? | net A-exposure (A + 2B) was 0 at every tick of the sessions we inspected; holding a position instead added only variance (#7) | keep hedging |
+| 14 | 2026-10-18 | `kalp_v2_round1` against `kalp_round1`, paired | more orders everywhere, PnL +2 to +8 | see [kalp_v2_round1.md](kalp_v2_round1.md#results) |
+
+## #2 Arbitrage thresholds (`demo_data`, n=32)
+
+| `arb_entry` | `arb_full` | `arb_fraction` | Mean PnL |
+| --- | --- | --- | --- |
+| 9 (arbitrage off) | - | - | +6.5 |
+| 0.10 | 0.25 | 0.6 (original default) | +11.9 |
+| 0.07 | 0.25 | 1.0 | **+13.3** |
+| 0.06 | 0.20 | 1.0 | +12.5 |
+| 0.08 | 0.18 | 1.0 | +11.7 |
+| 0.10 | 0.15 | 1.0 | +8.9 |
+
+The arbitrage is worth about +5 to +7 per session. Tuned on `demo_data` only, so mildly in-sample. The
+differences between the middle rows are inside the noise.
+
+## #6 Flow-risk penalty (`risk_aversion`)
+
+The idea: all RFQs of an interval can fill at the same match, each carrying one price move before the hedge,
+so expected one-sided flow should cost something. Three implementations:
+
+1. A fixed-point iteration that diverged (sd 477 per session): bug, discarded.
+2. A damped fixed-point version that still gave unstable results (mean -295 to -650 at 100 RFQs): discarded.
+3. Bisection for the per-unit penalty per base product: stable, 5 ms. Results at 100 RFQs (8 sessions each,
+   `demo_data` / holdout): `risk_aversion` 0 gave +299 / +185; 0.002 gave +113 / +272; 0.01 gave +132 / +288.
+   The standard deviation (80 to 150) swamps the differences.
+
+Kept in the code, default 0. The v2 patch note reports a separate test of `risk_aversion = 0.02` that
+reduced PnL variance but cut orders won by about 18% (reported by the author, not reproduced by us).
+Since orders won are about half the points, leave it off unless variance becomes the problem.
+
+## #7 Buying early / holding a long position
+
+Hold +25 units of A (hedging relative to that target) so the bot has inventory early.
+
+- First test, 32 sessions: **+70 vs +13**. Misleading: those sessions used only four distinct price windows,
+  all of which happened to rise.
+- 27 windows x 2 seeds (54 sessions per file): `demo_data` +21.4 (sd 129) vs +13.5 (sd 18); holdout +0.5
+  (sd 71) vs +8.8 (sd 18). The standard deviation rises 4 to 7 times with no reliable gain.
+- The price data has no real drift: mean A move per tick has t-statistic 0.29 (`demo_data`) and -0.15 (holdout).
+- Quoting does not need inventory: every fill is hedged, so inventory never limits how many RFQs we can quote
+  unless a position limit binds.
+
+Rejected. The exception to remember: a round whose data shows a statistically strong, steady drift
+(like the linear drift in the Prosperity pepper product) could justify a position. Test the drift's t-statistic
+on the round's data before concluding.
+
+## #8 Flatten everything in the closing window
+
+54 sessions per file. `demo_data`: +9.4 vs +13.5. Holdout: +7.9 vs +8.8. Selling costs a fee, A settles at
+its last exchange price so nothing is gained by selling, net exposure is already zero, and holding the
+B versus 2A basket to settlement is where the arbitrage profit comes from. Rejected.
+
+## #9 Lower arbitrage threshold in the closing window
+
+The argument: in the last seconds, the gap collapses to zero at settlement, so entering is riskless and the
+threshold can drop from 0.07 to just above fees (about 0.042). Paired, 108 sessions per file, 1 s intervals
+(so the window holds 19 updates, giving the idea its best chance):
+
+| Variant | `demo_data` | Holdout |
+| --- | --- | --- |
+| Threshold 1.05 x fees | -0.06 +/- 0.06 | +0.15 +/- 0.23 |
+| Same, and full size whenever the gap beats it | **-3.9 +/- 0.2** (worse in 108/108) | **-3.2 +/- 0.3** (worse in 104/108) |
+| Threshold 1.0 x fees, full size | -4.4 +/- 0.3 | not run |
+
+The argument is right in theory, but gaps of 0.04 to 0.07 net almost nothing after fees, and full size
+flips the position repeatedly (about +4.4 in extra fees). Rejected.
+
+## #11 Anatomy of one session
+
+Two single sessions, seed 42, 1 s intervals, start row 0 (the same code, the holdout and `demo_data`),
+decomposed exactly (the pieces sum to the final PnL):
+
+| Piece | Holdout | `demo_data` |
+| --- | --- | --- |
+| Customer markup | +5.99 | +5.15 |
+| Basket (B versus 2A) held to settlement | +11.11 | +7.46 |
+| Exchange fees | -9.10 | -4.00 |
+| **What the bot controls** | **+8.00** | **+8.61** |
+| Price move between match and hedge | +13.87 | -27.81 |
+| **Final PnL** | **+21.87** | **-19.21** |
+
+The two sessions earned the same from what the bot controls. All the difference is one random price move
+between a customer match and the hedge, and it is large because the bot wins many orders (3x its
+opponents'), mostly in B (one B is 2 A of exposure). Most of the `demo_data` loss came from one interval where
+the bot sold 10 A and 10 B to customers and A rose before the hedge. One-session results are mostly luck:
+judge by averages over many price windows.
