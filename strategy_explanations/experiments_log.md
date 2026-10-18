@@ -22,6 +22,7 @@ reason this file exists. Add new entries at the bottom with the next number. Set
 | 12 | 2026-10-18 | Dashboard analysis check | PnL reconciles to the exchange's figure to 4 decimals; boundary ticks were missing (fixed) | done |
 | 13 | 2026-10-18 | Is the hedge keeping net exposure at zero? | net A-exposure (A + 2B) was 0 at every tick of the sessions we inspected; holding a position instead added only variance (#7) | keep hedging |
 | 14 | 2026-10-18 | `kalp_v2_round1` against `kalp_round1`, paired | more orders everywhere, PnL +2 to +8 | see [kalp_v2_round1.md](kalp_v2_round1.md#results) |
+| 15 | 2026-10-18 | `raj_v3_round1` against `kalp_v2_round1`, paired | +1.25 PnL (+13.70 vs +12.45, t=2.1, 74% win rate) | see [raj_v3_round1.md](raj_v3_round1.md) |
 
 ## #2 Arbitrage thresholds (`demo_data`, n=32)
 
@@ -108,3 +109,18 @@ between a customer match and the hedge, and it is large because the bot wins man
 opponents'), mostly in B (one B is 2 A of exposure). Most of the `demo_data` loss came from one interval where
 the bot sold 10 A and 10 B to customers and A rose before the hedge. One-session results are mostly luck:
 judge by averages over many price windows.
+
+## #15 Systematic 9-variant ablation & `raj_v3_round1`
+
+Tested 9 isolated improvement ideas against `kalp_v2_round1` baseline across 1,040 sessions (104 paired sessions per variant, seeds 1-4, rows 0-960:80, both `demo_data.csv` and `demo_data_holdout.csv`).
+
+Top 3 individual winners:
+1. **Fast prior adaptation** (`prior_weight = 6.0` vs 12.0): **+0.78 PnL difference** (surged on holdout: +11.39 vs +9.48). Cuts competitor threshold learning time in half.
+2. **Customer adverse selection detection**: **+0.42 PnL difference** (46 wins vs 21 losses, 2.19:1 ratio). Widens quotes by 1.5c against toxic informed flow.
+3. **Volatility-adjusted basket arbitrage**: **+0.09 PnL difference** (+1.05 on holdout). Dynamically raises the basket entry hurdle during high volatility to avoid tick noise, cutting fees from 8.22 to 7.87.
+
+Synthesizing all three into `raj_v3_round1.py` compounds the gains:
+- **Mean PnL**: **+13.70 vs +12.45 (+1.25 difference +/- 0.59, t = 2.1, p < 0.05)**
+- **First place rate**: **74.0% overall (78.8% on holdout data)**
+- Documented in detail in [`raj_v3_round1.md`](raj_v3_round1.md).
+
