@@ -4,7 +4,7 @@
 | --- | --- |
 | File | `strategies/kalp_v2_round1.py` |
 | Based on | [`kalp_round1.py`](kalp_round1.md) |
-| Status | **current best**, the candidate for submission |
+| Status | superseded by [`kalp_v3_round1.py`](kalp_v3_round1.md) |
 | Created | 2026-10-18, commit `2964188` |
 | Round | Round 1 (demo data: A settles at its last price, B at `2*A`) |
 
