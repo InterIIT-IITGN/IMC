@@ -11,9 +11,9 @@
 ## In one paragraph
 
 The v2 engine with two changes: the hedge can use the formula product (B) instead of the base (A)
-when B's fee less its gap to `2*A` is cheaper, and `win_bonus` goes from 0.02 to 0.04. Against v2 on
-identical holdout sessions it wins 2.7 more orders per session at the demo's opponents and 8.5 more against
-tight opponents at 10 RFQs, with PnL unchanged within noise (-1.1 +/- 1.1 and +3.1 +/- 1.9). The file also
+when B's fee less its gap to `2*A` is cheaper, and `win_bonus` goes from 0.02 to 0.06. Against v2 on
+identical holdout sessions it wins 3.5 more orders per session at the demo's opponents and 12.3 more against
+tight opponents at 10 RFQs, with PnL slightly higher but within noise (+0.9 +/- 1.3 and +3.3 +/- 2.1). The file also
 carries three tested-and-rejected options, all off by default: a hedge deadband, hedging only to the
 band's edge, and quote skew on net exposure. With every new option off it reproduces v2 exactly (52 of 52
 sessions identical).
@@ -23,20 +23,32 @@ sessions identical).
 | # | Change | Why | Evidence (holdout unless stated, 13 price windows) |
 | --- | --- | --- | --- |
 | 1 | **Cheapest-leg hedging** (`cheap_leg=True`): net A exposure is hedged with B when `(fee_B -/+ gap) / 2 < fee_A` | Selling B to hedge long A when B trades above `2*A` earns the gap on top of the hedge. With demo fees (A 0.01, B 0.02 = 0.01 per unit of A) B is cheaper whenever the gap points the right way. | PnL **+0.85 +/- 0.24** (`demo_data`, better in 11/13 windows), **+1.58 +/- 0.61** (holdout, 10/13); fees -0.4 to -0.7. `cheap_margin` 0.005 gave the same. |
-| 2 | `win_bonus` 0.02 -> **0.04** | Orders filled and customer volume are two of the three rankings. | PnL unchanged at every opponent markup range tried; orders +1.3 to +3.4 per session (table below). |
+| 2 | `win_bonus` 0.02 -> **0.06** | Orders filled and customer volume are two of the three rankings. | Orders +3.9 to +4.1 per session; PnL -0.3 to -1.4 vs 0.02 (within noise; table below). |
 
-### `win_bonus` across opponent markups (holdout, cheap-leg on, vs 0.02)
+### `win_bonus` sweep (cheap-leg on, paired against 0.02)
 
-| Opponents' markup | 0.0: PnL / orders | 0.04: PnL / orders | 0.06 | 0.08 |
-| --- | --- | --- | --- | --- |
-| 0.01-0.03 | -0.3 +/- 1.4 / -3.5 | +0.4 +/- 0.6 / +1.3 | | |
-| 0.01-0.06 | -0.8 +/- 1.0 / -3.0 | -0.1 +/- 0.9 / +2.8 | -0.3 +/- 1.3 / +3.9 | +0.0 +/- 1.6 / +4.8 |
-| 0.03-0.15 | -0.2 +/- 1.1 / -4.4 | -0.5 +/- 0.7 / +3.4 | | |
-| 0.03-0.20 (demo) | | | | +0.35 +/- 1.2 / +3.8 (vs final config) |
+PnL difference by price window (13 windows, mean +/- one standard error) / change in orders won per session.
 
-No PnL difference is distinguishable from noise, so the markup learner is robust to opponent tightness and
-the bonus mostly buys orders. 0.08 looked free too but was only tried in two settings; 0.04 is the
-conservative choice.
+| `win_bonus` | Holdout, default opponents | Holdout, tight (0.01-0.06) | `demo_data`, default |
+| --- | --- | --- | --- |
+| 0.02 (absolute) | PnL +10.9, 27.2 orders | PnL +8.0, 14.5 orders | PnL +16.3, 27.3 orders |
+| 0.03 | -1.8 +/- 0.8 / +1.9 | -0.4 +/- 0.5 / +1.6 | -0.6 +/- 0.9 / +2.3 |
+| 0.035 | -2.8 +/- 1.3 / +2.2 | -0.0 +/- 0.9 / +2.3 | -1.3 +/- 0.7 / +2.7 |
+| 0.04 | -2.7 +/- 1.1 / +3.1 | -0.1 +/- 0.9 / +2.8 | -1.4 +/- 0.9 / +3.3 |
+| 0.05 | -1.6 +/- 1.3 / +3.8 | +0.4 +/- 1.3 / +3.5 | -1.4 +/- 1.0 / +3.9 |
+| **0.06** | **-0.7 +/- 1.4 / +4.0** | **-0.3 +/- 1.3 / +3.9** | **-1.4 +/- 1.1 / +4.1** |
+| 0.08 | -1.2 +/- 1.3 / +4.2 | +0.0 +/- 1.6 / +4.8 | -1.5 +/- 1.1 / +4.2 |
+| 0.10 | -1.7 +/- 1.4 / +4.2 | -0.1 +/- 2.0 / +5.1 | -1.4 +/- 1.1 / +4.3 |
+
+Earlier single checks at other markup ranges (vs 0.02): 0.0 gave -3.0 to -4.4 orders, and 0.04 gave
++0.4 +/- 0.6 / +1.3 (0.01-0.03) and -0.5 +/- 0.7 / +3.4 (0.03-0.15).
+
+Reading it: against default opponents any bonus from 0.03 up costs about 1 to 3 PnL per session versus
+0.02, and the values from 0.03 to 0.10 are indistinguishable from one another on PnL. Against tight
+opponents PnL does not move. Orders rise steadily up to about 0.06 and then flatten (0.08 and 0.10 add
+0.1 to 0.2 at default opponents, with more PnL variance). Compared directly, 0.06 against 0.035 gave
++2.1 +/- 0.9, -0.2 +/- 0.9 and -0.1 +/- 0.6 PnL with +1.4 to +1.7 orders, so 0.035 is never better.
+0.06 was chosen to rank on orders and volume; go back to 0.02 if PnL rank turns out to matter most.
 
 ## Tested and rejected (left in the file, off)
 
@@ -63,8 +75,8 @@ Paired, holdout data, seeds 1-4 x start rows 0-960:80 (52 sessions, 13 windows),
 
 | Scenario | PnL v2 -> v3 | Difference (by window) | Orders v2 -> v3 | Fees |
 | --- | --- | --- | --- | --- |
-| Default opponents (0.03-0.20), 3 RFQs | +9.4 -> +8.3 | -1.1 +/- 1.1 | 27.7 -> 30.3 | 6.11 -> 5.57 |
-| Tight (0.01-0.06), 10 RFQs | +17.5 -> +20.6 | +3.1 +/- 1.9 | 56.4 -> 65.0 | 7.23 -> 6.60 |
+| Default opponents (0.03-0.20), 3 RFQs | +9.4 -> +10.3 | +0.9 +/- 1.3 | 27.7 -> 31.2 | 6.11 -> 5.62 |
+| Tight (0.01-0.06), 10 RFQs | +17.5 -> +20.9 | +3.3 +/- 2.1 | 56.4 -> 68.8 | 7.23 -> 6.74 |
 
 Not yet run: v3 vs v2 at 5 s intervals, against a mirror opponent, and in a no-formula round.
 
@@ -88,3 +100,5 @@ All of v2's open items still apply (see [kalp_v2_round1.md](kalp_v2_round1.md#kn
 ## Revision notes
 
 - 2026-10-18: created from v2; cheap-leg hedging and `win_bonus` 0.04 adopted, deadband and exposure skew rejected.
+- 2026-10-18: `win_bonus` swept 0.02 to 0.10 in three scenarios; set to 0.06. Corrected the earlier claim that the bonus
+  costs no PnL: it costs about 1 to 3 against default opponents (the first check had compared against v2, not 0.02).
