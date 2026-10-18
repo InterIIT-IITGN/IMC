@@ -1,0 +1,184 @@
+{
+ "preset": "moderate",
+ "world_seed": 1,
+ "scenario": {
+  "name": "moderate",
+  "seed": 1,
+  "n_free": 60,
+  "n_meanrev": 8,
+  "n_jumpy": 6,
+  "n_coint": 20,
+  "n_leadlag": 20,
+  "n_cross": 0,
+  "n_power": 0,
+  "n_multiple": 10,
+  "n_basket": 26,
+  "basket_size": [
+   2,
+   6
+  ],
+  "multiple_k_choices": [
+   0.5,
+   2.0,
+   3.0,
+   4.0
+  ],
+  "multiple_const_prob": 0.33,
+  "nested_basket_prob": 0.2,
+  "group_size": 10,
+  "price_range": [
+   10.0,
+   500.0
+  ],
+  "rel_vol": [
+   0.0015,
+   0.005
+  ],
+  "market_share": [
+   0.05,
+   0.25
+  ],
+  "sector_share": [
+   0.1,
+   0.4
+  ],
+  "beta_drift": 0.004,
+  "gap_sd_rel": [
+   0.0003,
+   0.001
+  ],
+  "gap_phi": [
+   0.88,
+   0.97
+  ],
+  "gap_premium_rel": [
+   0.0,
+   0.002
+  ],
+  "meanrev_halflife": [
+   30,
+   200
+  ],
+  "jump_rate": 0.004,
+  "jump_rel": [
+   0.01,
+   0.03
+  ],
+  "coint_halflife": [
+   10,
+   80
+  ],
+  "coint_sd_rel": [
+   0.0015,
+   0.004
+  ],
+  "coint_slope": [
+   0.5,
+   2.0
+  ],
+  "lag_updates": [
+   1,
+   4
+  ],
+  "lag_rho": [
+   0.3,
+   0.8
+  ],
+  "nonlin_noise_rel": [
+   0.001,
+   0.003
+  ],
+  "nonlin_halflife": [
+   5,
+   30
+  ],
+  "power_gamma": [
+   0.5,
+   1.8
+  ],
+  "regimes": false,
+  "regime_switch_prob": 0.004,
+  "regime_vol": [
+   1.0,
+   1.8,
+   3.0
+  ],
+  "regime_corr": [
+   0.0,
+   0.15,
+   0.4
+  ],
+  "regime_liquidity": [
+   1.0,
+   0.6,
+   0.25
+  ],
+  "regime_start": [
+   0.75,
+   0.2,
+   0.05
+  ],
+  "break_prob": 0.0,
+  "tick_size": 0.01,
+  "lot_choices": [
+   1,
+   1,
+   5,
+   10
+  ],
+  "multiplier_choices": [
+   1.0,
+   1.0,
+   1.0,
+   10.0
+  ],
+  "limit_notional": 8000.0,
+  "penalty_rel": 0.01,
+  "fee_unit_rel": 0.0001,
+  "fee_rate": 0.0,
+  "untradable_prob": 0.0,
+  "half_spread_vol": 0.1,
+  "impact_vol_per_limit": 0.0,
+  "impact_permanent": 0.5,
+  "impact_halflife": 4.0,
+  "publish_book": false
+ },
+ "customers": {
+  "rfqs": 50,
+  "rfq_dist": "poisson",
+  "product_zipf": 0.8,
+  "sizes": [
+   2,
+   4,
+   10
+  ],
+  "size_mode": "notional",
+  "notional": [
+   200.0,
+   4000.0
+  ],
+  "limit_mode": "vol",
+  "limit": [
+   0.05,
+   1.2
+  ],
+  "mix_informed": 0.1,
+  "mix_momentum": 0.1,
+  "flow_persistence": 0.3,
+  "informed_horizon": [
+   10,
+   30
+  ],
+  "informed_threshold": 1.0,
+  "informed_limit_share": 0.5,
+  "informed_size_mult": 2.0,
+  "momentum_lookback": 10,
+  "id_mode": "persistent",
+  "n_liquidity_ids": 40,
+  "n_informed_ids": 4
+ },
+ "session": {
+  "intervals": 20,
+  "field": "pro:10"
+ }
+}

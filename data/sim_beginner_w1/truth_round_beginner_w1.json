@@ -1,0 +1,855 @@
+{
+ "config": {
+  "name": "beginner",
+  "seed": 1,
+  "n_free": 12,
+  "n_meanrev": 1,
+  "n_jumpy": 1,
+  "n_coint": 0,
+  "n_leadlag": 0,
+  "n_cross": 0,
+  "n_power": 0,
+  "n_multiple": 6,
+  "n_basket": 8,
+  "basket_size": [
+   2,
+   4
+  ],
+  "multiple_k_choices": [
+   0.5,
+   2.0,
+   3.0,
+   4.0
+  ],
+  "multiple_const_prob": 0.33,
+  "nested_basket_prob": 0.3,
+  "group_size": 4,
+  "price_range": [
+   20.0,
+   300.0
+  ],
+  "rel_vol": [
+   0.002,
+   0.004
+  ],
+  "market_share": [
+   0.0,
+   0.1
+  ],
+  "sector_share": [
+   0.2,
+   0.5
+  ],
+  "beta_drift": 0.0,
+  "gap_sd_rel": [
+   0.0003,
+   0.0008
+  ],
+  "gap_phi": [
+   0.9,
+   0.97
+  ],
+  "gap_premium_rel": [
+   0.0,
+   0.0015
+  ],
+  "meanrev_halflife": [
+   30,
+   200
+  ],
+  "jump_rate": 0.004,
+  "jump_rel": [
+   0.01,
+   0.03
+  ],
+  "coint_halflife": [
+   8,
+   60
+  ],
+  "coint_sd_rel": [
+   0.0015,
+   0.004
+  ],
+  "coint_slope": [
+   0.5,
+   2.0
+  ],
+  "lag_updates": [
+   1,
+   3
+  ],
+  "lag_rho": [
+   0.4,
+   0.8
+  ],
+  "nonlin_noise_rel": [
+   0.001,
+   0.003
+  ],
+  "nonlin_halflife": [
+   5,
+   30
+  ],
+  "power_gamma": [
+   0.5,
+   1.8
+  ],
+  "regimes": false,
+  "regime_switch_prob": 0.004,
+  "regime_vol": [
+   1.0,
+   1.8,
+   3.0
+  ],
+  "regime_corr": [
+   0.0,
+   0.15,
+   0.4
+  ],
+  "regime_liquidity": [
+   1.0,
+   0.6,
+   0.25
+  ],
+  "regime_start": [
+   0.75,
+   0.2,
+   0.05
+  ],
+  "break_prob": 0.0,
+  "tick_size": 0.01,
+  "lot_choices": [
+   1,
+   1,
+   1,
+   5
+  ],
+  "multiplier_choices": [
+   1.0
+  ],
+  "limit_notional": 6000.0,
+  "penalty_rel": 0.01,
+  "fee_unit_rel": 0.0001,
+  "fee_rate": 0.0,
+  "untradable_prob": 0.0,
+  "half_spread_vol": 0.0,
+  "impact_vol_per_limit": 0.0,
+  "impact_permanent": 0.5,
+  "impact_halflife": 4.0,
+  "publish_book": false
+ },
+ "products": [
+  {
+   "pid": "P000",
+   "kind": "free",
+   "p0": 79.9795460214765,
+   "vol": 0.003864987360904316,
+   "sector": 0,
+   "params": {
+    "m_share": 0.014415961271963373,
+    "s_share": 0.48459483414117316
+   },
+   "rule": null,
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 75.0,
+    "max_short": 75.0,
+    "breach_penalty_per_unit": 0.7998,
+    "fee_per_unit": 0.008,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P001",
+   "kind": "free",
+   "p0": 46.53419877858991,
+   "vol": 0.0026820319971542295,
+   "sector": 0,
+   "params": {
+    "m_share": 0.08277025938204419,
+    "s_share": 0.3227597409107484
+   },
+   "rule": null,
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 129.0,
+    "max_short": 129.0,
+    "breach_penalty_per_unit": 0.4653,
+    "fee_per_unit": 0.0047,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P002",
+   "kind": "free",
+   "p0": 88.59359554750955,
+   "vol": 0.0020385722843020825,
+   "sector": 0,
+   "params": {
+    "m_share": 0.07535131086748066,
+    "s_share": 0.3614429939657835
+   },
+   "rule": null,
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 5,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 70.0,
+    "max_short": 70.0,
+    "breach_penalty_per_unit": 0.8859,
+    "fee_per_unit": 0.0089,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P003",
+   "kind": "free",
+   "p0": 48.84550289235423,
+   "vol": 0.0034543845679704437,
+   "sector": 0,
+   "params": {
+    "m_share": 0.0303194829291645,
+    "s_share": 0.33604936684419545
+   },
+   "rule": null,
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 5,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 125.0,
+    "max_short": 125.0,
+    "breach_penalty_per_unit": 0.4885,
+    "fee_per_unit": 0.0049,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P004",
+   "kind": "free",
+   "p0": 28.752476962231263,
+   "vol": 0.0026447163264060962,
+   "sector": 1,
+   "params": {
+    "m_share": 0.020345524067614962,
+    "s_share": 0.27869400213255485
+   },
+   "rule": null,
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 209.0,
+    "max_short": 209.0,
+    "breach_penalty_per_unit": 0.2875,
+    "fee_per_unit": 0.0029,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P005",
+   "kind": "free",
+   "p0": 152.59044102634988,
+   "vol": 0.002429077900596276,
+   "sector": 1,
+   "params": {
+    "m_share": 0.04851909744316351,
+    "s_share": 0.4942211599403716
+   },
+   "rule": null,
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 39.0,
+    "max_short": 39.0,
+    "breach_penalty_per_unit": 1.5259,
+    "fee_per_unit": 0.0153,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P006",
+   "kind": "free",
+   "p0": 270.4124078801058,
+   "vol": 0.003305319976509959,
+   "sector": 1,
+   "params": {
+    "m_share": 0.05412268555474342,
+    "s_share": 0.28306736121361126
+   },
+   "rule": null,
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 22.0,
+    "max_short": 22.0,
+    "breach_penalty_per_unit": 2.7041,
+    "fee_per_unit": 0.027,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P007",
+   "kind": "free",
+   "p0": 30.900920658241667,
+   "vol": 0.003917478652958618,
+   "sector": 1,
+   "params": {
+    "m_share": 0.051606858554787874,
+    "s_share": 0.2347596837412311
+   },
+   "rule": null,
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 5,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 195.0,
+    "max_short": 195.0,
+    "breach_penalty_per_unit": 0.309,
+    "fee_per_unit": 0.0031,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P008",
+   "kind": "free",
+   "p0": 108.22082671823641,
+   "vol": 0.003426375138597112,
+   "sector": 2,
+   "params": {
+    "m_share": 0.06130033010530405,
+    "s_share": 0.4751893114372708
+   },
+   "rule": null,
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 55.0,
+    "max_short": 55.0,
+    "breach_penalty_per_unit": 1.0822,
+    "fee_per_unit": 0.0108,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P009",
+   "kind": "free",
+   "p0": 22.2635713540678,
+   "vol": 0.0028850358841498174,
+   "sector": 2,
+   "params": {
+    "m_share": 0.045933588288540377,
+    "s_share": 0.2187048737449627
+   },
+   "rule": null,
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 269.0,
+    "max_short": 269.0,
+    "breach_penalty_per_unit": 0.2226,
+    "fee_per_unit": 0.0022,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P010",
+   "kind": "free",
+   "p0": 113.5770147610166,
+   "vol": 0.003611586785737582,
+   "sector": 2,
+   "params": {
+    "m_share": 0.05929410181042841,
+    "s_share": 0.278029234321167
+   },
+   "rule": null,
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 53.0,
+    "max_short": 53.0,
+    "breach_penalty_per_unit": 1.1358,
+    "fee_per_unit": 0.0114,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P011",
+   "kind": "free",
+   "p0": 194.44971510828026,
+   "vol": 0.0028471053581669036,
+   "sector": 2,
+   "params": {
+    "m_share": 0.051088888446653304,
+    "s_share": 0.4259090623106534
+   },
+   "rule": null,
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 31.0,
+    "max_short": 31.0,
+    "breach_penalty_per_unit": 1.9445,
+    "fee_per_unit": 0.0194,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P012",
+   "kind": "meanrev",
+   "p0": 29.853813057758313,
+   "vol": 0.0021179391276143953,
+   "sector": -1,
+   "params": {
+    "level": 29.853813057758313,
+    "phi": 0.9952688014749539
+   },
+   "rule": null,
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 5,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 200.0,
+    "max_short": 200.0,
+    "breach_penalty_per_unit": 0.2985,
+    "fee_per_unit": 0.003,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P013",
+   "kind": "jumpy",
+   "p0": 168.54963976493124,
+   "vol": 0.002284084871489045,
+   "sector": -1,
+   "params": {
+    "rate": 0.004,
+    "jump": 0.0260472832226906
+   },
+   "rule": null,
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 36.0,
+    "max_short": 36.0,
+    "breach_penalty_per_unit": 1.6855,
+    "fee_per_unit": 0.0169,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P014",
+   "kind": "multiple",
+   "p0": 93.37443167757571,
+   "vol": 0.0,
+   "sector": -1,
+   "params": {
+    "phi": 0.9330336803551154,
+    "sd": 0.04085967341631241,
+    "premium": -0.12078883559923406
+   },
+   "rule": {
+    "P005": 0.5,
+    "CONSTANT": 17.2
+   },
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 64.0,
+    "max_short": 64.0,
+    "breach_penalty_per_unit": 0.9337,
+    "fee_per_unit": 0.0093,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P015",
+   "kind": "multiple",
+   "p0": 14.91078749876381,
+   "vol": 0.0,
+   "sector": -1,
+   "params": {
+    "phi": 0.919731447915518,
+    "sd": 0.006084342690942944,
+    "premium": -0.016119030115345916
+   },
+   "rule": {
+    "P012": 0.5
+   },
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 402.0,
+    "max_short": 402.0,
+    "breach_penalty_per_unit": 0.1491,
+    "fee_per_unit": 0.0015,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P016",
+   "kind": "multiple",
+   "p0": 66.88726046078078,
+   "vol": 0.0,
+   "sector": -1,
+   "params": {
+    "phi": 0.9337548671739535,
+    "sd": 0.04991656987809222,
+    "premium": 0.09654639857739362
+   },
+   "rule": {
+    "P009": 3.0
+   },
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 5,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 90.0,
+    "max_short": 90.0,
+    "breach_penalty_per_unit": 0.6689,
+    "fee_per_unit": 0.0067,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P017",
+   "kind": "multiple",
+   "p0": 388.88514360077636,
+   "vol": 0.0,
+   "sector": -1,
+   "params": {
+    "phi": 0.9643362033743675,
+    "sd": 0.2774457788415825,
+    "premium": -0.014286615784179736
+   },
+   "rule": {
+    "P011": 2.0
+   },
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 15.0,
+    "max_short": 15.0,
+    "breach_penalty_per_unit": 3.8889,
+    "fee_per_unit": 0.0389,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P018",
+   "kind": "multiple",
+   "p0": 1081.2512292413492,
+   "vol": 0.0,
+   "sector": -1,
+   "params": {
+    "phi": 0.9148172319825257,
+    "sd": 0.7740689487596344,
+    "premium": -0.3984022790738812
+   },
+   "rule": {
+    "P006": 4.0
+   },
+   "spec": {
+    "tick_size": 0.1,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 6.0,
+    "max_short": 6.0,
+    "breach_penalty_per_unit": 10.8125,
+    "fee_per_unit": 0.1081,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P019",
+   "kind": "multiple",
+   "p0": 14.379785974657693,
+   "vol": 0.0,
+   "sector": -1,
+   "params": {
+    "phi": 0.9221716716589875,
+    "sd": 0.00928228458932482,
+    "premium": 0.003547493542062178
+   },
+   "rule": {
+    "P004": 0.5
+   },
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 417.0,
+    "max_short": 417.0,
+    "breach_penalty_per_unit": 0.1438,
+    "fee_per_unit": 0.0014,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P020",
+   "kind": "basket",
+   "p0": 155.3189281483495,
+   "vol": 0.0,
+   "sector": -1,
+   "params": {
+    "phi": 0.9457706207747876,
+    "sd": 0.08013024188215276,
+    "premium": -0.08868123950427852
+   },
+   "rule": {
+    "P000": 1.0,
+    "P007": 1.0,
+    "P009": 2.0
+   },
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 39.0,
+    "max_short": 39.0,
+    "breach_penalty_per_unit": 1.5532,
+    "fee_per_unit": 0.0155,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P021",
+   "kind": "basket",
+   "p0": 182.62750252501007,
+   "vol": 0.0,
+   "sector": -1,
+   "params": {
+    "phi": 0.9179807227058971,
+    "sd": 0.061379796407532466,
+    "premium": 0.27247702818378194
+   },
+   "rule": {
+    "P008": 1.0,
+    "P001": 1.0,
+    "CONSTANT": 27.6
+   },
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 33.0,
+    "max_short": 33.0,
+    "breach_penalty_per_unit": 1.8263,
+    "fee_per_unit": 0.0183,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P022",
+   "kind": "basket",
+   "p0": 162.2314103660539,
+   "vol": 0.0,
+   "sector": -1,
+   "params": {
+    "phi": 0.9319150274130624,
+    "sd": 0.0963060767252262,
+    "premium": -0.10249472058414982
+   },
+   "rule": {
+    "P016": 2.0,
+    "P019": 2.0
+   },
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 37.0,
+    "max_short": 37.0,
+    "breach_penalty_per_unit": 1.6223,
+    "fee_per_unit": 0.0162,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P023",
+   "kind": "basket",
+   "p0": 324.50940608722414,
+   "vol": 0.0,
+   "sector": -1,
+   "params": {
+    "phi": 0.9680182982933828,
+    "sd": 0.22315050617898488,
+    "premium": -0.1524520492952096
+   },
+   "rule": {
+    "P004": 0.5,
+    "P007": 0.5,
+    "P003": 0.5,
+    "P006": 1.0
+   },
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 18.0,
+    "max_short": 18.0,
+    "breach_penalty_per_unit": 3.2451,
+    "fee_per_unit": 0.0325,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P024",
+   "kind": "basket",
+   "p0": 170.76865778699545,
+   "vol": 0.0,
+   "sector": -1,
+   "params": {
+    "phi": 0.9341914458959867,
+    "sd": 0.06935097872869103,
+    "premium": 0.12807167191108693
+   },
+   "rule": {
+    "P009": 1.0,
+    "P010": 1.0,
+    "CONSTANT": 34.8
+   },
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 35.0,
+    "max_short": 35.0,
+    "breach_penalty_per_unit": 1.7077,
+    "fee_per_unit": 0.0171,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P025",
+   "kind": "basket",
+   "p0": 4091.9034788888516,
+   "vol": 0.0,
+   "sector": -1,
+   "params": {
+    "phi": 0.9087122232760836,
+    "sd": 2.7296705619250687,
+    "premium": -1.8129079655507097
+   },
+   "rule": {
+    "P011": 2.0,
+    "P023": 1.0,
+    "P018": 3.0,
+    "P006": 0.5
+   },
+   "spec": {
+    "tick_size": 0.1,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 1.0,
+    "max_short": 1.0,
+    "breach_penalty_per_unit": 40.919,
+    "fee_per_unit": 0.4092,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P026",
+   "kind": "basket",
+   "p0": 399.3492758515897,
+   "vol": 0.0,
+   "sector": -1,
+   "params": {
+    "phi": 0.9216277739352914,
+    "sd": 0.19899440850692177,
+    "premium": -0.4159294123361355
+   },
+   "rule": {
+    "P009": 3.0,
+    "P024": 1.0,
+    "P022": 1.0
+   },
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 15.0,
+    "max_short": 15.0,
+    "breach_penalty_per_unit": 3.9935,
+    "fee_per_unit": 0.0399,
+    "fee_rate": 0.0
+   }
+  },
+  {
+   "pid": "P027",
+   "kind": "basket",
+   "p0": 734.2393616194148,
+   "vol": 0.0,
+   "sector": -1,
+   "params": {
+    "phi": 0.9011705975144764,
+    "sd": 0.40170151146047284,
+    "premium": -0.4204012611507828
+   },
+   "rule": {
+    "P011": 2.0,
+    "P002": 3.0,
+    "P000": 1.0
+   },
+   "spec": {
+    "tick_size": 0.01,
+    "lot_size": 1,
+    "multiplier": 1.0,
+    "tradable_against_exchange": true,
+    "max_long": 8.0,
+    "max_short": 8.0,
+    "breach_penalty_per_unit": 7.3424,
+    "fee_per_unit": 0.0734,
+    "fee_rate": 0.0
+   }
+  }
+ ],
+ "history": {
+  "regime_counts": [
+   2401,
+   0,
+   0
+  ],
+  "breaks": {}
+ }
+}
