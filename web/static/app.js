@@ -178,6 +178,19 @@ $("btUpload").onchange = async (e) => {
   await loadFiles({ btStrategy: "__upload__" });
 };
 
+$("btRandomize").onclick = () => {
+  // Generate 1 to 3 random seeds between 1 and 999
+  const numSeeds = Math.random() > 0.4 ? 3 : 1;
+  const seeds = Array.from({ length: numSeeds }, () => Math.floor(Math.random() * 950) + 10);
+  $("btSeeds").value = seeds.join(", ");
+
+  // Pick a random start row between 0 and 800 in multiples of 40
+  const maxRow = 800;
+  const step = 40;
+  const startRow = Math.floor(Math.random() * (maxRow / step)) * step;
+  $("btStart").value = startRow;
+};
+
 $("btRun").onclick = async () => {
   const body = {
     name: uploaded && $("btStrategy").value === "__upload__" ? uploaded.name : $("btStrategy").value.split("/").pop().replace(/\.py$/, ""),

@@ -22,6 +22,7 @@ reason this file exists. Add new entries at the bottom with the next number. Set
 | 12 | 2026-10-18 | Dashboard analysis check | PnL reconciles to the exchange's figure to 4 decimals; boundary ticks were missing (fixed) | done |
 | 13 | 2026-10-18 | Is the hedge keeping net exposure at zero? | net A-exposure (A + 2B) was 0 at every tick of the sessions we inspected; holding a position instead added only variance (#7) | keep hedging |
 | 14 | 2026-10-18 | `kalp_v2_round1` against `kalp_round1`, paired | more orders everywhere, PnL +2 to +8 | see [kalp_v2_round1.md](kalp_v2_round1.md#results) |
+| 15 | 2026-10-18 | `round1_hem_v1` against `kalp_v2_round1`, paired | PnL +16.5 vs +11.4 (+5.1 gain, better in 13/16), 1st-place rate 81%, beats kalp_v2 head-to-head | adopted as candidate |
 
 ## #2 Arbitrage thresholds (`demo_data`, n=32)
 

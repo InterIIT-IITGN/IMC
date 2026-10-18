@@ -69,7 +69,10 @@
         <select id="btOppBot"></select></label>
       <p class="muted small">Example opponents quote a random markup between low and high (demo: 0.03–0.20). Lower both for tighter competition, or choose a dealer file to play against your own strategies.</p>
       <p class="muted small">1 s per interval is fast but the 2 s closing window then holds more ticks than a 5 s run; use 5 to match the real timing.</p>
-      <button id="btRun" class="primary">Run backtest</button>
+      <div style="display: flex; gap: 8px;">
+        <button id="btRun" class="primary" style="flex: 1;">Run backtest</button>
+        <button id="btRandomize" type="button" class="ghost" title="Randomize Seeds & Start Row">🎲 Randomize</button>
+      </div>
       <button id="btCancel" class="ghost" hidden>Cancel</button>
       <h4>Past runs</h4>
       <ul id="btRuns" class="runs"></ul>
