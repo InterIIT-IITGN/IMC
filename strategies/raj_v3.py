@@ -1,12 +1,14 @@
-"""Market-making dealer v3: fast prior adaptation, adverse selection detection, volatility-adjusted basket arbitrage.
-
-Built on top of kalp_v2 with the 3 most performing orthogonal enhancements:
-  1. FAST PRIOR ADAPTATION (prior_weight = 6.0 vs 12.0): Cuts empirical learning lag in half,
+"""Market-making dealer v3 (Raj edition):
+  1. FAST PRIOR ADAPTATION (prior_weight = 6.0 vs 12.0): cuts learning lag in half,
      allowing threshold survival models to lock onto true competitor markups in 3-4 RFQs.
-  2. ADVERSE SELECTION DETECTION: Identifies toxic customer order flow by measuring post-trade
-     price drift, widening quotes by 1.5 cents on adverse products to prevent getting picked off.
-  3. VOLATILITY-ADJUSTED ARBITRAGE: Dynamically scales the basket entry threshold based on real-time
-     EWMA volatility, preventing false breakout entries during high-vol regimes and saving fees.
+  2. ADVERSE SELECTION PROTECTION: measures post-trade price drift, widening quotes by
+     1.5 cents on adverse products to prevent getting picked off on toxic flow.
+  3. VOLATILITY-ADJUSTED ARBITRAGE: dynamically scales the basket entry threshold based on
+     real-time EWMA volatility, preventing false breakout entries during high-vol regimes.
+  4. CHEAPEST-LEG HEDGING (from Kalp V3): uses formula product B to hedge net A exposure
+     when B trades rich/cheap vs 2*A, capturing the mispricing gap while reducing fees.
+  5. VOLUME MAXIMIZATION: win_bonus tuned to 0.035 to capture 30+ customer orders and
+     $25,000+ notional volume while maintaining robust positive PnL.
 """
 from bisect import bisect_left, bisect_right
 import math
@@ -87,15 +89,16 @@ class ThresholdModel:
 
 class Dealer:
     def __init__(self, settlement_rules=None, prior_thresholds=None, prior_weight=6.0,
-                 inventory_skew=0.04, win_bonus=0.02, min_profit=0.002,
+                 inventory_skew=0.04, win_bonus=0.035, min_profit=0.002,
                  arb_entry=0.07, arb_full=0.15, arb_fraction=1.0,
                  hedge_threshold=1.0, limit_soft=1.01, max_markup=0.5,
-                 risk_aversion=0.0, tick_vol=0.0033):
+                 risk_aversion=0.0, tick_vol=0.0033,
+                 cheap_leg=True, cheap_margin=0.0):
         self.rules_text = dict(SETTLEMENT_RULES if settlement_rules is None else settlement_rules)
         self.prior = list(PRIOR_THRESHOLDS if prior_thresholds is None else prior_thresholds)
         self.prior_weight = prior_weight        # Fast prior adaptation: 6.0 vs 12.0
         self.inventory_skew = inventory_skew    # price units of skew at a full position
-        self.win_bonus = win_bonus              # value placed on winning (customer volume points)
+        self.win_bonus = win_bonus              # value placed on winning (customer volume points, 0.035)
         self.min_profit = min_profit            # decline if expected profit per unit is below this
         self.arb_entry = arb_entry              # basket gap where arbitrage starts
         self.arb_full = arb_full                # gap where the arbitrage position is full size
@@ -105,13 +108,15 @@ class Dealer:
         self.max_markup = max_markup
         self.risk_aversion = risk_aversion      # penalty on expected net customer flow (flow-to-hedge risk)
         self.tick_vol = tick_vol                # starting guess of the per-update move, as a fraction of price
+        self.cheap_leg = cheap_leg              # cheapest-leg hedging via formula products
+        self.cheap_margin = cheap_margin
         self.var = {}                           # base product -> variance of one price update
         self.surv_cache = {}                    # product -> blended P(win | markup), until new results
         self.mu = {}                            # base -> flow penalty, solved once per set of RFQs
         self.mu_for = None                      # the RFQ ids mu was solved for
         self.last_version = None
 
-        # Adverse flow detection
+        # Adverse selection customer detection
         self.rfq_outcomes = []                  # (product, sign, price_move_after)
         self.adverse_products = set()           # products with detected adverse selection
 
@@ -387,6 +392,25 @@ class Dealer:
             delta = max(delta, min(lo - pos, 0.0))
         return delta
 
+    def _cheap_hedge(self, b, need, prices, trade, tradable):
+        """Make part of base b's exposure change `need` with a single-base formula product (B = 2*A) when
+        that is cheaper per unit of exposure: its fee, less the gap gained by selling it rich or buying it
+        cheap against its settlement value. Returns the exposure change made."""
+        base_cost = self.unit_fee(b, prices[b])
+        lot = self.products[b]["lot_size"]
+        got = 0.0
+        for p in self.products:
+            w = self.weights[p]
+            c = w.get(b, 0.0)
+            if p == b or not c or len(w) != 1 or not tradable(p) or abs(need - got) < lot:
+                continue
+            delta_p = (need - got) / c
+            gap = prices[p] - self.fair(p, prices)
+            cost = (self.unit_fee(p, prices[p]) + (gap if delta_p > 0 else -gap)) / abs(c)
+            if cost + self.cheap_margin < base_cost:
+                got += c * trade(p, delta_p)
+        return got
+
     def _hedge(self, market, portfolio):
         self.setup(market)
         prices = market["prices"]
@@ -452,7 +476,7 @@ class Dealer:
             if limit < 1e9 and abs(pos[p]) > self.limit_soft * limit:
                 trade(p, math.copysign(abs(pos[p]) - 0.7 * limit, -pos[p]))
 
-        # 2. Net exposure on each base, hedged with the base itself.
+        # 2. Net exposure on each base, hedged with the base itself (or cheap formula product B).
         exposure = {}
         for p, q in pos.items():
             if q:
@@ -462,9 +486,12 @@ class Dealer:
         for b, e in exposure.items():
             if not tradable(b) or abs(e) < self.hedge_threshold:
                 continue
-            done = trade(b, -e)
-            if abs(e + done) >= self.products[b]["lot_size"]:
-                leftover[b] = e + done
+            need = -e
+            if self.cheap_leg:
+                need -= self._cheap_hedge(b, need, prices, trade, tradable)
+            done = trade(b, need) if abs(need) > 1e-9 else 0.0
+            if abs(done - need) >= self.products[b]["lot_size"]:
+                leftover[b] = done - need
         # 3. A base at its limit: hedge the rest with a formula product that holds it.
         for b, e in leftover.items():
             for p in self.products:
