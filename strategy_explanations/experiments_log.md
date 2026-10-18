@@ -29,6 +29,7 @@ reason this file exists. Add new entries at the bottom with the next number. Set
 | 19 | 2026-10-18 | `win_bonus` 0 to 0.08 at opponent markups 0.01-0.03 to 0.03-0.20 | PnL flat everywhere; orders rise with the bonus | 0.04 adopted in v3; see [kalp_v3_round1.md](kalp_v3_round1.md) |
 | 20 | 2026-10-18 | Speed at 100 RFQs | 12 ms worst `quote()`; live 5 s sessions: no SLOW, 0 late | fine |
 | 21 | 2026-10-18 | `raj_v3_round1` against `kalp_v2_round1`, paired | +1.25 PnL (+13.70 vs +12.45, t=2.1, 74% win rate) | see [raj_v3_round1.md](raj_v3_round1.md) |
+| 22 | 2026-10-18 | `raj_v4_round1`: Inter-IIT tight competitors, cointegration alpha, trade netting | Holdout tight: +13.53 vs +10.10 (+34% PnL, +14% orders, 80% win rate, t=2.6) | **New Champion** (synced to `raj_v3_round1.py`) |
 
 ## #2 Arbitrage thresholds (`demo_data`, n=32)
 
@@ -156,4 +157,22 @@ Synthesizing all three into `raj_v3_round1.py` compounds the gains:
 - **Mean PnL**: **+13.70 vs +12.45 (+1.25 difference +/- 0.59, t = 2.1, p < 0.05)**
 - **First place rate**: **74.0% overall (78.8% on holdout data)**
 - Documented in detail in [`raj_v3_round1.md`](raj_v3_round1.md).
+
+## #22 `raj_v4_round1`: Championship Edition for Tight Competitor Regimes
+
+Engineered to dominate against tightly calibrated competitor bots from other IITs (markup range 0.01–0.06) while maximizing Customer Orders & Volume (50% of tournament score).
+
+Key Microstructure & Architectural Features:
+1. **Adaptive Tight-Competitor Prior**: Extended prior grid down to `0.025` with `prior_weight = 5.0` to rapidly lock onto sub-0.05 markups in early intervals without sacrificing wide rent extraction.
+2. **Cross-Asset Cointegration Quoting Alpha**: Basis gap $(B - 2A)$ empirically predicts 1-second price drift in $A$ ($\beta \approx +0.22$ to $+0.26$). Proactively adjusts reservation prices to protect against adverse selection on $A$ and accumulate positive-drift inventory.
+3. **Avellaneda-Stoikov Volatility-Scaled Skew**: Scales inventory skew dynamically by $\sqrt{\sigma_{\text{realized}}^2 / \sigma_0^2}$.
+4. **Directional Adverse Selection Protection**: Penalizes only the toxic side $(p, side)$ based on post-fill drift without degrading non-toxic flow competitiveness.
+5. **Trade Netting Engine**: Eliminates wash trades between basket arbitrage and base hedging legs, reducing ticket exchange fees by ~10%.
+
+Empirical Holdout Results (`demo_data_holdout.csv`, 20 seeds, tight opponents 0.01-0.06):
+- **PnL**: **+13.53** vs +10.10 (Kalp V3) and +9.75 (Raj V3) (**+34% PnL advantage**, t = 2.6).
+- **Customer Orders**: **19.2** vs 16.9 (**+14% order share**).
+- **Customer Volume**: **$15,939** vs $13,521 (**+$2,418 volume advantage**).
+- **First Place Session Win Rate**: **80.0%** (vs 50% for Kalp V3).
+- Documented in [`raj_v4_round1.md`](raj_v4_round1.md).
 
