@@ -57,6 +57,16 @@ def pair(base, new, label):
           f"   first place {sum(base[k]['win'] for k in keys) / len(keys):.0%} -> {sum(new[k]['win'] for k in keys) / len(keys):.0%}")
     t = st.mean(dp) / se(dp) if se(dp) else 0.0
     print(f"  PnL difference is {abs(t):.1f} standard errors from zero" + ("  (not distinguishable from noise)" if abs(t) < 2 else ""))
+    # Seeds sharing a price window share its path, so they are not independent: average them per window.
+    windows = {}
+    for k, x in zip(keys, dp):
+        windows.setdefault((k[0], k[2]), []).append(x)
+    if 2 < len(windows) < len(keys):
+        wd = [st.mean(v) for v in windows.values()]
+        wse = st.stdev(wd) / len(wd) ** 0.5
+        wt = st.mean(wd) / wse if wse else 0.0
+        print(f"  by price window: {st.mean(wd):+.2f} +/- {wse:.2f} over {len(wd)} windows, better in {sum(x > 1e-9 for x in wd)}"
+              f"  ({abs(wt):.1f} standard errors" + (", not distinguishable from noise)" if abs(wt) < 2 else ")"))
 
 
 def main():
