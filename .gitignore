@@ -14,3 +14,4 @@ quick_run/
 # Dashboard outputs
 web/runs/
 web/uploads/
+out/
