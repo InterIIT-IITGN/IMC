@@ -86,7 +86,10 @@ def run_job(job_id, cfg):
                        "--params", json.dumps(cfg["params"]), "--opponents", str(cfg["opponents"]),
                        "--intervals", str(cfg["intervals"]), "--seed", str(seed), "--start-row", str(cfg["start_row"]),
                        "--rfqs", str(cfg["rfqs"]), "--data", cfg["data"], "--rules", cfg["rules"],
-                       "--port", str(free_port()), "--output", str(out)]
+                       "--port", str(free_port()), "--output", str(out),
+                       "--opponent-edges", cfg["opp_edges"]]
+            if cfg["opp_bot"]:
+                command += ["--opponent-bot", cfg["opp_bot"]]
             if cfg["interval"]:
                 command += ["--interval", str(cfg["interval"])]
             if cfg["products"]:
@@ -142,7 +145,9 @@ def start_job(body):
            "interval": float(body["interval"]) if body.get("interval") else None,
            "start_row": int(body.get("start_row", 0)), "rfqs": int(body.get("rfqs", 3)),
            "data": str(resolve(body["data"])), "rules": str(resolve(body["rules"])),
-           "products": json.loads(body["products"]) if body.get("products") else {}}
+           "products": json.loads(body["products"]) if body.get("products") else {},
+           "opp_edges": str(body.get("opp_edges") or "0.03,0.20"),
+           "opp_bot": str(resolve(body["opp_bot"])) if body.get("opp_bot") else ""}
     job_id = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
     (RUNS / job_id).mkdir(parents=True, exist_ok=True)
     JOBS[job_id] = {"id": job_id, "status": "running", "log": [], "done_seeds": [], "failed_seeds": [],

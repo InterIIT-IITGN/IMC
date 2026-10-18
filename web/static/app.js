@@ -88,6 +88,9 @@ async function loadFiles(select = {}) {
   const dataHtml = opts(files.data, (f) => `${f.folder}/${f.name}`), rulesHtml = opts(files.rules, (f) => `${f.folder}/${f.name}`);
   $("dsData").innerHTML = $("btData").innerHTML = dataHtml;
   $("dsRules").innerHTML = $("btRules").innerHTML = rulesHtml;
+  const oppKeep = $("btOppBot").value;
+  $("btOppBot").innerHTML = '<option value="">example dealer (random markup)</option>' + opts(files.strategies, (s) => s);
+  if ([...$("btOppBot").options].some((o) => o.value === oppKeep)) $("btOppBot").value = oppKeep;
   $("btStrategy").innerHTML = (uploaded ? `<option value="__upload__">uploaded: ${uploaded.name}</option>` : "") + opts(files.strategies, (s) => s);
   for (const [id, v] of Object.entries({ ...keep, ...select })) if (v && [...$(id).options].some((o) => o.value === v)) $(id).value = v;
   if (!select.btData) { $("btData").value = $("dsData").value; $("btRules").value = $("dsRules").value; }
@@ -181,6 +184,7 @@ $("btRun").onclick = async () => {
     params: $("btParams").value.trim() || "{}", data: $("btData").value, rules: $("btRules").value,
     seeds: $("btSeeds").value, opponents: $("btOpp").value, intervals: $("btIntervals").value,
     interval: $("btInterval").value, start_row: $("btStart").value, rfqs: $("btRfqs").value,
+    opp_edges: `${$("btOppLow").value},${$("btOppHigh").value}`, opp_bot: $("btOppBot").value,
   };
   if ($("btStrategy").value === "__upload__") body.source = uploaded.source; else body.strategy = $("btStrategy").value;
   try { JSON.parse(body.params); } catch { return alert("Parameters must be valid JSON"); }

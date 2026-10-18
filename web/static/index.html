@@ -62,7 +62,12 @@
         <label>Sec / interval <input id="btInterval" type="number" value="1" step="0.5" min="0.2"></label>
         <label>Start row <input id="btStart" type="number" value="0" min="0"></label>
         <label>RFQs / interval <input id="btRfqs" type="number" value="3" min="0"></label>
+        <label>Opp. markup low <input id="btOppLow" type="number" value="0.03" step="0.01" min="0"></label>
+        <label>Opp. markup high <input id="btOppHigh" type="number" value="0.20" step="0.01" min="0"></label>
       </div>
+      <label>Opponents play
+        <select id="btOppBot"></select></label>
+      <p class="muted small">Example opponents quote a random markup between low and high (demo: 0.03–0.20). Lower both for tighter competition, or choose a dealer file to play against your own strategies.</p>
       <p class="muted small">1 s per interval is fast but the 2 s closing window then holds more ticks than a 5 s run; use 5 to match the real timing.</p>
       <button id="btRun" class="primary">Run backtest</button>
       <button id="btCancel" class="ghost" hidden>Cancel</button>

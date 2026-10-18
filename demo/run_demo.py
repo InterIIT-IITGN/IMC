@@ -471,6 +471,12 @@ def main():
     p.add_argument("--rfqs", type=int, default=3, help="customer RFQs per interval (default 3)")
     p.add_argument("--products", default="{}",
                    help="JSON per-product settings, e.g. '{\"C\": {\"max_long\": 10, \"fee_per_unit\": 0.02}}'")
+    p.add_argument("--opponent-edges", default="0.03,0.20", metavar="LOW,HIGH",
+                   help="markup range of the example opponents (each order draws uniformly from it); "
+                        "e.g. 0.01,0.05 for tighter competitors")
+    p.add_argument("--opponent-bot", default=None, metavar="FILE",
+                   help="use this dealer file for the opponents instead of examples/dealer.py "
+                        "(its Dealer is built with no parameters)")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--data", default=str(DEMO / "demo_data.csv"))
     p.add_argument("--rules", default=str(DEMO / "demo_settlement_rules.csv"))
@@ -502,6 +508,14 @@ def main():
     output = Path(args.output).resolve()
     if not bot.is_file():
         fail(f"bot file not found: {bot}")
+    try:
+        low, high = (float(x) for x in args.opponent_edges.split(","))
+        assert 0 <= low <= high
+    except (ValueError, AssertionError):
+        p.error("--opponent-edges must look like 0.03,0.20 (LOW,HIGH with 0 <= LOW <= HIGH)")
+    opponent_file = Path(args.opponent_bot).resolve() if args.opponent_bot else ROOT / "examples" / "dealer.py"
+    if not opponent_file.is_file():
+        p.error(f"--opponent-bot file not found: {opponent_file}")
     for flag, text in (("--params", args.params), ("--products", args.products)):
         try:
             assert isinstance(json.loads(text), dict)
@@ -579,12 +593,13 @@ def main():
                                        text=True)
         processes.append(bot_process)
         for i in range(args.opponents):
-            opponent = {"edge_range": [0.03, 0.20], "seed": args.seed + i + 2}
+            opponent = {"edge_range": [low, high], "seed": args.seed + i + 2} if not args.opponent_bot else {}
             processes.append(subprocess.Popen(
-                runner + ["--file", str(ROOT / "examples" / "dealer.py"), "--id", f"dealer_{i + 2}",
+                runner + ["--file", str(opponent_file), "--id", f"dealer_{i + 2}",
                           "--token", f"local-{i + 2}", "--params", json.dumps(opponent)],
                 cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
-        say(f"Your bot is dealer_1; opponents: {', '.join(f'dealer_{i + 2}' for i in range(args.opponents)) or 'none'}. "
+        say(f"Your bot is dealer_1; opponents: {', '.join(f'dealer_{i + 2}' for i in range(args.opponents)) or 'none'}"
+        + (f" ({opponent_file.name})" if args.opponent_bot else f" (markup {low:g}-{high:g})") + ". "
             f"Interval 1 starts when all {dealers} have connected.\n")
 
         bot_lines = []
