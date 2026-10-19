@@ -70,6 +70,9 @@
         <select id="btOppBot"></select></label>
       <p class="muted small">Example opponents quote a random markup between low and high (demo: 0.03–0.20). Lower both for tighter competition, or choose a dealer file to play against your own strategies.</p>
       <p class="muted small">1 s per interval is fast but the 2 s closing window then holds more ticks than a 5 s run; use 5 to match the real timing.</p>
+      <div style="margin: 8px 0;">
+        <label class="check" style="font-weight: 500; color: #4ade80;"><input id="btFast" type="checkbox" checked> ⚡ Fast mode (in-memory engine: ~100x faster)</label>
+      </div>
       <div style="display: flex; gap: 8px;">
         <button id="btRun" class="primary" style="flex: 1;">Run backtest</button>
         <button id="btRandomize" type="button" class="ghost" title="Randomize Seeds & Start Row">🎲 Randomize</button>
@@ -123,6 +126,8 @@
       <div class="two">
         <label>Seeds <input id="arenaSeeds" value="1-4" title="e.g. 1-8 or 1,2,4"></label>
         <label>Start rows <input id="arenaRows" value="0,300,600,900" title="e.g. 0-960:80"></label>
+        <label>Random seeds count <input id="arenaRandSeedCount" type="number" value="3" min="1" max="50" title="Number of random seeds to generate"></label>
+        <label>Random rows count <input id="arenaRandRowCount" type="number" value="10" min="1" max="50" title="Number of random start rows to generate"></label>
         <label>Intervals <input id="arenaIntervals" type="number" value="12" min="1"></label>
         <label>Sec / interval <input id="arenaInterval" type="number" value="1" step="0.5" min="0.2"></label>
         <label>RFQs / interval <input id="arenaRfqs" type="number" value="3" min="0"></label>
@@ -130,7 +135,13 @@
       <label>Params (JSON, same for all bots)
         <textarea id="arenaParams" rows="1" placeholder="{}">{}</textarea>
       </label>
-      <button id="arenaRun" class="primary">Run Arena</button>
+      <div style="margin: 8px 0;">
+        <label class="check" style="font-weight: 500; color: #4ade80;"><input id="arenaFast" type="checkbox" checked> ⚡ Fast mode (in-memory engine: ~100x faster)</label>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button id="arenaRun" class="primary" style="flex: 1;">Run Arena</button>
+        <button id="arenaRandomize" type="button" class="ghost" title="Generate random seeds and start rows">🎲 Randomize</button>
+      </div>
       <button id="arenaCancel" class="ghost" hidden>Cancel</button>
       <h4>Past arena runs</h4>
       <ul id="arenaRuns" class="runs"></ul>
