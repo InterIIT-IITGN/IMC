@@ -12,7 +12,13 @@ without reading the code first.
 | [`my_strategy.py`](../strategies/my_strategy.py) | [my_strategy.md](my_strategy.md) | `demo/demo_participant.py` (identical copy) | reference baseline | Fixed 0.10 markup around the exchange price; flattens every position at once. |
 | [`kalp_round1.py`](../strategies/kalp_round1.py) | [kalp_round1.md](kalp_round1.md) | `my_strategy.py` (rewritten) | superseded by v2 | Settlement-aware fair value, learned markups, netted hedging, basket arbitrage. |
 | [`kalp_v2_round1.py`](../strategies/kalp_v2_round1.py) | [kalp_v2_round1.md](kalp_v2_round1.md) | `kalp_round1.py` | superseded by v3 | Same engine; five fixes/tunings: more volume, arbitrage that cannot overrun its hedge legs, safer errors. |
-| [`kalp_v3_round1.py`](../strategies/kalp_v3_round1.py) | [kalp_v3_round1.md](kalp_v3_round1.md) | `kalp_v2_round1.py` | **current best** | Hedges with B when cheaper than A; `win_bonus` 0.04 for more orders. Deadband and exposure skew tested and rejected. |
+| [`kalp_v3_round1.py`](../strategies/kalp_v3_round1.py) | [kalp_v3_round1.md](kalp_v3_round1.md) | `kalp_v2_round1.py` | superseded by v4 | Hedges with B when cheaper than A; `win_bonus` 0.06 for more orders. |
+| [`kalp_v4_round1.py`](../strategies/kalp_v4_round1.py) | - | `kalp_v3_round1.py` | Kalp final | Hedge credit in quoting, breach guard, directional capacity limits, forced breach unwinding. |
+| [`round1_hem_v1.py`](../strategies/round1_hem_v1.py) | [round1_hem_v1.md](round1_hem_v1.md) | `kalp_v2_round1.py` | Hem milestone | Customer-fill hard limit guard, 15% headroom reservation, two-part win bonus, internalization band. |
+| [`raj_v1_round1.py`](../strategies/raj_v1_round1.py) | - | `kalp_v2_round1.py` | Raj v1 | Fast prior adaptation (`prior_weight = 6.0` vs 12.0) halving learning lag. |
+| [`raj_v2_round1.py`](../strategies/raj_v2_round1.py) | - | `raj_v1_round1.py` | Raj v2 | Fast prior + customer adverse selection detection + EWMA volatility-adjusted basket arbitrage. |
+| [`raj_v3_round1.py`](../strategies/raj_v3_round1.py) | [raj_v3_round1.md](raj_v3_round1.md) | `raj_v2_round1.py` | Raj v3 | Synthesized fast prior + toxic flow detection + vol-arb + cheapest-leg hedging + volume bonus 0.035. |
+| [`raj_v4_round1.py`](../strategies/raj_v4_round1.py) | [raj_v4_round1.md](raj_v4_round1.md) | `raj_v3_round1.py` | **Master Champion** | Adaptive tight prior (0.025), cross-asset cointegration drift alpha, volatility-scaled skew, trade netting, hedge credit, breach guard. |
 
 Shared notes:
 

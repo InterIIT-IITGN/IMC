@@ -115,7 +115,7 @@ class Dealer:
                  arb_entry=0.07, arb_full=0.15, arb_fraction=1.0,
                  hedge_threshold=1.0, limit_soft=1.01, max_markup=0.5,
                  cheap_leg=True, cheap_margin=0.0, cheap_edge=0.5,
-                 gap_buckets=False, gap_ticks=2.0):
+                 gap_buckets=False, gap_ticks=2.0, breach_guard=True, guard_frac=1.0):
         self.rules_text = dict(SETTLEMENT_RULES if settlement_rules is None else settlement_rules)
         self.prior = list(PRIOR_THRESHOLDS if prior_thresholds is None else prior_thresholds)
         self.prior_weight = prior_weight        # prior is worth this many observations
@@ -134,6 +134,8 @@ class Dealer:
         self.cheap_edge = cheap_edge            # share of that saving credited to the quote (0 = off)
         self.gap_buckets = gap_buckets          # condition win curves on the signed settlement gap
         self.gap_ticks = gap_ticks              # width of the neutral gap bucket, in ticks
+        self.breach_guard = breach_guard        # don't quote a fill that deepens a breach when already near the limit
+        self.guard_frac = guard_frac            # "near" = position at least this fraction of the limit
 
         self.weights = None          # product -> {base: coefficient}
         self.constants = {}          # product -> constant in its formula
@@ -344,6 +346,15 @@ class Dealer:
                 over_long = spec.get("max_long") is not None and worst > spec["max_long"]
                 over_short = spec.get("max_short") is not None and worst < -spec["max_short"]
                 if over_long or over_short:
+                    edge = -math.inf
+            elif self.breach_guard:
+                # Stuck near a limit (a hedge was rejected or capped): stop quoting the side that
+                # would push the position further past it, so penalties can't keep growing.
+                worst = pos + committed.get((p, side), 0.0) + delta
+                hi, lo = spec.get("max_long"), spec.get("max_short")
+                if delta > 0 and hi is not None and worst > hi and pos > self.guard_frac * hi:
+                    edge = -math.inf
+                elif delta < 0 and lo is not None and worst < -lo and pos < -self.guard_frac * lo:
                     edge = -math.inf
             committed[(p, side)] = committed.get((p, side), 0.0) + delta
             if not math.isfinite(edge):
