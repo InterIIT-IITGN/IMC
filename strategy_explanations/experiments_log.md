@@ -225,3 +225,23 @@ Decision at the time: both adopted. **Reversed in #26 for arb-aware skew.**
 ## #26 Arbitrage-aware skew fails at high RFQ volume
 
 A dashboard arena (about 30 RFQs per interval, 200 sessions) showed kalp_v5 with a worst session of -101 against v4's -58. Reproduced in `tools/fast_test.py` with `--rfqs 30`, 4-bot arena, seeds 1-40 x rows 0-960:100. v5 mean / worst session: all on 23.5 / -57.8; arb-aware skew off 26.7 / -18.0; netting off 23.5 / -57.8; trim off 23.4 / -57.4; all off 26.2 / -18.0. The skew change stops leaning against hedged inventory, which hurts when large flow arrives. Decision: `arb_aware_skew=False` in v5. Lesson: check changes at the volume the round will actually have, not only at 3 RFQs.
+
+## #27 Retuning for a crowded field: `kalp_v6_round1`
+
+2026-10-19/20, `tools/fast_test.py`, 8-bot arena (kalp_v5 variant, `sayeed_r1_v2`, kalp_v4, raj_v4, raj_v3, round1_hem_v1, round1_hem_v2, hem_round1_v3), 30 RFQs per interval, `demo_data`. A dashboard arena had Sayeed beating v5 (+28.7 vs +10.5, 65 vs 8 orders). v5 mean PnL / orders (seeds 1-10 unless noted):
+
+| Change to v5 | PnL / orders | Decision |
+| --- | --- | --- |
+| none | 16.0 / 11 (seeds 1-10); 15.3 / 11.8 (seeds 11-20) | baseline |
+| Sayeed's 20-quantile prior | 18.8 / 30 | adopted |
+| + `prior_weight` 6 | 20.0 / 28 | adopted |
+| + `win_bonus` 0.10 | 20.2 / 31 | |
+| + `win_bonus` 0.15 (seeds 1-10 / 11-20) | 27.6 / 39 and 26.5 / 39.5 | **adopted** |
+| + `win_bonus` 0.2 / 0.3 (seeds 11-20) | 26.2 / 52 and 31.5 / 70; worst session -75 | not adopted: tail |
+| `win_bonus` 0.15 / 0.2 alone, old prior (seeds 11-20) | 22.1 / 40 and 28.6 / 54 | prior still helps at 0.15 |
+| `min_profit` -0.01 (quote below break-even) | 19.6 vs 20.0 (no change) | not adopted |
+| 4-bot field (v5, Sayeed, raj_v4, hem_v3) | prior 21.1 vs 20.2; Sayeed 11.6 vs 18.4 | consistent |
+
+Result in [kalp_v6_round1.md](round1/kalp_v6_round1.md): better in the crowded fields, including on fresh data (8.3 -> 12.9), worse by 1.3 PnL against two weak rivals.
+
+Note: the earlier win-bonus sweep (#19, 0.06 chosen) used the demo's two weak rivals and does not apply to a crowded field.
