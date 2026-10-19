@@ -506,6 +506,8 @@ def main():
     p.add_argument("--rules", default=str(ROOT / "demo" / "demo_settlement_rules.csv"))
     p.add_argument("--seeds", default="1-8", help="e.g. 1-8 or 1,2,5")
     p.add_argument("--rows", default="0,300,600,900", help="start rows; e.g. 0-960:80 for 13 windows")
+    p.add_argument("--rand-seeds", type=int, default=0, help="generate N random seeds (overrides --seeds)")
+    p.add_argument("--rand-rows", type=int, default=0, help="generate N random start rows (overrides --rows)")
     p.add_argument("--interval", default="1", help="seconds per interval (1 = fast; 5 = real timing)")
     p.add_argument("--intervals", default="12", help="RFQ intervals per session")
     p.add_argument("--rfqs", default="3", help="customer RFQs per interval")
@@ -542,8 +544,19 @@ def main():
         raise SystemExit(f"--params must be a JSON object, got {a.params!r}")
     params_list = [params] * len(bots)
 
-    seeds = parse_ints(a.seeds, "seeds")
-    rows = parse_ints(a.rows, "rows")
+    if a.rand_seeds > 0:
+        import random
+        seeds = sorted(random.sample(range(10, 999), min(a.rand_seeds, 50)))
+    else:
+        seeds = parse_ints(a.seeds, "seeds")
+
+    if a.rand_rows > 0:
+        import random
+        possible_rows = list(range(0, 961, 20))
+        rows = sorted(random.sample(possible_rows, min(a.rand_rows, len(possible_rows))))
+    else:
+        rows = parse_ints(a.rows, "rows")
+
     tasks = [(seed, row) for seed in seeds for row in rows]
     n_tasks = len(tasks)
 
