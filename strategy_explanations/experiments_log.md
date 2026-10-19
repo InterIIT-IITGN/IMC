@@ -30,6 +30,7 @@ reason this file exists. Add new entries at the bottom with the next number. Set
 | 20 | 2026-10-18 | Speed at 100 RFQs | 12 ms worst `quote()`; live 5 s sessions: no SLOW, 0 late | fine |
 | 21 | 2026-10-18 | `raj_v3_round1` against `kalp_v2_round1`, paired | +1.25 PnL (+13.70 vs +12.45, t=2.1, 74% win rate) | see [raj_v3_round1.md](raj_v3_round1.md) |
 | 22 | 2026-10-18 | `raj_v4_round1`: Inter-IIT tight competitors, cointegration alpha, trade netting | Holdout tight: +13.53 vs +10.10 (+34% PnL, +14% orders, 80% win rate, t=2.6) | **New Champion** (synced to `raj_v3_round1.py`) |
+| 23 | 2026-10-19 | Kalp V4 branch adoption & comparison (`raj_v4` unified) | Holdout tight: +15.58 vs +12.08 (+29% PnL, +14% orders, 85% win rate) | **Unified Master Strategy** |
 
 ## #2 Arbitrage thresholds (`demo_data`, n=32)
 
@@ -175,4 +176,21 @@ Empirical Holdout Results (`demo_data_holdout.csv`, 20 seeds, tight opponents 0.
 - **Customer Volume**: **$15,939** vs $13,521 (**+$2,418 volume advantage**).
 - **First Place Session Win Rate**: **80.0%** (vs 50% for Kalp V3).
 - Documented in [`raj_v4_round1.md`](raj_v4_round1.md).
+
+## #23 Cross-Branch Analysis: Adopting Kalp V4 (`round1_v3_kalp`) & Synthesis
+
+Kalp's latest branch `origin/round1_v3_kalp` introduced `kalp_v4_round1.py` with:
+1. `hedge_credit`: credits expected savings from hedging base through formula product B into quote edge.
+2. `breach_guard`: cuts quotes deepening limit breaches.
+3. Forced breach unwinding in base product A.
+4. Directional limits (`side_limit`, `arb_cap`) and `win_bonus = 0.06`.
+
+We synthesized Kalp's execution refinements with our research microstructure architecture (adaptive tight prior, cointegration lead-lag alpha, volatility-scaled inventory skew, directional adverse selection protection, and trade netting) into our unified production strategy.
+
+Paired Holdout Head-to-Head (`demo_data_holdout.csv`, 20 seeds, tight opponents 0.01-0.06):
+- **Net PnL**: **+15.58** vs +12.08 (Kalp V4) — **+3.51 PnL advantage (+29%)**
+- **Customer Orders Won**: **20.8** vs 18.2 — **+2.5 orders (+14% market share)**
+- **Customer Notional Volume**: **$16,977** vs $14,642 — **+$2,335 volume (+16%)**
+- **Exchange Fees**: **5.88** vs 6.29 — lower fees via trade netting
+- **First Place Session Win Rate**: **85.0% (17 / 20 sessions won)**
 
