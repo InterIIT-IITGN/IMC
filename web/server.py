@@ -27,6 +27,7 @@ WEB = Path(__file__).resolve().parent
 ROOT = WEB.parent
 sys.path.insert(0, str(WEB))
 from analyze import analyze_session, dataset_summary  # noqa: E402
+from fast_backend import fast_arena_session, fast_backtest_session  # noqa: E402
 
 STATIC = WEB / "static"
 RUNS = WEB / "runs"
@@ -222,12 +223,16 @@ def run_arena_job(job_id, cfg):
     names = [Path(b).name for b in cfg["bots"]]
     tasks = [(s, r) for s in cfg["seeds"] for r in cfg["rows"]]
     job["total"] = len(tasks)
+    is_fast = cfg.get("fast", True)
     try:
         for i, (seed, row) in enumerate(tasks):
             if job.get("cancelled"):
                 job["status"] = "cancelled"
                 break
-            result = _arena_session(bots, params_list, seed, row, cfg)
+            if is_fast:
+                result = fast_arena_session(bots, params_list, seed, row, cfg)
+            else:
+                result = _arena_session(bots, params_list, seed, row, cfg)
             job["done"] = i + 1
             if "error" not in result:
                 job["sessions"].append(result)
@@ -283,15 +288,15 @@ def start_arena_job(body):
                 pass
         return out or [42]
 
-    seeds = parse_range(body.get("seeds", "1-4"))[:20]
-    rows = parse_range(body.get("rows", "0,300,600,900"))[:13]
+    seeds = parse_range(body.get("seeds", "1-4"))[:100]
+    rows = parse_range(body.get("rows", "0,300,600,900"))[:100]
     params = body.get("params") or {}
     if isinstance(params, str):
         params = json.loads(params or "{}")
     cfg = {"bots": bots, "params": params, "seeds": seeds, "rows": rows,
            "data": str(resolve(body["data"])), "rules": str(resolve(body["rules"])),
            "intervals": int(body.get("intervals", 12)), "interval": float(body.get("interval", 1)),
-           "rfqs": int(body.get("rfqs", 3))}
+           "rfqs": int(body.get("rfqs", 3)), "fast": bool(body.get("fast", True))}
     job_id = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
     ARENA_JOBS[job_id] = {"id": job_id, "status": "running", "log": [],
                           "done": 0, "total": len(seeds) * len(rows),
@@ -344,43 +349,57 @@ def free_port():
 def run_job(job_id, cfg):
     job = JOBS[job_id]
     job_dir = RUNS / job_id
+    is_fast = cfg.get("fast", True)
     try:
         for index, seed in enumerate(cfg["seeds"]):
             out = job_dir / f"seed_{seed}"
-            command = [sys.executable, "-u", str(ROOT / "demo" / "run_demo.py"), "--bot", cfg["bot"],
-                       "--params", json.dumps(cfg["params"]), "--opponents", str(cfg["opponents"]),
-                       "--intervals", str(cfg["intervals"]), "--seed", str(seed), "--start-row", str(cfg["start_row"]),
-                       "--rfqs", str(cfg["rfqs"]), "--data", cfg["data"], "--rules", cfg["rules"],
-                       "--port", str(free_port()), "--output", str(out),
-                       "--opponent-edges", cfg["opp_edges"]]
-            if cfg["opp_bot"]:
-                command += ["--opponent-bot", cfg["opp_bot"]]
-            if cfg["interval"]:
-                command += ["--interval", str(cfg["interval"])]
-            if cfg["products"]:
-                command += ["--products", json.dumps(cfg["products"])]
-            job["log"].append(f"\n===== seed {seed} ({index + 1}/{len(cfg['seeds'])}) =====")
-            proc = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                    text=True, encoding="utf-8", errors="replace",
-                                    env={**__import__("os").environ, "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1"})
-            job["proc"] = proc
-            for line in proc.stdout:
-                job["log"].append(line.rstrip())
-            proc.wait()
-            if job.get("cancelled"):
-                job["status"] = "cancelled"
-                return
-            if not (out / "results.json").is_file():
-                job["failed_seeds"].append(seed)
-                job["log"].append(f"seed {seed}: no results (the bot or pre-flight failed; see the log above)")
-                if index == 0:
-                    break      # a broken bot will fail every seed the same way
-                continue
-            analysis = analyze_session(out)
-            analysis["seed"] = seed
-            analysis["exit_code"] = proc.returncode
-            (out / "analysis.json").write_text(json.dumps(analysis))
-            job["done_seeds"].append(seed)
+            if is_fast:
+                job["log"].append(f"\n===== seed {seed} ({index + 1}/{len(cfg['seeds'])}) [FAST ENGINE] =====")
+                code, fast_logs = fast_backtest_session(cfg["bot"], cfg["params"], seed, cfg, out)
+                for line in fast_logs:
+                    job["log"].append(line)
+                if code != 0 or not (out / "results.json").is_file():
+                    job["failed_seeds"].append(seed)
+                    job["log"].append(f"seed {seed}: fast runner failed")
+                    if index == 0:
+                        break
+                    continue
+                job["done_seeds"].append(seed)
+            else:
+                command = [sys.executable, "-u", str(ROOT / "demo" / "run_demo.py"), "--bot", cfg["bot"],
+                           "--params", json.dumps(cfg["params"]), "--opponents", str(cfg["opponents"]),
+                           "--intervals", str(cfg["intervals"]), "--seed", str(seed), "--start-row", str(cfg["start_row"]),
+                           "--rfqs", str(cfg["rfqs"]), "--data", cfg["data"], "--rules", cfg["rules"],
+                           "--port", str(free_port()), "--output", str(out),
+                           "--opponent-edges", cfg["opp_edges"]]
+                if cfg["opp_bot"]:
+                    command += ["--opponent-bot", cfg["opp_bot"]]
+                if cfg["interval"]:
+                    command += ["--interval", str(cfg["interval"])]
+                if cfg["products"]:
+                    command += ["--products", json.dumps(cfg["products"])]
+                job["log"].append(f"\n===== seed {seed} ({index + 1}/{len(cfg['seeds'])}) =====")
+                proc = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                        text=True, encoding="utf-8", errors="replace",
+                                        env={**__import__("os").environ, "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1"})
+                job["proc"] = proc
+                for line in proc.stdout:
+                    job["log"].append(line.rstrip())
+                proc.wait()
+                if job.get("cancelled"):
+                    job["status"] = "cancelled"
+                    return
+                if not (out / "results.json").is_file():
+                    job["failed_seeds"].append(seed)
+                    job["log"].append(f"seed {seed}: no results (the bot or pre-flight failed; see the log above)")
+                    if index == 0:
+                        break
+                    continue
+                analysis = analyze_session(out)
+                analysis["seed"] = seed
+                analysis["exit_code"] = proc.returncode
+                (out / "analysis.json").write_text(json.dumps(analysis))
+                job["done_seeds"].append(seed)
         job["status"] = "done" if job["done_seeds"] else "failed"
     except Exception as exc:     # surfaced in the UI rather than killing the server
         job["log"].append(f"SERVER ERROR: {exc!r}")
@@ -412,7 +431,8 @@ def start_job(body):
            "data": str(resolve(body["data"])), "rules": str(resolve(body["rules"])),
            "products": json.loads(body["products"]) if body.get("products") else {},
            "opp_edges": str(body.get("opp_edges") or "0.03,0.20"),
-           "opp_bot": str(resolve(body["opp_bot"])) if body.get("opp_bot") else ""}
+           "opp_bot": str(resolve(body["opp_bot"])) if body.get("opp_bot") else "",
+           "fast": bool(body.get("fast", True))}
     job_id = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
     (RUNS / job_id).mkdir(parents=True, exist_ok=True)
     JOBS[job_id] = {"id": job_id, "status": "running", "log": [], "done_seeds": [], "failed_seeds": [],
@@ -494,8 +514,10 @@ class Handler(BaseHTTPRequestHandler):
                     out = RUNS / job_id / f"seed_{int(parts[5])}"
                     if not (out / "results.json").is_file():
                         return self.send(404, {"error": "not found"})
-                    # Re-derived from the audit trail each time, so analysis fixes apply to old runs too.
-                    analysis = analyze_session(out)
+                    if (out / "analysis.json").is_file():
+                        analysis = json.loads((out / "analysis.json").read_text(encoding="utf-8"))
+                    else:
+                        analysis = analyze_session(out)
                     analysis["seed"] = int(parts[5])
                     return self.send(200, analysis)
                 view = job_view(job_id)
