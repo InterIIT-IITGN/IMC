@@ -1,22 +1,12 @@
-"""Market-making dealer v5 (Raj + Kalp Unified Championship Edition):
-Synthesizes:
-  1. ADAPTIVE COMPETITIVE REGIME LEARNING (Raj V4):
-     Extended prior grid spanning [0.025, 0.170] with prior_weight = 5.0 for sub-0.05 competitor adaptation.
-  2. CROSS-ASSET COINTEGRATION QUOTING ALPHA (Raj V4):
-     Uses the cointegration basis gap (B - 2*A) to predict 1-second price drift,
-     adjusting reservation prices proactively before adverse selection occurs.
-  3. AVELLANEDA-STOIKOV VOLATILITY-SCALED INVENTORY SKEW (Raj V4):
-     Dynamically scales inventory reservation price by realized EWMA volatility.
-  4. DIRECTIONAL ADVERSE SELECTION PROTECTION (Raj V4):
-     Measures side-specific post-fill price drift to penalize toxic flow directionally.
-  5. TRADE NETTING ENGINE (Raj V4):
-     Eliminates wash trades between arbitrage and hedging legs, reducing ticket exchange fees.
-  6. HEDGE CREDIT IN QUOTING (Kalp V4):
-     Credits expected savings from hedging base exposure via cheaper formula product B directly into quote edge.
-  7. BREACH GUARD & FORCED UNWINDING (Kalp V4):
-     Stops quoting the side that deepens a breach near limit, and forces base limit breaches to unwind in the base.
-  8. DIRECTIONAL LIMITS & ARB CAP (Kalp V4):
-     Evaluates capacity asymmetrically using directional limits.
+"""Market-making dealer v3: fast prior adaptation, adverse selection detection, volatility-adjusted basket arbitrage.
+
+Built on top of kalp_v2 with the 3 most performing orthogonal enhancements:
+  1. FAST PRIOR ADAPTATION (prior_weight = 6.0 vs 12.0): Cuts empirical learning lag in half,
+     allowing threshold survival models to lock onto true competitor markups in 3-4 RFQs.
+  2. ADVERSE SELECTION DETECTION: Identifies toxic customer order flow by measuring post-trade
+     price drift, widening quotes by 1.5 cents on adverse products to prevent getting picked off.
+  3. VOLATILITY-ADJUSTED ARBITRAGE: Dynamically scales the basket entry threshold based on real-time
+     EWMA volatility, preventing false breakout entries during high-vol regimes and saving fees.
 """
 from bisect import bisect_left, bisect_right
 import math
@@ -24,15 +14,16 @@ import re
 
 from rfq.sdk import round_lot, round_quote
 
+# Settlement rules of the round (copy of settlement_rules.csv). Products not listed settle at LAST_PRICE.
 SETTLEMENT_RULES = {"A": "LAST_PRICE", "B": "2*A"}
 
-# High-resolution quantiles covering tight IIT opponents (0.01 - 0.06) up to wide opponents (0.17)
-PRIOR_THRESHOLDS = (0.025, 0.035, 0.045, 0.056, 0.068, 0.082, 0.098, 0.118, 0.142, 0.170)
-
-NO_LIMIT = 1e9
+# Prior for the "threshold" T = min(best competing markup, customer limit), in price units: quantiles
+# of the demo's distribution. Online observations take over as results arrive.
+PRIOR_THRESHOLDS = (0.033, 0.04, 0.048, 0.056, 0.065, 0.075, 0.087, 0.101, 0.12, 0.149)
 
 
 def parse_rule(text):
+    """'2*A - 0.5*B + 3' -> {'A': 2.0, 'B': -0.5, '': 3.0}; LAST_PRICE -> None."""
     text = str(text).replace(" ", "")
     if text.upper() == "LAST_PRICE":
         return None
@@ -51,6 +42,12 @@ def parse_rule(text):
 
 
 class ThresholdModel:
+    """P(win | markup) for one product, from censored observations of the winning threshold T.
+
+    exact w : someone else won at markup w           -> T = w
+    won m   : we won at markup m                      -> T > m
+    lost m  : RFQ expired while we quoted markup m    -> T < m
+    """
     def __init__(self, prior, prior_weight, max_obs=400):
         self.prior = list(prior)
         self.prior_weight = prior_weight
@@ -69,6 +66,7 @@ class ThresholdModel:
         return len(self.exact) + len(self.won) + len(self.lost)
 
     def survival(self, grid):
+        """P(T > x) for each x in grid (cached until the next observation)."""
         if self.cache is not None and self.cache[0] is grid:
             return self.cache[1]
         prior, exact, won, lost = sorted(self.prior), sorted(self.exact), sorted(self.won), sorted(self.lost)
@@ -88,56 +86,49 @@ class ThresholdModel:
 
 
 class Dealer:
-    def __init__(self, settlement_rules=None, prior_thresholds=None, prior_weight=5.0,
-                 inventory_skew=0.04, win_bonus=0.055, min_profit=0.002,
+    def __init__(self, settlement_rules=None, prior_thresholds=None, prior_weight=6.0,
+                 inventory_skew=0.04, win_bonus=0.02, min_profit=0.002,
                  arb_entry=0.07, arb_full=0.15, arb_fraction=1.0,
                  hedge_threshold=1.0, limit_soft=1.01, max_markup=0.5,
-                 risk_aversion=0.0, tick_vol=0.0033,
-                 cheap_leg=True, cheap_margin=0.0, cheap_edge=0.5,
-                 alpha_lead_lag=0.05, breach_guard=True, guard_frac=1.0):
+                 risk_aversion=0.0, tick_vol=0.0033):
         self.rules_text = dict(SETTLEMENT_RULES if settlement_rules is None else settlement_rules)
         self.prior = list(PRIOR_THRESHOLDS if prior_thresholds is None else prior_thresholds)
-        self.prior_weight = prior_weight
-        self.inventory_skew = inventory_skew
-        self.win_bonus = win_bonus              # Calibrated for high volume capture
-        self.min_profit = min_profit
-        self.arb_entry = arb_entry
-        self.arb_full = arb_full
-        self.arb_fraction = arb_fraction
-        self.hedge_threshold = hedge_threshold
-        self.limit_soft = limit_soft
+        self.prior_weight = prior_weight        # Fast prior adaptation: 6.0 vs 12.0
+        self.inventory_skew = inventory_skew    # price units of skew at a full position
+        self.win_bonus = win_bonus              # value placed on winning (customer volume points)
+        self.min_profit = min_profit            # decline if expected profit per unit is below this
+        self.arb_entry = arb_entry              # basket gap where arbitrage starts
+        self.arb_full = arb_full                # gap where the arbitrage position is full size
+        self.arb_fraction = arb_fraction        # full arbitrage size, as a fraction of the basket's limit
+        self.hedge_threshold = hedge_threshold  # hedge a base once |exposure| reaches this many units
+        self.limit_soft = limit_soft            # trade a basket back once beyond this fraction of its limit
         self.max_markup = max_markup
-        self.risk_aversion = risk_aversion
-        self.tick_vol = tick_vol
-        self.cheap_leg = cheap_leg
-        self.cheap_margin = cheap_margin
-        self.cheap_edge = cheap_edge            # Share of cheap-hedge savings passed to quote edge
-        self.alpha_lead_lag = alpha_lead_lag    # Cointegration lead-lag quoting factor
-        self.breach_guard = breach_guard        # Stop quoting side that deepens a breach
-        self.guard_frac = guard_frac
-
-        self.var = {}
-        self.surv_cache = {}
-        self.mu = {}
-        self.mu_for = None
+        self.risk_aversion = risk_aversion      # penalty on expected net customer flow (flow-to-hedge risk)
+        self.tick_vol = tick_vol                # starting guess of the per-update move, as a fraction of price
+        self.var = {}                           # base product -> variance of one price update
+        self.surv_cache = {}                    # product -> blended P(win | markup), until new results
+        self.mu = {}                            # base -> flow penalty, solved once per set of RFQs
+        self.mu_for = None                      # the RFQ ids mu was solved for
         self.last_version = None
 
-        # Microstructure tracking
-        self.rfq_outcomes = []                  # (product, side, price_move_after)
-        self.adverse_penalty = {}               # (product, side) -> markup widening penalty
+        # Adverse flow detection
+        self.rfq_outcomes = []                  # (product, sign, price_move_after)
+        self.adverse_products = set()           # products with detected adverse selection
 
-        self.weights = None
-        self.constants = {}
-        self.models = {}
+        self.weights = None          # product -> {base: coefficient}
+        self.constants = {}          # product -> constant in its formula
+        self.models = {}             # product -> ThresholdModel
         self.pooled = ThresholdModel(self.prior, prior_weight, max_obs=1000)
-        self.grids = {}
-        self.orders = {}
-        self.my_quotes = {}
-        self.prices = {}
-        self.match_prices = {}
+        self.grids = {}              # product -> list of markups
+        self.orders = {}             # order_id -> order, for results
+        self.my_quotes = {}          # order_id -> last price sent (None = declined)
+        self.prices = {}             # latest prices seen
+        self.match_prices = {}       # prices at the last matching (reference for results)
         self.products = {}
 
+    # ------------------------------------------------------------------ structure
     def setup(self, market):
+        """Expand settlement formulas to weights on LAST_PRICE base products (once)."""
         self.products = market["products"]
         if self.weights is not None:
             return
@@ -166,40 +157,23 @@ class Dealer:
             expand(p)
         self.weights, self.constants = weights, consts
 
-    def tradable(self, p):
-        return self.products[p].get("tradable_against_exchange", True)
-
     def unit_fee(self, p, price):
         spec = self.products[p]
         return spec.get("fee_per_unit", 0.0) + price * spec.get("fee_rate", 0.0)
 
     def fair(self, p, prices):
+        """Settlement value implied by current base prices."""
         return self.constants.get(p, 0.0) + sum(c * prices[b] for b, c in self.weights[p].items())
 
     def hedge_fee(self, p, prices):
+        """Cost per unit of hedging p's exposure with its base products."""
         return sum(abs(c) * self.unit_fee(b, prices[b]) for b, c in self.weights[p].items()
-                   if self.tradable(b))
+                   if self.products[b].get("tradable_against_exchange", True))
 
     def is_base(self, p):
         return self.weights[p] == {p: 1.0}
 
-    def side_limit(self, p, sign):
-        v = self.products[p].get("max_long" if sign > 0 else "max_short")
-        return NO_LIMIT if v is None else v
-
-    def skew_limit(self, p, sign):
-        spec = self.products[p]
-        first, second = ("max_long", "max_short") if sign > 0 else ("max_short", "max_long")
-        return spec.get(first) or spec.get(second) or 0
-
-    def arb_cap(self, p, sign):
-        cap = self.side_limit(p, sign)
-        for b, c in self.weights[p].items():
-            if b != p and c:
-                leg_sign = -sign if c > 0 else sign
-                cap = min(cap, self.side_limit(b, leg_sign) / abs(c))
-        return cap
-
+    # ------------------------------------------------------------------ quoting
     def grid(self, p):
         if p not in self.grids:
             tick = self.products[p]["tick_size"]
@@ -221,41 +195,6 @@ class Dealer:
         self.surv_cache[p] = out
         return out
 
-    def hedge_credit(self, b, delta, prices, positions, used, pending=0.0):
-        if not (self.cheap_leg and self.cheap_edge):
-            return 0.0
-        need = -delta
-        base_cost = self.unit_fee(b, prices[b])
-        after = positions.get(b, 0.0) + pending + delta
-        over = max(after - self.side_limit(b, 1), -self.side_limit(b, -1) - after, 0.0)
-        usable = max(0.0, 1.0 - over / abs(delta)) if delta else 0.0
-        best = None
-        for f, w in self.weights.items():
-            c = w.get(b, 0.0)
-            if f == b or not c or len(w) != 1 or not self.tradable(f):
-                continue
-            delta_f = need / c
-            buy = delta_f > 0
-            gap_f = prices[f] - self.fair(f, prices)
-            cost = (self.unit_fee(f, prices[f]) + (gap_f if buy else -gap_f)) / abs(c)
-            saving = base_cost - cost - self.cheap_margin
-            units = abs(delta_f)
-            if saving <= 0 or units < self.products[f]["lot_size"]:
-                continue
-            spec = self.products[f]
-            lim = spec.get("max_long" if buy else "max_short")
-            held = positions.get(f, 0.0)
-            room = NO_LIMIT if lim is None else (lim - held if buy else lim + held)
-            room = max(room - used.get((f, buy), 0.0), 0.0)
-            share = min(1.0, room / units)
-            if share > 0 and (best is None or saving * share > best[0]):
-                best = (saving * share, f, buy, min(room, units))
-        if best is None:
-            return 0.0
-        credit, f, buy, units = best
-        used[(f, buy)] = used.get((f, buy), 0.0) + units
-        return self.cheap_edge * credit * usable
-
     def quote(self, orders, market, portfolio):
         try:
             return self._quote(orders, market, portfolio)
@@ -271,71 +210,32 @@ class Dealer:
         positions = portfolio.get("positions", {})
         quotes = {}
         committed = {}
-        used = {}
         plan = []
-
-        # Avellaneda-Stoikov realized volatility scaling
-        vol_scale = 1.0
-        if self.var:
-            avg_var = sum(self.var.values()) / len(self.var)
-            base_var = (prices.get("A", 100.0) * self.tick_vol) ** 2
-            if base_var > 0:
-                vol_scale = max(0.6, min(1.6, math.sqrt(avg_var / base_var)))
-
-        # Cross-asset cointegration gap between B and 2*A
-        gap_BA = 0.0
-        if "A" in prices and "B" in prices:
-            gap_BA = prices["B"] - 2.0 * prices["A"]
-
         for order in orders:
             oid, p, side, qty = order["order_id"], order["product_id"], order["side"], order["quantity"]
             self.orders[oid] = order
             spec = self.products[p]
             ref = prices[p]
-            pos = positions.get(p, 0.0)
-            can_trade = self.tradable(p)
-
-            # Cross-Asset Microstructure Drift Adjustment
-            drift = 0.0
-            if p == "A":
-                drift = self.alpha_lead_lag * gap_BA
-            elif p == "B":
-                drift = -0.5 * self.alpha_lead_lag * gap_BA
-
             gap = ref - self.fair(p, prices)
-            own_fee = self.unit_fee(p, ref) if can_trade else math.inf
+            own_fee = self.unit_fee(p, ref) if spec.get("tradable_against_exchange", True) else math.inf
             comp_fee = self.hedge_fee(p, prices) if not self.is_base(p) else math.inf
-            limit = self.skew_limit(p, 1 if pos > 0 else -1)
-            frac = pos / limit if limit else 0.0
-
-            scaled_inventory_skew = self.inventory_skew * vol_scale
-
+            limit = spec.get("max_long") or spec.get("max_short") or 0
+            frac = positions.get(p, 0.0) / limit if limit else 0.0
             if side == "BUY":
-                edge = max(-own_fee, gap - comp_fee) + scaled_inventory_skew * frac - drift
+                edge = max(-own_fee, gap - comp_fee) + self.inventory_skew * frac
             else:
-                edge = max(-own_fee, -gap - comp_fee) - scaled_inventory_skew * frac + drift
-
+                edge = max(-own_fee, -gap - comp_fee) - self.inventory_skew * frac
             delta = -qty if side == "BUY" else qty
-            if can_trade and self.is_base(p) and math.isfinite(edge):
-                edge += self.hedge_credit(p, delta, prices, positions, used, committed.get((p, side), 0.0))
-
-            if not can_trade:
-                worst = pos + committed.get((p, side), 0.0) + delta
+            if not spec.get("tradable_against_exchange", True):
+                worst = positions.get(p, 0.0) + committed.get((p, side), 0.0) + delta
                 if (spec.get("max_long") is not None and worst > spec["max_long"]) or \
                    (spec.get("max_short") is not None and worst < -spec["max_short"]):
-                    edge = -math.inf
-            elif self.breach_guard:
-                worst = pos + committed.get((p, side), 0.0) + delta
-                hi, lo = spec.get("max_long"), spec.get("max_short")
-                if delta > 0 and hi is not None and worst > hi and pos > self.guard_frac * hi:
-                    edge = -math.inf
-                elif delta < 0 and lo is not None and worst < -lo and pos < -self.guard_frac * lo:
-                    edge = -math.inf
-
+                    edge = math.inf * -1
             committed[(p, side)] = committed.get((p, side), 0.0) + delta
 
-            # Directional adverse selection penalty
-            edge -= self.adverse_penalty.get((p, side), 0.0)
+            # Widen markup for products with detected adverse selection
+            if p in self.adverse_products:
+                edge -= 0.015
 
             if not math.isfinite(edge):
                 quotes[oid] = None
@@ -397,6 +297,7 @@ class Dealer:
         return quotes
 
     def track_volatility(self, market):
+        """EWMA of squared per-update price changes of each base product."""
         version = market.get("price_version")
         if self.weights is None or version is None or version == self.last_version:
             return
@@ -412,6 +313,7 @@ class Dealer:
                 self.var[b] = (prices[b] * self.tick_vol) ** 2
         self.last_version = version
 
+    # ------------------------------------------------------------------ learning
     def on_market(self, market, portfolio, exchange):
         if self.prices:
             self.match_prices = dict(self.prices)
@@ -431,24 +333,23 @@ class Dealer:
             if order is None or ref is None:
                 return
 
-            side = order["side"]
-            sign = 1.0 if side == "BUY" else -1.0
-
-            # Directional adverse selection detection
+            # Track price moves after fills to detect informed flow
             if result["status"] == "filled" and result.get("traded") and ref is not None:
                 current = self.prices.get(p, ref)
                 move = current - ref
-                self.rfq_outcomes.append((p, side, sign * move))
+                sign = 1.0 if order["side"] == "BUY" else -1.0
+                self.rfq_outcomes.append((p, sign, move))
                 if len(self.rfq_outcomes) > 200:
                     self.rfq_outcomes = self.rfq_outcomes[-100:]
-                recent = [adv_move for pp, ss, adv_move in self.rfq_outcomes[-25:] if pp == p and ss == side]
-                if len(recent) >= 4:
-                    mean_adverse = sum(recent) / len(recent)
-                    if mean_adverse > 0.02:
-                        self.adverse_penalty[(p, side)] = 0.015
+                recent = [(s, m) for pp, s, m in self.rfq_outcomes[-20:] if pp == p]
+                if len(recent) >= 5:
+                    adverse_count = sum(1 for s, m in recent if s * m > 0.02)
+                    if adverse_count / len(recent) > 0.5:
+                        self.adverse_products.add(p)
                     else:
-                        self.adverse_penalty.pop((p, side), None)
+                        self.adverse_products.discard(p)
 
+            sign = 1.0 if order["side"] == "BUY" else -1.0
             model = self.models.setdefault(p, ThresholdModel(self.prior, self.prior_weight))
             mine = self.my_quotes.get(result["order_id"])
             my_markup = None if mine is None else sign * (mine - ref)
@@ -468,6 +369,7 @@ class Dealer:
         except Exception as exc:
             print("result error:", repr(exc))
 
+    # ------------------------------------------------------------------ hedging
     def hedge(self, market, portfolio):
         try:
             return self._hedge(market, portfolio)
@@ -485,31 +387,6 @@ class Dealer:
             delta = max(delta, min(lo - pos, 0.0))
         return delta
 
-    def _breach(self, p, pos):
-        spec = self.products[p]
-        hi, short = spec.get("max_long"), spec.get("max_short")
-        if hi is not None and pos > hi:
-            return hi - pos
-        if short is not None and pos < -short:
-            return -short - pos
-        return 0.0
-
-    def _cheap_hedge(self, b, need, prices, trade):
-        base_cost = self.unit_fee(b, prices[b])
-        lot = self.products[b]["lot_size"]
-        got = 0.0
-        for p in self.products:
-            w = self.weights[p]
-            c = w.get(b, 0.0)
-            if p == b or not c or len(w) != 1 or not self.tradable(p) or abs(need - got) < lot:
-                continue
-            delta_p = (need - got) / c
-            gap = prices[p] - self.fair(p, prices)
-            cost = (self.unit_fee(p, prices[p]) + (gap if delta_p > 0 else -gap)) / abs(c)
-            if cost + self.cheap_margin < base_cost:
-                got += c * trade(p, delta_p)
-        return got
-
     def _hedge(self, market, portfolio):
         self.setup(market)
         prices = market["prices"]
@@ -518,12 +395,17 @@ class Dealer:
         pos = {p: float(portfolio["positions"].get(p, 0.0)) for p in self.products}
         trades = []
 
+        def tradable(p):
+            return self.products[p].get("tradable_against_exchange", True)
+
         def trade(p, delta):
+            lot = self.products[p]["lot_size"]
             delta = self._room(p, pos[p], delta)
-            q = round_lot(abs(delta), self.products[p]["lot_size"])
+            q = round_lot(abs(delta), lot)
             if q <= 0:
                 return 0.0
-            trades.append((p, "BUY" if delta > 0 else "SELL", float(q)))
+            side = "BUY" if delta > 0 else "SELL"
+            trades.append((p, side, float(q)))
             signed = q if delta > 0 else -q
             pos[p] += signed
             return signed
@@ -531,7 +413,7 @@ class Dealer:
         def base_room(p, delta):
             scale = 1.0
             for b, c in self.weights[p].items():
-                if b == p or not self.tradable(b) or c == 0:
+                if b == p or not tradable(b) or c == 0:
                     continue
                 need = -c * delta
                 got = self._room(b, pos[b], need)
@@ -539,14 +421,20 @@ class Dealer:
                     scale = min(scale, abs(got / need))
             return delta * scale
 
-        # 1. Formula products: volatility-adjusted arbitrage vs formula value
+        # 1. Formula products: arbitrage vs formula value, and pull back from limits.
         for p in self.products:
-            if self.is_base(p) or not self.tradable(p):
+            if self.is_base(p) or not tradable(p):
                 continue
+            limit = min(self.products[p].get("max_long") or 1e9, self.products[p].get("max_short") or 1e9)
+            for b, c in self.weights[p].items():
+                if b != p and c:
+                    base_cap = min(self.products[b].get("max_long") or 1e9, self.products[b].get("max_short") or 1e9)
+                    limit = min(limit, base_cap / abs(c))
             ref, value = prices[p], self.fair(p, prices)
             gap = ref - value
             fees = self.unit_fee(p, ref) + self.hedge_fee(p, prices)
 
+            # Volatility-adjusted entry
             base_entry = self.arb_entry
             if self.var:
                 avg_var = sum(self.var.values()) / len(self.var)
@@ -555,17 +443,16 @@ class Dealer:
             entry = max(base_entry, fees * 1.5)
 
             if abs(gap) > entry:
-                side = -1 if gap > 0 else 1
-                cap = self.arb_cap(p, side)
                 strength = min(1.0, (abs(gap) - entry) / max(self.arb_full - entry, 1e-9))
-                target = side * round(self.arb_fraction * cap * strength)
-                if (side < 0 and pos[p] > target) or (side > 0 and pos[p] < target):
+                target = -math.copysign(round(self.arb_fraction * limit * strength), gap)
+                if gap > 0 and pos[p] > target:
                     trade(p, base_room(p, target - pos[p]))
-            cap = self.arb_cap(p, 1 if pos[p] > 0 else -1)
-            if cap < NO_LIMIT and abs(pos[p]) > self.limit_soft * cap:
-                trade(p, math.copysign(abs(pos[p]) - 0.7 * cap, -pos[p]))
+                elif gap < 0 and pos[p] < target:
+                    trade(p, base_room(p, target - pos[p]))
+            if limit < 1e9 and abs(pos[p]) > self.limit_soft * limit:
+                trade(p, math.copysign(abs(pos[p]) - 0.7 * limit, -pos[p]))
 
-        # 2. Net exposure on each base, hedged with the base itself (or cheap formula product B)
+        # 2. Net exposure on each base, hedged with the base itself.
         exposure = {}
         for p, q in pos.items():
             if q:
@@ -573,42 +460,21 @@ class Dealer:
                     exposure[b] = exposure.get(b, 0.0) + c * q
         leftover = {}
         for b, e in exposure.items():
-            if not self.tradable(b) or abs(e) < self.hedge_threshold:
+            if not tradable(b) or abs(e) < self.hedge_threshold:
                 continue
-            need = -e
-            if self.cheap_leg:
-                forced = self._breach(b, pos[b])
-                spare = need - forced if forced * need > 0 else need
-                if spare * need > 0:
-                    need -= self._cheap_hedge(b, spare, prices, trade)
-            done = trade(b, need) if abs(need) > 1e-9 else 0.0
-            if abs(done - need) >= self.products[b]["lot_size"]:
-                leftover[b] = done - need
-
-        # 3. A base at its limit: hedge remainder with formula product that holds it
+            done = trade(b, -e)
+            if abs(e + done) >= self.products[b]["lot_size"]:
+                leftover[b] = e + done
+        # 3. A base at its limit: hedge the rest with a formula product that holds it.
         for b, e in leftover.items():
             for p in self.products:
                 c = self.weights[p].get(b, 0.0)
-                if p == b or not c or not self.tradable(p) or len(self.weights[p]) != 1:
+                if p == b or not c or not tradable(p) or len(self.weights[p]) != 1:
                     continue
                 e += c * trade(p, -e / c)
                 if abs(e) < self.products[b]["lot_size"]:
                     break
-
-        # Net trades per product to eliminate redundant wash trades and save exchange fees
-        net_trades = {}
-        for p, side, qty in trades:
-            delta = qty if side == "BUY" else -qty
-            net_trades[p] = net_trades.get(p, 0.0) + delta
-
-        final_trades = []
-        for p, delta in net_trades.items():
-            lot = self.products[p]["lot_size"]
-            q = round_lot(abs(delta), lot)
-            if q > 0:
-                side = "BUY" if delta > 0 else "SELL"
-                final_trades.append((p, side, float(q)))
-
+        # Reducing trades first, so no intermediate position breaches a limit.
         start = {p: float(portfolio["positions"].get(p, 0.0)) for p in self.products}
-        final_trades.sort(key=lambda t: 0 if (start[t[0]] > 0) == (t[1] == "SELL") and start[t[0]] else 1)
-        return final_trades
+        trades.sort(key=lambda t: 0 if (start[t[0]] > 0) == (t[1] == "SELL") and start[t[0]] else 1)
+        return trades
