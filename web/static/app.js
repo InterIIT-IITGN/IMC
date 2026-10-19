@@ -86,14 +86,15 @@ async function loadFiles(select = {}) {
   files = await api("/api/files");
   const keep = { dsData: $("dsData").value, dsRules: $("dsRules").value, btData: $("btData").value, btRules: $("btRules").value, btStrategy: $("btStrategy").value };
   const dataHtml = opts(files.data, (f) => `${f.folder}/${f.name}`), rulesHtml = opts(files.rules, (f) => `${f.folder}/${f.name}`);
-  $("dsData").innerHTML = $("btData").innerHTML = dataHtml;
-  $("dsRules").innerHTML = $("btRules").innerHTML = rulesHtml;
+  $("dsData").innerHTML = $("btData").innerHTML = $("arenaData").innerHTML = dataHtml;
+  $("dsRules").innerHTML = $("btRules").innerHTML = $("arenaRules").innerHTML = rulesHtml;
   const oppKeep = $("btOppBot").value;
   $("btOppBot").innerHTML = '<option value="">example dealer (random markup)</option>' + opts(files.strategies, (s) => s);
   if ([...$("btOppBot").options].some((o) => o.value === oppKeep)) $("btOppBot").value = oppKeep;
   $("btStrategy").innerHTML = (uploaded ? `<option value="__upload__">uploaded: ${uploaded.name}</option>` : "") + opts(files.strategies, (s) => s);
   for (const [id, v] of Object.entries({ ...keep, ...select })) if (v && [...$(id).options].some((o) => o.value === v)) $(id).value = v;
-  if (!select.btData) { $("btData").value = $("dsData").value; $("btRules").value = $("dsRules").value; }
+  if (!select.btData) { $("btData").value = $("dsData").value; $("btRules").value = $("dsRules").value; $("arenaData").value = $("dsData").value; $("arenaRules").value = $("dsRules").value; }
+  if (typeof renderArenaSlots === "function") renderArenaSlots();
 }
 
 // ---------------------------------------------------------------- dataset tab
@@ -305,6 +306,245 @@ function renderRun() {
     r.map((x) => `<tr><td>${x.order_id}</td><td>${x.interval_id}</td><td>${x.product_id}</td><td>${x.side || ""}</td><td>${x.quantity}</td><td>${x.status}</td><td>${x.winner === viewDealer ? "<b>" + x.winner + "</b>" : x.winner || "–"}</td><td>${fmt(x.price, 2)}</td><td>${fmt(x.ref, 4)}</td><td>${x.price && x.ref ? fmt(x.price - x.ref, 3) : "–"}</td></tr>`).join("") + "</table>";
 }
 
+// ---------------------------------------------------------------- arena
+const ARENA_COLORS = ["#2557d6", "#e0662b", "#2a9d6f", "#b6419a", "#c9a227"];
+let arenaSlots = [{}, {}];   // [{strategy, name, source}, ...]
+let arenaJob = null, arenaPoll = null;
+
+function renderArenaSlots() {
+  const container = $("arenaSlots");
+  container.innerHTML = "";
+  arenaSlots.forEach((slot, i) => {
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "margin-bottom:8px";
+
+    const lbl = document.createElement("div");
+    lbl.style.cssText = "font-size:12px;color:var(--muted);margin-bottom:3px";
+    lbl.textContent = i === 2 ? "Bot 3 (optional)" : `Bot ${i + 1}`;
+
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:6px;align-items:center";
+
+    const sel = document.createElement("select");
+    sel.className = "arena-bot-sel";
+    sel.style.cssText = "flex:1;min-width:0";
+    const uploadOpt = slot.source ? `<option value="__upload_${i}__">⬆ ${slot.name}</option>` : "";
+    sel.innerHTML = uploadOpt + opts(files.strategies, (s) => s);
+    if (slot.source) sel.value = `__upload_${i}__`;
+    else if (slot.strategy) [...sel.options].some((o) => o.value === slot.strategy) && (sel.value = slot.strategy);
+    sel.onchange = () => {
+      if (!sel.value.startsWith("__upload_")) arenaSlots[i] = { strategy: sel.value };
+    };
+
+    const upLbl = document.createElement("label");
+    upLbl.className = "btn ghost";
+    upLbl.style.cssText = "font-size:11px;padding:4px 8px;white-space:nowrap;cursor:pointer";
+    upLbl.textContent = "Upload";
+    const fileIn = document.createElement("input");
+    fileIn.type = "file"; fileIn.accept = ".py"; fileIn.hidden = true;
+    fileIn.onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      arenaSlots[i] = { name: f.name.replace(/\.py$/, ""), source: await f.text() };
+      renderArenaSlots();
+    };
+    upLbl.appendChild(fileIn);
+
+    row.appendChild(sel);
+    row.appendChild(upLbl);
+    if (i === 2) {
+      const rm = document.createElement("button");
+      rm.className = "ghost"; rm.textContent = "×";
+      rm.style.cssText = "padding:4px 8px;font-size:13px";
+      rm.onclick = () => { arenaSlots = arenaSlots.slice(0, 2); $("arenaAddBot").hidden = false; renderArenaSlots(); };
+      row.appendChild(rm);
+    }
+    wrap.appendChild(lbl); wrap.appendChild(row);
+    container.appendChild(wrap);
+  });
+}
+
+$("arenaAddBot").onclick = () => {
+  if (arenaSlots.length < 3) { arenaSlots.push({}); $("arenaAddBot").hidden = true; renderArenaSlots(); }
+};
+
+$("arenaRun").onclick = async () => {
+  const sels = [...$("arenaSlots").querySelectorAll(".arena-bot-sel")];
+  const bots = arenaSlots.map((slot, i) => {
+    if (slot.source) return { name: slot.name, source: slot.source };
+    const v = sels[i] ? sels[i].value : (slot.strategy || "");
+    return v.startsWith("__upload_") ? null : { strategy: v };
+  });
+  if (bots.some((b) => !b)) return alert("Each bot slot needs a strategy selected or a file uploaded.");
+  let params; try { params = JSON.parse($("arenaParams").value.trim() || "{}"); } catch { return alert("Params must be valid JSON"); }
+  const body = { bots, params, data: $("arenaData").value, rules: $("arenaRules").value,
+    seeds: $("arenaSeeds").value, rows: $("arenaRows").value,
+    intervals: $("arenaIntervals").value, interval: $("arenaInterval").value, rfqs: $("arenaRfqs").value };
+  try {
+    const { id } = await api("/api/arena", body);
+    watchArena(id);
+  } catch (e) { $("arenaStatus").textContent = "Could not start: " + e.message; }
+};
+
+$("arenaCancel").onclick = () => arenaJob && api(`/api/arena/${arenaJob}/cancel`, {});
+
+function watchArena(id) {
+  arenaJob = id; clearInterval(arenaPoll);
+  $("arenaResults").hidden = true; $("arenaRun").disabled = true;
+  $("arenaCancel").hidden = false; $("arenaLogBox").open = true;
+  const tick = async () => {
+    const j = await api("/api/arena/" + id);
+    $("arenaLog").textContent = (j.log || []).join("\n"); $("arenaLog").scrollTop = 1e9;
+    $("arenaStatus").hidden = false; $("arenaStatus").className = "card muted";
+    $("arenaStatus").textContent = j.status === "running"
+      ? `Running: ${j.done} / ${j.total} sessions complete…`
+      : `${j.status}  ·  ${j.done} / ${j.total} sessions`;
+    if (j.done > 0) renderArenaResults(j);
+    if (j.status !== "running") {
+      clearInterval(arenaPoll); $("arenaRun").disabled = false; $("arenaCancel").hidden = true;
+      loadArenaRuns();
+    }
+  };
+  tick(); arenaPoll = setInterval(tick, 1500);
+}
+
+function renderArenaResults(j) {
+  const botNames = (j.bots || []).map((b) => b.replace(/\\/g, "/").split("/").pop().replace(/\.py$/, ""));
+  const n = botNames.length;
+  const { stats = {}, pnl_series = {} } = j;
+  const order = [...Array(n).keys()].sort((a, b) => (stats[String(b)]?.mean_pnl || -Infinity) - (stats[String(a)]?.mean_pnl || -Infinity));
+
+  $("arenaResults").hidden = false;
+
+  // Stat cards for leading bot
+  const bi = order[0], s0 = stats[String(bi)] || {};
+  const pnlStr = s0.n ? (s0.mean_pnl >= 0 ? "+" : "") + (s0.mean_pnl || 0).toFixed(3) : "–";
+  $("arenaCards").innerHTML = [
+    ["Leading bot", botNames[bi] || "–"],
+    ["Sessions run", j.done || 0],
+    ["Mean PnL", `<span class="${(s0.mean_pnl || 0) >= 0 ? "pos" : "neg"}">${pnlStr}</span>`],
+    ["Win rate", s0.n ? (s0.win_rate * 100).toFixed(0) + "%" : "–"],
+    ["Mean cust. orders", s0.n ? fmt(s0.mean_cust, 1) : "–"],
+  ].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  // Leaderboard table
+  const th = ["#", "Bot", "N", "Mean PnL", "±SE", "Median", "Min", "Max", "Win%", "Avg rank", "Cust", "Edge", "Fees", "Pen"];
+  $("arenaTable").innerHTML = "<table><thead><tr>" + th.map((h) => `<th>${h}</th>`).join("") + "</tr></thead><tbody>" +
+    order.map((i, rank) => {
+      const s = stats[String(i)] || { n: 0 };
+      const p = s.mean_pnl;
+      return `<tr${rank === 0 ? ' class="sel"' : ""}><td>${rank + 1}</td><td>${botNames[i]}</td>
+        <td>${s.n || 0}</td>
+        <td>${s.n ? `<span class="${p >= 0 ? "pos" : "neg"}">${p >= 0 ? "+" : ""}${fmt(p, 3)}</span>` : "–"}</td>
+        <td>${s.n ? fmt(s.se_pnl, 3) : "–"}</td>
+        <td>${s.n ? signed(s.median_pnl, 2) : "–"}</td>
+        <td>${s.n ? signed(s.min_pnl, 1) : "–"}</td>
+        <td>${s.n ? signed(s.max_pnl, 1) : "–"}</td>
+        <td>${s.n ? (s.win_rate * 100).toFixed(0) + "%" : "–"}</td>
+        <td>${s.n ? fmt(s.mean_rank, 2) : "–"}</td>
+        <td>${s.n ? fmt(s.mean_cust, 1) : "–"}</td>
+        <td>${s.n ? `<span class="${(s.mean_edge || 0) >= 0 ? "pos" : "neg"}">${(s.mean_edge || 0) >= 0 ? "+" : ""}${fmt(s.mean_edge, 3)}</span>` : "–"}</td>
+        <td>${s.n ? fmt(s.mean_fees, 3) : "–"}</td>
+        <td>${s.n ? fmt(s.mean_pen, 3) : "–"}</td></tr>`;
+    }).join("") + "</tbody></table>";
+
+  // PnL per session — scatter+line
+  draw("chArenaPnl", "line",
+    [...Array(n).keys()].map((i) => {
+      const pts = (pnl_series[String(i)] || []).map((v, xi) => ({ x: xi + 1, y: v }));
+      return { label: botNames[i], data: pts, borderColor: ARENA_COLORS[i % ARENA_COLORS.length],
+               backgroundColor: ARENA_COLORS[i % ARENA_COLORS.length],
+               pointRadius: 4, pointHoverRadius: 6, borderWidth: 1.5, tension: 0 };
+    }),
+    { top: { plugins: { ...lineOptions().plugins,
+        tooltip: { callbacks: { title: (items) => `Session ${items[0].parsed.x}`,
+                                label: (c) => `${c.dataset.label}: ${c.parsed.y >= 0 ? "+" : ""}${c.parsed.y.toFixed(3)}` } } } },
+      y: { title: { display: true, text: "PnL", color: css("--muted") } } },
+    true);
+
+  // Mean PnL bar chart
+  if (charts.chArenaMean) charts.chArenaMean.destroy();
+  charts.chArenaMean = new Chart($("chArenaMean"), {
+    type: "bar",
+    data: {
+      labels: order.map((i) => botNames[i]),
+      datasets: [{
+        label: "Mean PnL",
+        data: order.map((i) => stats[String(i)]?.mean_pnl || 0),
+        backgroundColor: order.map((i) => ARENA_COLORS[i % ARENA_COLORS.length] + "bb"),
+        borderColor: order.map((i) => ARENA_COLORS[i % ARENA_COLORS.length]),
+        borderWidth: 1.5,
+      }],
+    },
+    options: {
+      animation: false, responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (c) => {
+          const i = order[c.dataIndex]; const s = stats[String(i)] || {};
+          return s.n ? [`Mean: ${s.mean_pnl >= 0 ? "+" : ""}${(s.mean_pnl || 0).toFixed(3)}`,
+                        `±SE ${(s.se_pnl || 0).toFixed(3)}`,
+                        `Range: [${(s.min_pnl || 0).toFixed(1)}, ${(s.max_pnl || 0).toFixed(1)}]`] : ["–"];
+        } } },
+      },
+      scales: {
+        x: { ticks: { color: css("--muted") }, grid: { color: css("--grid") } },
+        y: { ticks: { color: css("--muted") }, grid: { color: css("--grid") },
+             title: { display: true, text: "PnL", color: css("--muted") } },
+      },
+    },
+  });
+  charts.chArenaMean.config._noRange = true;
+
+  // Win rate bar + avg rank line (dual y-axis)
+  if (charts.chArenaWin) charts.chArenaWin.destroy();
+  charts.chArenaWin = new Chart($("chArenaWin"), {
+    type: "bar",
+    data: {
+      labels: order.map((i) => botNames[i]),
+      datasets: [
+        { label: "Win rate %", yAxisID: "y",
+          data: order.map((i) => ((stats[String(i)]?.win_rate || 0) * 100)),
+          backgroundColor: order.map((i) => ARENA_COLORS[i % ARENA_COLORS.length] + "bb"),
+          borderColor: order.map((i) => ARENA_COLORS[i % ARENA_COLORS.length]), borderWidth: 1.5 },
+        { label: "Avg rank", yAxisID: "y2", type: "line",
+          data: order.map((i) => stats[String(i)]?.mean_rank || 0),
+          borderColor: css("--muted"), backgroundColor: "transparent",
+          borderWidth: 2, pointRadius: 5, pointHoverRadius: 7, tension: 0 },
+      ],
+    },
+    options: {
+      animation: false, responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: css("--muted") } } },
+      scales: {
+        x: { ticks: { color: css("--muted") }, grid: { color: css("--grid") } },
+        y: { min: 0, max: 100, ticks: { color: css("--muted") }, grid: { color: css("--grid") },
+             title: { display: true, text: "Win rate %", color: css("--muted") } },
+        y2: { position: "right", reverse: true, min: 1,
+              ticks: { color: css("--muted") }, grid: { display: false },
+              title: { display: true, text: "Avg rank (lower = better)", color: css("--muted") } },
+      },
+    },
+  });
+  charts.chArenaWin.config._noRange = true;
+}
+
+async function loadArenaRuns() {
+  const list = await api("/api/arenas");
+  $("arenaRuns").innerHTML = list.map((r) => {
+    const prog = r.status === "running" ? `${r.done}/${r.total}…` : `${r.status} · ${r.done} sessions`;
+    return `<li data-id="${r.id}"><span>${r.name}</span><span class="muted">${prog}</span></li>`;
+  }).join("") || '<li class="muted">none yet</li>';
+  $("arenaRuns").querySelectorAll("li[data-id]").forEach((li) => li.onclick = async () => {
+    const j = await api("/api/arena/" + li.dataset.id);
+    if (!j) return;
+    arenaJob = li.dataset.id;
+    $("arenaLog").textContent = (j.log || []).join("\n");
+    if (j.status === "running") { watchArena(li.dataset.id); return; }
+    if (j.done > 0) renderArenaResults(j);
+    else { $("arenaResults").hidden = true; $("arenaStatus").textContent = `${j.status} – no sessions finished.`; }
+  });
+}
+
 async function loadRuns() {
   const list = await api("/api/runs");
   $("btRuns").innerHTML = list.map((r) => `<li data-id="${r.id}"><span>${r.name}</span><span class="muted">${r.status} · ${r.seeds.length} seed${r.seeds.length === 1 ? "" : "s"}</span></li>`).join("") || '<li class="muted">none yet</li>';
@@ -322,6 +562,8 @@ async function loadRuns() {
   await loadFiles();
   await loadDataset();
   loadRuns();
+  renderArenaSlots();
+  loadArenaRuns();
   // Deep link: #backtest or #backtest/<run id>
   const [tab, id] = location.hash.slice(1).split("/");
   if (tab === "backtest") {
