@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| File | `strategies/<file>.py` |
+| File | `strategies/round1/<file>.py` |
 | Based on | `<previous file>` (or "new") |
 | Status | draft / current best / superseded by `<file>` |
 | Owner | <name> |

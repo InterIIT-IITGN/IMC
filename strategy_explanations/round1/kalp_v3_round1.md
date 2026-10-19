@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| File | `strategies/kalp_v3_round1.py` |
+| File | `strategies/round1/kalp_v3_round1.py` |
 | Based on | [`kalp_v2_round1.py`](kalp_v2_round1.md) |
 | Status | **current best**, the candidate for submission |
 | Created | 2026-10-18 |
@@ -94,7 +94,7 @@ All of v2's open items still apply (see [kalp_v2_round1.md](kalp_v2_round1.md#kn
 
 - [ ] Paste the round's `settlement_rules.csv` into `SETTLEMENT_RULES`.
 - [ ] Check the round's limits and fees against what we tested (demo: A 50/50, B 25/25, fees 0.01 and 0.02).
-- [ ] `python demo/run_demo.py --bot strategies/kalp_v3_round1.py --check-only` passes.
+- [ ] `python demo/run_demo.py --bot strategies/round1/kalp_v3_round1.py --check-only` passes.
 - [ ] Rename the submitted copy `<team>_round1.py`.
 
 ## Revision notes
