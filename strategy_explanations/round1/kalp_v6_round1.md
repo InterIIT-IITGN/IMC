@@ -24,6 +24,8 @@ Looking at a dashboard arena where `sayeed_r1_v2` beat kalp_v5 (+28.7 vs +10.5 P
 | 1 | `win_bonus` 0.06 -> **0.15** | Winning is worth more when rivals are tight: it lets the quote undercut them. | 8-bot arena, 30 RFQs, seeds 11-20: bonus 0.15 alone 22.1 vs 15.3; with the prior 26.5. 0.2 and 0.3 win more orders (51.6, 69.9) but worst session falls to -75. |
 | 2 | `PRIOR_THRESHOLDS` -> 20 quantiles 0.0064-0.1489 | v5's prior (0.033-0.149) assumes the demo's weak rivals; early quotes are too wide against tight ones. | Prior alone: 16.0 -> 18.8 PnL, orders 11 -> 30 (seeds 1-10). |
 | 3 | `prior_weight` 12 -> **6** | Learning takes over from the prior sooner. | +1.1 PnL on top of the prior alone (seeds 1-10, 8-bot, 30 RFQs). |
+| 4 | `on_market` wrapped in `try/except` | An exception there would disconnect the bot for the session, leaving positions to collect penalties. | Robustness only; pre-flight passes. |
+| 5 | `trim_own_breach` (**on**) | A formula product was only trimmed past `limit_soft` (1.01) x its cap, so at limits of 100+ a 1-5 unit breach of its own limit was never fixed and was charged every interval. | Identical at demo limits; at 1000/500 limits penalties 1.86 -> 0 and 1.18 -> 0 per session. See [experiments log #28](../experiments_log.md#28-trim-a-formula-product-past-its-own-limit-trim_own_breach). |
 
 ## Results
 
@@ -57,3 +59,4 @@ Sayeed's PnL in the 8-bot fields falls when v6 replaces v5 (for example 8.6 -> 5
 ## Revision notes
 
 - 2026-10-20: created from v5; bonus 0.15, Sayeed-style prior, `prior_weight` 6.
+- 2026-10-20: `on_market` guarded with `try/except`; `trim_own_breach` added and switched on.

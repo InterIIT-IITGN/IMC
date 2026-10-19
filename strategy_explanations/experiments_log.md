@@ -245,3 +245,24 @@ A dashboard arena (about 30 RFQs per interval, 200 sessions) showed kalp_v5 with
 Result in [kalp_v6_round1.md](round1/kalp_v6_round1.md): better in the crowded fields, including on fresh data (8.3 -> 12.9), worse by 1.3 PnL against two weak rivals.
 
 Note: the earlier win-bonus sweep (#19, 0.06 chosen) used the demo's two weak rivals and does not apply to a crowded field.
+
+## #28 Trim a formula product past its own limit (`trim_own_breach`)
+
+kalp_v6 only trimmed a formula product once it was past `limit_soft` (1.01) x its arbitrage cap. At the demo
+limits that band is under one unit, but at a limit of 200 it lets a 2-unit breach sit untouched and be charged
+at every interval boundary. The fix adds one branch: any whole lot past the product's own limit is trimmed,
+whatever `limit_soft` says. `tools/fast_test.py` with the product limits overridden in memory, against the two
+benchmark opponents, 30 RFQs per interval, seeds 1-10 x rows 0-960:40 (250 sessions per cell), same sessions
+for off and on. Mean PnL / penalties per session / worst session:
+
+| Limits (A / B) | Data | Off | On |
+| --- | --- | --- | --- |
+| 50 / 25 (demo) | holdout | +10.35 / 0.00 / -75.5 | identical |
+| 50 / 25 (demo) | `example_test_data` | +20.57 / 0.00 / -51.1 | identical |
+| 400 / 200 | holdout | +49.79 / 0.00 / -38.3 | identical |
+| 400 / 200 | `example_test_data` | +76.64 / 0.16 / -9.5 | +76.80 / 0.00 / -9.5 |
+| 1000 / 500 | holdout | +114.99 / 1.86 / -131.9 | +116.70 / 0.00 / -22.1 |
+| 1000 / 500 | `example_test_data` | +171.59 / 1.18 / +20.0 | +172.76 / 0.00 / +51.1 |
+
+No cost in fees or orders anywhere; it removes every penalty when limits are large. Adopted in kalp_v6
+(default on). No effect in Round 1 if its limits match the demo's.

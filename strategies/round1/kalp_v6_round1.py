@@ -4,6 +4,12 @@
   PRIOR_THRESHOLDS             tighter start for P(win): 20 quantiles 0.0064-0.1489 (from sayeed_r1_v2).
   prior_weight  12  -> 6       the prior counts as 6 observations, so learning takes over sooner.
 Everything else is v5 (net_trades on, trim_to_cap on, arb_aware_skew off, arb_vol off).
+
+Later fixes (2026-10-20):
+  on_market       wrapped in try/except, like the other callbacks, so an error can't disconnect the bot.
+  trim_own_breach (on)  a formula product past its own limit is trimmed even inside limit_soft's 1% band,
+                  which at limits of 100+ let a 1-5 unit breach be charged every interval. No effect at the
+                  demo limits (1% of 25 is under one unit).
 Tested in an 8-bot arena at 30 RFQs per interval; see strategy_explanations/round1/kalp_v6_round1.md.
 
 kalp_v5_round1 header follows.
@@ -136,7 +142,7 @@ class Dealer:
                  hedge_threshold=1.0, limit_soft=1.01, max_markup=0.5,
                  cheap_leg=True, cheap_margin=0.0, cheap_edge=0.5,
                  gap_buckets=False, gap_ticks=2.0, breach_guard=True, guard_frac=1.0,
-                 net_trades=True, arb_aware_skew=False, trim_to_cap=True, arb_vol=False, vol_fast=0.2, vol_slow=0.02, vol_lo=0.6, vol_hi=1.6):
+                 trim_own_breach=True, net_trades=True, arb_aware_skew=False, trim_to_cap=True, arb_vol=False, vol_fast=0.2, vol_slow=0.02, vol_lo=0.6, vol_hi=1.6):
         self.rules_text = dict(SETTLEMENT_RULES if settlement_rules is None else settlement_rules)
         self.prior = list(PRIOR_THRESHOLDS if prior_thresholds is None else prior_thresholds)
         self.prior_weight = prior_weight        # prior is worth this many observations
@@ -162,6 +168,7 @@ class Dealer:
 
         self.arb_aware_skew = arb_aware_skew    # skew on net unhedged exposure, not on a deliberate arbitrage position
         self.trim_to_cap = trim_to_cap          # trim an over-limit basket back to its cap (else to 0.7 x cap)
+        self.trim_own_breach = trim_own_breach  # also trim any whole lot past p's own limit, inside limit_soft's band
         self.arb_vol = arb_vol                  # scale the arbitrage entry/full gaps by realized volatility
         self.vol_fast, self.vol_slow = vol_fast, vol_slow   # EWMA weights: recent and long-run |price change|
         self.vol_lo, self.vol_hi = vol_lo, vol_hi           # clamp on the volatility factor
@@ -583,9 +590,14 @@ class Dealer:
                 target = side * round(self.arb_fraction * cap * strength)
                 if (side < 0 and pos[p] > target) or (side > 0 and pos[p] < target):
                     trade(p, base_room(p, target - pos[p]))
-            cap = self.arb_cap(p, 1 if pos[p] > 0 else -1)
+            side = 1 if pos[p] > 0 else -1
+            cap = self.arb_cap(p, side)
+            own = self.side_limit(p, side)
             if cap < NO_LIMIT and abs(pos[p]) > self.limit_soft * cap:
                 trade(p, math.copysign(abs(pos[p]) - (cap if self.trim_to_cap else 0.7 * cap), -pos[p]))
+            elif self.trim_own_breach and own < NO_LIMIT and abs(pos[p]) - own >= self.products[p]["lot_size"]:
+                # Inside limit_soft's band but past p's own limit: penalised every interval, so trim it.
+                trade(p, math.copysign(abs(pos[p]) - own, -pos[p]))
 
         # 2. Net exposure per base, hedged with the base or a cheaper formula product.
         exposure = {}
