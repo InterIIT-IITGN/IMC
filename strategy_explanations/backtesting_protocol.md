@@ -37,7 +37,7 @@ dashboard decomposes every run from the audit log and its PnL matches the exchan
 Command line (Windows needs UTF-8 output: `$env:PYTHONUTF8=1` in PowerShell, `PYTHONUTF8=1` in bash):
 
 ```bash
-python demo/run_demo.py --bot strategies/kalp_v2_round1.py --data demo/demo_data_holdout.csv \
+python demo/run_demo.py --bot strategies/round1/kalp_v2_round1.py --data demo/demo_data_holdout.csv \
     --seed 3 --start-row 480 --interval 1 --rfqs 3 --opponent-edges 0.01,0.06
 ```
 
@@ -117,8 +117,8 @@ and RFQs tables show the pieces):
 above and the paired comparisons used throughout this folder. Example, as used for the v1 versus v2 table:
 
 ```bash
-python tools/backtest.py strategies/kalp_round1.py    --opp-edges 0.01,0.06 --seeds 1-4 --rows 0-960:80 --dump out/v1.json
-python tools/backtest.py strategies/kalp_v2_round1.py --opp-edges 0.01,0.06 --seeds 1-4 --rows 0-960:80 --dump out/v2.json
+python tools/backtest.py strategies/round1/kalp_round1.py    --opp-edges 0.01,0.06 --seeds 1-4 --rows 0-960:80 --dump out/v1.json
+python tools/backtest.py strategies/round1/kalp_v2_round1.py --opp-edges 0.01,0.06 --seeds 1-4 --rows 0-960:80 --dump out/v2.json
 python tools/compare.py out/v1.json out/v2.json
 ```
 

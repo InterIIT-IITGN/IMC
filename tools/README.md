@@ -14,12 +14,12 @@ Each session is a normal `demo/run_demo.py` run, so numbers match the command li
 
 ```bash
 # 1. How good is a bot? 8 seeds x 13 price windows = 104 sessions, on the holdout data
-python tools/backtest.py strategies/kalp_v2_round1.py --data demo/demo_data_holdout.csv \
+python tools/backtest.py strategies/round1/kalp_v2_round1.py --data demo/demo_data_holdout.csv \
     --seeds 1-8 --rows 0-960:80 --dump out/v2.json
 
 # 2. Is a change better? run both versions identically, then compare
-python tools/backtest.py strategies/kalp_round1.py    --seeds 1-4 --rows 0-960:80 --dump out/v1.json
-python tools/backtest.py strategies/kalp_v2_round1.py --seeds 1-4 --rows 0-960:80 --dump out/v2.json
+python tools/backtest.py strategies/round1/kalp_round1.py    --seeds 1-4 --rows 0-960:80 --dump out/v1.json
+python tools/backtest.py strategies/round1/kalp_v2_round1.py --seeds 1-4 --rows 0-960:80 --dump out/v2.json
 python tools/compare.py out/v1.json out/v2.json
 ```
 
