@@ -331,7 +331,7 @@ def resolve(relative, folders=None):
 
 
 def strategy_files():
-    return sorted(str(p.relative_to(ROOT)).replace("\\", "/") for p in STRATEGIES.glob("*.py")
+    return sorted(str(p.relative_to(ROOT)).replace("\\", "/") for p in STRATEGIES.rglob("*.py")
                   if not p.name.startswith("_"))
 
 

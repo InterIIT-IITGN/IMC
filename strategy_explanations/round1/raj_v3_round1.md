@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| File | `strategies/raj_v3_round1.py` (alias: `strategies/raj_v3.py`) |
+| File | `strategies/round1/raj_v3_round1.py` (alias: `strategies/raj_v3.py`) |
 | Based on | [`kalp_v2_round1.py`](kalp_v2_round1.md) and [`kalp_v3_round1.py`](kalp_v3_round1.md) |
 | Status | **New current best**, recommended candidate for submission |
 | Created | 2026-10-18 |
