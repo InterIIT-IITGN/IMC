@@ -6,11 +6,16 @@ Standard library only (plus numpy and the kit itself). It runs `demo/run_demo.py
 a result here is exactly what the command line gives you; the site just draws the audit trail.
 """
 import argparse
+import csv
 import json
+import os
 import re
+import shutil
 import socket
+import statistics as _st
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import uuid
@@ -25,6 +30,7 @@ from analyze import analyze_session, dataset_summary  # noqa: E402
 
 STATIC = WEB / "static"
 RUNS = WEB / "runs"
+ARENA_RUNS = WEB / "arena_runs"
 UPLOADS = WEB / "uploads"
 STRATEGIES = ROOT / "strategies"
 DATA_DIRS = [ROOT / "demo", ROOT / "data", UPLOADS]
@@ -33,6 +39,265 @@ TYPES = {".html": "text/html", ".js": "application/javascript", ".css": "text/cs
 
 JOBS = {}
 JOBS_LOCK = threading.Lock()
+ARENA_JOBS = {}
+ARENA_MAX_BOTS = 40
+
+
+# ---------------------------------------------------------------------------
+# Arena helpers
+# ---------------------------------------------------------------------------
+
+def _arena_edge_from_trades(trades_path):
+    """Return {dealer_id: total customer markup} from a trades.csv file."""
+    edges = {}
+    try:
+        with open(trades_path, newline="") as fh:
+            for row in csv.DictReader(fh):
+                if row.get("counterparty") != "customer":
+                    continue
+                did = row["dealer_id"]
+                sign = 1 if row["side"] == "SELL" else -1
+                try:
+                    e = sign * (float(row["price"]) - float(row["reference_price"])) * float(row["quantity"])
+                    edges[did] = edges.get(did, 0.0) + e
+                except (KeyError, ValueError):
+                    pass
+    except (FileNotFoundError, OSError):
+        pass
+    return edges
+
+
+def _arena_session(bots, params_list, seed, row, cfg):
+    """Run one session with all bots as dealers. Returns {bot_index: stats} or {"error": msg}."""
+    out = Path(tempfile.mkdtemp(prefix="arena_web_"))
+    port = free_port()
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1",
+           "RFQ_DEMO_DATA": cfg["data"], "RFQ_DEMO_RULES": cfg["rules"],
+           "RFQ_DEMO_START": str(row), "RFQ_DEMO_SEED": str(seed),
+           "RFQ_DEMO_RFQS": str(cfg["rfqs"]), "RFQ_ARENA_DEALERS": str(len(bots))}
+    n = len(bots)
+    exchange_cmd = [sys.executable, "-u", "-m", "rfq.exchange", "--config", "demo.arena_exchange",
+                    "--rounds", str(cfg["intervals"]), "--port", str(port), "--output", str(out),
+                    "--wait-for-dealers", str(n), "--start-timeout", str(max(60, 4 * n)),
+                    "--interval", str(cfg.get("interval", "1"))]
+    runner_base = [sys.executable, "-u", "-m", "rfq.runner", "--url", f"ws://127.0.0.1:{port}"]
+    processes, error = [], None
+    try:
+        exchange = subprocess.Popen(exchange_cmd, cwd=ROOT, env=env,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        processes.append(exchange)
+        ready = False
+        for line in exchange.stdout:
+            if line.startswith("READY"):
+                ready = True
+                break
+        if not ready:
+            error = "exchange did not start"
+        else:
+            for i, (bot, params) in enumerate(zip(bots, params_list)):
+                cmd = runner_base + ["--file", str(bot), "--id", f"dealer_{i + 1}",
+                                     "--token", f"local-{i + 1}", "--params", json.dumps(params)]
+                processes.append(subprocess.Popen(cmd, cwd=ROOT, env=env,
+                                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+            for _ in exchange.stdout:
+                pass
+            exchange.wait(timeout=300)
+            for p in processes[1:]:
+                try:
+                    p.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    p.terminate()
+    except subprocess.TimeoutExpired:
+        error = "timed out"
+    except Exception as exc:
+        error = str(exc)
+    finally:
+        for p in processes:
+            if p.poll() is None:
+                p.terminate()
+        for p in processes:
+            try:
+                p.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                p.kill()
+
+    if error:
+        shutil.rmtree(out, ignore_errors=True)
+        return {"error": error}
+
+    try:
+        raw = json.loads((out / "results.json").read_text())
+        if raw.get("status") != "completed":
+            return {"error": f"status={raw.get('status')}"}
+        all_r = raw["results"]
+        edges = _arena_edge_from_trades(out / "trades.csv")
+        ranking = sorted(all_r, key=lambda k: -all_r[k]["pnl"])
+    except Exception as exc:
+        return {"error": str(exc)}
+    finally:
+        shutil.rmtree(out, ignore_errors=True)
+
+    result = {}
+    for i in range(n):
+        did = f"dealer_{i + 1}"
+        r = all_r.get(did)
+        if r is None:
+            continue
+        rank = ranking.index(did) + 1
+        result[i] = {"pnl": r["pnl"], "rank": rank, "first": rank == 1,
+                     "cust": r["customer_trades"], "exch": r["exchange_trades"],
+                     "fees": r["fees_paid"], "pen": r["penalties_paid"],
+                     "notional": r["customer_notional"], "edge": edges.get(did, 0.0)}
+    return result
+
+
+def _arena_aggregate(bot_sessions):
+    pnl = [r["pnl"] for r in bot_sessions]
+    if not pnl:
+        return {"n": 0}
+    m = _st.mean(pnl)
+    sd = _st.pstdev(pnl) if len(pnl) > 1 else 0.0
+    return {
+        "n": len(pnl), "mean_pnl": round(m, 4), "sd_pnl": round(sd, 4),
+        "se_pnl": round(sd / len(pnl) ** 0.5, 4) if pnl else 0.0,
+        "median_pnl": round(_st.median(pnl), 4),
+        "min_pnl": round(min(pnl), 4), "max_pnl": round(max(pnl), 4),
+        "win_rate": round(sum(r["first"] for r in bot_sessions) / len(pnl), 4),
+        "mean_rank": round(_st.mean(r["rank"] for r in bot_sessions), 3),
+        "mean_cust": round(_st.mean(r["cust"] for r in bot_sessions), 2),
+        "total_cust": sum(r["cust"] for r in bot_sessions),
+        "mean_notional": round(_st.mean(r["notional"] for r in bot_sessions), 2),
+        "total_notional": round(sum(r["notional"] for r in bot_sessions), 2),
+        "mean_edge": round(_st.mean(r["edge"] for r in bot_sessions), 4),
+        "mean_fees": round(_st.mean(r["fees"] for r in bot_sessions), 4),
+        "mean_pen": round(_st.mean(r["pen"] for r in bot_sessions), 4),
+    }
+
+
+def _arena_build_view(job_id, job_data):
+    n_bots = len(job_data["cfg"]["bots"])
+    sessions = job_data.get("sessions", [])
+    per_bot = {i: [s[i] for s in sessions if i in s] for i in range(n_bots)}
+    pnl_series = {str(i): [r["pnl"] for r in per_bot[i]] for i in range(n_bots)}
+    notional_series = {str(i): [r["notional"] for r in per_bot[i]] for i in range(n_bots)}
+    cust_series = {str(i): [r["cust"] for r in per_bot[i]] for i in range(n_bots)}
+    stats = {str(i): _arena_aggregate(per_bot[i]) for i in range(n_bots)}
+    return {"notional_series": notional_series, "cust_series": cust_series, "id": job_id, "status": job_data["status"], "log": job_data.get("log", [])[-400:],
+            "done": job_data["done"], "total": job_data["total"],
+            "bots": job_data["cfg"]["bots"], "stats": stats, "pnl_series": pnl_series}
+
+
+def _arena_view(job_id):
+    if job_id in ARENA_JOBS:
+        return _arena_build_view(job_id, ARENA_JOBS[job_id])
+    meta = ARENA_RUNS / job_id / "meta.json"
+    if meta.is_file():
+        return json.loads(meta.read_text())
+    return None
+
+
+def list_arenas():
+    out = []
+    for meta in sorted(ARENA_RUNS.glob("*/meta.json"), reverse=True):
+        try:
+            m = json.loads(meta.read_text())
+            bot_names = [Path(b).name for b in m.get("bots", [])]
+            out.append({"id": m["id"], "name": " vs ".join(bot_names),
+                        "status": m["status"], "done": m.get("done", 0), "total": m.get("total", 0)})
+        except (ValueError, KeyError):
+            continue
+    for job_id, j in ARENA_JOBS.items():
+        if j["status"] == "running":
+            bot_names = [Path(b).name for b in j["cfg"]["bots"]]
+            out.insert(0, {"id": job_id, "name": " vs ".join(bot_names),
+                           "status": "running", "done": j["done"], "total": j["total"]})
+    return out
+
+
+def run_arena_job(job_id, cfg):
+    job = ARENA_JOBS[job_id]
+    bots = [Path(b) for b in cfg["bots"]]
+    params = cfg.get("params", {})
+    params_list = [params] * len(bots)
+    names = [Path(b).name for b in cfg["bots"]]
+    tasks = [(s, r) for s in cfg["seeds"] for r in cfg["rows"]]
+    job["total"] = len(tasks)
+    try:
+        for i, (seed, row) in enumerate(tasks):
+            if job.get("cancelled"):
+                job["status"] = "cancelled"
+                break
+            result = _arena_session(bots, params_list, seed, row, cfg)
+            job["done"] = i + 1
+            if "error" not in result:
+                job["sessions"].append(result)
+                parts = "  ".join(f"{names[k]}={result[k]['pnl']:+.2f}"
+                                  for k in sorted(result) if k < len(names))
+                job["log"].append(f"[{i + 1}/{len(tasks)}] seed={seed} row={row}  {parts}")
+            else:
+                job["failed"] += 1
+                job["log"].append(f"[{i + 1}/{len(tasks)}] seed={seed} row={row}  ERROR: {result['error']}")
+        if not job.get("cancelled"):
+            job["status"] = "done" if job["sessions"] else "failed"
+    except Exception as exc:
+        job["log"].append(f"SERVER ERROR: {exc!r}")
+        job["status"] = "failed"
+    finally:
+        save_dir = ARENA_RUNS / job_id
+        save_dir.mkdir(parents=True, exist_ok=True)
+        view = _arena_build_view(job_id, job)
+        (save_dir / "meta.json").write_text(json.dumps(view))
+
+
+def start_arena_job(body):
+    slots = body.get("bots", [])
+    if len(slots) < 2 or len(slots) > ARENA_MAX_BOTS:
+        raise ValueError(f"arena needs 2 to {ARENA_MAX_BOTS} bot slots")
+    bots = []
+    for i, slot in enumerate(slots):
+        if slot.get("source"):
+            UPLOADS.mkdir(exist_ok=True)
+            path = UPLOADS / safe_name(slot.get("name", f"arena_bot{i + 1}"), ".py")
+            path.write_text(slot["source"], encoding="utf-8")
+            bots.append(str(path))
+        else:
+            bots.append(str(resolve(slot["strategy"])))
+
+    def parse_range(text):
+        out = []
+        for part in str(text or "").split(","):
+            part = part.strip()
+            if not part:
+                continue
+            if "-" in part and not part.lstrip().startswith("-"):
+                try:
+                    span, _, step = part.partition(":")
+                    lo, _, hi = span.partition("-")
+                    out += list(range(int(lo), int(hi) + 1, int(step or 1)))
+                    continue
+                except ValueError:
+                    pass
+            try:
+                out.append(int(part))
+            except ValueError:
+                pass
+        return out or [42]
+
+    seeds = parse_range(body.get("seeds", "1-4"))[:20]
+    rows = parse_range(body.get("rows", "0,300,600,900"))[:13]
+    params = body.get("params") or {}
+    if isinstance(params, str):
+        params = json.loads(params or "{}")
+    cfg = {"bots": bots, "params": params, "seeds": seeds, "rows": rows,
+           "data": str(resolve(body["data"])), "rules": str(resolve(body["rules"])),
+           "intervals": int(body.get("intervals", 12)), "interval": float(body.get("interval", 1)),
+           "rfqs": int(body.get("rfqs", 3))}
+    job_id = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
+    ARENA_JOBS[job_id] = {"id": job_id, "status": "running", "log": [],
+                          "done": 0, "total": len(seeds) * len(rows),
+                          "sessions": [], "failed": 0, "cancelled": False, "cfg": cfg}
+    threading.Thread(target=run_arena_job, args=(job_id, cfg), daemon=True).start()
+    return job_id
 
 
 def safe_name(name, suffix):
@@ -211,6 +476,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, dataset_summary(path, rules))
             if url.path == "/api/runs":
                 return self.send(200, list_runs())
+            if url.path == "/api/arenas":
+                return self.send(200, list_arenas())
+            if url.path.startswith("/api/arena/"):
+                parts = url.path.split("/")
+                job_id = parts[3] if len(parts) > 3 else ""
+                if not re.fullmatch(r"[\w-]+", job_id):
+                    return self.send(400, {"error": "bad id"})
+                view = _arena_view(job_id)
+                return self.send(200, view) if view else self.send(404, {"error": "unknown arena run"})
             if url.path.startswith("/api/run/"):
                 parts = url.path.split("/")
                 job_id = parts[3]
@@ -242,6 +516,13 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             if url.path == "/api/run":
                 return self.send(200, {"id": start_job(body)})
+            if url.path == "/api/arena":
+                return self.send(200, {"id": start_arena_job(body)})
+            if url.path.startswith("/api/arena/") and url.path.endswith("/cancel"):
+                job = ARENA_JOBS.get(url.path.split("/")[3])
+                if job and job["status"] == "running":
+                    job["cancelled"] = True
+                return self.send(200, {"ok": True})
             if url.path == "/api/upload_csv":
                 UPLOADS.mkdir(exist_ok=True)
                 path = UPLOADS / safe_name(body["name"], ".csv")
@@ -263,6 +544,7 @@ def main():
     p.add_argument("--port", type=int, default=8000)
     args = p.parse_args()
     RUNS.mkdir(exist_ok=True)
+    ARENA_RUNS.mkdir(exist_ok=True)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print(f"Dashboard on http://127.0.0.1:{args.port}  (Ctrl+C to stop)", flush=True)
     try:
