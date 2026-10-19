@@ -105,7 +105,7 @@ class ThresholdModel:
 
 class Dealer:
     def __init__(self, settlement_rules=None, prior_thresholds=None, prior_weight=12.0,
-                 inventory_skew=0.04, win_bonus=0.04, min_profit=0.002,
+                 inventory_skew=0.04, win_bonus=0.06, min_profit=0.002,
                  arb_entry=0.07, arb_full=0.15, arb_fraction=1.0,
                  hedge_threshold=1.0, limit_soft=1.01, max_markup=0.5,
                  risk_aversion=0.0, tick_vol=0.0033,

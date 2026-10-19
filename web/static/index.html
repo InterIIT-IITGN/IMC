@@ -12,6 +12,7 @@
   <nav>
     <button class="tab active" data-tab="dataset">Dataset</button>
     <button class="tab" data-tab="backtest">Backtest</button>
+    <button class="tab" data-tab="arena">Arena</button>
   </nav>
   <div class="range">
     <label>Ticks <input id="rangeFrom" type="number" min="1" placeholder="from"> – <input id="rangeTo" type="number" min="1" placeholder="to"></label>
@@ -102,6 +103,63 @@
   </div>
 </section>
 </main>
+
+<!-- ============================ ARENA ============================ -->
+<section id="tab-arena" class="tabpane">
+  <div class="layout">
+    <aside class="card" id="arenaForm">
+      <h3>Arena</h3>
+      <p class="muted small">All bots play identical sessions (same prices, RFQs, seed) for a fair head-to-head comparison. Supports 2–3 bots.</p>
+
+      <h4>Bots</h4>
+      <div id="arenaSlots"></div>
+      <button id="arenaAddBot" class="ghost" style="width:100%;margin-top:2px;font-size:12px">+ Add third bot</button>
+
+      <label>Data <select id="arenaData"></select></label>
+      <label>Rules <select id="arenaRules"></select></label>
+      <div class="two">
+        <label>Seeds <input id="arenaSeeds" value="1-4" title="e.g. 1-8 or 1,2,4"></label>
+        <label>Start rows <input id="arenaRows" value="0,300,600,900" title="e.g. 0-960:80"></label>
+        <label>Intervals <input id="arenaIntervals" type="number" value="12" min="1"></label>
+        <label>Sec / interval <input id="arenaInterval" type="number" value="1" step="0.5" min="0.2"></label>
+        <label>RFQs / interval <input id="arenaRfqs" type="number" value="3" min="0"></label>
+      </div>
+      <label>Params (JSON, same for all bots)
+        <textarea id="arenaParams" rows="1" placeholder="{}">{}</textarea>
+      </label>
+      <button id="arenaRun" class="primary">Run Arena</button>
+      <button id="arenaCancel" class="ghost" hidden>Cancel</button>
+      <h4>Past arena runs</h4>
+      <ul id="arenaRuns" class="runs"></ul>
+    </aside>
+
+    <div class="results">
+      <div id="arenaStatus" class="card muted">Configure 2–3 bots above and press Run Arena.</div>
+      <div id="arenaResults" hidden>
+        <div id="arenaCards" class="cards" style="margin-bottom:14px"></div>
+        <div class="grid">
+          <div class="card wide">
+            <h3>Leaderboard</h3>
+            <div class="scroll" id="arenaTable"></div>
+          </div>
+          <div class="card wide">
+            <h3>PnL per session <span class="muted small">each dot = one session result</span></h3>
+            <div class="chart"><canvas id="chArenaPnl"></canvas></div>
+          </div>
+          <div class="card">
+            <h3>Mean PnL comparison <span class="muted small">hover for ±SE and range</span></h3>
+            <div class="chart short"><canvas id="chArenaMean"></canvas></div>
+          </div>
+          <div class="card">
+            <h3>Win rate &amp; avg rank</h3>
+            <div class="chart short"><canvas id="chArenaWin"></canvas></div>
+          </div>
+        </div>
+      </div>
+      <details class="card" id="arenaLogBox"><summary>Run log</summary><pre id="arenaLog"></pre></details>
+    </div>
+  </div>
+</section>
 
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/hammer.js"></script>
