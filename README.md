@@ -26,7 +26,7 @@ On Windows, set UTF-8 output before running the simulator (it prints check marks
 
 | Step | How |
 | --- | --- |
-| 1. Start a bot | copy [`strategies/my_strategy.py`](strategies/my_strategy.py) (the organisers' baseline) or the current best, [`strategies/kalp_v2_round1.py`](strategies/kalp_v2_round1.py), to a new file in `strategies/` |
+| 1. Start a bot | copy [`strategies/round1/my_strategy.py`](strategies/round1/my_strategy.py) (the organisers' baseline) or the current best, [`strategies/round1/kalp_v3_round1.py`](strategies/round1/kalp_v3_round1.py), to a new file in `strategies/` |
 | 2. Check it | `python demo/run_demo.py --bot strategies/<file>.py --check-only` (a few seconds) |
 | 3. Run one session and look at it | `python demo/run_demo.py --bot strategies/<file>.py`, or use the dashboard (below) |
 | 4. Measure it properly | many sessions with [`tools/backtest.py`](tools/README.md); compare versions with `tools/compare.py` |
@@ -34,13 +34,13 @@ On Windows, set UTF-8 output before running the simulator (it prints check marks
 | 6. Submit | follow the checklist in the strategy's explanation; the file must be named `<team>_<round>.py` |
 
 A single session is very noisy (PnL standard deviation about 15 for a 12-interval demo session), so step 4
-matters. Read [`strategy_explanations/backtesting_protocol.md`](strategy_explanations/backtesting_protocol.md) before
+matters. Read [`strategy_explanations/backtesting_protocol.md`](strategy_explanations/round1/backtesting_protocol.md) before
 quoting a result.
 
 ## Running a single session
 
 ```bash
-python demo/run_demo.py --bot strategies/kalp_v2_round1.py
+python demo/run_demo.py --bot strategies/round1/kalp_v2_round1.py
 ```
 
 The pre-flight check runs first, then a session against two example dealers, then a summary of your bot.
@@ -78,12 +78,12 @@ For results you intend to trust, use [`tools/`](tools/README.md):
 
 ```bash
 # 104 sessions on the holdout data: 8 seeds x 13 price windows
-python tools/backtest.py strategies/kalp_v2_round1.py --data demo/demo_data_holdout.csv \
+python tools/backtest.py strategies/round1/kalp_v2_round1.py --data demo/demo_data_holdout.csv \
     --seeds 1-8 --rows 0-960:80 --dump out/v2.json
 
 # is v2 better than v1? same sessions for both, then a paired comparison
-python tools/backtest.py strategies/kalp_round1.py --seeds 1-4 --rows 0-960:80 --dump out/v1.json
-python tools/backtest.py strategies/kalp_v2_round1.py --seeds 1-4 --rows 0-960:80 --dump out/v2.json
+python tools/backtest.py strategies/round1/kalp_round1.py --seeds 1-4 --rows 0-960:80 --dump out/v1.json
+python tools/backtest.py strategies/round1/kalp_v2_round1.py --seeds 1-4 --rows 0-960:80 --dump out/v2.json
 python tools/compare.py out/v1.json out/v2.json
 ```
 
@@ -94,9 +94,12 @@ penalties; `compare.py` shows the difference between two versions on identical s
 
 | Strategy | Explanation | Status |
 | --- | --- | --- |
-| [`my_strategy.py`](strategies/my_strategy.py) | [explanation](strategy_explanations/my_strategy.md) | the organisers' baseline, for reference |
-| [`kalp_round1.py`](strategies/kalp_round1.py) | [explanation](strategy_explanations/kalp_round1.md) | settlement-aware market maker; superseded by v2 |
-| [`kalp_v2_round1.py`](strategies/kalp_v2_round1.py) | [explanation](strategy_explanations/kalp_v2_round1.md) | current best |
+| [`my_strategy.py`](strategies/round1/my_strategy.py) | [explanation](strategy_explanations/round1/my_strategy.md) | the organisers' baseline, for reference |
+| [`kalp_round1.py`](strategies/round1/kalp_round1.py) | [explanation](strategy_explanations/round1/kalp_round1.md) | settlement-aware market maker; superseded by v2 |
+| [`kalp_v2_round1.py`](strategies/round1/kalp_v2_round1.py) | [explanation](strategy_explanations/round1/kalp_v2_round1.md) | superseded by v3 |
+| [`kalp_v3_round1.py`](strategies/round1/kalp_v3_round1.py) | [explanation](strategy_explanations/round1/kalp_v3_round1.md) | superseded by v4 |
+| [`kalp_v4_round1.py`](strategies/round1/kalp_v4_round1.py) | - | Kalp final: hedge credit, breach guard, directional limits |
+| [`raj_v4_round1.py`](strategies/round1/raj_v4_round1.py) | [explanation](strategy_explanations/round1/raj_v4_round1.md) | Raj + Kalp unified; strongest in arena runs |
 
 Before a round, paste that round's `settlement_rules.csv` into the strategy's `SETTLEMENT_RULES` constant
 (bots cannot read files at run time) and check the round's limits and fees against what we tested.
@@ -105,7 +108,7 @@ Before a round, paste that round's `settlement_rules.csv` into the strategy's `S
 
 | Path | What it is |
 | --- | --- |
-| `strategies/` | our dealer bots |
+| `strategies/round1/` | our Round 1 dealer bots (one folder per round) |
 | `strategy_explanations/` | one markdown file per strategy, plus the testing protocol and the experiments log |
 | `tools/` | `backtest.py` (parallel sessions) and `compare.py` (paired comparison) |
 | `web/` | the dashboard: `server.py`, `analyze.py` (turns a session's audit log into per-tick series), `static/` |

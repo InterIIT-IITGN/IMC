@@ -14,6 +14,16 @@ identical sessions 11 at a time, 5 gave identical PnL and 3 differed by 0.1 to 0
 re-running 52 sessions in a quieter batch reproduced every one exactly. Treat paired differences below
 about 0.2 as zero.
 
+**Use `--jobs 5` for paired comparisons.** At the default (CPU count - 1 = 11 on a 12-core machine), two
+runs of *identical* code differed in 38 of 52 sessions, by +/- 1.4 PnL, with `STALE_PRICE` rejects: as large
+as the effects we were trying to measure. At `--jobs 5`, the same check matched in 52 of 52 sessions.
+
+**Count price windows, not sessions, for the standard error.** Seeds sharing a start row share a price path,
+and a change's effect is mostly set by the path (for example, the hedge deadband lost 6 to 11 PnL in all four
+seeds of the row-960 window). Average the paired difference over seeds within each window, then take the
+standard error over the windows (13 for `--rows 0-960:80`). `compare.py`'s per-session standard error is
+about 2x too optimistic for such changes.
+
 ## Running tests
 
 Batch runs from the command line ([`../tools/`](../tools/README.md)) are the main way to compare versions:
@@ -27,7 +37,7 @@ dashboard decomposes every run from the audit log and its PnL matches the exchan
 Command line (Windows needs UTF-8 output: `$env:PYTHONUTF8=1` in PowerShell, `PYTHONUTF8=1` in bash):
 
 ```bash
-python demo/run_demo.py --bot strategies/kalp_v2_round1.py --data demo/demo_data_holdout.csv \
+python demo/run_demo.py --bot strategies/round1/kalp_v2_round1.py --data demo/demo_data_holdout.csv \
     --seed 3 --start-row 480 --interval 1 --rfqs 3 --opponent-edges 0.01,0.06
 ```
 
@@ -107,8 +117,8 @@ and RFQs tables show the pieces):
 above and the paired comparisons used throughout this folder. Example, as used for the v1 versus v2 table:
 
 ```bash
-python tools/backtest.py strategies/kalp_round1.py    --opp-edges 0.01,0.06 --seeds 1-4 --rows 0-960:80 --dump out/v1.json
-python tools/backtest.py strategies/kalp_v2_round1.py --opp-edges 0.01,0.06 --seeds 1-4 --rows 0-960:80 --dump out/v2.json
+python tools/backtest.py strategies/round1/kalp_round1.py    --opp-edges 0.01,0.06 --seeds 1-4 --rows 0-960:80 --dump out/v1.json
+python tools/backtest.py strategies/round1/kalp_v2_round1.py --opp-edges 0.01,0.06 --seeds 1-4 --rows 0-960:80 --dump out/v2.json
 python tools/compare.py out/v1.json out/v2.json
 ```
 

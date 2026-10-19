@@ -14,12 +14,12 @@ Each session is a normal `demo/run_demo.py` run, so numbers match the command li
 
 ```bash
 # 1. How good is a bot? 8 seeds x 13 price windows = 104 sessions, on the holdout data
-python tools/backtest.py strategies/kalp_v2_round1.py --data demo/demo_data_holdout.csv \
+python tools/backtest.py strategies/round1/kalp_v2_round1.py --data demo/demo_data_holdout.csv \
     --seeds 1-8 --rows 0-960:80 --dump out/v2.json
 
 # 2. Is a change better? run both versions identically, then compare
-python tools/backtest.py strategies/kalp_round1.py    --seeds 1-4 --rows 0-960:80 --dump out/v1.json
-python tools/backtest.py strategies/kalp_v2_round1.py --seeds 1-4 --rows 0-960:80 --dump out/v2.json
+python tools/backtest.py strategies/round1/kalp_round1.py    --seeds 1-4 --rows 0-960:80 --dump out/v1.json
+python tools/backtest.py strategies/round1/kalp_v2_round1.py --seeds 1-4 --rows 0-960:80 --dump out/v2.json
 python tools/compare.py out/v1.json out/v2.json
 ```
 
@@ -67,5 +67,9 @@ error, with how many sessions were better, worse and unchanged.
   websockets, so message timing can differ slightly, more so with many sessions running at once. Re-running
   8 identical sessions 11 at a time, 5 matched exactly and 3 differed by 0.1 to 0.5 PnL (mean difference
   -0.07); a quieter 52-session re-run matched every session. Ignore paired differences below about 0.2.
+- **Pass `--jobs 5` when comparing versions.** At the default 11 jobs, identical code differed by
+  +/- 1.4 PnL across 52 sessions; at 5 jobs it matched exactly. A run takes about 3 minutes per 52 sessions.
+- **The standard error should be over price windows, not sessions** when a change's effect depends on the
+  price path: average each window's seeds first (see the backtesting protocol).
 - **Tune on `demo_data.csv`, confirm on `demo_data_holdout.csv`.**
 - More guidance and the traps we hit: [`../strategy_explanations/backtesting_protocol.md`](../strategy_explanations/backtesting_protocol.md).
