@@ -194,3 +194,30 @@ Paired Holdout Head-to-Head (`demo_data_holdout.csv`, 20 seeds, tight opponents 
 - **Exchange Fees**: **5.88** vs 6.29 — lower fees via trade netting
 - **First Place Session Win Rate**: **85.0% (17 / 20 sessions won)**
 
+
+## #24 Kalp v4 -> v5: ideas from `hem_round1_v3.py`, netting, volatility
+
+Tested 2026-10-19 with `tools/fast_test.py`, demo data, seeds 1-20 x start rows 0-960:40 (500 sessions per row), mean PnL, standard error about 0.53. Baseline v4 = +12.78.
+
+| Idea | Result | Decision |
+| --- | --- | --- |
+| Exchange trade netting per product | +13.06 (+0.29), fees 6.78 -> 6.49 | adopted in v5 |
+| Volatility-scaled inventory skew (0.6x-1.6x) plus volatility-scaled arbitrage entry, together | +11.88 (-0.9) | rejected |
+| Volatility-scaled arbitrage entry alone, clamps 0.6-1.6 / 0.8-1.25 / 1.0-1.6 / 0.6-1.0 | 12.12 / 12.57 / 12.77 / 12.41 vs 13.06 | rejected; left as `arb_vol=False` |
+| Lead-lag drift 0.05 x (B - 2A): A up, B down | 13.10 (+0.03 vs netting only) | not adopted, within noise |
+| Same, opposite sign, and 0.15 | 13.24, 13.03 | within noise either way; sign unsupported |
+| Hem's two-part win bonus `win_bonus + win_bonus_order / qty` (v4 and v5), five settings | PnL 12.3-12.6 vs 12.78 (v4); orders 13.1 -> 10.5-12.4; worst session -29 -> -18 | rejected; kept fixed 0.06 |
+| Hem v3 ablation (his file, other switches off) | arb-aware skew +0.2, trim to cap +0.1, formula usable share -0.1, adverse filter 0.0; lower `prior_weight` costs orders | arb-aware skew and trim to cap taken to #25 |
+
+## #25 Arbitrage-aware skew and trim to cap in kalp_v5
+
+Mean PnL, 500 sessions per cell, on top of v5 with netting.
+
+| Setting | Demo | Holdout (seeds 21-40) | Tight, 10 RFQs (seeds 21-40) |
+| --- | --- | --- | --- |
+| netting only | 13.06 | 8.09 | 11.52 |
+| + arb-aware skew | 13.35 | 8.63 | 11.41 |
+| + trim to cap | 13.09 | 8.20 | 11.63 |
+| both | 13.56 | 8.74 | 11.53 |
+
+Decision: both adopted in [kalp_v5_round1.md](round1/kalp_v5_round1.md). The combination is never worse than netting only; the effects are small.
