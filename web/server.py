@@ -40,6 +40,7 @@ TYPES = {".html": "text/html", ".js": "application/javascript", ".css": "text/cs
 JOBS = {}
 JOBS_LOCK = threading.Lock()
 ARENA_JOBS = {}
+ARENA_MAX_BOTS = 40
 
 
 # ---------------------------------------------------------------------------
@@ -73,11 +74,11 @@ def _arena_session(bots, params_list, seed, row, cfg):
     env = {**os.environ, "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1",
            "RFQ_DEMO_DATA": cfg["data"], "RFQ_DEMO_RULES": cfg["rules"],
            "RFQ_DEMO_START": str(row), "RFQ_DEMO_SEED": str(seed),
-           "RFQ_DEMO_RFQS": str(cfg["rfqs"])}
+           "RFQ_DEMO_RFQS": str(cfg["rfqs"]), "RFQ_ARENA_DEALERS": str(len(bots))}
     n = len(bots)
-    exchange_cmd = [sys.executable, "-u", "-m", "rfq.exchange", "--config", "demo.demo_exchange",
+    exchange_cmd = [sys.executable, "-u", "-m", "rfq.exchange", "--config", "demo.arena_exchange",
                     "--rounds", str(cfg["intervals"]), "--port", str(port), "--output", str(out),
-                    "--wait-for-dealers", str(n), "--start-timeout", "60",
+                    "--wait-for-dealers", str(n), "--start-timeout", str(max(60, 4 * n)),
                     "--interval", str(cfg.get("interval", "1"))]
     runner_base = [sys.executable, "-u", "-m", "rfq.runner", "--url", f"ws://127.0.0.1:{port}"]
     processes, error = [], None
@@ -164,6 +165,9 @@ def _arena_aggregate(bot_sessions):
         "win_rate": round(sum(r["first"] for r in bot_sessions) / len(pnl), 4),
         "mean_rank": round(_st.mean(r["rank"] for r in bot_sessions), 3),
         "mean_cust": round(_st.mean(r["cust"] for r in bot_sessions), 2),
+        "total_cust": sum(r["cust"] for r in bot_sessions),
+        "mean_notional": round(_st.mean(r["notional"] for r in bot_sessions), 2),
+        "total_notional": round(sum(r["notional"] for r in bot_sessions), 2),
         "mean_edge": round(_st.mean(r["edge"] for r in bot_sessions), 4),
         "mean_fees": round(_st.mean(r["fees"] for r in bot_sessions), 4),
         "mean_pen": round(_st.mean(r["pen"] for r in bot_sessions), 4),
@@ -175,8 +179,10 @@ def _arena_build_view(job_id, job_data):
     sessions = job_data.get("sessions", [])
     per_bot = {i: [s[i] for s in sessions if i in s] for i in range(n_bots)}
     pnl_series = {str(i): [r["pnl"] for r in per_bot[i]] for i in range(n_bots)}
+    notional_series = {str(i): [r["notional"] for r in per_bot[i]] for i in range(n_bots)}
+    cust_series = {str(i): [r["cust"] for r in per_bot[i]] for i in range(n_bots)}
     stats = {str(i): _arena_aggregate(per_bot[i]) for i in range(n_bots)}
-    return {"id": job_id, "status": job_data["status"], "log": job_data.get("log", [])[-400:],
+    return {"notional_series": notional_series, "cust_series": cust_series, "id": job_id, "status": job_data["status"], "log": job_data.get("log", [])[-400:],
             "done": job_data["done"], "total": job_data["total"],
             "bots": job_data["cfg"]["bots"], "stats": stats, "pnl_series": pnl_series}
 
@@ -245,8 +251,8 @@ def run_arena_job(job_id, cfg):
 
 def start_arena_job(body):
     slots = body.get("bots", [])
-    if len(slots) < 2 or len(slots) > 3:
-        raise ValueError("arena needs 2 or 3 bot slots")
+    if len(slots) < 2 or len(slots) > ARENA_MAX_BOTS:
+        raise ValueError(f"arena needs 2 to {ARENA_MAX_BOTS} bot slots")
     bots = []
     for i, slot in enumerate(slots):
         if slot.get("source"):

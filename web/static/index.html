@@ -109,11 +109,11 @@
   <div class="layout">
     <aside class="card" id="arenaForm">
       <h3>Arena</h3>
-      <p class="muted small">All bots play identical sessions (same prices, RFQs, seed) for a fair head-to-head comparison. Supports 2–3 bots.</p>
+      <p class="muted small">All bots play identical sessions (same prices, RFQs, seed) for a fair head-to-head comparison. Add as many bots as you like (2–40); the more bots, the slower each session.</p>
 
       <h4>Bots</h4>
       <div id="arenaSlots"></div>
-      <button id="arenaAddBot" class="ghost" style="width:100%;margin-top:2px;font-size:12px">+ Add third bot</button>
+      <button id="arenaAddBot" class="ghost" style="width:100%;margin-top:2px;font-size:12px">+ Add bot</button>
 
       <label>Data <select id="arenaData"></select></label>
       <label>Rules <select id="arenaRules"></select></label>
@@ -153,6 +153,18 @@
           <div class="card">
             <h3>Win rate &amp; avg rank</h3>
             <div class="chart short"><canvas id="chArenaWin"></canvas></div>
+          </div>
+          <div class="card">
+            <h3>Customer volume <span class="muted small">total notional traded with customers (scored)</span></h3>
+            <div class="chart short"><canvas id="chArenaVol"></canvas></div>
+          </div>
+          <div class="card">
+            <h3>Customer orders <span class="muted small">total RFQs filled (scored)</span></h3>
+            <div class="chart short"><canvas id="chArenaOrd"></canvas></div>
+          </div>
+          <div class="card wide">
+            <h3>Customer volume per session <span class="muted small">notional per session</span></h3>
+            <div class="chart"><canvas id="chArenaVolSess"></canvas></div>
           </div>
         </div>
       </div>

@@ -307,7 +307,13 @@ function renderRun() {
 }
 
 // ---------------------------------------------------------------- arena
-const ARENA_COLORS = ["#2557d6", "#e0662b", "#2a9d6f", "#b6419a", "#c9a227"];
+const ARENA_MAX_BOTS = 40;
+const ARENA_BASE_COLORS = ["#2557d6", "#e0662b", "#2a9d6f", "#b6419a", "#c9a227"];
+// Beyond the base palette, spread hues with the golden angle so any number of bots stay distinguishable.
+const arenaColor = (i) => i < ARENA_BASE_COLORS.length ? ARENA_BASE_COLORS[i]
+  : `hsl(${Math.round((i * 137.508) % 360)}, 62%, 48%)`;
+const arenaFill = (i) => i < ARENA_BASE_COLORS.length ? ARENA_BASE_COLORS[i] + "bb"
+  : `hsla(${Math.round((i * 137.508) % 360)}, 62%, 48%, 0.73)`;
 let arenaSlots = [{}, {}];   // [{strategy, name, source}, ...]
 let arenaJob = null, arenaPoll = null;
 
@@ -320,7 +326,7 @@ function renderArenaSlots() {
 
     const lbl = document.createElement("div");
     lbl.style.cssText = "font-size:12px;color:var(--muted);margin-bottom:3px";
-    lbl.textContent = i === 2 ? "Bot 3 (optional)" : `Bot ${i + 1}`;
+    lbl.textContent = `Bot ${i + 1}`;
 
     const row = document.createElement("div");
     row.style.cssText = "display:flex;gap:6px;align-items:center";
@@ -351,11 +357,11 @@ function renderArenaSlots() {
 
     row.appendChild(sel);
     row.appendChild(upLbl);
-    if (i === 2) {
+    if (arenaSlots.length > 2) {
       const rm = document.createElement("button");
       rm.className = "ghost"; rm.textContent = "×";
       rm.style.cssText = "padding:4px 8px;font-size:13px";
-      rm.onclick = () => { arenaSlots = arenaSlots.slice(0, 2); $("arenaAddBot").hidden = false; renderArenaSlots(); };
+      rm.onclick = () => { arenaSlots.splice(i, 1); renderArenaSlots(); };
       row.appendChild(rm);
     }
     wrap.appendChild(lbl); wrap.appendChild(row);
@@ -364,7 +370,7 @@ function renderArenaSlots() {
 }
 
 $("arenaAddBot").onclick = () => {
-  if (arenaSlots.length < 3) { arenaSlots.push({}); $("arenaAddBot").hidden = true; renderArenaSlots(); }
+  if (arenaSlots.length < ARENA_MAX_BOTS) { arenaSlots.push({}); renderArenaSlots(); }
 };
 
 $("arenaRun").onclick = async () => {
@@ -427,7 +433,7 @@ function renderArenaResults(j) {
   ].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
 
   // Leaderboard table
-  const th = ["#", "Bot", "N", "Mean PnL", "±SE", "Median", "Min", "Max", "Win%", "Avg rank", "Cust", "Edge", "Fees", "Pen"];
+  const th = ["#", "Bot", "N", "Mean PnL", "±SE", "Median", "Min", "Max", "Win%", "Avg rank", "Cust", "Notional", "Edge", "Fees", "Pen"];
   $("arenaTable").innerHTML = "<table><thead><tr>" + th.map((h) => `<th>${h}</th>`).join("") + "</tr></thead><tbody>" +
     order.map((i, rank) => {
       const s = stats[String(i)] || { n: 0 };
@@ -442,6 +448,7 @@ function renderArenaResults(j) {
         <td>${s.n ? (s.win_rate * 100).toFixed(0) + "%" : "–"}</td>
         <td>${s.n ? fmt(s.mean_rank, 2) : "–"}</td>
         <td>${s.n ? fmt(s.mean_cust, 1) : "–"}</td>
+        <td>${s.n && s.mean_notional != null ? fmt(s.mean_notional, 0) : "–"}</td>
         <td>${s.n ? `<span class="${(s.mean_edge || 0) >= 0 ? "pos" : "neg"}">${(s.mean_edge || 0) >= 0 ? "+" : ""}${fmt(s.mean_edge, 3)}</span>` : "–"}</td>
         <td>${s.n ? fmt(s.mean_fees, 3) : "–"}</td>
         <td>${s.n ? fmt(s.mean_pen, 3) : "–"}</td></tr>`;
@@ -451,8 +458,8 @@ function renderArenaResults(j) {
   draw("chArenaPnl", "line",
     [...Array(n).keys()].map((i) => {
       const pts = (pnl_series[String(i)] || []).map((v, xi) => ({ x: xi + 1, y: v }));
-      return { label: botNames[i], data: pts, borderColor: ARENA_COLORS[i % ARENA_COLORS.length],
-               backgroundColor: ARENA_COLORS[i % ARENA_COLORS.length],
+      return { label: botNames[i], data: pts, borderColor: arenaColor(i),
+               backgroundColor: arenaColor(i),
                pointRadius: 4, pointHoverRadius: 6, borderWidth: 1.5, tension: 0 };
     }),
     { top: { plugins: { ...lineOptions().plugins,
@@ -470,8 +477,8 @@ function renderArenaResults(j) {
       datasets: [{
         label: "Mean PnL",
         data: order.map((i) => stats[String(i)]?.mean_pnl || 0),
-        backgroundColor: order.map((i) => ARENA_COLORS[i % ARENA_COLORS.length] + "bb"),
-        borderColor: order.map((i) => ARENA_COLORS[i % ARENA_COLORS.length]),
+        backgroundColor: order.map((i) => arenaFill(i)),
+        borderColor: order.map((i) => arenaColor(i)),
         borderWidth: 1.5,
       }],
     },
@@ -504,8 +511,8 @@ function renderArenaResults(j) {
       datasets: [
         { label: "Win rate %", yAxisID: "y",
           data: order.map((i) => ((stats[String(i)]?.win_rate || 0) * 100)),
-          backgroundColor: order.map((i) => ARENA_COLORS[i % ARENA_COLORS.length] + "bb"),
-          borderColor: order.map((i) => ARENA_COLORS[i % ARENA_COLORS.length]), borderWidth: 1.5 },
+          backgroundColor: order.map((i) => arenaFill(i)),
+          borderColor: order.map((i) => arenaColor(i)), borderWidth: 1.5 },
         { label: "Avg rank", yAxisID: "y2", type: "line",
           data: order.map((i) => stats[String(i)]?.mean_rank || 0),
           borderColor: css("--muted"), backgroundColor: "transparent",
@@ -526,6 +533,46 @@ function renderArenaResults(j) {
     },
   });
   charts.chArenaWin.config._noRange = true;
+
+  // Customer volume / orders bars (the scored totals) + per-session volume
+  const barChart = (id, key, label, digits) => {
+    if (charts[id]) charts[id].destroy();
+    charts[id] = new Chart($(id), {
+      type: "bar",
+      data: {
+        labels: botNames,
+        datasets: [{ label,
+          data: botNames.map((_, i) => stats[String(i)]?.[key] || 0),
+          backgroundColor: botNames.map((_, i) => arenaFill(i)),
+          borderColor: botNames.map((_, i) => arenaColor(i)), borderWidth: 1.5 }],
+      },
+      options: {
+        animation: false, responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false },
+          tooltip: { callbacks: { label: (c) => `${label}: ${fmt(c.parsed.y, digits)}` } } },
+        scales: {
+          x: { ticks: { color: css("--muted") }, grid: { color: css("--grid") } },
+          y: { beginAtZero: true, ticks: { color: css("--muted") }, grid: { color: css("--grid") },
+               title: { display: true, text: label, color: css("--muted") } },
+        },
+      },
+    });
+    charts[id].config._noRange = true;
+  };
+  barChart("chArenaVol", "total_notional", "Total customer notional", 0);
+  barChart("chArenaOrd", "total_cust", "Total customer orders filled", 0);
+
+  const notionalSeries = j.notional_series || {};
+  draw("chArenaVolSess", "line",
+    [...Array(n).keys()].map((i) => ({
+      label: botNames[i], data: (notionalSeries[String(i)] || []).map((v, xi) => ({ x: xi + 1, y: v })),
+      borderColor: arenaColor(i), backgroundColor: arenaColor(i),
+      pointRadius: 4, pointHoverRadius: 6, borderWidth: 1.5, tension: 0 })),
+    { top: { plugins: { ...lineOptions().plugins,
+        tooltip: { callbacks: { title: (items) => `Session ${items[0].parsed.x}`,
+                                label: (c) => `${c.dataset.label}: ${fmt(c.parsed.y, 0)}` } } } },
+      y: { title: { display: true, text: "Customer notional", color: css("--muted") } } },
+    true);
 }
 
 async function loadArenaRuns() {
