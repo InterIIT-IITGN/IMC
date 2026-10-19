@@ -447,16 +447,19 @@ class Dealer:
 
     # ------------------------------------------------------------------ learning
     def on_market(self, market, portfolio, exchange):
-        # The last prices we saw before a new interval are what its matching used.
-        if self.prices:
-            self.match_prices = dict(self.prices)
-        self.prices = dict(market["prices"])
-        self.track_vol(self.prices)
-        live = {o["order_id"] for o in market.get("active_orders", [])}
-        keep = max(len(live), 50)
-        if len(self.orders) > 4 * keep:
-            self.orders = {k: v for k, v in list(self.orders.items())[-2 * keep:]}
-            self.my_quotes = {k: v for k, v in self.my_quotes.items() if k in self.orders}
+        try:
+            # The last prices we saw before a new interval are what its matching used.
+            if self.prices:
+                self.match_prices = dict(self.prices)
+            self.prices = dict(market["prices"])
+            self.track_vol(self.prices)
+            live = {o["order_id"] for o in market.get("active_orders", [])}
+            keep = max(len(live), 50)
+            if len(self.orders) > 4 * keep:
+                self.orders = {k: v for k, v in list(self.orders.items())[-2 * keep:]}
+                self.my_quotes = {k: v for k, v in self.my_quotes.items() if k in self.orders}
+        except Exception as exc:
+            print("market error:", repr(exc))
 
     def on_customer_result(self, result):
         try:
