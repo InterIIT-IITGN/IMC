@@ -194,3 +194,75 @@ Paired Holdout Head-to-Head (`demo_data_holdout.csv`, 20 seeds, tight opponents 
 - **Exchange Fees**: **5.88** vs 6.29 — lower fees via trade netting
 - **First Place Session Win Rate**: **85.0% (17 / 20 sessions won)**
 
+
+## #24 Kalp v4 -> v5: ideas from `hem_round1_v3.py`, netting, volatility
+
+Tested 2026-10-19 with `tools/fast_test.py`, demo data, seeds 1-20 x start rows 0-960:40 (500 sessions per row), mean PnL, standard error about 0.53. Baseline v4 = +12.78.
+
+| Idea | Result | Decision |
+| --- | --- | --- |
+| Exchange trade netting per product | +13.06 (+0.29), fees 6.78 -> 6.49 | adopted in v5 |
+| Volatility-scaled inventory skew (0.6x-1.6x) plus volatility-scaled arbitrage entry, together | +11.88 (-0.9) | rejected |
+| Volatility-scaled arbitrage entry alone, clamps 0.6-1.6 / 0.8-1.25 / 1.0-1.6 / 0.6-1.0 | 12.12 / 12.57 / 12.77 / 12.41 vs 13.06 | rejected; left as `arb_vol=False` |
+| Lead-lag drift 0.05 x (B - 2A): A up, B down | 13.10 (+0.03 vs netting only) | not adopted, within noise |
+| Same, opposite sign, and 0.15 | 13.24, 13.03 | within noise either way; sign unsupported |
+| Hem's two-part win bonus `win_bonus + win_bonus_order / qty` (v4 and v5), five settings | PnL 12.3-12.6 vs 12.78 (v4); orders 13.1 -> 10.5-12.4; worst session -29 -> -18 | rejected; kept fixed 0.06 |
+| Hem v3 ablation (his file, other switches off) | arb-aware skew +0.2, trim to cap +0.1, formula usable share -0.1, adverse filter 0.0; lower `prior_weight` costs orders | arb-aware skew and trim to cap taken to #25 |
+
+## #25 Arbitrage-aware skew and trim to cap in kalp_v5
+
+Mean PnL, 500 sessions per cell, on top of v5 with netting.
+
+| Setting | Demo | Holdout (seeds 21-40) | Tight, 10 RFQs (seeds 21-40) |
+| --- | --- | --- | --- |
+| netting only | 13.06 | 8.09 | 11.52 |
+| + arb-aware skew | 13.35 | 8.63 | 11.41 |
+| + trim to cap | 13.09 | 8.20 | 11.63 |
+| both | 13.56 | 8.74 | 11.53 |
+
+Decision at the time: both adopted. **Reversed in #26 for arb-aware skew.**
+
+## #26 Arbitrage-aware skew fails at high RFQ volume
+
+A dashboard arena (about 30 RFQs per interval, 200 sessions) showed kalp_v5 with a worst session of -101 against v4's -58. Reproduced in `tools/fast_test.py` with `--rfqs 30`, 4-bot arena, seeds 1-40 x rows 0-960:100. v5 mean / worst session: all on 23.5 / -57.8; arb-aware skew off 26.7 / -18.0; netting off 23.5 / -57.8; trim off 23.4 / -57.4; all off 26.2 / -18.0. The skew change stops leaning against hedged inventory, which hurts when large flow arrives. Decision: `arb_aware_skew=False` in v5. Lesson: check changes at the volume the round will actually have, not only at 3 RFQs.
+
+## #27 Retuning for a crowded field: `kalp_v6_round1`
+
+2026-10-19/20, `tools/fast_test.py`, 8-bot arena (kalp_v5 variant, `sayeed_r1_v2`, kalp_v4, raj_v4, raj_v3, round1_hem_v1, round1_hem_v2, hem_round1_v3), 30 RFQs per interval, `demo_data`. A dashboard arena had Sayeed beating v5 (+28.7 vs +10.5, 65 vs 8 orders). v5 mean PnL / orders (seeds 1-10 unless noted):
+
+| Change to v5 | PnL / orders | Decision |
+| --- | --- | --- |
+| none | 16.0 / 11 (seeds 1-10); 15.3 / 11.8 (seeds 11-20) | baseline |
+| Sayeed's 20-quantile prior | 18.8 / 30 | adopted |
+| + `prior_weight` 6 | 20.0 / 28 | adopted |
+| + `win_bonus` 0.10 | 20.2 / 31 | |
+| + `win_bonus` 0.15 (seeds 1-10 / 11-20) | 27.6 / 39 and 26.5 / 39.5 | **adopted** |
+| + `win_bonus` 0.2 / 0.3 (seeds 11-20) | 26.2 / 52 and 31.5 / 70; worst session -75 | not adopted: tail |
+| `win_bonus` 0.15 / 0.2 alone, old prior (seeds 11-20) | 22.1 / 40 and 28.6 / 54 | prior still helps at 0.15 |
+| `min_profit` -0.01 (quote below break-even) | 19.6 vs 20.0 (no change) | not adopted |
+| 4-bot field (v5, Sayeed, raj_v4, hem_v3) | prior 21.1 vs 20.2; Sayeed 11.6 vs 18.4 | consistent |
+
+Result in [kalp_v6_round1.md](round1/kalp_v6_round1.md): better in the crowded fields, including on fresh data (8.3 -> 12.9), worse by 1.3 PnL against two weak rivals.
+
+Note: the earlier win-bonus sweep (#19, 0.06 chosen) used the demo's two weak rivals and does not apply to a crowded field.
+
+## #28 Trim a formula product past its own limit (`trim_own_breach`)
+
+kalp_v6 only trimmed a formula product once it was past `limit_soft` (1.01) x its arbitrage cap. At the demo
+limits that band is under one unit, but at a limit of 200 it lets a 2-unit breach sit untouched and be charged
+at every interval boundary. The fix adds one branch: any whole lot past the product's own limit is trimmed,
+whatever `limit_soft` says. `tools/fast_test.py` with the product limits overridden in memory, against the two
+benchmark opponents, 30 RFQs per interval, seeds 1-10 x rows 0-960:40 (250 sessions per cell), same sessions
+for off and on. Mean PnL / penalties per session / worst session:
+
+| Limits (A / B) | Data | Off | On |
+| --- | --- | --- | --- |
+| 50 / 25 (demo) | holdout | +10.35 / 0.00 / -75.5 | identical |
+| 50 / 25 (demo) | `example_test_data` | +20.57 / 0.00 / -51.1 | identical |
+| 400 / 200 | holdout | +49.79 / 0.00 / -38.3 | identical |
+| 400 / 200 | `example_test_data` | +76.64 / 0.16 / -9.5 | +76.80 / 0.00 / -9.5 |
+| 1000 / 500 | holdout | +114.99 / 1.86 / -131.9 | +116.70 / 0.00 / -22.1 |
+| 1000 / 500 | `example_test_data` | +171.59 / 1.18 / +20.0 | +172.76 / 0.00 / +51.1 |
+
+No cost in fees or orders anywhere; it removes every penalty when limits are large. Adopted in kalp_v6
+(default on). No effect in Round 1 if its limits match the demo's.

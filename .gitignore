@@ -16,3 +16,9 @@ web/runs/
 web/arena_runs/
 web/uploads/
 out/
+
+# LaTeX report build outputs (compiled PDF is not tracked)
+report/*.pdf
+report/*.aux
+report/*.log
+report/*.out
