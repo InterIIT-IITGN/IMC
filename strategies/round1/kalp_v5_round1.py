@@ -1,6 +1,6 @@
 """kalp_v5_round1 - kalp_v4_round1 plus three small changes, each behind its own switch:
   net_trades      (on)  net the hedge's exchange trades per product before sending (saves fees).
-  arb_aware_skew  (on)  skew quotes on net unhedged exposure, not on a deliberate basket position.
+  arb_aware_skew  (off) skew quotes on net unhedged exposure, not on a deliberate basket position.
   trim_to_cap     (on)  trim an over-limit basket back to its cap, not 0.7 x cap.
   arb_vol         (off) scale the arbitrage entry gap by realized volatility; tested, made PnL worse.
 See strategy_explanations/round1/kalp_v5_round1.md.
@@ -125,7 +125,7 @@ class Dealer:
                  hedge_threshold=1.0, limit_soft=1.01, max_markup=0.5,
                  cheap_leg=True, cheap_margin=0.0, cheap_edge=0.5,
                  gap_buckets=False, gap_ticks=2.0, breach_guard=True, guard_frac=1.0,
-                 net_trades=True, arb_aware_skew=True, trim_to_cap=True, arb_vol=False, vol_fast=0.2, vol_slow=0.02, vol_lo=0.6, vol_hi=1.6):
+                 net_trades=True, arb_aware_skew=False, trim_to_cap=True, arb_vol=False, vol_fast=0.2, vol_slow=0.02, vol_lo=0.6, vol_hi=1.6):
         self.rules_text = dict(SETTLEMENT_RULES if settlement_rules is None else settlement_rules)
         self.prior = list(PRIOR_THRESHOLDS if prior_thresholds is None else prior_thresholds)
         self.prior_weight = prior_weight        # prior is worth this many observations

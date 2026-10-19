@@ -220,4 +220,8 @@ Mean PnL, 500 sessions per cell, on top of v5 with netting.
 | + trim to cap | 13.09 | 8.20 | 11.63 |
 | both | 13.56 | 8.74 | 11.53 |
 
-Decision: both adopted in [kalp_v5_round1.md](round1/kalp_v5_round1.md). The combination is never worse than netting only; the effects are small.
+Decision at the time: both adopted. **Reversed in #26 for arb-aware skew.**
+
+## #26 Arbitrage-aware skew fails at high RFQ volume
+
+A dashboard arena (about 30 RFQs per interval, 200 sessions) showed kalp_v5 with a worst session of -101 against v4's -58. Reproduced in `tools/fast_test.py` with `--rfqs 30`, 4-bot arena, seeds 1-40 x rows 0-960:100. v5 mean / worst session: all on 23.5 / -57.8; arb-aware skew off 26.7 / -18.0; netting off 23.5 / -57.8; trim off 23.4 / -57.4; all off 26.2 / -18.0. The skew change stops leaning against hedged inventory, which hurts when large flow arrives. Decision: `arb_aware_skew=False` in v5. Lesson: check changes at the volume the round will actually have, not only at 3 RFQs.
