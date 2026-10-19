@@ -179,6 +179,19 @@ $("btUpload").onchange = async (e) => {
   await loadFiles({ btStrategy: "__upload__" });
 };
 
+$("btRandomize").onclick = () => {
+  // Generate 1 to 3 random seeds between 1 and 999
+  const numSeeds = Math.random() > 0.4 ? 3 : 1;
+  const seeds = Array.from({ length: numSeeds }, () => Math.floor(Math.random() * 950) + 10);
+  $("btSeeds").value = seeds.join(", ");
+
+  // Pick a random start row between 0 and 800 in multiples of 40
+  const maxRow = 800;
+  const step = 40;
+  const startRow = Math.floor(Math.random() * (maxRow / step)) * step;
+  $("btStart").value = startRow;
+};
+
 $("btRun").onclick = async () => {
   const body = {
     name: uploaded && $("btStrategy").value === "__upload__" ? uploaded.name : $("btStrategy").value.split("/").pop().replace(/\.py$/, ""),
@@ -186,6 +199,7 @@ $("btRun").onclick = async () => {
     seeds: $("btSeeds").value, opponents: $("btOpp").value, intervals: $("btIntervals").value,
     interval: $("btInterval").value, start_row: $("btStart").value, rfqs: $("btRfqs").value,
     opp_edges: `${$("btOppLow").value},${$("btOppHigh").value}`, opp_bot: $("btOppBot").value,
+    fast: $("btFast") ? $("btFast").checked : true,
   };
   if ($("btStrategy").value === "__upload__") body.source = uploaded.source; else body.strategy = $("btStrategy").value;
   try { JSON.parse(body.params); } catch { return alert("Parameters must be valid JSON"); }
@@ -211,7 +225,7 @@ function watch(id) {
       loadRuns();
     }
   };
-  tick(); poll = setInterval(tick, 1000);
+  tick(); poll = setInterval(tick, 300);
 }
 
 async function showRun(id, seeds) {
@@ -373,6 +387,35 @@ $("arenaAddBot").onclick = () => {
   if (arenaSlots.length < ARENA_MAX_BOTS) { arenaSlots.push({}); renderArenaSlots(); }
 };
 
+function randomizeArena() {
+  const numSeeds = Math.max(1, Math.min(50, parseInt($("arenaRandSeedCount").value) || 3));
+  const numRows = Math.max(1, Math.min(50, parseInt($("arenaRandRowCount").value) || 10));
+
+  // 1. Generate unique random seeds between 10 and 999
+  const seedSet = new Set();
+  while (seedSet.size < numSeeds) {
+    seedSet.add(Math.floor(Math.random() * 950) + 10);
+  }
+  const seeds = Array.from(seedSet).sort((a, b) => a - b);
+  $("arenaSeeds").value = seeds.join(", ");
+
+  // 2. Generate unique random start rows between 0 and 960 in steps of 20
+  const maxRow = 960;
+  const step = 20;
+  const pool = [];
+  for (let r = 0; r <= maxRow; r += step) pool.push(r);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const rows = pool.slice(0, Math.min(numRows, pool.length)).sort((a, b) => a - b);
+  $("arenaRows").value = rows.join(", ");
+}
+
+$("arenaRandomize").onclick = () => randomizeArena();
+$("arenaRandSeedCount").onchange = () => randomizeArena();
+$("arenaRandRowCount").onchange = () => randomizeArena();
+
 $("arenaRun").onclick = async () => {
   const sels = [...$("arenaSlots").querySelectorAll(".arena-bot-sel")];
   const bots = arenaSlots.map((slot, i) => {
@@ -384,7 +427,8 @@ $("arenaRun").onclick = async () => {
   let params; try { params = JSON.parse($("arenaParams").value.trim() || "{}"); } catch { return alert("Params must be valid JSON"); }
   const body = { bots, params, data: $("arenaData").value, rules: $("arenaRules").value,
     seeds: $("arenaSeeds").value, rows: $("arenaRows").value,
-    intervals: $("arenaIntervals").value, interval: $("arenaInterval").value, rfqs: $("arenaRfqs").value };
+    intervals: $("arenaIntervals").value, interval: $("arenaInterval").value, rfqs: $("arenaRfqs").value,
+    fast: $("arenaFast") ? $("arenaFast").checked : true };
   try {
     const { id } = await api("/api/arena", body);
     watchArena(id);
@@ -410,7 +454,7 @@ function watchArena(id) {
       loadArenaRuns();
     }
   };
-  tick(); arenaPoll = setInterval(tick, 1500);
+  tick(); arenaPoll = setInterval(tick, 400);
 }
 
 function renderArenaResults(j) {
