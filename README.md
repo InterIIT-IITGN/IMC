@@ -26,7 +26,7 @@ On Windows, set UTF-8 output before running the simulator (it prints check marks
 
 | Step | How |
 | --- | --- |
-| 1. Start a bot | copy [`strategies/my_strategy.py`](strategies/my_strategy.py) (the organisers' baseline) or the current best, [`strategies/kalp_v2_round1.py`](strategies/kalp_v2_round1.py), to a new file in `strategies/` |
+| 1. Start a bot | copy [`strategies/my_strategy.py`](strategies/my_strategy.py) (the organisers' baseline) or the current best, [`strategies/kalp_v3_round1.py`](strategies/kalp_v3_round1.py), to a new file in `strategies/` |
 | 2. Check it | `python demo/run_demo.py --bot strategies/<file>.py --check-only` (a few seconds) |
 | 3. Run one session and look at it | `python demo/run_demo.py --bot strategies/<file>.py`, or use the dashboard (below) |
 | 4. Measure it properly | many sessions with [`tools/backtest.py`](tools/README.md); compare versions with `tools/compare.py` |
@@ -96,7 +96,8 @@ penalties; `compare.py` shows the difference between two versions on identical s
 | --- | --- | --- |
 | [`my_strategy.py`](strategies/my_strategy.py) | [explanation](strategy_explanations/my_strategy.md) | the organisers' baseline, for reference |
 | [`kalp_round1.py`](strategies/kalp_round1.py) | [explanation](strategy_explanations/kalp_round1.md) | settlement-aware market maker; superseded by v2 |
-| [`kalp_v2_round1.py`](strategies/kalp_v2_round1.py) | [explanation](strategy_explanations/kalp_v2_round1.md) | current best |
+| [`kalp_v2_round1.py`](strategies/kalp_v2_round1.py) | [explanation](strategy_explanations/kalp_v2_round1.md) | superseded by v3 |
+| [`kalp_v3_round1.py`](strategies/kalp_v3_round1.py) | [explanation](strategy_explanations/kalp_v3_round1.md) | current best |
 
 Before a round, paste that round's `settlement_rules.csv` into the strategy's `SETTLEMENT_RULES` constant
 (bots cannot read files at run time) and check the round's limits and fees against what we tested.

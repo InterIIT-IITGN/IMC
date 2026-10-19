@@ -22,7 +22,12 @@ reason this file exists. Add new entries at the bottom with the next number. Set
 | 12 | 2026-10-18 | Dashboard analysis check | PnL reconciles to the exchange's figure to 4 decimals; boundary ticks were missing (fixed) | done |
 | 13 | 2026-10-18 | Is the hedge keeping net exposure at zero? | net A-exposure (A + 2B) was 0 at every tick of the sessions we inspected; holding a position instead added only variance (#7) | keep hedging |
 | 14 | 2026-10-18 | `kalp_v2_round1` against `kalp_round1`, paired | more orders everywhere, PnL +2 to +8 | see [kalp_v2_round1.md](kalp_v2_round1.md#results) |
-| 15 | 2026-10-18 | `round1_hem_v1` against `kalp_v2_round1`, paired | PnL +16.5 vs +11.4 (+5.1 gain, better in 13/16), 1st-place rate 81%, beats kalp_v2 head-to-head | adopted as candidate |
+| 15 | 2026-10-18 | Backtest reproducibility vs parallel jobs | identical code: +/- 1.4 PnL at 11 jobs, exact at 5 | use `--jobs 5`; see below |
+| 16 | 2026-10-18 | Hedge deadband (`hedge_band`, `hedge_to_edge`) | band 4: -3.0 +/- 0.8 (`demo_data`), -0.1 +/- 1.0 (holdout); to-edge far worse | rejected; see below |
+| 17 | 2026-10-18 | Quote skew on net exposure; own-position skew 0 / 0.10 | no effect / within noise | rejected / left at 0.04 |
+| 18 | 2026-10-18 | Cheapest-leg hedging (hedge A with B when cheaper) | +0.85 +/- 0.24 (`demo_data`), +1.58 +/- 0.61 (holdout) | adopted in v3 |
+| 19 | 2026-10-18 | `win_bonus` 0 to 0.08 at opponent markups 0.01-0.03 to 0.03-0.20 | PnL flat everywhere; orders rise with the bonus | 0.04 adopted in v3; see [kalp_v3_round1.md](kalp_v3_round1.md) |
+| 20 | 2026-10-18 | Speed at 100 RFQs | 12 ms worst `quote()`; live 5 s sessions: no SLOW, 0 late | fine |
 
 ## #2 Arbitrage thresholds (`demo_data`, n=32)
 
@@ -109,3 +114,30 @@ between a customer match and the hedge, and it is large because the bot wins man
 opponents'), mostly in B (one B is 2 A of exposure). Most of the `demo_data` loss came from one interval where
 the bot sold 10 A and 10 B to customers and A rose before the hedge. One-session results are mostly luck:
 judge by averages over many price windows.
+
+## #15 Parallel jobs and reproducibility
+
+`kalp_v3_round1.py` with every new option off is the same logic as v2. At `--jobs 11` (the default), v2 and it
+differed in 38 of 52 sessions (+1.50 +/- 1.44, with `STALE_PRICE` rejects); v2 against itself also differed
+(-0.99 +/- 1.34). At `--jobs 5` they matched in 52 of 52. All later entries use `--jobs 5` and a standard error
+over the 13 price windows (seeds averaged within a window), which `compare.py` now prints.
+
+## #16 Hedge deadband
+
+Idea: hedge only when exposure is large enough that its risk outweighs the fee. Paired, `demo_data`, 13 windows:
+
+| `hedge_band` | `hedge_to_edge` | PnL difference | Windows better | Fees saved |
+| --- | --- | --- | --- | --- |
+| 2 | 0 | -1.98 +/- 0.71 | 2/13 | 0.04 |
+| 4 | 0 | -2.98 +/- 0.81 | 1/13 | 0.15 |
+| 8 | 0 | -4.69 +/- 2.17 | 4/13 | 0.43 |
+| 16 | 0 | -5.39 +/- 5.04 | 4/13 | 1.15 |
+| 4 | 1 | -8.85 +/- 2.42 | 2/13 | 0.87 |
+| 8 | 1 | -13.73 +/- 5.76 | 2/13 | 1.44 |
+| never hedge | | +10 +/- 45 (sd 172 per session) | 8/13 | 4.45 |
+
+Holdout, band 2 / 4: +0.48 +/- 0.38 / -0.14 +/- 0.99. The fee saving is small because most fees are
+arbitrage legs. The loss is systematic, not noise: in both files the B - 2A gap predicts A's move over the
+next 1 to 5 ticks (corr 0.03 to 0.07, slope 0.1 to 0.4 per unit of gap), and unhedged exposure after the
+arbitrage or a B fill sits on the wrong side of that. The time-left factor of the idea cannot be computed:
+the bot is not told the session length.

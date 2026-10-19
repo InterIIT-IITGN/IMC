@@ -11,8 +11,8 @@ without reading the code first.
 | --- | --- | --- | --- | --- |
 | [`my_strategy.py`](../strategies/my_strategy.py) | [my_strategy.md](my_strategy.md) | `demo/demo_participant.py` (identical copy) | reference baseline | Fixed 0.10 markup around the exchange price; flattens every position at once. |
 | [`kalp_round1.py`](../strategies/kalp_round1.py) | [kalp_round1.md](kalp_round1.md) | `my_strategy.py` (rewritten) | superseded by v2 | Settlement-aware fair value, learned markups, netted hedging, basket arbitrage. |
-| [`kalp_v2_round1.py`](../strategies/kalp_v2_round1.py) | [kalp_v2_round1.md](kalp_v2_round1.md) | `kalp_round1.py` | current baseline | Same engine; five fixes/tunings: more volume, arbitrage that cannot overrun its hedge legs, safer errors. |
-| [`round1_hem_v1.py`](../strategies/round1_hem_v1.py) | [round1_hem_v1.md](round1_hem_v1.md) | `kalp_v2_round1.py` | **current best** candidate | Hard quote limits, shared-leg scaling, customer headroom reservation, 2-part win bonus, internalization band. |
+| [`kalp_v2_round1.py`](../strategies/kalp_v2_round1.py) | [kalp_v2_round1.md](kalp_v2_round1.md) | `kalp_round1.py` | superseded by v3 | Same engine; five fixes/tunings: more volume, arbitrage that cannot overrun its hedge legs, safer errors. |
+| [`kalp_v3_round1.py`](../strategies/kalp_v3_round1.py) | [kalp_v3_round1.md](kalp_v3_round1.md) | `kalp_v2_round1.py` | **current best** | Hedges with B when cheaper than A; `win_bonus` 0.04 for more orders. Deadband and exposure skew tested and rejected. |
 
 Shared notes:
 

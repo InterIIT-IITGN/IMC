@@ -14,6 +14,16 @@ identical sessions 11 at a time, 5 gave identical PnL and 3 differed by 0.1 to 0
 re-running 52 sessions in a quieter batch reproduced every one exactly. Treat paired differences below
 about 0.2 as zero.
 
+**Use `--jobs 5` for paired comparisons.** At the default (CPU count - 1 = 11 on a 12-core machine), two
+runs of *identical* code differed in 38 of 52 sessions, by +/- 1.4 PnL, with `STALE_PRICE` rejects: as large
+as the effects we were trying to measure. At `--jobs 5`, the same check matched in 52 of 52 sessions.
+
+**Count price windows, not sessions, for the standard error.** Seeds sharing a start row share a price path,
+and a change's effect is mostly set by the path (for example, the hedge deadband lost 6 to 11 PnL in all four
+seeds of the row-960 window). Average the paired difference over seeds within each window, then take the
+standard error over the windows (13 for `--rows 0-960:80`). `compare.py`'s per-session standard error is
+about 2x too optimistic for such changes.
+
 ## Running tests
 
 Batch runs from the command line ([`../tools/`](../tools/README.md)) are the main way to compare versions:
