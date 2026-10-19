@@ -26,7 +26,7 @@ reason this file exists. Add new entries at the bottom with the next number. Set
 | 16 | 2026-10-18 | Hedge deadband (`hedge_band`, `hedge_to_edge`) | band 4: -3.0 +/- 0.8 (`demo_data`), -0.1 +/- 1.0 (holdout); to-edge far worse | rejected; see below |
 | 17 | 2026-10-18 | Quote skew on net exposure; own-position skew 0 / 0.10 | no effect / within noise | rejected / left at 0.04 |
 | 18 | 2026-10-18 | Cheapest-leg hedging (hedge A with B when cheaper) | +0.85 +/- 0.24 (`demo_data`), +1.58 +/- 0.61 (holdout) | adopted in v3 |
-| 19 | 2026-10-18 | `win_bonus` 0 to 0.08 at opponent markups 0.01-0.03 to 0.03-0.20 | PnL flat everywhere; orders rise with the bonus | 0.04 adopted in v3; see [kalp_v3_round1.md](kalp_v3_round1.md) |
+| 19 | 2026-10-18 | `win_bonus` 0 to 0.10, three scenarios, paired against 0.02 | orders +4 at 0.06, flat beyond; PnL -1 to -3 at default opponents, flat at tight | 0.06 adopted in v3; see [kalp_v3_round1.md](kalp_v3_round1.md#win_bonus-sweep-cheap-leg-on-paired-against-002) |
 | 20 | 2026-10-18 | Speed at 100 RFQs | 12 ms worst `quote()`; live 5 s sessions: no SLOW, 0 late | fine |
 | 21 | 2026-10-18 | `raj_v3_round1` against `kalp_v2_round1`, paired | +1.25 PnL (+13.70 vs +12.45, t=2.1, 74% win rate) | see [raj_v3_round1.md](raj_v3_round1.md) |
 | 22 | 2026-10-18 | `raj_v4_round1`: Inter-IIT tight competitors, cointegration alpha, trade netting | Holdout tight: +13.53 vs +10.10 (+34% PnL, +14% orders, 80% win rate, t=2.6) | **New Champion** (synced to `raj_v3_round1.py`) |
