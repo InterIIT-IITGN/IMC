@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| File | `strategies/kalp_v2_round1.py` |
+| File | `strategies/round1/kalp_v2_round1.py` |
 | Based on | [`kalp_round1.py`](kalp_round1.md) |
 | Status | superseded by [`kalp_v3_round1.py`](kalp_v3_round1.md) |
 | Created | 2026-10-18, commit `2964188` |
@@ -35,7 +35,7 @@ The diff against `kalp_round1.py` is exactly these five changes (checked with `d
 
 Where the patch note and our runs differ (so you know which numbers are ours): the note's table (200
 simulated paths and two single real-engine runs) is **not reproduced here**; everything in the Results
-section was measured by us with the protocol in [backtesting_protocol.md](backtesting_protocol.md). The
+section was measured by us with the protocol in [backtesting_protocol.md](../backtesting_protocol.md). The
 note also reports testing `risk_aversion = 0.02` and rejecting it because it lowered orders won by about
 18% for lower variance; that result is reported by the author and was not run by us.
 
@@ -89,7 +89,7 @@ Everything under "Known weaknesses" in [`kalp_round1.md`](kalp_round1.md) except
 - [ ] Paste the round's `settlement_rules.csv` into `SETTLEMENT_RULES` (top of the file).
 - [ ] Check the round's position limits and fees against what we tested (demo: A 50/50, B 25/25, fees
       0.01 and 0.02). The bot reads them live, but the arbitrage cap in change 4 depends on them.
-- [ ] `python demo/run_demo.py --bot strategies/kalp_v2_round1.py --check-only` passes.
+- [ ] `python demo/run_demo.py --bot strategies/round1/kalp_v2_round1.py --check-only` passes.
 - [ ] Rename the submitted copy `<team>_round1.py`.
 - [ ] Update this file with what was submitted and the date.
 

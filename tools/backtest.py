@@ -4,9 +4,9 @@ Each session is one `demo/run_demo.py` run (so numbers match the command line an
 runs a grid of (seed x start row) sessions at once. Save the per-session results with --dump, then compare
 two versions on identical sessions with `tools/compare.py`.
 
-    python tools/backtest.py strategies/kalp_v2_round1.py
-    python tools/backtest.py strategies/kalp_v2_round1.py --data demo/demo_data_holdout.csv --seeds 1-8 --rows 0-960:80
-    python tools/backtest.py strategies/kalp_v2_round1.py --opp-edges 0.01,0.06 --rfqs 10 --dump out/v2_tight.json
+    python tools/backtest.py strategies/round1/kalp_v2_round1.py
+    python tools/backtest.py strategies/round1/kalp_v2_round1.py --data demo/demo_data_holdout.csv --seeds 1-8 --rows 0-960:80
+    python tools/backtest.py strategies/round1/kalp_v2_round1.py --opp-edges 0.01,0.06 --rfqs 10 --dump out/v2_tight.json
 """
 import argparse
 import json
@@ -88,7 +88,7 @@ def one(a, seed, row):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("bot", help="dealer file, e.g. strategies/kalp_v2_round1.py")
+    p.add_argument("bot", help="dealer file, e.g. strategies/round1/kalp_v2_round1.py")
     p.add_argument("--params", default="{}", help="JSON for Dealer(**params)")
     p.add_argument("--data", default=str(ROOT / "demo" / "demo_data.csv"))
     p.add_argument("--rules", default=str(ROOT / "demo" / "demo_settlement_rules.csv"))
