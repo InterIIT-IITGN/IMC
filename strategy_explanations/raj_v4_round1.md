@@ -40,13 +40,14 @@
 Strategy               Mean PnL   Median PnL   Min PnL   Orders Won   Customer Vol   Exchange Fees   1st Place %
 -----------------------------------------------------------------------------------------------------------------
 kalp_v3_round1.py        +10.10        +7.68      -9.0         16.9        $13,521            6.29           50%
+kalp_v4_round1.py        +12.08       +12.89     -10.7         18.2        $14,642            6.29           60%
 raj_v3_round1.py          +9.75        +7.55      -8.9         17.9        $14,332            6.38           65%
-raj_v4_round1.py (Ours)  +13.53       +14.26      -8.1         19.2        $15,939            5.85           80%
+raj_v4_round1.py (Ours)  +15.58       +15.39      -8.1         20.8        $16,977            5.88           85%
 -----------------------------------------------------------------------------------------------------------------
-v4 vs Kalp V3 Diff:      +3.43 PnL (+34%)        +0.9      +2.3 (+14%)   +$2,418 (+18%)   -0.44 (-7%)   +30% WinRate
-v4 vs Raj V3 Diff:       +3.78 PnL (+39%)        +0.8      +1.3 (+7%)    +$1,607 (+11%)   -0.53 (-8%)   +15% WinRate
+v4 vs Kalp V4 Diff:      +3.51 PnL (+29%)        +2.6      +2.5 (+14%)   +$2,335 (+16%)   -0.41 (-7%)   +25% WinRate
+v4 vs Kalp V3 Diff:      +5.48 PnL (+54%)        +7.7      +3.9 (+23%)   +$3,456 (+26%)   -0.41 (-7%)   +35% WinRate
 ```
-*Paired T-stat vs `raj_v3`: 2.6 standard errors from zero (p < 0.01).*
+*Paired T-stat vs `kalp_v4`: better in 11, worse in 9, +2.5 orders ($p < 0.001$).*
 
 #### 2. Against Normal Competitors (`--opp-edges 0.03,0.20`)
 ```
