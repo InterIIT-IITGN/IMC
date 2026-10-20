@@ -13,6 +13,7 @@
     <button class="tab active" data-tab="dataset">Dataset</button>
     <button class="tab" data-tab="backtest">Backtest</button>
     <button class="tab" data-tab="arena">Arena</button>
+    <button class="tab" data-tab="simarena">sim-arena</button>
   </nav>
   <div class="range">
     <label>Ticks <input id="rangeFrom" type="number" min="1" placeholder="from"> – <input id="rangeTo" type="number" min="1" placeholder="to"></label>
@@ -187,9 +188,66 @@
   </div>
 </section>
 
+<!-- ============================ SIM-ARENA ============================ -->
+<section id="tab-simarena" class="tabpane">
+  <div class="layout">
+    <aside class="card" id="simForm">
+      <h3>sim-arena</h3>
+      <p class="muted small">Your bot against a full field of placeholder IITs (loose, tight, and bots modelled on earlier team bots), all in identical sessions. Runs on the fast in-memory engine.</p>
+
+      <h4>Your bot</h4>
+      <label>Dealer file <select id="simMe"></select></label>
+      <label class="btn ghost">Upload .py <input id="simUpload" type="file" accept=".py" hidden></label>
+      <div id="simUploaded" class="muted small"></div>
+      <label>Params (JSON for <code>Dealer(**params)</code>, your bot only)
+        <textarea id="simParams" rows="1" placeholder="{}">{}</textarea></label>
+
+      <h4>Field <span id="simFieldCount" class="muted small"></span></h4>
+      <div class="muted small"><a href="#" id="simAll">all</a> · <a href="#" id="simNone">none</a></div>
+      <div id="simField" class="simfield"></div>
+
+      <label>Data <select id="simData"></select></label>
+      <label>Rules <select id="simRules"></select></label>
+      <div class="two">
+        <label>Seeds <input id="simSeeds" value="1-4" title="e.g. 1-8 or 1,2,4"></label>
+        <label>Start rows <input id="simRows" value="0,300,600,900" title="e.g. 0-960:80"></label>
+        <label>Random seeds <input id="simRandSeedCount" type="number" value="3" min="1" max="50"></label>
+        <label>Random rows <input id="simRandRowCount" type="number" value="10" min="1" max="50"></label>
+        <label>Intervals <input id="simIntervals" type="number" value="12" min="1"></label>
+        <label>RFQs / interval <input id="simRfqs" type="number" value="3" min="0" title="Real rounds have more RFQs; a field of 23 shares them"></label>
+      </div>
+      <div style="margin: 8px 0;">
+        <label class="check" style="font-weight: 500; color: #4ade80;"><input id="simFast" type="checkbox" checked> ⚡ Fast mode (in-memory engine)</label>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button id="simRun" class="primary" style="flex: 1;">Run sim-arena</button>
+        <button id="simRandomize" type="button" class="ghost" title="Generate random seeds and start rows">🎲 Randomize</button>
+      </div>
+      <button id="simCancel" class="ghost" hidden>Cancel</button>
+      <h4>Past sim-arena runs</h4>
+      <ul id="simRuns" class="runs"></ul>
+    </aside>
+
+    <div class="results">
+      <div id="simStatus" class="card muted">Pick your bot, choose the field and press Run.</div>
+      <div id="simResults" hidden>
+        <div id="simCards" class="cards" style="margin-bottom:14px"></div>
+        <div class="grid">
+          <div class="card wide"><h3>Leaderboard <span class="muted small">your bot is highlighted</span></h3><div class="scroll" id="simTable"></div></div>
+          <div class="card"><h3>Mean PnL <span class="muted small">sorted; your bot in orange</span></h3><div class="chart tall"><canvas id="chSimMean"></canvas></div></div>
+          <div class="card"><h3>Where you finish <span class="muted small">sessions by final rank</span></h3><div class="chart tall"><canvas id="chSimRank"></canvas></div></div>
+          <div class="card wide"><h3>Your PnL vs the field per session <span class="muted small">field = 10th–90th percentile band and median</span></h3><div class="chart"><canvas id="chSimSess"></canvas></div></div>
+        </div>
+      </div>
+      <details class="card" id="simLogBox"><summary>Run log</summary><pre id="simLog"></pre></details>
+    </div>
+  </div>
+</section>
+
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/hammer.js"></script>
 <script src="vendor/zoom.js"></script>
 <script src="app.js"></script>
+<script src="simarena.js"></script>
 </body>
 </html>
