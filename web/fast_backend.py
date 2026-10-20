@@ -35,11 +35,19 @@ class MemoryStore:
         pass
 
 
+_CLASS_CACHE = {}
+
+
 def load_dealer_class(path):
-    spec = importlib.util.spec_from_file_location("dealer_mod_" + Path(path).stem, str(path))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return getattr(mod, "Dealer")
+    """The Dealer class in a file, loaded once per (path, mtime); instances still start fresh each session."""
+    path = Path(path)
+    key = (str(path), path.stat().st_mtime_ns)
+    if key not in _CLASS_CACHE:
+        spec = importlib.util.spec_from_file_location("dealer_mod_" + path.stem, str(path))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _CLASS_CACHE[key] = getattr(mod, "Dealer")
+    return _CLASS_CACHE[key]
 
 
 # ---------------------------------------------------------------------------
