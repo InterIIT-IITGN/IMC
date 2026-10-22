@@ -61,3 +61,10 @@ pre { max-height: 360px; overflow: auto; font-size: 12px; margin: 8px 0 0; white
 details { margin-top: 14px; }
 #btStatus { margin-bottom: 14px; }
 @media (max-width: 1000px) { .layout, .grid { grid-template-columns: 1fr; } #runForm { position: static; } }
+
+/* sim-arena */
+.simfield { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; margin: 4px 0 8px; }
+.simfield label { flex-direction: row; align-items: flex-start; gap: 6px; font-size: 12px; margin: 3px 0; cursor: pointer; }
+.simfield .persona { color: var(--muted); }
+#simTable tr.me td { background: color-mix(in srgb, var(--accent) 16%, transparent); font-weight: 600; }
+.chart.tall { height: 460px; }

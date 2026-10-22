@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| File | `strategies/round1_hem_v1.py` |
+| File | `strategies/round1/round1_hem_v1.py` |
 | Based on | [`kalp_v2_round1.py`](kalp_v2_round1.md) |
 | Status | candidate under evaluation |
 | Created | 2026-10-18 |
