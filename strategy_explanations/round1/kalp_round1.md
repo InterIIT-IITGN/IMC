@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| File | `strategies/kalp_round1.py` |
+| File | `strategies/round1/kalp_round1.py` |
 | Based on | `my_strategy.py` (a rewrite; only the `quote`/`hedge` interface is shared) |
 | Status | superseded by [`kalp_v2_round1.py`](kalp_v2_round1.md) |
 | Created | 2026-10-18, commit `1bb2b78` ("Added Strategy for first round") |

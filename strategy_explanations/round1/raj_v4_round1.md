@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| File | `strategies/raj_v4_round1.py` (synced to `strategies/raj_v3_round1.py`, `strategies/raj_v3.py`) |
+| File | `strategies/round1/raj_v4_round1.py` (synced to `strategies/round1/raj_v3_round1.py`, `strategies/raj_v3.py`) |
 | Based on | `raj_v3_round1.py` and `kalp_v3_round1.py` |
 | Status | **Champion Production Submission Candidate** |
 | Created | 2026-10-18 |

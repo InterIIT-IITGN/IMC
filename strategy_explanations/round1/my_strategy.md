@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| File | `strategies/my_strategy.py` |
+| File | `strategies/round1/my_strategy.py` |
 | Based on | `demo/demo_participant.py` (byte-for-byte identical apart from line endings) |
 | Status | reference baseline, not for submission |
 | Created | 2026-10-17, as the starter template when the repository was set up |
@@ -42,7 +42,7 @@ reference to beat and a working template to copy; the strategies after it are al
 
 ## Reference results
 
-From our own runs (see [backtesting_protocol.md](backtesting_protocol.md) for the setup; demo example
+From our own runs (see [backtesting_protocol.md](../backtesting_protocol.md) for the setup; demo example
 opponents unless stated):
 
 | Setup | Mean PnL | Customer orders won / session |
@@ -53,5 +53,5 @@ opponents unless stated):
 | 104 sessions, opponents 0.01-0.06 | +0.05 | 0 |
 | 104 sessions, opponents 0.005-0.02 | 0.00 | 0 |
 
-Per [`PARTICIPANTS.md`](../PARTICIPANTS.md), teams with non-positive average PnL get no customer
+Per [`PARTICIPANTS.md`](../../PARTICIPANTS.md), teams with non-positive average PnL get no customer
 volume or order points, so a bot that earns zero is worth nothing in the competition.

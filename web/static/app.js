@@ -95,6 +95,7 @@ async function loadFiles(select = {}) {
   for (const [id, v] of Object.entries({ ...keep, ...select })) if (v && [...$(id).options].some((o) => o.value === v)) $(id).value = v;
   if (!select.btData) { $("btData").value = $("dsData").value; $("btRules").value = $("dsRules").value; $("arenaData").value = $("dsData").value; $("arenaRules").value = $("dsRules").value; }
   if (typeof renderArenaSlots === "function") renderArenaSlots();
+  if (typeof refreshSimFiles === "function") refreshSimFiles(dataHtml, rulesHtml);
 }
 
 // ---------------------------------------------------------------- dataset tab

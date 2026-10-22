@@ -42,6 +42,7 @@ JOBS = {}
 JOBS_LOCK = threading.Lock()
 ARENA_JOBS = {}
 ARENA_MAX_BOTS = 40
+SIM_FIELD_DIR = STRATEGIES / "sim_arena"
 
 
 # ---------------------------------------------------------------------------
@@ -185,7 +186,8 @@ def _arena_build_view(job_id, job_data):
     stats = {str(i): _arena_aggregate(per_bot[i]) for i in range(n_bots)}
     return {"notional_series": notional_series, "cust_series": cust_series, "id": job_id, "status": job_data["status"], "log": job_data.get("log", [])[-400:],
             "done": job_data["done"], "total": job_data["total"],
-            "bots": job_data["cfg"]["bots"], "stats": stats, "pnl_series": pnl_series}
+            "bots": job_data["cfg"]["bots"], "stats": stats, "pnl_series": pnl_series,
+            "kind": job_data["cfg"].get("kind", "arena"), "labels": job_data["cfg"].get("labels")}
 
 
 def _arena_view(job_id):
@@ -197,20 +199,24 @@ def _arena_view(job_id):
     return None
 
 
-def list_arenas():
+def list_arenas(kind="arena"):
     out = []
     for meta in sorted(ARENA_RUNS.glob("*/meta.json"), reverse=True):
         try:
             m = json.loads(meta.read_text())
+            if m.get("kind", "arena") != kind:
+                continue
             bot_names = [Path(b).name for b in m.get("bots", [])]
-            out.append({"id": m["id"], "name": " vs ".join(bot_names),
+            name = f"{bot_names[0]} vs field of {len(bot_names) - 1}" if kind == "sim" else " vs ".join(bot_names)
+            out.append({"id": m["id"], "name": name,
                         "status": m["status"], "done": m.get("done", 0), "total": m.get("total", 0)})
         except (ValueError, KeyError):
             continue
     for job_id, j in ARENA_JOBS.items():
-        if j["status"] == "running":
+        if j["status"] == "running" and j["cfg"].get("kind", "arena") == kind:
             bot_names = [Path(b).name for b in j["cfg"]["bots"]]
-            out.insert(0, {"id": job_id, "name": " vs ".join(bot_names),
+            name = f"{bot_names[0]} vs field of {len(bot_names) - 1}" if kind == "sim" else " vs ".join(bot_names)
+            out.insert(0, {"id": job_id, "name": name,
                            "status": "running", "done": j["done"], "total": j["total"]})
     return out
 
@@ -219,7 +225,8 @@ def run_arena_job(job_id, cfg):
     job = ARENA_JOBS[job_id]
     bots = [Path(b) for b in cfg["bots"]]
     params = cfg.get("params", {})
-    params_list = [params] * len(bots)
+    # In a sim-arena run the params belong to the user's bot (slot 0) only; the field uses its defaults.
+    params_list = [params] + [{}] * (len(bots) - 1) if cfg.get("kind") == "sim" else [params] * len(bots)
     names = [Path(b).name for b in cfg["bots"]]
     tasks = [(s, r) for s in cfg["seeds"] for r in cfg["rows"]]
     job["total"] = len(tasks)
@@ -296,13 +303,52 @@ def start_arena_job(body):
     cfg = {"bots": bots, "params": params, "seeds": seeds, "rows": rows,
            "data": str(resolve(body["data"])), "rules": str(resolve(body["rules"])),
            "intervals": int(body.get("intervals", 12)), "interval": float(body.get("interval", 1)),
-           "rfqs": int(body.get("rfqs", 3)), "fast": bool(body.get("fast", True))}
+           "rfqs": int(body.get("rfqs", 3)), "fast": bool(body.get("fast", True)),
+           "kind": body.get("kind", "arena"), "labels": body.get("labels")}
     job_id = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
     ARENA_JOBS[job_id] = {"id": job_id, "status": "running", "log": [],
                           "done": 0, "total": len(seeds) * len(rows),
                           "sessions": [], "failed": 0, "cancelled": False, "cfg": cfg}
     threading.Thread(target=run_arena_job, args=(job_id, cfg), daemon=True).start()
     return job_id
+
+
+def sim_field():
+    """The placeholder rivals in strategies/sim_arena/: [{id, path, persona}], sorted by file name."""
+    out = []
+    for path in sorted(SIM_FIELD_DIR.glob("sa_*.py")):
+        persona = path.stem
+        try:
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if "PERSONA:" in line:
+                    persona = line.split("PERSONA:", 1)[1].strip().strip("\"' ")
+                    break
+        except OSError:
+            pass
+        out.append({"id": path.stem, "path": str(path.relative_to(ROOT)).replace("\\", "/"), "persona": persona})
+    return out
+
+
+def start_sim_job(body):
+    """Your bot (slot 0) against the placeholder field. Reuses the arena job machinery."""
+    field = {f["id"]: f for f in sim_field()}
+    wanted = body.get("field")
+    chosen = [field[i] for i in (wanted if wanted else field) if i in field]
+    if not chosen:
+        raise ValueError("pick at least one rival from the field")
+    me = body.get("me") or {}
+    if me.get("source"):
+        slot = {"source": me["source"], "name": me.get("name", "my_bot")}
+        label = Path(slot["name"]).stem
+    elif me.get("strategy"):
+        slot = {"strategy": me["strategy"]}
+        label = Path(me["strategy"]).stem
+    else:
+        raise ValueError("choose or upload your bot")
+    arena_body = dict(body)
+    arena_body.update(kind="sim", bots=[slot] + [{"strategy": f["path"]} for f in chosen],
+                      labels=[label] + [f["id"] for f in chosen])
+    return start_arena_job(arena_body)
 
 
 def safe_name(name, suffix):
@@ -336,7 +382,7 @@ def resolve(relative, folders=None):
 
 
 def strategy_files():
-    return sorted(str(p.relative_to(ROOT)).replace("\\", "/") for p in STRATEGIES.glob("*.py")
+    return sorted(str(p.relative_to(ROOT)).replace("\\", "/") for p in STRATEGIES.rglob("*.py")
                   if not p.name.startswith("_"))
 
 
@@ -498,6 +544,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, list_runs())
             if url.path == "/api/arenas":
                 return self.send(200, list_arenas())
+            if url.path == "/api/simfield":
+                return self.send(200, sim_field())
+            if url.path == "/api/simarenas":
+                return self.send(200, list_arenas("sim"))
             if url.path.startswith("/api/arena/"):
                 parts = url.path.split("/")
                 job_id = parts[3] if len(parts) > 3 else ""
@@ -540,6 +590,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, {"id": start_job(body)})
             if url.path == "/api/arena":
                 return self.send(200, {"id": start_arena_job(body)})
+            if url.path == "/api/simarena":
+                return self.send(200, {"id": start_sim_job(body)})
             if url.path.startswith("/api/arena/") and url.path.endswith("/cancel"):
                 job = ARENA_JOBS.get(url.path.split("/")[3])
                 if job and job["status"] == "running":
