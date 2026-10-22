@@ -44,6 +44,7 @@ function simRandomize() {
   $("simRows").value = Array.from({ length: nr }, () => Math.floor(Math.random() * 900)).sort((a, b) => a - b).join(", ");
 }
 $("simRandomize").onclick = simRandomize;
+$("simData").onchange = () => { if (typeof autoSelectRules === "function") autoSelectRules($("simData").value, "simRules"); };
 
 $("simRun").onclick = async () => {
   let params; try { params = JSON.parse($("simParams").value.trim() || "{}"); } catch { return alert("Params must be valid JSON"); }

@@ -34,7 +34,7 @@
   <div class="grid">
     <div class="card wide"><h3>Exchange prices by tick</h3><div class="chart"><canvas id="chPrices"></canvas></div></div>
     <div class="card wide" id="residCard"><h3>Trading price minus settlement-formula value</h3>
-      <p class="muted small">For a product settling on a formula (e.g. B = 2*A), the gap between its own price and the formula's value. This is the spread a basket-style position is exposed to.</p>
+      <p class="muted small">For products settling on formulas (e.g. B = 2*A in R1; C = 2*A, D = 2*B, E = C + D in R2), the gap between trading price and formula value. This is the basket arbitrage spread.</p>
       <div class="chart short"><canvas id="chResid"></canvas></div></div>
     <div class="card"><h3>Price change per tick</h3><div class="chart short"><canvas id="chMoves"></canvas></div></div>
     <div class="card"><h3>Rolling volatility (20 ticks, price units)</h3><div class="chart short"><canvas id="chVol"></canvas></div></div>

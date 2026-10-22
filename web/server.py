@@ -34,7 +34,7 @@ RUNS = WEB / "runs"
 ARENA_RUNS = WEB / "arena_runs"
 UPLOADS = WEB / "uploads"
 STRATEGIES = ROOT / "strategies"
-DATA_DIRS = [ROOT / "demo", ROOT / "data", UPLOADS]
+DATA_DIRS = [ROOT / "demo", ROOT / "data", ROOT / "round2" / "data", UPLOADS]
 TYPES = {".html": "text/html", ".js": "application/javascript", ".css": "text/css", ".json": "application/json",
          ".svg": "image/svg+xml"}
 
@@ -365,7 +365,8 @@ def csv_files():
         for path in sorted(folder.glob("*.csv")):
             head = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()[:1]
             head = head[0].strip().lower() if head else ""
-            entry = {"name": path.name, "path": str(path.relative_to(ROOT)), "folder": folder.name}
+            folder_label = str(path.parent.relative_to(ROOT)).replace("\\", "/")
+            entry = {"name": path.name, "path": str(path.relative_to(ROOT)).replace("\\", "/"), "folder": folder_label}
             if head.startswith("time_s"):
                 data.append(entry)
             elif head.replace(" ", "").startswith("product,settlement"):
@@ -382,8 +383,14 @@ def resolve(relative, folders=None):
 
 
 def strategy_files():
-    return sorted(str(p.relative_to(ROOT)).replace("\\", "/") for p in STRATEGIES.rglob("*.py")
-                  if not p.name.startswith("_"))
+    dirs = [STRATEGIES, ROOT / "round2" / "strats"]
+    found = []
+    for d in dirs:
+        if d.is_dir():
+            for p in d.rglob("*.py"):
+                if not p.name.startswith("_") and "__pycache__" not in p.parts:
+                    found.append(str(p.relative_to(ROOT)).replace("\\", "/"))
+    return sorted(set(found))
 
 
 def free_port():

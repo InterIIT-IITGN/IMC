@@ -66,8 +66,11 @@ def fast_arena_session(bots, params_list, seed, row, cfg):
 
         products = []
         for p in first_row:
-            spec = PRODUCT_SPECS.get(p, DEFAULT_SPEC)
+            spec = PRODUCT_SPECS.get(p, DEFAULT_SPEC).copy()
+            if cfg.get("products") and p in cfg["products"]:
+                spec.update(cfg["products"][p])
             products.append(Product(p, first_row[p], **spec))
+        prod_map = {p.product_id: p for p in products}
 
         intervals = int(cfg.get("intervals", 12))
         rfqs = int(cfg.get("rfqs", 3))
@@ -239,7 +242,9 @@ def fast_backtest_session(bot_path, params, seed, cfg, out_dir):
 
         products = []
         for p in first_row:
-            spec = PRODUCT_SPECS.get(p, DEFAULT_SPEC)
+            spec = PRODUCT_SPECS.get(p, DEFAULT_SPEC).copy()
+            if cfg.get("products") and p in cfg["products"]:
+                spec.update(cfg["products"][p])
             products.append(Product(p, first_row[p], **spec))
 
         intervals = int(cfg.get("intervals", 12))
@@ -326,7 +331,7 @@ def fast_backtest_session(bot_path, params, seed, cfg, out_dir):
                             fills_record[name].append({
                                 "tick": tick_counter, "interval": mkt["interval_id"],
                                 "product": item[0], "side": item[1], "qty": item[2],
-                                "price": round(pre_p, 4), "fee": round(products[0].fee_per_unit * item[2], 3),
+                                "price": round(pre_p, 4), "fee": round(prod_map[item[0]].fee_per_unit * item[2], 3),
                                 "source": "exchange", "order_id": "", "ref": round(pre_p, 4)
                             })
             except Exception:
