@@ -4,11 +4,11 @@ All bots play in the same sessions (same prices, same RFQs, same seed) so the co
 The demo exchange supports up to 3 simultaneous dealers; pass 2-3 bot files.
 
 Usage:
-    python tools/arena.py strategies/round1/kalp_v3_round1.py strategies/round1/kalp_v4_round1.py
-    python tools/arena.py strategies/round1/bot_a.py strategies/round1/bot_b.py strategies/round1/bot_c.py
-    python tools/arena.py strategies/round1/bot_a.py strategies/round1/bot_b.py --seeds 1-8 --rows 0,300,600,900
-    python tools/arena.py strategies/round1/bot_a.py strategies/round1/bot_b.py --dump out/arena.json --html out/arena.html
-    python tools/arena.py strategies/round1/bot_a.py strategies/round1/bot_b.py --opp-edges 0.01,0.05 --rfqs 5
+    python tools/arena.py round1/strategies/kalp_v3_round1.py round1/round1/strategies/kalp_v6_round1.py
+    python tools/arena.py round1/strategies/bot_a.py round1/strategies/bot_b.py round1/strategies/bot_c.py
+    python tools/arena.py round1/strategies/bot_a.py round1/strategies/bot_b.py --seeds 1-8 --rows 0,300,600,900
+    python tools/arena.py round1/strategies/bot_a.py round1/strategies/bot_b.py --dump out/arena.json --html out/arena.html
+    python tools/arena.py round1/strategies/bot_a.py round1/strategies/bot_b.py --opp-edges 0.01,0.05 --rfqs 5
 """
 import argparse
 import csv

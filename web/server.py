@@ -1,9 +1,10 @@
-"""Local dashboard: browse a round's price data, and upload a dealer to backtest it.
+"""Local dashboard: browse a round's price data, and backtest dealers.
 
     python web/server.py            # then open http://127.0.0.1:8000
 
-Standard library only (plus numpy and the kit itself). It runs `demo/run_demo.py` for each backtest, so
-a result here is exactly what the command line gives you; the site just draws the audit trail.
+Standard library only (plus numpy and the kit itself). The "Round 2" tab runs the in-memory Round 2
+simulator (round2/sim/r2sim.py, through web/r2_backend.py). The Round 1 tabs run `demo/run_demo.py`
+(or the fast in-memory engine) with two products and no interval limits.
 """
 import argparse
 import csv
@@ -28,13 +29,17 @@ ROOT = WEB.parent
 sys.path.insert(0, str(WEB))
 from analyze import analyze_session, dataset_summary  # noqa: E402
 from fast_backend import fast_arena_session, fast_backtest_session  # noqa: E402
+import r2_backend  # noqa: E402
 
 STATIC = WEB / "static"
 RUNS = WEB / "runs"
 ARENA_RUNS = WEB / "arena_runs"
 UPLOADS = WEB / "uploads"
-STRATEGIES = ROOT / "strategies"
-DATA_DIRS = [ROOT / "demo", ROOT / "data", UPLOADS]
+# Dealer files listed in the dashboard (paths relative to the repo root).
+STRATEGY_DIRS = [ROOT / "round2" / "strategies", ROOT / "round2" / "opponents", ROOT / "round2" / "kit",
+                 ROOT / "round1" / "strategies", ROOT / "round1" / "sim_arena"]
+# Price and rules CSVs; the first folder's first file is the default.
+DATA_DIRS = [ROOT / "round2" / "data", ROOT / "demo", ROOT / "data", UPLOADS]
 TYPES = {".html": "text/html", ".js": "application/javascript", ".css": "text/css", ".json": "application/json",
          ".svg": "image/svg+xml"}
 
@@ -42,7 +47,7 @@ JOBS = {}
 JOBS_LOCK = threading.Lock()
 ARENA_JOBS = {}
 ARENA_MAX_BOTS = 40
-SIM_FIELD_DIR = STRATEGIES / "sim_arena"
+SIM_FIELD_DIR = ROOT / "round1" / "sim_arena"
 
 
 # ---------------------------------------------------------------------------
@@ -314,7 +319,7 @@ def start_arena_job(body):
 
 
 def sim_field():
-    """The placeholder rivals in strategies/sim_arena/: [{id, path, persona}], sorted by file name."""
+    """The placeholder rivals in round1/sim_arena/: [{id, path, persona}], sorted by file name."""
     out = []
     for path in sorted(SIM_FIELD_DIR.glob("sa_*.py")):
         persona = path.stem
@@ -365,7 +370,8 @@ def csv_files():
         for path in sorted(folder.glob("*.csv")):
             head = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()[:1]
             head = head[0].strip().lower() if head else ""
-            entry = {"name": path.name, "path": str(path.relative_to(ROOT)), "folder": folder.name}
+            entry = {"name": path.name, "path": str(path.relative_to(ROOT)).replace("\\", "/"),
+                     "folder": str(folder.relative_to(ROOT)).replace("\\", "/")}
             if head.startswith("time_s"):
                 data.append(entry)
             elif head.replace(" ", "").startswith("product,settlement"):
@@ -382,8 +388,12 @@ def resolve(relative, folders=None):
 
 
 def strategy_files():
-    return sorted(str(p.relative_to(ROOT)).replace("\\", "/") for p in STRATEGIES.rglob("*.py")
-                  if not p.name.startswith("_"))
+    out = []
+    for folder in STRATEGY_DIRS:
+        if folder.is_dir():
+            out += sorted(str(p.relative_to(ROOT)).replace("\\", "/") for p in folder.rglob("*.py")
+                          if not p.name.startswith("_") and "__pycache__" not in p.parts)
+    return out
 
 
 def free_port():
@@ -572,6 +582,22 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(200, analysis)
                 view = job_view(job_id)
                 return self.send(200, view) if view else self.send(404, {"error": "unknown run"})
+            if url.path == "/api/r2/options":
+                return self.send(200, r2_backend.options())
+            if url.path == "/api/r2/runs":
+                return self.send(200, r2_backend.list_jobs())
+            if url.path.startswith("/api/r2/run/"):
+                parts = url.path.split("/")
+                job_id = parts[4] if len(parts) > 4 else ""
+                if not re.fullmatch(r"[\w-]+", job_id):
+                    return self.send(400, {"error": "bad id"})
+                job = r2_backend.get_job(job_id)
+                if not job:
+                    return self.send(404, {"error": "unknown run"})
+                if len(parts) > 5 and parts[5] == "session":
+                    view = r2_backend.session_view(job, q["field"], q["toxic"], int(q["seed"]))
+                    return self.send(200, view) if view else self.send(404, {"error": "session not recorded"})
+                return self.send(200, r2_backend.job_view(job))
             if url.path == "/api/strategy":
                 return self.send(200, {"source": resolve(q["path"]).read_text(encoding="utf-8")})
             rel = "index.html" if url.path in ("", "/") else url.path.lstrip("/")
@@ -586,6 +612,13 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+            if url.path == "/api/r2/run":
+                return self.send(200, {"id": r2_backend.start(body, resolve)})
+            if url.path.startswith("/api/r2/run/") and url.path.endswith("/cancel"):
+                job = r2_backend.JOBS.get(url.path.split("/")[4])
+                if job and job["status"] == "running":
+                    job["cancelled"] = True
+                return self.send(200, {"ok": True})
             if url.path == "/api/run":
                 return self.send(200, {"id": start_job(body)})
             if url.path == "/api/arena":
