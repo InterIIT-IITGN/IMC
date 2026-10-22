@@ -1,3 +1,16 @@
+function autoSelectRules(dataVal, rulesElemId) {
+  const elem = $(rulesElemId);
+  if (!elem || !dataVal) return;
+  const options = [...elem.options].map((o) => o.value);
+  if (dataVal.includes("r2") || dataVal.includes("round2")) {
+    const match = options.find((o) => o.includes("r2") || o.includes("round2"));
+    if (match) elem.value = match;
+  } else if (dataVal.includes("demo")) {
+    const match = options.find((o) => o.includes("demo"));
+    if (match) elem.value = match;
+  }
+}
+
 "use strict";
 const $ = (id) => document.getElementById(id);
 const PALETTE = ["#2557d6", "#e0662b", "#2a9d6f", "#b6419a", "#c9a227", "#16a3b8", "#8a5cf6", "#d6455d"];
@@ -161,7 +174,30 @@ function renderDataset() {
   if (rules.length) $("dsCorr").innerHTML += "<h4>Settlement rules</h4><table>" + rules.map(([p, f]) => `<tr><td>${p}</td><td>${f}</td></tr>`).join("") + "</table>";
 }
 
-$("dsData").onchange = $("dsRules").onchange = () => { $("btData").value = $("dsData").value; $("btRules").value = $("dsRules").value; loadDataset(); };
+$("dsData").onchange = () => {
+  autoSelectRules($("dsData").value, "dsRules");
+  $("btData").value = $("dsData").value;
+  $("btRules").value = $("dsRules").value;
+  $("arenaData").value = $("dsData").value;
+  $("arenaRules").value = $("dsRules").value;
+  const sData = $("simData"), sRules = $("simRules");
+  if (sData) sData.value = $("dsData").value;
+  if (sRules) sRules.value = $("dsRules").value;
+  loadDataset();
+};
+$("dsRules").onchange = () => {
+  $("btRules").value = $("dsRules").value;
+  $("arenaRules").value = $("dsRules").value;
+  const sRules = $("simRules");
+  if (sRules) sRules.value = $("dsRules").value;
+  loadDataset();
+};
+$("btData").onchange = () => {
+  autoSelectRules($("btData").value, "btRules");
+};
+$("arenaData").onchange = () => {
+  autoSelectRules($("arenaData").value, "arenaRules");
+};
 $("dsNorm").onchange = renderDataset;
 $("dsUpload").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
