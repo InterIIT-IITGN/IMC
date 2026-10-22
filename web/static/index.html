@@ -10,10 +10,11 @@
 <header>
   <h1>Dealer Lab</h1>
   <nav>
-    <button class="tab active" data-tab="dataset">Dataset</button>
-    <button class="tab" data-tab="backtest">Backtest</button>
-    <button class="tab" data-tab="arena">Arena</button>
-    <button class="tab" data-tab="simarena">sim-arena</button>
+    <button class="tab active" data-tab="r2">Round 2</button>
+    <button class="tab" data-tab="dataset">Dataset</button>
+    <button class="tab" data-tab="backtest">R1 backtest</button>
+    <button class="tab" data-tab="arena">R1 arena</button>
+    <button class="tab" data-tab="simarena">R1 sim-arena</button>
   </nav>
   <div class="range">
     <label>Ticks <input id="rangeFrom" type="number" min="1" placeholder="from"> – <input id="rangeTo" type="number" min="1" placeholder="to"></label>
@@ -22,8 +23,55 @@
 </header>
 
 <main>
+<!-- ============================ ROUND 2 ============================ -->
+<section id="tab-r2" class="tabpane active">
+  <div class="layout">
+    <aside class="card" id="r2Form">
+      <h3>Round 2 backtest</h3>
+      <p class="muted small">In-memory Round 2 simulator (<code>round2/sim</code>): products A–E, interval and end-of-session limits, 50 RFQs × 20 intervals, a rival field and toxic customers. Same seed = same prices and RFQs for every bot.</p>
+      <h4>Bots</h4>
+      <div id="r2Slots"></div>
+      <button id="r2AddBot" class="ghost" style="width:100%;font-size:12px">+ Add bot</button>
+      <label class="check"><input id="r2Arena" type="checkbox"> Arena: all bots in the same sessions (else each plays alone, paired)</label>
+      <div class="two">
+        <label>Sessions <input id="r2Sessions" type="number" value="20" min="1" max="2000"></label>
+        <label>First seed <input id="r2Seed0" type="number" value="1" min="0"></label>
+        <label>Prices <select id="r2Source"><option value="synth">synthetic (fitted)</option><option value="replay">replay r2_data.csv</option></select></label>
+        <label>Recorded sessions <input id="r2Record" type="number" value="5" min="0" max="20" title="first N seeds keep per-tick series for the charts"></label>
+        <label>RFQs / interval <input id="r2Rfqs" type="number" value="50" min="0"></label>
+        <label>Intervals <input id="r2Intervals" type="number" value="20" min="1"></label>
+        <label>Field edge × <input id="r2FieldMult" type="number" value="1" step="0.1" min="0"></label>
+        <label>Hidden limit lo,hi <input id="r2Limit" value="0.03,0.30"></label>
+      </div>
+      <label>Rival field <span class="muted small">(ctrl/shift for several)</span><select id="r2Fields" multiple size="4"></select></label>
+      <label>Customers <span class="muted small">(toxic situation; several allowed)</span><select id="r2Toxic" multiple size="4"></select></label>
+      <button id="r2Run" class="primary">Run Round 2 backtest</button>
+      <button id="r2Cancel" class="ghost" hidden>Cancel</button>
+      <h4>Past Round 2 runs</h4>
+      <ul id="r2Runs" class="runs"></ul>
+    </aside>
+    <div class="results">
+      <div id="r2Status" class="card muted">Pick bots and scenarios, then Run. Results appear here.</div>
+      <div id="r2Results" hidden>
+        <div class="card" style="margin-bottom:14px"><h3>Summary <span class="muted small">means per session · edge = customer edge vs settlement-formula fair · inv = fills marked fair→settlement · exch = exchange trades net of fees</span></h3><div class="scroll" id="r2Summary" style="max-height:none"></div></div>
+        <div class="toolbar">
+          <label>Session <select id="r2Sess"></select></label>
+          <label>Bot <select id="r2Bot"></select></label>
+          <label>Product <select id="r2Product"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></label>
+        </div>
+        <div class="grid">
+          <div class="card wide"><h3>PnL by tick <span class="muted small">mark-to-market; last point at settlement</span></h3><div class="chart"><canvas id="chR2Pnl"></canvas></div></div>
+          <div class="card wide"><h3>Inventory by tick <span class="muted small">selected bot · dashed = chosen product's end-of-session limit, dotted = interval limit</span></h3><div class="chart"><canvas id="chR2Inv"></canvas></div></div>
+          <div class="card wide"><h3>Price with fills <span class="muted small">◆ customer fill, ▲▼ exchange trade (green buy, red sell)</span></h3><div class="chart"><canvas id="chR2Fills"></canvas></div></div>
+        </div>
+      </div>
+      <details class="card" id="r2LogBox"><summary>Run log</summary><pre id="r2Log"></pre></details>
+    </div>
+  </div>
+</section>
+
 <!-- ============================ DATASET ============================ -->
-<section id="tab-dataset" class="tabpane active">
+<section id="tab-dataset" class="tabpane">
   <div class="toolbar">
     <label>Data <select id="dsData"></select></label>
     <label>Settlement rules <select id="dsRules"></select></label>
@@ -249,5 +297,6 @@
 <script src="vendor/zoom.js"></script>
 <script src="app.js"></script>
 <script src="simarena.js"></script>
+<script src="r2.js"></script>
 </body>
 </html>

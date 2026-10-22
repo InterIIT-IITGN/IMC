@@ -1,5 +1,5 @@
 "use strict";
-// sim-arena tab: your bot against a field of placeholder rivals (strategies/sim_arena/).
+// sim-arena tab: your bot against a field of placeholder rivals (round1/sim_arena/).
 // Relies on helpers from app.js ($, api, fmt, signed, css, files, Chart).
 const SIM_ME_COLOR = "#e0662b", SIM_FIELD_COLOR = "#8b95a7";
 let simUpload = null, simJob = null, simPoll = null, simField = [];
@@ -20,7 +20,7 @@ async function loadSimField() {
   simField = await api("/api/simfield");
   $("simField").innerHTML = simField.map((f) =>
     `<label><input type="checkbox" class="simf" value="${f.id}" checked><span><b>${f.id}</b><br><span class="persona">${f.persona}</span></span></label>`).join("")
-    || '<span class="muted small">No bots found in strategies/sim_arena/.</span>';
+    || '<span class="muted small">No bots found in round1/sim_arena/.</span>';
   $("simField").querySelectorAll(".simf").forEach((c) => c.onchange = updateSimCount);
   updateSimCount();
 }

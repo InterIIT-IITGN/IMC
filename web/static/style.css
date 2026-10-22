@@ -39,7 +39,7 @@ button.primary:disabled { opacity: .5; cursor: wait; }
 .chart { position: relative; height: 340px; }
 .chart.short { height: 240px; }
 .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; align-items: start; }
-#runForm { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 64px; }
+#runForm, #r2Form { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 64px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .two input, .two select { width: 100%; }
 .muted { color: var(--muted); } .small { font-size: 12px; }
@@ -60,7 +60,7 @@ tr.click { cursor: pointer; }
 pre { max-height: 360px; overflow: auto; font-size: 12px; margin: 8px 0 0; white-space: pre-wrap; }
 details { margin-top: 14px; }
 #btStatus { margin-bottom: 14px; }
-@media (max-width: 1000px) { .layout, .grid { grid-template-columns: 1fr; } #runForm { position: static; } }
+@media (max-width: 1000px) { .layout, .grid { grid-template-columns: 1fr; } #runForm, #r2Form { position: static; } }
 
 /* sim-arena */
 .simfield { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; margin: 4px 0 8px; }
