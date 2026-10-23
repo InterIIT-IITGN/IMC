@@ -36,6 +36,7 @@
         <label>Mode <select id="aMode"><option value="heats">heats</option><option value="pit">pit</option></select></label>
         <label>Heat size <input id="aHeat" type="number" value="8" min="2"></label>
         <label>Sessions <span class="muted small">per bot / scenario</span><input id="aSessions" type="number" value="30" min="1" max="2000"></label>
+        <label>Round size <span class="muted small">sessions per scored round</span><input id="aRound" type="number" value="100" min="1"></label>
         <label>First seed <input id="aSeed0" type="number" value="1" min="0"></label>
         <label>Prices <select id="aSource"><option value="synth">synthetic (fitted)</option><option value="replay">replay r2_data.csv</option></select></label>
         <label>Recorded <span class="muted small">sessions / scenario</span><input id="aRecord" type="number" value="2" min="0" max="10"></label>
@@ -59,7 +60,7 @@
       <div id="aResults" hidden>
         <div class="toolbar">
           <label>Scenario <select id="aScen"></select></label>
-          <label>Bar metric <select id="aMetric"><option value="score">score (mean − 0.5·sd)</option><option value="mean">mean PnL</option><option value="p5">5th percentile</option><option value="edge">edge</option><option value="inventory">inventory</option><option value="win_pct">win %</option><option value="mean_rank">mean rank</option></select></label>
+          <label>Bar metric <select id="aMetric"><option value="points">competition points</option><option value="score">score (mean − 0.5·sd)</option><option value="mean">mean PnL</option><option value="p5">5th percentile</option><option value="edge">edge</option><option value="inventory">inventory</option><option value="win_pct">win %</option><option value="mean_rank">mean rank</option></select></label>
           <label>Show top <select id="aTop"><option>10</option><option selected>20</option><option>40</option><option>100</option></select></label>
           <span class="muted small" id="aMeta"></span>
         </div>
