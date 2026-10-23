@@ -105,12 +105,26 @@ def population(name, seed=0):
         bots += [_p("op_wide_passive", edge=U(0.15, 0.35)) for _ in range(5)]
         bots += [_p("op_mid_fixed", edge=U(0.06, 0.15), seed=r.randrange(10**6)) for _ in range(4)]
         bots += [_p("op_random_edge", low=0.02, high=U(0.1, 0.25), seed=r.randrange(10**6)) for _ in range(3)]
+    elif name == "arbheavy":
+        # most of the field harvests the exchange gaps; PnL ranks are decided by arb quality
+        bots += [_p("op_gap_arb", c_size=r.choice([10, 15, 25]), d_size=r.choice([10, 15, 25]), e_size=r.choice([8, 10, 20]),
+                    threshold=U(0.02, 0.08), quote_edge=U(0.2, 0.6)) for _ in range(12)]
+        bots += [_p("op_mid_fixed", edge=U(0.04, 0.10), seed=r.randrange(10**6)) for _ in range(4)]
+        bots += [_p("op_learner", prior_edge=U(0.04, 0.09)) for _ in range(3)]
+        bots += [_p("op_wide_passive", edge=U(0.15, 0.3)) for _ in range(3)]
+    elif name == "tightmm":
+        # everyone tight and rational: a customer-flow price war without loss-leaders
+        bots += [_p("op_formula_tight", edge=U(0.0, 0.025)) for _ in range(6)]
+        bots += [_p("op_learner", prior_edge=U(0.02, 0.05), min_edge=U(0.0, 0.01)) for _ in range(6)]
+        bots += [_p("op_skew_mm", edge=U(0.01, 0.03)) for _ in range(4)]
+        bots += [_p("op_mid_fixed", edge=U(0.01, 0.03), seed=r.randrange(10**6)) for _ in range(4)]
+        bots += [_p("op_gap_arb", threshold=U(0.03, 0.07)) for _ in range(2)]
     else:
         raise ValueError(f"unknown population {name!r}")
     return [(f"r{i + 1:02d}_{b[0][3:]}", b[1], b[2]) for i, b in enumerate(bots)]
 
 
-POPULATIONS = ("r1like", "competitive", "hogwar", "sleepy")
+POPULATIONS = ("r1like", "competitive", "hogwar", "sleepy", "arbheavy", "tightmm")
 
 
 # ----------------------------------------------------------------------------------------------

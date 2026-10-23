@@ -192,3 +192,29 @@ not inventory management (team decision, see CLAUDE.md).
 **Hedgers:** risk_01_flat_hedger clean 15 mean / sd 28 / 32% losing (v4: 20 / 140 / 45%); heavy 13 (v4 90). Cuts variance as before, costs mean in heavy.
 
 **Not finished (agents hit a rate limit 2026-10-23):** hyb_01-03 parameter tuning (copies of v4), README tables per family, pairwise tests vs v4 for each family.
+
+## 2026-10-23: kalp_r2_v6 (v5 arb + lam_o per-order bonus + oversub 0.4) -> submission `round2/final_submission/3089_round2.py`
+v6 = v5 (arb_frac 1.0, arb_gaps CD, thr 0.10) + per-order shadow value `lam_o` (from pts_f3_00_lambda) + `oversub` 0.4.
+Points via `round2/sim/points.py`; `arbheavy` and `tightmm` populations added to points.py. Rounds are 20-50 sessions, noise ~ +-15.
+
+| Screen (3x20, competitive) | points | elig |
+| --- | ---: | ---: |
+| v5 | 98.9 | 67% |
+| v6 (lam_o 0.2, oversub 1) | 153.8 | 100% |
+
+Finding that contradicts the brief: lam_o is not the main lever. v5/v6 at oversub 1.0 have a session PnL sd ~250-300, so 50-session
+average PnL is <= 0 half the time in r1like/competitive (2x50: v6 points 91.5 / 71.9, elig 50%). Cutting the worst-case fill budget
+(`oversub`) fixes the cliff (2x50, r1like / competitive points, elig 100% in all):
+
+| oversub | r1like | competitive | arbheavy+tightmm+hogwar (2x40) |
+| --- | ---: | ---: | --- |
+| 1.0 | 91.5 | 71.9 | - |
+| 0.5 | 153.2 | 155.7 | 144-164 |
+| 0.3 | 167.9 | 163.8 | 146-167 |
+| 0.4 (+lam_o 0.0 / 0.2 / 0.4, 2x40) | 172.8 / 178.9 / 181.0 | 150.0 / 151.6 / 162.9 | tightmm 133.1 / 137.1 / 143.1 |
+
+Single-bot sweeps (40 sessions, tight / medium field): oversub 0.5 cuts session sd 214 -> 169 / 240 -> 182 for -27% / -12% mean.
+Final defaults oversub 0.4, lam_o 0.4. Confirmation (3x30, seed0 7000): competitive 149.9, tightmm 146.5, arbheavy 159.7, r1like 160.4,
+hogwar 177.6, all 100% eligible. Toxic heavy (competitive, 2x25): 183, replay prices tightmm 148.3. Weak spot: replay competitive 2x25
+gave 71.9 with one ineligible round (avg PnL 9.6; 25-session rounds overstate the cliff but it is the residual risk). Pure arb: 68-92.
+Demo session (run_demo, 20 intervals): +24.7, rank 1/3, 14 customer orders, 0 penalties, 0 rejected.
