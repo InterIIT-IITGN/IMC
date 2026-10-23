@@ -15,7 +15,7 @@
     <button class="tab" data-tab="dataset">Dataset</button>
   </nav>
   <div class="range">
-    <label>Ticks <input id="rangeFrom" type="number" min="1" placeholder="from"> – <input id="rangeTo" type="number" min="1" placeholder="to"></label>
+    <label>Ticks <input autocomplete="off" id="rangeFrom" type="number" min="1" placeholder="from"> – <input autocomplete="off" id="rangeTo" type="number" min="1" placeholder="to"></label>
     <button id="rangeReset" class="ghost" title="Show all ticks (drag on a chart to zoom, shift+drag to pan)">Reset zoom</button>
   </div>
 </header>
@@ -28,26 +28,26 @@
       <h3>Arena</h3>
       <p class="muted small">Many bots in one Round 2 tournament on <code>round2/sim</code>. <b>Pit</b>: everyone plays every session together (they compete for the same RFQs; good up to ~12 bots). <b>Heats</b>: bots are shuffled into heats of about N; every heat of a round sees the same prices and RFQs and each bot plays once per round (use for 20–60 bots).</p>
       <h4>Bots <span id="aCount" class="muted small"></span></h4>
-      <input id="aSearch" placeholder="search bots…">
+      <input autocomplete="off" id="aSearch" placeholder="search bots…">
       <div class="toolbar" style="margin:6px 0 0"><button id="aAll" class="ghost">all</button><button id="aNone" class="ghost">none</button><span id="aGroupBtns" style="display:flex;gap:4px;flex-wrap:wrap"></span></div>
       <div class="simfield" id="aBots" style="max-height:340px"></div>
-      <label class="btn ghost" style="font-size:12px">Upload bot (.py) <input id="aUpload" type="file" accept=".py" hidden></label>
+      <label class="btn ghost" style="font-size:12px">Upload bot (.py) <input autocomplete="off" id="aUpload" type="file" accept=".py" hidden></label>
       <div class="two">
         <label>Mode <select id="aMode"><option value="heats">heats</option><option value="pit">pit</option></select></label>
-        <label>Heat size <input id="aHeat" type="number" value="8" min="2"></label>
-        <label>Sessions <span class="muted small">per bot / scenario</span><input id="aSessions" type="number" value="30" min="1" max="2000"></label>
-        <label>Round size <span class="muted small">sessions per scored round</span><input id="aRound" type="number" value="100" min="1"></label>
-        <label>First seed <input id="aSeed0" type="number" value="1" min="0"></label>
+        <label>Heat size <input autocomplete="off" id="aHeat" type="number" value="8" min="2"></label>
+        <label>Sessions <span class="muted small">per bot / scenario</span><input autocomplete="off" id="aSessions" type="number" value="30" min="1" max="2000"></label>
+        <label>Round size <span class="muted small">sessions per scored round</span><input autocomplete="off" id="aRound" type="number" value="100" min="1"></label>
+        <label>First seed <input autocomplete="off" id="aSeed0" type="number" value="1" min="0"></label>
         <label>Prices <select id="aSource"><option value="synth">synthetic (fitted)</option><option value="replay">replay r2_data.csv</option></select></label>
-        <label>Recorded <span class="muted small">sessions / scenario</span><input id="aRecord" type="number" value="2" min="0" max="10"></label>
-        <label>RFQs / interval <input id="aRfqs" type="number" value="50" min="0"></label>
-        <label>Intervals <input id="aIntervals" type="number" value="20" min="1"></label>
-        <label>Field edge × <input id="aFieldMult" type="number" value="1" step="0.1" min="0"></label>
-        <label>Hidden limit lo,hi <input id="aLimit" value="0.03,0.30"></label>
+        <label>Recorded <span class="muted small">sessions / scenario</span><input autocomplete="off" id="aRecord" type="number" value="2" min="0" max="10"></label>
+        <label>RFQs / interval <input autocomplete="off" id="aRfqs" type="number" value="50" min="0"></label>
+        <label>Intervals <input autocomplete="off" id="aIntervals" type="number" value="20" min="1"></label>
+        <label>Field edge × <input autocomplete="off" id="aFieldMult" type="number" value="1" step="0.1" min="0"></label>
+        <label>Hidden limit lo,hi <input autocomplete="off" id="aLimit" value="0.03,0.30"></label>
       </div>
       <label>Rival field <span class="muted small">(ctrl/shift for several; "none" = bots only)</span><select id="aFields" multiple size="5"></select></label>
       <label>Customers <span class="muted small">(toxic situation)</span><select id="aToxic" multiple size="5"></select></label>
-      <label>Run name <input id="aName" placeholder="optional"></label>
+      <label>Run name <input autocomplete="off" id="aName" placeholder="optional"></label>
       <div id="aEstimate" class="muted small"></div>
       <button id="aRun" class="primary">Run arena</button>
       <button id="aCancel" class="ghost" hidden>Cancel</button>
@@ -98,16 +98,16 @@
       <h4>Bots</h4>
       <div id="r2Slots"></div>
       <button id="r2AddBot" class="ghost" style="width:100%;font-size:12px">+ Add bot</button>
-      <label class="check"><input id="r2Arena" type="checkbox"> Arena: all bots in the same sessions (else each plays alone, paired)</label>
+      <label class="check"><input autocomplete="off" id="r2Arena" type="checkbox"> Arena: all bots in the same sessions (else each plays alone, paired)</label>
       <div class="two">
-        <label>Sessions <input id="r2Sessions" type="number" value="20" min="1" max="2000"></label>
-        <label>First seed <input id="r2Seed0" type="number" value="1" min="0"></label>
+        <label>Sessions <input autocomplete="off" id="r2Sessions" type="number" value="20" min="1" max="2000"></label>
+        <label>First seed <input autocomplete="off" id="r2Seed0" type="number" value="1" min="0"></label>
         <label>Prices <select id="r2Source"><option value="synth">synthetic (fitted)</option><option value="replay">replay r2_data.csv</option></select></label>
-        <label>Recorded sessions <input id="r2Record" type="number" value="5" min="0" max="20" title="first N seeds keep per-tick series for the charts"></label>
-        <label>RFQs / interval <input id="r2Rfqs" type="number" value="50" min="0"></label>
-        <label>Intervals <input id="r2Intervals" type="number" value="20" min="1"></label>
-        <label>Field edge × <input id="r2FieldMult" type="number" value="1" step="0.1" min="0"></label>
-        <label>Hidden limit lo,hi <input id="r2Limit" value="0.03,0.30"></label>
+        <label>Recorded sessions <input autocomplete="off" id="r2Record" type="number" value="5" min="0" max="20" title="first N seeds keep per-tick series for the charts"></label>
+        <label>RFQs / interval <input autocomplete="off" id="r2Rfqs" type="number" value="50" min="0"></label>
+        <label>Intervals <input autocomplete="off" id="r2Intervals" type="number" value="20" min="1"></label>
+        <label>Field edge × <input autocomplete="off" id="r2FieldMult" type="number" value="1" step="0.1" min="0"></label>
+        <label>Hidden limit lo,hi <input autocomplete="off" id="r2Limit" value="0.03,0.30"></label>
       </div>
       <label>Rival field <span class="muted small">(ctrl/shift for several)</span><select id="r2Fields" multiple size="4"></select></label>
       <label>Customers <span class="muted small">(toxic situation; several allowed)</span><select id="r2Toxic" multiple size="4"></select></label>
@@ -141,8 +141,8 @@
   <div class="toolbar">
     <label>Data <select id="dsData"></select></label>
     <label>Settlement rules <select id="dsRules"></select></label>
-    <label class="btn ghost">Upload CSV <input id="dsUpload" type="file" accept=".csv" hidden></label>
-    <label class="check"><input id="dsNorm" type="checkbox"> Rebase to 100</label>
+    <label class="btn ghost">Upload CSV <input autocomplete="off" id="dsUpload" type="file" accept=".csv" hidden></label>
+    <label class="check"><input autocomplete="off" id="dsNorm" type="checkbox"> Rebase to 100</label>
     <span id="dsInfo" class="muted"></span>
   </div>
   <div class="grid">
