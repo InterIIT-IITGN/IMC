@@ -1,0 +1,164 @@
+# CLAUDE.md: IMC dealer-bot competition (team 3089)
+
+Working notes and plan for Claude and the team. Read this first in every session.
+
+## THE OBJECTIVE IS POINTS, NOT PnL (problem statement, "Scoring mechanism"; found 2026-10-23)
+
+Round points P = 100 (Rounds 1-2), 1,000 (3-5), 2,500 (6-9). Three rankings, each scored ((N - r) / N)^2 x weight, N = number of teams (23 in R1), dense ranking:
+
+| Ranking | Weight | Who is ranked |
+| --- | ---: | --- |
+| Net PnL | P | teams with a **positive average PnL** over the round's sessions, by that average |
+| Customer volume | P/2 | the same teams that also had >= 1 customer trade, by executed customer **notional** (quantity x price) summed over the sessions |
+| Customer orders | P/2 | the same teams, by the number of RFQs **filled**, summed over the sessions |
+
+- Max 200 per round at P = 100. **Half the points come from winning customer flow.**
+- **Cliff:** zero or negative average PnL = no points from any ranking. Eligibility matters more than anything.
+- Exchange trading (hedges, arb) earns no volume or orders points; the arb still counts in PnL.
+- Mid-session crash counts at its actual PnL; a session where the bot did not connect counts as 0.
+- Round 1 in points (`python round1/analysis/r1_points.py`): leader 141.5; **we were 14th with 44.8**; the five loss-leaders
+  made 6/session but scored 75-100; arb-only would have scored 83; arb plus a few hundred positive-edge fills about 146.
+- Tools: `round2/sim/points.py` plays a candidate as team 23 against 22 rival bots (populations r1like / competitive /
+  hogwar / sleepy) in shared sessions and prints expected points, components, ranks and eligibility rate.
+- Convexity: rank 1 = 0.92 of the weight, 2 = 0.83, 3 = 0.76, 5 = 0.61, 10 = 0.32. Each step at the top is worth ~8%.
+- Consequences for strategy: (1) keep average PnL clearly positive (the arb is a +28/session, sd 9 cushion);
+  (2) buy volume/orders with the cheapest edge, volume cares about notional (E, C, D), orders about count;
+  (3) the "tightest" bot that loses money scores zero; (4) variance matters through the eligibility cliff.
+
+## Repository layout
+
+| Path | What |
+| --- | --- |
+| `rfq/`, `demo/`, `examples/`, `PARTICIPANTS.md` | organisers' kit (do not edit `rfq/`; our R2 rules live in `round2/sim/`) |
+| `round1/` | everything from Round 1: post-mortem, organisers' results, our final bots, the submission |
+| `round2/` | Round 2: data, organisers' R2 kit files, the R2 simulator, strategies, ideas, experiment log |
+| `tools/` | R1-era batch tools (websocket `backtest.py`, `arena.py`, `fast_test.py`) |
+| `web/` | dashboard (`python web/server.py`) |
+
+## Round 2 facts (confirmed by organisers, 2026-10-22)
+
+- 50 RFQs per interval, 20 intervals per session, 100 sessions. RFQ size 2/4/10, equal probability.
+- Products A..E. A, B settle at last price; C = 2A, D = 2B, E = C + D (= 2A + 2B).
+- Two limit tiers (from the R2 kit `r2_exchange.py`; **re-check against the live R2 exchange's
+  `market["products"]`** when it is available):
+  - end of session (checked once, at settlement): A 50, B 50, C 25, D 25, E 20
+  - during session (checked at every interval boundary, before matching): 2x those. Exchange trades that
+    would take a position further beyond them are rejected. Customer fills may go past either limit.
+  - penalty per unit beyond a limit, at each checkpoint: A 1.0, B 0.5, C 2.0, D 1.0, E 3.0
+  - exchange fee per unit: A 0.01, B 0.01, C 0.02, D 0.02, E 0.03
+- The local `rfq/` engine does NOT implement interval limits. `round2/sim/` does.
+
+## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
+
+1. R1 had 3 RFQs per interval x 12 intervals = 36 per session. Customer flow was tiny. Almost the whole
+   field earned its PnL from the B - 2A exchange gap arb (gross ~13-15 per session per team).
+2. Every one of the 3,600 RFQs cleared at a price *through* the exchange mid (mean -0.10 per unit for the
+   dealer). Five teams took 90% of the flow and lost 5-9 per session on it. Our bot correctly refused that
+   flow (12 wins, all at positive edge vs fair), so "our undercutting failed" really means "matching those
+   prices would have lost money".
+3. We finished 12th of 23 (8.31/session vs 10.02 for 1st). The gap to 1st was arb execution (1.5/session
+   less gap captured: more exits to flat, smaller average size) plus customer-trade noise, not RFQ pricing.
+4. Customers were uninformed: their side predicts nothing about later moves (|t| < 1 at every horizon).
+   Scoring is total PnL over 100 sessions, so it is close to risk-neutral. Inventory from random flow has
+   zero expected cost. **Hedging only buys variance reduction we are not paid for**, at a fee per unit.
+
+## Round 2 thesis (written before the scoring rules were read; PnL-centred, see the objective section above)
+
+- Flow is 28x larger (1,000 RFQs, ~5,300 units per session). Customer flow, not the exchange arb, decides R2.
+- **Undercut everyone, but against fair value, not the exchange price.** Fair = settlement formula on the
+  exchange prices of A and B (C: 2A, D: 2B, E: 2A + 2B). The C/D/E exchange gaps (sd ~0.11, half-life ~6 s)
+  are pure edge for a formula-priced dealer, and an exchange-priced rival cannot see them. We can beat a rival
+  quoting off the exchange price and still be above fair.
+- We see every RFQ's winning price (`on_customer_result`), so we can learn the clearing price per
+  product/side/size online and quote one tick better whenever that still clears our reservation price.
+- **No hedging. Inventory is managed only by skewing quotes.** The flow is two-sided and random, so skew
+  turns it around quickly. Skew exists for limits and penalties, not for risk.
+- The one exception, behind a flag (`penalty_guard`, default on): if a position is still past a limit
+  when a penalty checkpoint is near, trading that excess costs 0.01-0.03 per unit against a 0.5-3.0
+  penalty. It only trades units that would otherwise be penalised. Turn it off to be strictly hedge-free.
+
+## Plan
+
+Status: [x] done, [~] in progress, [ ] to do.
+
+### Phase 0: post-mortem and housekeeping
+- [x] Decompose R1 results (customer vs exchange PnL, clearing edges, arb execution, informed-flow test)
+- [x] `round1/POSTMORTEM.md` with the findings and the scripts that produced them (`round1/analysis/`)
+- [x] Restructure: `round1/` (results, final bots, submission, analysis); remove superseded bots and junk
+- [x] `round2/` skeleton: data, kit, sim, strategies, explanations, IDEAS.md, experiments_log.md
+
+### Phase 1: an R2 simulator we can trust (`round2/sim/`)
+- [x] `R2Engine`: subclass of `rfq.engine.Engine` with interval limits (checkpoint at every boundary,
+      2x), end limits at settlement, exchange-trade rejection on interval limits, customer fills not
+      limited
+- [x] Prices: replay windows of `r2_data.csv` and a synthetic generator fitted to it (A, B random walks;
+      C/D/E = formula + independent AR(1) gaps), so we can run thousands of independent sessions
+- [x] Customers: 50 per interval, sizes 2/4/10, hidden limit offset (configurable; unknown live)
+- [x] Opponent field: `FieldDealer` scenarios for the best rival price per RFQ (R1-calibrated "through
+      mid", rational tight, rational wide, exchange-priced vs formula-priced), plus real bot files
+- [x] Runner CLI with multiprocessing; reports PnL split into customer edge vs fair, inventory
+      mark-to-settlement, fees, penalties; paired comparison between bots
+- [x] Validate: a zero-quote bot scores 0; organiser starter bot behaves as expected; limits and penalties
+      fire exactly when they should (unit tests in `round2/sim/test_sim.py`)
+
+### Phase 1b: toxic flow (user request 2026-10-23: "some customers will be toxic and some normal")
+- [x] `ToxicCustomers` in the sim: a population of toxic and normal customers. A toxic customer's side
+      follows the fair-value move over `horizon` updates with probability `accuracy`. Situations in
+      `run.py --toxic`: clean, light, heavy, regime (toxic only some intervals), fast (horizon 2),
+      slow (horizon 40), pool (random customer per RFQ from 200 ids), anon (ids carry no information)
+- [x] Sim reports toxic units filled and PnL on them per bot
+- First numbers (starter bot, mixed field): for a bot that does not hedge, a toxic unit costs ~0.6-1.7
+  at settlement, several times a normal edge. Detection is required for the skew-only strategy.
+- [x] `ToxicityModel` in the strategy, three layers:
+  1. **VPIN** (the problem statement's measure): volume-bucketed |buy - sell| / volume of customer RFQ
+     flow, per factor (A-exposure and B-exposure of each RFQ). We see every RFQ's side and size, so no
+     bulk classification is needed. High VPIN -> widen edges and shrink size budget.
+  2. **Per-customer markout**: for every RFQ (won or not) record the customer's side and the fair-value
+     move over the next interval. A shrunk (Bayesian) mean markout per `customer_id` flags toxic
+     customers, which we then quote wide or decline. Works when ids are stable (R1 used the kit's
+     positional ids); does nothing harmful when they are not.
+  3. **Flow alpha**: when VPIN says flow is informed, shift fair value toward the direction of
+     current customer imbalance (informed flow predicts the move).
+- [x] Tested in every toxic situation (field medium): gated layers cost -15 ± 18 in clean flow and gain
+      +51 to +988 per session when toxic (`round2/experiments_log.md`). Implemented in `kalp_r2_v3.py`
+
+### Phase 2: strategies (`round2/strategies/`, ideas in `round2/IDEAS.md`)
+- [~] `kalp_r2_v1..v4` (was `skew_mm`): formula fair + factor and per-product inventory skew + worst-case fill budget per
+      product side + online clearing-price learner (undercut by a tick when profitable). No hedging.
+- [x] Candidate bots: 32 in `round2/candidates/` (price_, risk_, info_, hyb_), pre-flight clean, ranked in the arena
+      (`round2/candidates/README.md`, experiments log). hyb_01-03 are still unmodified v4 copies (agent rate limit)
+- [ ] Next from the tournament: (1) a proper arb + market-making combination (capacity-aware; hyb_04 loses to v4 alone),
+      (2) fix or drop risk_04/risk_05/price_06 (quote through fair), (3) tune hyb_01-03, (4) a more adversarial field
+- [x] Opponent ports: R1 sim-arena archetypes rewritten for five products, as a realistic field
+- [ ] Optional exchange-gap arb overlay (off by default: user wants no exchange trading for inventory;
+      the arb is a separate profit source and is a decision for the team)
+
+### Phase 3: tooling
+- [x] Web dashboard: tabs Arena / Backtest / Dataset only (all R1 tabs and code removed); Arena runs 45 bots through
+      `round2/sim/arena.py` (pit and heats modes, leaderboard, risk-return, head-to-head, recorded sessions)
+- [x] README and `round2/README.md` commands
+
+### Phase 4: tune and pick
+- [~] Tune on synthetic prices, confirm on `r2_data.csv` replay windows, across all field scenarios
+      (v4: factor skew, dead zone, batch awareness tuned with `round2/sim/sweep.py`; still to tune:
+      min_edge, ramp, hidden-limit prior, oversub)
+- [ ] Robustness: field 2x tighter/wider than expected, hidden-limit ranges, rival formula pricing
+- [ ] Final bot named `3089_round2.py`, pre-flight with `demo/run_demo.py --check-only`
+
+## Open decision for the team: hedging
+
+Current best: `round2/strategies/kalp_r2_v4.py` (no hedging, penalty guard on). Measured (experiments log,
+2026-10-23): edge is steady (sd ~16/session); all losses are factor inventory (X_A = A+2C+2E, X_B = B+2D+2E).
+Because 50 RFQs match at once, skew-only has a session sd floor of ~250-300 and loses in ~20-40% of
+sessions. `factor_hedge_band=0` (trade A/B to keep factors flat) cuts sd to ~110 and losing sessions to
+~9-13% for ~14/session in fees, with the same edge. It is OFF until the team decides. Over 100 sessions
+the no-hedge total is still very likely positive (se of the mean ~+-30); the hedge buys certainty, not mean.
+
+## Working rules
+
+- Measure with paired comparisons on identical sessions (same seeds). One session is noisy.
+- Never tune and report on the same price windows; synthetic for tuning, replay for confirmation.
+- Bots: standard library + numpy + `rfq.sdk` only, no file I/O, every method < 1 s and wrapped in
+  `try/except`, constructor parameters all defaulted.
+- Log every tried idea (good or bad) in `round2/experiments_log.md` with the numbers.
+- Use the scratchpad for throwaway output; `out/` is git-ignored if you need a local folder.

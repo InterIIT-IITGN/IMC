@@ -39,7 +39,7 @@ button.primary:disabled { opacity: .5; cursor: wait; }
 .chart { position: relative; height: 340px; }
 .chart.short { height: 240px; }
 .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; align-items: start; }
-#runForm { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 64px; }
+#arenaForm, #r2Form { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 64px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .two input, .two select { width: 100%; }
 .muted { color: var(--muted); } .small { font-size: 12px; }
@@ -59,12 +59,27 @@ tr.click { cursor: pointer; }
 .runs li:hover { background: var(--bg); }
 pre { max-height: 360px; overflow: auto; font-size: 12px; margin: 8px 0 0; white-space: pre-wrap; }
 details { margin-top: 14px; }
-#btStatus { margin-bottom: 14px; }
-@media (max-width: 1000px) { .layout, .grid { grid-template-columns: 1fr; } #runForm { position: static; } }
+@media (max-width: 1000px) { .layout, .grid { grid-template-columns: 1fr; } #arenaForm, #r2Form { position: static; } }
 
 /* sim-arena */
 .simfield { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; margin: 4px 0 8px; }
 .simfield label { flex-direction: row; align-items: flex-start; gap: 6px; font-size: 12px; margin: 3px 0; cursor: pointer; }
 .simfield .persona { color: var(--muted); }
-#simTable tr.me td { background: color-mix(in srgb, var(--accent) 16%, transparent); font-weight: 600; }
 .chart.tall { height: 460px; }
+
+/* arena */
+#arenaForm { position: static; }
+#aBots .grp { font-weight: 600; font-size: 12px; margin: 8px 0 2px; display: flex; justify-content: space-between; align-items: center; }
+#aBots .grp button { padding: 1px 8px; font-size: 11px; }
+#aBots .bot { margin: 2px 0; }
+#aBots .bot label { flex-direction: row; align-items: center; gap: 6px; margin: 0; }
+#aBots .bot input[type=text] { margin: 2px 0 4px 20px; width: calc(100% - 20px); font-size: 11px; font-family: ui-monospace, Consolas, monospace; padding: 2px 6px; }
+td.best { color: var(--good); font-weight: 600; }
+th.sort { cursor: pointer; }
+th.sort.on { color: var(--accent); }
+.badge { display: inline-block; font-size: 10px; padding: 0 5px; border-radius: 8px; background: var(--bad); color: #fff; margin-left: 4px; }
+#aH2h table { width: auto; } #aH2h td, #aH2h th { text-align: center; padding: 3px 6px; }
+#aH2h th.rot { height: 110px; vertical-align: bottom; }
+#aH2h th.rot div { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+
+[hidden] { display: none !important; }
