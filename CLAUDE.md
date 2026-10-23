@@ -2,6 +2,29 @@
 
 Working notes and plan for Claude and the team. Read this first in every session.
 
+## THE OBJECTIVE IS POINTS, NOT PnL (problem statement, "Scoring mechanism"; found 2026-10-23)
+
+Round points P = 100 (Rounds 1-2), 1,000 (3-5), 2,500 (6-9). Three rankings, each scored ((N - r) / N)^2 x weight, N = number of teams (23 in R1), dense ranking:
+
+| Ranking | Weight | Who is ranked |
+| --- | ---: | --- |
+| Net PnL | P | teams with a **positive average PnL** over the round's sessions, by that average |
+| Customer volume | P/2 | the same teams that also had >= 1 customer trade, by executed customer **notional** (quantity x price) summed over the sessions |
+| Customer orders | P/2 | the same teams, by the number of RFQs **filled**, summed over the sessions |
+
+- Max 200 per round at P = 100. **Half the points come from winning customer flow.**
+- **Cliff:** zero or negative average PnL = no points from any ranking. Eligibility matters more than anything.
+- Exchange trading (hedges, arb) earns no volume or orders points; the arb still counts in PnL.
+- Mid-session crash counts at its actual PnL; a session where the bot did not connect counts as 0.
+- Round 1 in points (`python round1/analysis/r1_points.py`): leader 141.5; **we were 14th with 44.8**; the five loss-leaders
+  made 6/session but scored 75-100; arb-only would have scored 83; arb plus a few hundred positive-edge fills about 146.
+- Tools: `round2/sim/points.py` plays a candidate as team 23 against 22 rival bots (populations r1like / competitive /
+  hogwar / sleepy) in shared sessions and prints expected points, components, ranks and eligibility rate.
+- Convexity: rank 1 = 0.92 of the weight, 2 = 0.83, 3 = 0.76, 5 = 0.61, 10 = 0.32. Each step at the top is worth ~8%.
+- Consequences for strategy: (1) keep average PnL clearly positive (the arb is a +28/session, sd 9 cushion);
+  (2) buy volume/orders with the cheapest edge, volume cares about notional (E, C, D), orders about count;
+  (3) the "tightest" bot that loses money scores zero; (4) variance matters through the eligibility cliff.
+
 ## Repository layout
 
 | Path | What |
@@ -39,7 +62,7 @@ Working notes and plan for Claude and the team. Read this first in every session
    Scoring is total PnL over 100 sessions, so it is close to risk-neutral. Inventory from random flow has
    zero expected cost. **Hedging only buys variance reduction we are not paid for**, at a fee per unit.
 
-## Round 2 thesis
+## Round 2 thesis (written before the scoring rules were read; PnL-centred, see the objective section above)
 
 - Flow is 28x larger (1,000 RFQs, ~5,300 units per session). Customer flow, not the exchange arb, decides R2.
 - **Undercut everyone, but against fair value, not the exchange price.** Fair = settlement formula on the
@@ -102,13 +125,17 @@ Status: [x] done, [~] in progress, [ ] to do.
 ### Phase 2: strategies (`round2/strategies/`, ideas in `round2/IDEAS.md`)
 - [~] `kalp_r2_v1..v4` (was `skew_mm`): formula fair + factor and per-product inventory skew + worst-case fill budget per
       product side + online clearing-price learner (undercut by a tick when profitable). No hedging.
-- [ ] Variants: max-volume undercutter, size-aware edges, end-of-session limit ramp, gap-aware edges
+- [x] Candidate bots: 32 in `round2/candidates/` (price_, risk_, info_, hyb_), pre-flight clean, ranked in the arena
+      (`round2/candidates/README.md`, experiments log). hyb_01-03 are still unmodified v4 copies (agent rate limit)
+- [ ] Next from the tournament: (1) a proper arb + market-making combination (capacity-aware; hyb_04 loses to v4 alone),
+      (2) fix or drop risk_04/risk_05/price_06 (quote through fair), (3) tune hyb_01-03, (4) a more adversarial field
 - [x] Opponent ports: R1 sim-arena archetypes rewritten for five products, as a realistic field
 - [ ] Optional exchange-gap arb overlay (off by default: user wants no exchange trading for inventory;
       the arb is a separate profit source and is a decision for the team)
 
 ### Phase 3: tooling
-- [x] Web dashboard: R2 dataset view (gaps C-2A, D-2B, E-C-D), R2 backtest and arena through `round2/sim`
+- [x] Web dashboard: tabs Arena / Backtest / Dataset only (all R1 tabs and code removed); Arena runs 45 bots through
+      `round2/sim/arena.py` (pit and heats modes, leaderboard, risk-return, head-to-head, recorded sessions)
 - [x] README and `round2/README.md` commands
 
 ### Phase 4: tune and pick

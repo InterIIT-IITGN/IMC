@@ -43,13 +43,10 @@ for Round 2 numbers; `demo/run_demo.py` is still the right pre-flight check.
 python web/server.py          # then open http://127.0.0.1:8000
 ```
 
-- **Round 2 tab** (default): runs bots through `round2/sim` with a rival-field scenario, a customer
-  mix (toxic situations), synthetic or replayed prices, separate (paired) or arena mode. Shows the
-  `run.py` summary columns, per-tick PnL, inventory against the end and interval limits, and price
-  with fills for a recorded session. Runs are kept in `web/runs/` (not tracked).
-- **Dataset tab:** prices, the gap between each formula product and its settlement formula
-  (C - 2A, D - 2B, E - (C + D)), moves, volatility, correlations.
-- **R1 backtest / R1 arena / R1 sim-arena tabs:** the Round 1 tools (two products, organisers' engine).
+- **Arena tab** (default): tick any number of bots (everything in `round2/candidates/`, `strategies/`, `opponents/`, `kit/`, or an uploaded .py), pick rival fields and customer situations, and run a tournament: *pit* (all bots in the same sessions) or *heats* (shuffled heats of ~8, for 20-60 bots). Live progress with Cancel; shows a sortable leaderboard (score = mean - 0.5 sd, mean, se, sd, p5, losing %, win %, mean rank, edge, inventory, penalties, toxic PnL ...), bar chart with error bars, risk-return scatter, rank by scenario, PnL distributions, head-to-head win-rate matrix, and per-tick PnL / inventory of recorded sessions. Saved runs reload from the list or from `#arena/<run id>`. The same tournament runs from the command line: `python round2/sim/arena.py --dir round2/candidates --mode heats`.
+- **Backtest tab:** paired runs of a few bots through `round2/sim` with a rival-field scenario, a customer mix (toxic situations), synthetic or replayed prices. Shows the `run.py` summary columns, per-tick PnL, inventory against the end and interval limits, and price with fills for a recorded session.
+- **Dataset tab:** prices, the gap between each formula product and its settlement formula (C - 2A, D - 2B, E - (C + D)), moves, volatility, correlations.
+- Runs are kept in `web/runs/` (not tracked). The Round 1 tabs were removed; the Round 1 tools stay in `tools/`.
 
 ## Contents
 
@@ -57,7 +54,7 @@ python web/server.py          # then open http://127.0.0.1:8000
 | --- | --- |
 | `round2/` | Round 2 data, organisers' R2 kit files, our simulator, strategies, opponents, ideas, experiment log |
 | `round1/` | Round 1 post-mortem, organisers' results, our final bots and submission, analysis scripts |
-| `tools/` | Round 1 batch tools on the organisers' engine (`backtest.py`, `compare.py`, `arena.py`, `fast_test.py`) |
+| `tools/` | Round 1 batch tools on the organisers' engine (`backtest.py`, `compare.py`, `arena.py`, `fast_test.py`); not used by the dashboard |
 | `web/` | the dashboard |
 | `demo/`, `examples/`, `rfq/` | organisers' kit: simulator, example dealer, engine and SDK (`rfq/sdk.py`: `round_quote`, `round_lot`) |
 | `requirements.txt`, `environment.json` | pinned packages and the submission contract |

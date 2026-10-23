@@ -4,7 +4,7 @@
 | --- | --- |
 | [`data/`](data/) | organisers' `r2_data.csv` (1,201 rows, 0.5 s steps) and `r2_settlement_rules.csv` |
 | [`kit/`](kit/) | organisers' R2 kit files: `r2_exchange.py` (limits, fees, penalties), `r2_participant.py` (starter bot), `r2_demo.py`. They need a newer kit engine we do not have; read them for the rules, run bots with `sim/` |
-| [`sim/`](sim/) | our R2 simulator: `r2sim.py` (engine with two-tier limits, prices, customers incl. toxic, rival field), `run.py` (batch CLI), `sweep.py` (parameter sweeps with sd / losing share / utilisation), `test_sim.py` |
+| [`sim/`](sim/) | our R2 simulator: `r2sim.py` (engine with two-tier limits, prices, customers incl. toxic, rival field), `run.py` (batch CLI), `sweep.py` (parameter sweeps with sd / losing share / utilisation), `arena.py` (many-bot tournament, `run_arena()` API for the website), `test_sim.py`, `test_arena.py` |
 | [`strategies/`](strategies/) | our R2 bots (`kalp_r2_v1..v4`; v4 is the current best) |
 | [`opponents/`](opponents/) | 8 rival archetypes for arenas (see its README) |
 | [`explanations/`](explanations/) | write-ups per strategy, `TEMPLATE.md` |
@@ -48,6 +48,11 @@ python round2/sim/run.py round2/strategies/kalp_r2_v4.py --source replay
 
 # parameter sweep with risk metrics (mean, sd, 5th percentile, losing share, limit utilisation)
 python round2/sim/sweep.py round2/strategies/kalp_r2_v4.py --grid '{"gamma": [2e-5, 5e-5, 1e-4]}' --field medium,tight
+
+# tournament arena (round2/sim/arena.py): 20-40 bots, scenario sweeps, leaderboard, head-to-head
+python round2/sim/arena.py --dir round2/candidates --mode heats --heat-size 8 --field medium,tight --toxic "clean;heavy" --sessions 60 --dump out/arena.json
+python round2/sim/arena.py botA.py botB.py --mode pit --field none          # everyone in one pit, same RFQs
+python round2/sim/test_arena.py                                             # arena tests
 
 # arena: bots compete for the same RFQs
 python round2/sim/run.py round2/strategies/kalp_r2_v4.py round2/opponents/op_learner.py round2/opponents/op_formula_tight.py --arena --field none

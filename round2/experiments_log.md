@@ -158,3 +158,37 @@ our inventory room.
 
 **Toxic customers, paired v4 - v3, field medium, 100 sessions:** clean +24 ± 20, light +22 ± 22,
 heavy -3 ± 19, regime +69 ± 24, slow +40 ± 23, pool +22 ± 20, anon +49 ± 22. Worst session better in all.
+
+## 2026-10-23: first arena tournament, 35 bots (32 candidates + v4, v3, starter)
+
+`round2/sim/arena.py`, heats of 8, 40 rounds per scenario, fields medium / mixed / tight x customers clean / heavy,
+synthetic prices, seeds 101+ (1,200 heats, 15 min). Full table per bot: `round2/candidates/README.md`.
+All 32 candidates: pre-flight passes, 0 stops, 0 penalties.
+
+**Noise level:** `hyb_01/02/03` are unmodified copies of v4 (tuning agent died on a rate limit). On clean
+customers v4 and its three copies scored 20 / 19 / 22 / 5, on heavy 90 / 73 / 96 / 63. Treat gaps under ~25 as noise.
+
+**Rankings flip with the customer assumption.**
+- Clean customers, top by mean: info_02_customer_bayes 58, info_04_slow_accum 49, info_01_vpin_buckets 40,
+  hyb_07_exploiter 38, info_06_size_product 33, price_08_gapaware 29, hyb_05_pure_arb 29, v4 20.
+- Heavy toxic customers, top: price_03_wintarget 319, price_06_volmax 236, price_08_gapaware 165, kalp_r2_v3 150,
+  hyb_04_arb_mm 125, hyb_07_exploiter 117, v4 90. The "widening-only" info bots collapse there (info_01 -379,
+  info_04 -394, info_02 -99): without the directional flow lean, informed customers pick us off (this is
+  the same as v3 with its layers off, -287 in the earlier test). Their clean-flow lead (+20-40 over v4) is within ~2 se.
+- Robust across both: price_08_gapaware (29 / 165, but sd ~290 / 255), hyb_07_exploiter (38 / 117, sd 125 / 157),
+  kalp_r2_v3 (21 / 150), v4 (20 / 90). The heavy numbers are mostly *inventory* PnL from leaning with informed flow,
+  which only exists if R2 customers really are informed that way.
+
+**Tightest pricing loses again, now in a crowd.** price_06_volmax (every RFQ at the floor): 2,032 units, edge
+-67/session on clean customers. risk_04_end_ramp and risk_05_variance_target also quote through fair (edge -117 / -111): broken as written, drop or fix.
+
+**Gap arb is the steady earner.** hyb_05_pure_arb: 28.9/session, sd 9, 0% losing sessions, in every scenario (it needs
+no customers). It is capacity-limited (limits), independent of rivals in this simulator (exchange trades fill at the mid, no
+impact), and the same trade made 90% of everyone's Round 1 PnL. hyb_04_arb_mm (v4 + arb) scored only 13 on clean customers, below v4 alone (20), so the
+combination loses to a capacity conflict: quoting and arb compete for the same limit room. A proper combination should be worth
+roughly 20 + 29. This is the clearest improvement available and fits the "no hedging" rule: the arb is a separate profit source,
+not inventory management (team decision, see CLAUDE.md).
+
+**Hedgers:** risk_01_flat_hedger clean 15 mean / sd 28 / 32% losing (v4: 20 / 140 / 45%); heavy 13 (v4 90). Cuts variance as before, costs mean in heavy.
+
+**Not finished (agents hit a rate limit 2026-10-23):** hyb_01-03 parameter tuning (copies of v4), README tables per family, pairwise tests vs v4 for each family.
