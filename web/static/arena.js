@@ -2,12 +2,13 @@
 // Arena tab: many bots in one Round 2 tournament (web/arena_backend.py -> round2/sim/arena.py).
 // Relies on helpers from app.js ($, api, fmt, signed, css, draw, line, series, lineOptions, charts, PALETTE).
 const A = { opts: null, picked: new Map(), group: {}, job: null, poll: null, run: null, scen: "overall", sel: new Set(),
-            sortKey: "score", sortDir: -1, rec: null };
+            sortKey: "points", sortDir: -1, rec: null };
 const A_PRODUCTS = ["A", "B", "C", "D", "E"];
 const A_GROUP_ORDER = ["candidates/price", "candidates/risk", "candidates/info", "candidates/hyb", "candidates/other",
                        "strategies", "opponents", "kit", "uploaded"];
 // column: [key, header, decimals, best (1 = max, -1 = min, 0 = none)]
-const A_COLS = [["score", "score", 1, 1], ["mean", "mean", 1, 1], ["se", "±se", 1, 0], ["sd", "sd", 1, -1], ["p5", "p5", 1, 1],
+const A_COLS = [["points", "points", 1, 1], ["pts_pnl", "pts PnL", 1, 1], ["pts_vol", "pts vol", 1, 1], ["pts_ord", "pts ord", 1, 1],
+  ["eligible", "elig%", 0, 1], ["orders", "orders", 0, 1], ["notional", "notional", 0, 1], ["score", "score", 1, 1], ["mean", "mean", 1, 1], ["se", "±se", 1, 0], ["sd", "sd", 1, -1], ["p5", "p5", 1, 1],
   ["losing_pct", "lose%", 0, -1], ["win_pct", "win%", 0, 1], ["mean_rank", "rank", 2, -1], ["edge", "edge", 1, 1],
   ["inventory", "inv", 1, 0], ["exch", "exch", 1, 0], ["penalties", "pen", 2, -1], ["fees", "fees", 1, -1],
   ["units", "units", 0, 1], ["fills", "fills", 0, 1], ["edge_per_unit", "edge/u", 3, 1], ["toxic_units", "toxic u", 0, 0],
@@ -117,7 +118,7 @@ $("aRun").onclick = async () => {
   if (!bots.length) return alert("Pick at least one bot.");
   const body = {
     bots, fields: aChosen("aFields").length ? aChosen("aFields") : ["mixed"], toxic: aChosen("aToxic").length ? aChosen("aToxic") : ["clean"],
-    mode: $("aMode").value, heat_size: $("aHeat").value, sessions: $("aSessions").value, seed0: $("aSeed0").value,
+    mode: $("aMode").value, heat_size: $("aHeat").value, sessions: $("aSessions").value, seed0: $("aSeed0").value, round_sessions: $("aRound").value,
     source: $("aSource").value, record: $("aRecord").value, rfqs: $("aRfqs").value, intervals: $("aIntervals").value,
     field_mult: $("aFieldMult").value, limit_offset: $("aLimit").value, name: $("aName").value,
   };
