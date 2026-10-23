@@ -89,6 +89,17 @@ class R2Engine(Engine):
         under = -lo - position if lo is not None else 0.0
         return max(0.0, over, under)
 
+    def portfolio(self, name):
+        """Engine.portfolio without the deep copy (the account is flat apart from positions)."""
+        account = self.accounts[name]
+        equity = account["cash"] + sum(q * self.prices[key] * self.products[key].multiplier
+                                       for key, q in account["positions"].items())
+        out = dict(account)
+        out["positions"] = dict(account["positions"])
+        out.update(type="portfolio", equity=equity, pnl=equity - self.config.starting_cash,
+                   interval_id=self.interval_id, price_version=self.price_version)
+        return out
+
     def apply_penalties(self, checkpoint="interval"):
         self._tier = "interval" if checkpoint == "interval" else "end"
         try:
@@ -546,6 +557,7 @@ def run_session(bots, seed=1, source="synth", start_row=0, field="mixed", field_
             continue
         pf = eng.portfolio(s.name)
         st = {"pnl": pf["pnl"], "fees": pf["fees_paid"], "penalties": pf["penalties_paid"],
+              "cust_notional": pf["customer_notional"],
               "cust_trades": 0, "cust_units": 0.0, "edge_fair": 0.0, "edge_mid": 0.0,
               "exch_trades": 0, "exch_units": 0.0, "exch_pnl": 0.0,
               "by_product": {k: {"units": 0.0, "edge": 0.0, "trades": 0} for k in "ABCDE"},

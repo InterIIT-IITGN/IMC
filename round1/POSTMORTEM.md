@@ -3,7 +3,15 @@
 Source: the organisers' results in [`results/`](results/) (100 sessions, 23 teams). Every number below comes
 from the scripts in [`analysis/`](analysis/); run them from the repo root, e.g. `python round1/analysis/r1_analyze.py`.
 
-## Result
+## Result in points (the real standings)
+
+The PnL view below understates how the field beat us. Competition points come from three rankings (net PnL,
+customer volume, customer orders filled; see CLAUDE.md). `python round1/analysis/r1_points.py`:
+**we were 14th of 23 with 44.8 points; the leader had 141.5.** Team 5624, 16th on PnL, scored 99.5 (1st in volume and orders);
+the five loss-leaders scored 75-100 each. Arb only would have scored 83; arb plus a few hundred positive-edge fills about 146.
+So the loss-leaders were not simply losing: their customer volume bought points that PnL does not show.
+
+## Result (PnL only)
 
 12th of 23. Mean 8.31 per session (sd 4.31, 97 of 100 sessions positive). First place, team 4389, averaged 10.02.
 
