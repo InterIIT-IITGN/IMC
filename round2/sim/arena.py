@@ -40,6 +40,7 @@ if str(ROOT) not in sys.path:
 
 from round2.sim.r2sim import FIELDS, run_session  # noqa: E402
 from round2.sim.run import TOXIC  # noqa: E402
+from round2.sim.points import score_round  # noqa: E402
 
 REPLAY_ROWS = 1201 - 205
 RISK = 0.5
@@ -108,9 +109,40 @@ def _row(label, recs):
             "stopped": sum(1 for r in recs if r["stopped"]), "sessions": n, "score": mean - RISK * sd}
 
 
-def _leaderboard(by_label):
+def _points(by_label, round_sessions):
+    """Competition points per bot (problem statement, "Scoring mechanism"; round2/sim/points.py score_round).
+
+    The bots are the N teams. A bot's sessions are cut into rounds of `round_sessions` (the live round has 100;
+    fewer sessions = one round). Per round: average PnL, summed customer notional and summed orders filled are
+    ranked, and the bot's points are averaged over the rounds. Returns {label: dict}."""
+    labels = [l for l, recs in by_label.items() if recs]
+    n_ses = min(len(by_label[l]) for l in labels)
+    n_rounds = max(1, n_ses // max(1, round_sessions))
+    size = n_ses // n_rounds
+    acc = {l: {"points": [], "pts_pnl": [], "pts_vol": [], "pts_ord": [], "eligible": []} for l in labels}
+    for k in range(n_rounds):
+        table = {}
+        for l in labels:
+            chunk = by_label[l][k * size:(k + 1) * size]
+            table[l] = (st.mean(r["pnl"] for r in chunk), sum(r["notional"] for r in chunk), sum(r["fills"] for r in chunk))
+        res = score_round(table, len(labels))
+        for l in labels:
+            a = acc[l]
+            a["points"].append(res[l]["total"]); a["pts_pnl"].append(res[l]["pnl"])
+            a["pts_vol"].append(res[l]["vol"]); a["pts_ord"].append(res[l]["ord"])
+            a["eligible"].append(100.0 if res[l]["eligible"] else 0.0)
+    return {l: {k: st.mean(v) for k, v in a.items()} | {"rounds": n_rounds} for l, a in acc.items()}
+
+
+def _leaderboard(by_label, pts=None):
     rows = [_row(label, recs) for label, recs in by_label.items() if recs]
-    rows.sort(key=lambda r: -r["score"])
+    for r in rows:
+        recs = by_label[r["label"]]
+        r["orders"] = sum(x["fills"] for x in recs) / len(recs)
+        r["notional"] = sum(x["notional"] for x in recs) / len(recs)
+        if pts and r["label"] in pts:
+            r.update(pts[r["label"]])
+    rows.sort(key=lambda r: (-r.get("points", 0.0), -r["score"]))
     return clean(rows)
 
 
@@ -129,6 +161,7 @@ def _run_one(task):
         out["stats"][label] = {
             "pnl": d["pnl"], "edge": d["edge_fair"], "inv": d["inventory"], "exch": d["exch_pnl"],
             "pen": d["penalties"], "fees": d["fees"], "units": d["cust_units"], "fills": d["cust_trades"],
+            "notional": d["cust_notional"],
             "toxic_units": d.get("toxic_units", 0.0), "toxic_pnl": d.get("toxic_pnl", 0.0),
             "stopped": bool(d["stopped"])}
     if record:
@@ -147,7 +180,7 @@ def _run_one(task):
 # ----------------------------------------------------------------------------------------------
 def run_arena(bots, scenarios, sessions=60, seed0=1, source="synth", mode="pit", heat_size=8, heats=None,
               intervals=20, rfqs=50, limit_offset=(0.03, 0.30), field_mult=1.0, jobs=0, record=0,
-              progress=None):
+              progress=None, round_sessions=100):
     """Run a tournament and return the leaderboard dict (see the module docstring and README).
 
     bots       [(label, path_or_class, params)]; labels must be unique. Classes only work with jobs=1.
@@ -157,6 +190,7 @@ def run_arena(bots, scenarios, sessions=60, seed0=1, source="synth", mode="pit",
     sessions   sessions per bot (in pit mode, sessions per scenario).
     record     keep a light recording (prices, positions, pnl by tick, trades) of the first `record`
                sessions of each scenario (the first heat only, in heats mode).
+    round_sessions  sessions per scored round for the points columns (default 100, as live)
     progress   callable(done, total), called in the calling process as sessions finish.
     """
     bots = [(str(l), s, dict(p or {})) for l, s, p in bots]
@@ -245,16 +279,19 @@ def run_arena(bots, scenarios, sessions=60, seed0=1, source="synth", mode="pit",
     for (a, b), (w, n) in h2h.items():
         head.setdefault(a, {})[b] = w / n
 
+    pts_scen = [_points(per_scen[i], round_sessions) for i in range(len(scenarios))]
+    pts_all = {l: {k: st.mean(p[l][k] for p in pts_scen if l in p) for k in pts_scen[0][l]}
+               for l in labels if all(l in p for p in pts_scen)} if pts_scen and all(pts_scen) else None
     out = {
-        "config": {"bots": [{"label": l, "source": _src_name(s), "params": p} for l, s, p in bots],
+        "config": {"round_sessions": round_sessions, "bots": [{"label": l, "source": _src_name(s), "params": p} for l, s, p in bots],
                    "scenarios": [list(s) for s in scenarios], "sessions": sessions, "seed0": seed0,
                    "source": source, "mode": mode, "heat_size": heat_size, "heats": heats,
                    "intervals": intervals, "rfqs": rfqs, "limit_offset": list(limit_offset),
                    "field_mult": field_mult, "record": record, "tasks": len(tasks),
                    "failed_sessions": len(errors), "errors": [e["error"] for e in errors[:5]]},
-        "scenarios": [{"field": f, "toxic": t, "leaderboard": _leaderboard(per_scen[i]),
+        "scenarios": [{"field": f, "toxic": t, "leaderboard": _leaderboard(per_scen[i], pts_scen[i]),
                        "pnl": clean(pnl_lists[i], 3)} for i, (f, t) in enumerate(scenarios)],
-        "overall": _leaderboard(overall),
+        "overall": _leaderboard(overall, pts_all),
         "head_to_head": clean(head, 3),
         "recorded": clean(recorded, 4),
     }
@@ -287,10 +324,10 @@ def _f(v, nd=1, w=8):
 
 def print_board(rows, top, title):
     print(f"\n{title}")
-    print(f"{'#':>3} {'bot':<34}{'score':>8}{'mean':>8}{'+-se':>6}{'sd':>7}{'p5':>8}{'lose%':>6}{'win%':>6}"
+    print(f"{'#':>3} {'bot':<34}{'points':>7}{'elig%':>6}{'score':>8}{'mean':>8}{'+-se':>6}{'sd':>7}{'p5':>8}{'lose%':>6}{'win%':>6}"
           f"{'rank':>6}{'edge':>8}{'inv':>8}{'exch':>7}{'pen':>6}{'units':>7}{'e/u':>7}{'stop':>5}")
     for i, r in enumerate(rows[:top], 1):
-        print(f"{i:>3} {r['label'][:33]:<34}{_f(r['score'])}{_f(r['mean'])}{_f(r['se'], 1, 6)}{_f(r['sd'], 1, 7)}"
+        print(f"{i:>3} {r['label'][:33]:<34}{_f(r.get('points'), 1, 7)}{_f(r.get('eligible'), 0, 6)}{_f(r['score'])}{_f(r['mean'])}{_f(r['se'], 1, 6)}{_f(r['sd'], 1, 7)}"
               f"{_f(r['p5'])}{_f(r['losing_pct'], 0, 6)}{_f(r['win_pct'], 0, 6)}{_f(r['mean_rank'], 1, 6)}"
               f"{_f(r['edge'])}{_f(r['inventory'])}{_f(r['exch'], 1, 7)}{_f(r['penalties'], 1, 6)}"
               f"{_f(r['units'], 0, 7)}{_f(r['edge_per_unit'], 3, 7)}{r['stopped']:>5}")
@@ -327,6 +364,7 @@ def main():
     ap.add_argument("--rfqs", type=int, default=50)
     ap.add_argument("--field-mult", type=float, default=1.0)
     ap.add_argument("--record", type=int, default=0, help="record the first N sessions per scenario")
+    ap.add_argument("--round-sessions", type=int, default=100, help="sessions per scored round (points columns)")
     ap.add_argument("--jobs", type=int, default=0)
     ap.add_argument("--dump", default="", help="write the full result as JSON")
     ap.add_argument("--top", type=int, default=15)
@@ -353,7 +391,7 @@ def main():
     t0 = time.perf_counter()
     res = run_arena(bots, scenarios, sessions=a.sessions, seed0=a.seed0, source=a.source, mode=a.mode,
                     heat_size=a.heat_size, heats=a.heats, intervals=a.intervals, rfqs=a.rfqs,
-                    field_mult=a.field_mult, jobs=a.jobs, record=a.record, progress=progress)
+                    field_mult=a.field_mult, jobs=a.jobs, round_sessions=a.round_sessions, record=a.record, progress=progress)
     dt = time.perf_counter() - t0
     print(file=sys.stderr)
     c = res["config"]
@@ -362,7 +400,7 @@ def main():
           + f", {a.sessions} sessions per bot, source={a.source}; {c['tasks']} sessions in {dt:.1f} s")
     if c["failed_sessions"]:
         print(f"! {c['failed_sessions']} sessions failed, e.g. {c['errors'][0]}")
-    print_board(res["overall"], a.top, "OVERALL (all scenarios)  score = mean - 0.5 x sd")
+    print_board(res["overall"], a.top, "OVERALL (all scenarios)  sorted by competition points; score = mean - 0.5 x sd")
     if len(scenarios) > 1:
         for s in res["scenarios"]:
             print_board(s["leaderboard"], a.top, f"[field {s['field']} | customers {s['toxic']}]")

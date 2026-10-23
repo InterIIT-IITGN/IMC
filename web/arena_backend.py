@@ -126,7 +126,8 @@ def start(body, resolve):
               "intervals": max(1, int(body.get("intervals", 20))), "rfqs": max(0, int(body.get("rfqs", 50))),
               "limit_offset": _floats(body.get("limit_offset", "0.03,0.30")),
               "field_mult": float(body.get("field_mult", 1.0)), "record": max(0, min(10, int(body.get("record", 2)))),
-              "jobs": int(body.get("jobs", 0))}
+              "jobs": int(body.get("jobs", 0)),
+              "round_sessions": max(1, int(body.get("round_sessions", 100)))}
     if kwargs["source"] not in ("synth", "replay"):
         raise ValueError("source must be synth or replay")
     job_id = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]

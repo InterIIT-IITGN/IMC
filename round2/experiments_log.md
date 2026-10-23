@@ -218,3 +218,8 @@ Final defaults oversub 0.4, lam_o 0.4. Confirmation (3x30, seed0 7000): competit
 hogwar 177.6, all 100% eligible. Toxic heavy (competitive, 2x25): 183, replay prices tightmm 148.3. Weak spot: replay competitive 2x25
 gave 71.9 with one ineligible round (avg PnL 9.6; 25-session rounds overstate the cliff but it is the residual risk). Pure arb: 68-92.
 Demo session (run_demo, 20 intervals): +24.7, rank 1/3, 14 customer orders, 0 penalties, 0 rejected.
+
+## 2026-10-23: kalp_r2_v7 = v6 without the VPIN / flow-alpha / per-customer layers (shelved: round2/shelved_vpin/)
+Equivalence: v7 vs v6 with the layers switched off, 12 paired sessions, field medium: +0.00 +- 0.00. Points (3x30, seed0 7000, clean
+customers): competitive 164.3, tightmm 132.5, arbheavy 152.0, r1like 169.3, hogwar 183.0, all 100% eligible (v6 with layers: 149.9 /
+146.5 / 159.7 / 160.4 / 177.6; differences are within noise). Submission file is now v7. Toxic-flow insurance is gone: see shelved_vpin/README.md.
