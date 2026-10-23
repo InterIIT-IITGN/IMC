@@ -223,3 +223,49 @@ Demo session (run_demo, 20 intervals): +24.7, rank 1/3, 14 customer orders, 0 pe
 Equivalence: v7 vs v6 with the layers switched off, 12 paired sessions, field medium: +0.00 +- 0.00. Points (3x30, seed0 7000, clean
 customers): competitive 164.3, tightmm 132.5, arbheavy 152.0, r1like 169.3, hogwar 183.0, all 100% eligible (v6 with layers: 149.9 /
 146.5 / 159.7 / 160.4 / 177.6; differences are within noise). Submission file is now v7. Toxic-flow insurance is gone: see shelved_vpin/README.md.
+
+## 2026-10-23: harsh_r2_v1, branch r2_harsh
+
+Standalone replacement built from the team's censored clearing-price ideas,
+with a joint C/D/E portfolio optimizer, exact root neutrality, full interval
+arbitrage capacity, tick-aware pricing, and exact whole-RFQ knapsack allocation.
+No virtual arb ledger. Quote budgets account for both actual positions and
+exchange targets because quote() precedes hedge(). Existing bots/submission preserved.
+
+Tuning: 1,040 arena sessions across successive prototypes; independent 450-path
+arb calibration. Selected fraction 1.0, cost multiplier 3.0, floor 0.0, per-order
+bonus 0.1. Final strategy frozen before validation, LF source SHA256
+503b0bcd2bc0fcebe168c0b51384b447f7b1a557e49550ecdb0651d40c69a859.
+
+Final: 11 fields x 100-session rounds x two candidates = 2,200 sessions, seeds
+65001-65100, with unseen rival population parameters. 24 teams (including v7 as
+the 23rd rival), plus an explicit 23-team check. Won on points against v7 in
+9 fields, tied R1-like, lost double-volatility/half-gap stress. Candidate:
+zero stops, rejections, or penalties; positive average PnL in all 11 observed rounds.
+
+| Field | Harsh points / PnL | v7 points / PnL |
+| --- | ---: | ---: |
+| competitive | 175.9 / 49.7 | 148.1 / 31.5 |
+| tightmm | 176.0 / 50.3 | 131.3 / 28.9 |
+| subsidized quote war | 154.5 / 62.9 | 100.1 / 36.6 |
+| replay competitive | 183.7 / 57.5 | 157.4 / 12.0 |
+| replay tightmm | 183.7 / 41.1 | 113.9 / 19.7 |
+| vol x2, gaps x0.5 | 148.1 / 5.3 | 160.6 / 20.2 |
+
+Paired PnL gain 95% CIs: competitive [+4.4,+31.9], tight [+7.8,+35.0].
+Stress is a real weak spot: bootstrap eligibility only 67.7% versus v7 92.8%.
+Replay prices overlap; confidence statements are conditional on the simulator.
+
+100-session ablations (competitive): arb-only 91.8 points, PnL 56.7, zero RFQs;
+no-arb 0 points, PnL -14.9, 80.8 RFQs/session. Full bot 175.9, PnL 49.7, 47.1 RFQs.
+v6 cross-check (200 sessions): competitive 161.5 points / 26.7 PnL; heavy-toxic
+183.7 / 273.2. New bot heavy-toxic 183.7 / 42.5: equal maximum points, less
+directional information profit. No claim of dominance against unknown customer processes.
+
+Six strategy invariant tests pass, including exhaustive small-book optimization
+and the quote/rebalance race regression. Simulator and arena suites pass.
+Twenty paired checks prove exact all-team trading outcomes with the optional
+research quote acceleration. Actual WebSocket runner: 20 x 5-second intervals,
+50 RFQs, seed 99123, replay row 800: PnL 170.7502, 439 customer RFQs, zero penalties,
+rejections, or stops. Detailed methodology and reproducible final plans:
+`explanations/harsh_r2_v1.md`, `reports/harsh_r2_v1_results.json`.
