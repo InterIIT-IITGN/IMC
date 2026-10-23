@@ -5,7 +5,7 @@
 | [`data/`](data/) | organisers' `r2_data.csv` (1,201 rows, 0.5 s steps) and `r2_settlement_rules.csv` |
 | [`kit/`](kit/) | organisers' R2 kit files: `r2_exchange.py` (limits, fees, penalties), `r2_participant.py` (starter bot), `r2_demo.py`. They need a newer kit engine we do not have; read them for the rules, run bots with `sim/` |
 | [`sim/`](sim/) | our R2 simulator: `r2sim.py` (engine with two-tier limits, prices, customers incl. toxic, rival field), `run.py` (batch CLI), `sweep.py` (parameter sweeps with sd / losing share / utilisation), `arena.py` (many-bot tournament, `run_arena()` API for the website), `test_sim.py`, `test_arena.py` |
-| [`strategies/`](strategies/) | our R2 bots (`kalp_r2_v1..v4`; v4 is the current best) |
+| [`strategies/`](strategies/) | our R2 bots (`kalp_r2_v1..v7`) and `harsh_r2_v1.py`; see [Harsh's research and validation](explanations/harsh_r2_v1.md) |
 | [`opponents/`](opponents/) | 8 rival archetypes for arenas (see its README) |
 | [`explanations/`](explanations/) | write-ups per strategy, `TEMPLATE.md` |
 | [`IDEAS.md`](IDEAS.md) | strategy ideation: where our edge comes from and what to build next |
