@@ -186,6 +186,12 @@ def price_model(source, seed, start_row=0, vol_mult=1.0, gap_mult=1.0):
         if "rows" not in _REPLAY_ROWS:
             _REPLAY_ROWS["rows"] = ReplayPrices.from_csv(str(DATA), str(RULES)).all_rows
         return PathPrices(_REPLAY_ROWS["rows"][start_row:])
+    if source.startswith("synth:"):      # scenarios from synth_data.py: base / uncertain / stress / calm
+        from round2.sim.synth_data import synth_session_rows
+        rows = synth_session_rows(source.split(":", 1)[1], seed)
+        if vol_mult != 1.0 or gap_mult != 1.0:
+            raise ValueError("vol_mult/gap_mult apply to source='synth' only")
+        return PathPrices(rows)
     return PathPrices(synthetic_rows(seed, vol_mult=vol_mult, gap_mult=gap_mult))
 
 

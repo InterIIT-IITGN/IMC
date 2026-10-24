@@ -359,7 +359,7 @@ def main():
     ap.add_argument("--heats", type=int, default=None, help="heats per round (default: from heat size)")
     ap.add_argument("--sessions", type=int, default=60)
     ap.add_argument("--seed0", type=int, default=1)
-    ap.add_argument("--source", choices=["synth", "replay"], default="synth")
+    ap.add_argument("--source", default="synth", help="synth, replay or synth:<scenario> (uncertain, stress, calm, base)")
     ap.add_argument("--intervals", type=int, default=20)
     ap.add_argument("--rfqs", type=int, default=50)
     ap.add_argument("--field-mult", type=float, default=1.0)

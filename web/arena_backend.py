@@ -128,8 +128,8 @@ def start(body, resolve):
               "field_mult": float(body.get("field_mult", 1.0)), "record": max(0, min(10, int(body.get("record", 2)))),
               "jobs": int(body.get("jobs", 0)),
               "round_sessions": max(1, int(body.get("round_sessions", 100)))}
-    if kwargs["source"] not in ("synth", "replay"):
-        raise ValueError("source must be synth or replay")
+    if kwargs["source"] not in ("synth", "replay") and not kwargs["source"].startswith("synth:"):
+        raise ValueError("source must be synth, replay or synth:<scenario>")
     job_id = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
     name = (body.get("name") or "").strip() or \
         f"{len(bots)} bots · {len(scenarios)} scenario{'s' if len(scenarios) != 1 else ''} · {mode} · {sessions}"
