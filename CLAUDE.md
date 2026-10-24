@@ -143,7 +143,7 @@ Status: [x] done, [~] in progress, [ ] to do.
       (v4: factor skew, dead zone, batch awareness tuned with `round2/sim/sweep.py`; still to tune:
       min_edge, ramp, hidden-limit prior, oversub)
 - [ ] Robustness: field 2x tighter/wider than expected, hidden-limit ranges, rival formula pricing
-- [ ] Final bot named `3089_round2.py`, pre-flight with `demo/run_demo.py --check-only`
+- [x] Final bot `round2/final_submission/3089_round2.py` = `harsh_r2_v1` (beat v7 in every arena field; see experiments log), pre-flight passed
 
 ## Open decision for the team: hedging
 
