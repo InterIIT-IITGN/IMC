@@ -4,7 +4,7 @@ Self-contained Python 3.11 submission. No files, network, or future prices.
 The quote learner is based on our team's kalp_r2_v7 censored-price model.
 All quantities and limits are read from the live product specifications.
 
-harsh_r2_v2: harsh_r2_v1 plus four experimental options, all off by default
+kalp_harsh_r2_v1 (was harsh_r2_v2): harsh_r2_v1 plus four experimental options, all off by default
 (so the defaults reproduce v1 exactly):
   marginal      price a fill by its effect on the hedged book (hedge fees and
                 arbitrage capacity), not only by its edge against fair value
