@@ -1,3 +1,10 @@
+"use strict";
+const $ = (id) => document.getElementById(id);
+const PALETTE = ["#2557d6", "#e0662b", "#2a9d6f", "#b6419a", "#c9a227", "#16a3b8", "#8a5cf6", "#d6455d"];
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const fmt = (x, d = 2) => (x === null || x === undefined || Number.isNaN(x)) ? "–" : Number(x).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+const signed = (x, d = 2) => `<span class="${x > 0 ? "pos" : x < 0 ? "neg" : ""}">${x > 0 ? "+" : ""}${fmt(x, d)}</span>`;
+
 function autoSelectRules(dataVal, rulesElemId) {
   const elem = $(rulesElemId);
   if (!elem || !dataVal) return;
@@ -10,13 +17,6 @@ function autoSelectRules(dataVal, rulesElemId) {
     if (match) elem.value = match;
   }
 }
-
-"use strict";
-const $ = (id) => document.getElementById(id);
-const PALETTE = ["#2557d6", "#e0662b", "#2a9d6f", "#b6419a", "#c9a227", "#16a3b8", "#8a5cf6", "#d6455d"];
-const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-const fmt = (x, d = 2) => (x === null || x === undefined || Number.isNaN(x)) ? "–" : Number(x).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
-const signed = (x, d = 2) => `<span class="${x > 0 ? "pos" : x < 0 ? "neg" : ""}">${x > 0 ? "+" : ""}${fmt(x, d)}</span>`;
 
 async function api(path, body) {
   const res = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
@@ -166,34 +166,11 @@ function renderDataset() {
   if (rules.length) $("dsCorr").innerHTML += "<h4>Settlement rules</h4><table>" + rules.map(([p, f]) => `<tr><td>${p}</td><td>${f}</td></tr>`).join("") + "</table>";
 }
 
-<<<<<<< HEAD
 $("dsData").onchange = () => {
   autoSelectRules($("dsData").value, "dsRules");
-  $("btData").value = $("dsData").value;
-  $("btRules").value = $("dsRules").value;
-  $("arenaData").value = $("dsData").value;
-  $("arenaRules").value = $("dsRules").value;
-  const sData = $("simData"), sRules = $("simRules");
-  if (sData) sData.value = $("dsData").value;
-  if (sRules) sRules.value = $("dsRules").value;
   loadDataset();
 };
-$("dsRules").onchange = () => {
-  $("btRules").value = $("dsRules").value;
-  $("arenaRules").value = $("dsRules").value;
-  const sRules = $("simRules");
-  if (sRules) sRules.value = $("dsRules").value;
-  loadDataset();
-};
-$("btData").onchange = () => {
-  autoSelectRules($("btData").value, "btRules");
-};
-$("arenaData").onchange = () => {
-  autoSelectRules($("arenaData").value, "arenaRules");
-};
-=======
-$("dsData").onchange = $("dsRules").onchange = loadDataset;
->>>>>>> main
+$("dsRules").onchange = loadDataset;
 $("dsNorm").onchange = renderDataset;
 $("dsUpload").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
@@ -205,5 +182,6 @@ $("dsUpload").onchange = async (e) => {
 // ---------------------------------------------------------------- start
 (async () => {
   await loadFiles();
+  autoSelectRules($("dsData").value, "dsRules");
   await loadDataset();
 })();
