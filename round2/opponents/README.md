@@ -27,3 +27,9 @@ python round2/sim/run.py round2/strategies/<ours>.py round2/opponents/op_*.py --
 All eight pass `demo/run_demo.py --check-only` on the R2 data. Alone (no field, 20 sessions) none stops or
 gets rejected. In the 8-bot arena, `op_r1_lossleader` takes ~90% of the flow and loses ~400 per session,
 as its Round 1 counterparts would at Round 2 volume.
+
+`hem_r2_v1.py` is an unmodified research reference from `origin/hem` commit
+`2a49258c2ebd384162922d5d18daa6e3ef580584`, copied from
+`round2/strategies/hem_r2_v1.py`. See the [v2 comparison](../explanations/harsh_r2_v2.md)
+for provenance, corrected R2 benchmarks, and ablations. It is separate from the
+eight archetypes above.

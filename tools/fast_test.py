@@ -241,7 +241,14 @@ def main():
     p.add_argument("--rfqs", type=int, default=3, help="RFQs per interval")
     p.add_argument("--opp-edges", default="0.03,0.20", help="low,high opponent edge range")
     p.add_argument("--jobs", type=int, default=0, help="parallel jobs (0 = fast single process)")
+    p.add_argument("--r2", "--round2", action="store_true", help="use round 2 data and settlement rules")
     args = p.parse_args()
+
+    if args.r2:
+        args.data = "round2/data/r2_data.csv"
+        args.rules = "round2/data/r2_settlement_rules.csv"
+    elif "r2" in Path(args.data).name and args.rules == "demo/demo_settlement_rules.csv":
+        args.rules = "round2/data/r2_settlement_rules.csv"
 
     # Parse bot files
     bot_paths = [Path(b).resolve() for b in args.bots]

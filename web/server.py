@@ -24,10 +24,10 @@ STATIC = WEB / "static"
 RUNS = WEB / "runs"
 UPLOADS = WEB / "uploads"
 # Dealer files listed in the dashboard (paths relative to the repo root).
-STRATEGY_DIRS = [ROOT / "round2" / "candidates", ROOT / "round2" / "strategies", ROOT / "round2" / "opponents",
-                 ROOT / "round2" / "kit"]
+STRATEGY_DIRS = [ROOT / "round2" / "strategies", ROOT / "round2" / "candidates", ROOT / "round2" / "opponents",
+                 ROOT / "round2" / "kit", ROOT / "strategies"]
 # Price and rules CSVs; the first folder's first file is the default.
-DATA_DIRS = [ROOT / "round2" / "data", UPLOADS]
+DATA_DIRS = [ROOT / "round2" / "data", ROOT / "data", ROOT / "demo", UPLOADS]
 TYPES = {".html": "text/html", ".js": "application/javascript", ".css": "text/css", ".json": "application/json",
          ".svg": "image/svg+xml"}
 
@@ -69,7 +69,7 @@ def strategy_files():
         if folder.is_dir():
             out += sorted(str(p.relative_to(ROOT)).replace("\\", "/") for p in folder.rglob("*.py")
                           if not p.name.startswith("_") and "__pycache__" not in p.parts)
-    return out
+    return sorted(set(out))
 
 
 class Handler(BaseHTTPRequestHandler):

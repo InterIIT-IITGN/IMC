@@ -5,6 +5,19 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
 const fmt = (x, d = 2) => (x === null || x === undefined || Number.isNaN(x)) ? "–" : Number(x).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
 const signed = (x, d = 2) => `<span class="${x > 0 ? "pos" : x < 0 ? "neg" : ""}">${x > 0 ? "+" : ""}${fmt(x, d)}</span>`;
 
+function autoSelectRules(dataVal, rulesElemId) {
+  const elem = $(rulesElemId);
+  if (!elem || !dataVal) return;
+  const options = [...elem.options].map((o) => o.value);
+  if (dataVal.includes("r2") || dataVal.includes("round2")) {
+    const match = options.find((o) => o.includes("r2") || o.includes("round2"));
+    if (match) elem.value = match;
+  } else if (dataVal.includes("demo")) {
+    const match = options.find((o) => o.includes("demo"));
+    if (match) elem.value = match;
+  }
+}
+
 async function api(path, body) {
   const res = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
   const data = await res.json();
@@ -153,7 +166,11 @@ function renderDataset() {
   if (rules.length) $("dsCorr").innerHTML += "<h4>Settlement rules</h4><table>" + rules.map(([p, f]) => `<tr><td>${p}</td><td>${f}</td></tr>`).join("") + "</table>";
 }
 
-$("dsData").onchange = $("dsRules").onchange = loadDataset;
+$("dsData").onchange = () => {
+  autoSelectRules($("dsData").value, "dsRules");
+  loadDataset();
+};
+$("dsRules").onchange = loadDataset;
 $("dsNorm").onchange = renderDataset;
 $("dsUpload").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
@@ -165,5 +182,6 @@ $("dsUpload").onchange = async (e) => {
 // ---------------------------------------------------------------- start
 (async () => {
   await loadFiles();
+  autoSelectRules($("dsData").value, "dsRules");
   await loadDataset();
 })();

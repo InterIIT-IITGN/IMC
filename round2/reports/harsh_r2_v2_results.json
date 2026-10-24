@@ -1,0 +1,2818 @@
+{
+  "plan": {
+    "seed0": 95001,
+    "sessions": 100,
+    "jobs": 10,
+    "fast": true,
+    "bots": [
+      {
+        "label": "harsh_v1",
+        "path": "round2/strategies/harsh_r2_v1.py"
+      },
+      {
+        "label": "hem_v1",
+        "path": "round2/opponents/hem_r2_v1.py"
+      },
+      {
+        "label": "harsh_v2",
+        "path": "round2/strategies/harsh_r2_v2.py"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "competitive",
+        "population": "competitive",
+        "population_seed": 73,
+        "population_count": 21,
+        "mode": "pit"
+      },
+      {
+        "name": "tightmm",
+        "population": "tightmm",
+        "population_seed": 73,
+        "population_count": 21,
+        "mode": "pit"
+      },
+      {
+        "name": "r1like",
+        "population": "r1like",
+        "population_seed": 73,
+        "population_count": 21,
+        "mode": "pit"
+      },
+      {
+        "name": "hogwar",
+        "population": "hogwar",
+        "population_seed": 73,
+        "population_count": 21,
+        "mode": "pit"
+      },
+      {
+        "name": "sleepy",
+        "population": "sleepy",
+        "population_seed": 73,
+        "population_count": 21,
+        "mode": "pit"
+      },
+      {
+        "name": "arbheavy",
+        "population": "arbheavy",
+        "population_seed": 73,
+        "population_count": 21,
+        "mode": "pit"
+      },
+      {
+        "name": "replay_competitive",
+        "population": "competitive",
+        "population_seed": 73,
+        "population_count": 21,
+        "mode": "pit",
+        "source": "replay"
+      },
+      {
+        "name": "replay_tightmm",
+        "population": "tightmm",
+        "population_seed": 73,
+        "population_count": 21,
+        "mode": "pit",
+        "source": "replay"
+      },
+      {
+        "name": "toxic_light",
+        "population": "competitive",
+        "population_seed": 73,
+        "population_count": 21,
+        "mode": "pit",
+        "toxic": "light"
+      },
+      {
+        "name": "toxic_heavy",
+        "population": "competitive",
+        "population_seed": 73,
+        "population_count": 21,
+        "mode": "pit",
+        "toxic": "heavy"
+      },
+      {
+        "name": "toxic_fast",
+        "population": "competitive",
+        "population_seed": 73,
+        "population_count": 21,
+        "mode": "pit",
+        "toxic": "fast"
+      },
+      {
+        "name": "toxic_anon",
+        "population": "competitive",
+        "population_seed": 73,
+        "population_count": 21,
+        "mode": "pit",
+        "toxic": "anon"
+      },
+      {
+        "name": "vol2_gap05",
+        "population": "competitive",
+        "population_seed": 73,
+        "population_count": 21,
+        "mode": "pit",
+        "vol_mult": 2.0,
+        "gap_mult": 0.5
+      },
+      {
+        "name": "subsidized_war",
+        "mode": "pit",
+        "rivals": [
+          {
+            "label": "subsidized_0",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": -0.025,
+              "hysteresis": 2.5,
+              "arb_fraction": 0.85
+            }
+          },
+          {
+            "label": "subsidized_1",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": -0.023,
+              "hysteresis": 2.6,
+              "arb_fraction": 0.9
+            }
+          },
+          {
+            "label": "subsidized_2",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": -0.021,
+              "hysteresis": 2.7,
+              "arb_fraction": 0.95
+            }
+          },
+          {
+            "label": "subsidized_3",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": -0.019000000000000003,
+              "hysteresis": 2.8,
+              "arb_fraction": 1.0
+            }
+          },
+          {
+            "label": "subsidized_4",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": -0.017,
+              "hysteresis": 2.9,
+              "arb_fraction": 0.85
+            }
+          },
+          {
+            "label": "subsidized_5",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": -0.015000000000000001,
+              "hysteresis": 3.0,
+              "arb_fraction": 0.9
+            }
+          },
+          {
+            "label": "subsidized_6",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": -0.013000000000000001,
+              "hysteresis": 3.1,
+              "arb_fraction": 0.95
+            }
+          },
+          {
+            "label": "subsidized_7",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": -0.011000000000000001,
+              "hysteresis": 2.5,
+              "arb_fraction": 1.0
+            }
+          },
+          {
+            "label": "subsidized_8",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": -0.009000000000000001,
+              "hysteresis": 2.6,
+              "arb_fraction": 0.85
+            }
+          },
+          {
+            "label": "subsidized_9",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": -0.006999999999999999,
+              "hysteresis": 2.7,
+              "arb_fraction": 0.9
+            }
+          },
+          {
+            "label": "subsidized_10",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": -0.005000000000000001,
+              "hysteresis": 2.8,
+              "arb_fraction": 0.95
+            }
+          },
+          {
+            "label": "subsidized_11",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": -0.0030000000000000027,
+              "hysteresis": 2.9,
+              "arb_fraction": 1.0
+            }
+          },
+          {
+            "label": "subsidized_12",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": -0.0010000000000000009,
+              "hysteresis": 3.0,
+              "arb_fraction": 0.85
+            }
+          },
+          {
+            "label": "subsidized_13",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": 0.0010000000000000009,
+              "hysteresis": 3.1,
+              "arb_fraction": 0.9
+            }
+          },
+          {
+            "label": "subsidized_14",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": 0.002999999999999999,
+              "hysteresis": 2.5,
+              "arb_fraction": 0.95
+            }
+          },
+          {
+            "label": "subsidized_15",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": 0.0049999999999999975,
+              "hysteresis": 2.6,
+              "arb_fraction": 1.0
+            }
+          },
+          {
+            "label": "subsidized_16",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": 0.006999999999999999,
+              "hysteresis": 2.7,
+              "arb_fraction": 0.85
+            }
+          },
+          {
+            "label": "subsidized_17",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": 0.009000000000000001,
+              "hysteresis": 2.8,
+              "arb_fraction": 0.9
+            }
+          },
+          {
+            "label": "subsidized_18",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": 0.011000000000000003,
+              "hysteresis": 2.9,
+              "arb_fraction": 0.95
+            }
+          },
+          {
+            "label": "subsidized_19",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": 0.012999999999999998,
+              "hysteresis": 3.0,
+              "arb_fraction": 1.0
+            }
+          },
+          {
+            "label": "subsidized_20",
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "edge": 0.015,
+              "hysteresis": 3.1,
+              "arb_fraction": 0.85
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "arbheavy": {
+      "harsh_v1": {
+        "pnl": 50.472429795260396,
+        "vol": 28.125,
+        "ord": 28.125,
+        "total": 140.27777777777777,
+        "rk_pnl": 2,
+        "rk_vol": 6,
+        "rk_ord": 6,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 5.645219879369902,
+        "cust_trades": 123.94,
+        "cust_trades_se": 1.7373973336429107,
+        "cust_notional": 85923.4776,
+        "cust_notional_se": 1420.2514535174273,
+        "fees": 33.316199999999995,
+        "fees_se": 0.6193224512205728,
+        "edge_fair": 33.777305724893836,
+        "edge_fair_se": 0.9885076449527878,
+        "exch_units": 2309.6,
+        "exch_units_se": 44.64530696885659,
+        "inventory": -119.72250848765408,
+        "inventory_se": 78.95964755980613,
+        "sd": 56.169228596776016,
+        "p05": -50.32130217459053,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 42.81
+      },
+      "harsh_v2": {
+        "pnl": 70.26201570169157,
+        "vol": 42.013888888888886,
+        "ord": 45.92013888888889,
+        "total": 179.77430555555557,
+        "rk_pnl": 1,
+        "rk_vol": 2,
+        "rk_ord": 1,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 5.013386797757147,
+        "cust_trades": 241.35,
+        "cust_trades_se": 2.088998358403889,
+        "cust_notional": 148343.7756,
+        "cust_notional_se": 1940.7423221711174,
+        "fees": 32.23619999999998,
+        "fees_se": 0.5324710032414246,
+        "edge_fair": 33.68750977161647,
+        "edge_fair_se": 0.5664108787242276,
+        "exch_units": 2281.28,
+        "exch_units_se": 39.09400760094864,
+        "inventory": 26.058653160302004,
+        "inventory_se": 50.0701802121774,
+        "sd": 49.88256881124548,
+        "p05": -9.776876891570282,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 109.45
+      },
+      "hem_v1": {
+        "pnl": 49.42051429444648,
+        "vol": 31.336805555555554,
+        "ord": 38.28125,
+        "total": 146.18055555555554,
+        "rk_pnl": 3,
+        "rk_vol": 5,
+        "rk_ord": 3,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 6.4997211862703725,
+        "cust_trades": 157.39,
+        "cust_trades_se": 1.5074156759839075,
+        "cust_notional": 114398.63339999999,
+        "cust_notional_se": 1450.111098147515,
+        "fees": 36.27459999999999,
+        "fees_se": 0.6166545194544807,
+        "edge_fair": 35.816651158829494,
+        "edge_fair_se": 1.0484622979066347,
+        "exch_units": 2531.32,
+        "exch_units_se": 44.51772517262596,
+        "inventory": -104.18837456043896,
+        "inventory_se": 77.22409985493502,
+        "sd": 64.67140925034758,
+        "p05": -68.67789442253707,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 33.5
+      }
+    },
+    "competitive": {
+      "harsh_v1": {
+        "pnl": 34.607660742539885,
+        "vol": 31.336805555555554,
+        "ord": 31.336805555555554,
+        "total": 139.23611111111111,
+        "rk_pnl": 3,
+        "rk_vol": 5,
+        "rk_ord": 5,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 4.390796664716304,
+        "cust_trades": 95.84,
+        "cust_trades_se": 1.4992065241387533,
+        "cust_notional": 61408.2546,
+        "cust_notional_se": 1556.5046434861438,
+        "fees": 32.086499999999994,
+        "fees_se": 0.6178544232939007,
+        "edge_fair": 4.9120235358585544,
+        "edge_fair_se": 0.18005122736850063,
+        "exch_units": 2247.58,
+        "exch_units_se": 44.805589433065656,
+        "inventory": -75.7914384989957,
+        "inventory_se": 56.78372621363438,
+        "sd": 43.687875202823705,
+        "p05": -36.54410540869867,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 110.77
+      },
+      "harsh_v2": {
+        "pnl": 50.44159496649867,
+        "vol": 38.28125,
+        "ord": 42.013888888888886,
+        "total": 172.13541666666666,
+        "rk_pnl": 1,
+        "rk_vol": 3,
+        "rk_ord": 2,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 4.038843219940493,
+        "cust_trades": 161.28,
+        "cust_trades_se": 1.9388156334747406,
+        "cust_notional": 86957.6434,
+        "cust_notional_se": 1685.240931999646,
+        "fees": 30.124699999999983,
+        "fees_se": 0.5632079196061348,
+        "edge_fair": 5.81441870041718,
+        "edge_fair_se": 0.1005719061964323,
+        "exch_units": 2156.5,
+        "exch_units_se": 40.937721855363066,
+        "inventory": -47.7132249442856,
+        "inventory_se": 38.57452355549309,
+        "sd": 40.1859826428404,
+        "p05": -33.47006659285398,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 105.53
+      },
+      "hem_v1": {
+        "pnl": 41.259623682187524,
+        "vol": 34.72222222222223,
+        "ord": 34.72222222222223,
+        "total": 153.47222222222223,
+        "rk_pnl": 2,
+        "rk_vol": 4,
+        "rk_ord": 4,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 4.6398967632476005,
+        "cust_trades": 111.53,
+        "cust_trades_se": 1.6449159506942856,
+        "cust_notional": 71719.86260000001,
+        "cust_notional_se": 1532.5769495860754,
+        "fees": 34.258599999999994,
+        "fees_se": 0.6450941990566694,
+        "edge_fair": 5.232671109635895,
+        "edge_fair_se": 0.16143292206397233,
+        "exch_units": 2415.22,
+        "exch_units_se": 46.30574408595045,
+        "inventory": -13.102839995029168,
+        "inventory_se": 49.704774621261095,
+        "sd": 46.16638988903031,
+        "p05": -36.71113206613518,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 76.33
+      }
+    },
+    "hogwar": {
+      "harsh_v1": {
+        "pnl": 54.84340029726169,
+        "vol": 42.013888888888886,
+        "ord": 42.013888888888886,
+        "total": 168.05555555555554,
+        "rk_pnl": 2,
+        "rk_vol": 2,
+        "rk_ord": 2,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 2.115446626280105,
+        "cust_trades": 2.33,
+        "cust_trades_se": 0.2403931964280372,
+        "cust_notional": 3801.8361999999997,
+        "cust_notional_se": 404.84766535911115,
+        "fees": 28.008,
+        "fees_se": 0.6743881626625677,
+        "edge_fair": 0.6727854625497153,
+        "edge_fair_se": 0.14129797699261434,
+        "exch_units": 1978.72,
+        "exch_units_se": 48.52337993174012,
+        "inventory": -15.683829771869483,
+        "inventory_se": 10.990908425225994,
+        "sd": 21.048428170182873,
+        "p05": 19.91291885083774,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 58.62
+      },
+      "harsh_v2": {
+        "pnl": 55.36821168663213,
+        "vol": 38.28125,
+        "ord": 38.28125,
+        "total": 168.40277777777777,
+        "rk_pnl": 1,
+        "rk_vol": 3,
+        "rk_ord": 3,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 1.8006427980361217,
+        "cust_trades": 0.97,
+        "cust_trades_se": 0.10959521481849063,
+        "cust_notional": 1183.6302,
+        "cust_notional_se": 158.84894333862465,
+        "fees": 26.592599999999997,
+        "fees_se": 0.6117832952966598,
+        "edge_fair": 0.04778028318829087,
+        "edge_fair_se": 0.008474676249557056,
+        "exch_units": 1887.04,
+        "exch_units_se": 43.930178578045755,
+        "inventory": -2.950477029509469,
+        "inventory_se": 4.278987635106067,
+        "sd": 17.916169627624537,
+        "p05": 29.194480263002333,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 80.08
+      },
+      "hem_v1": {
+        "pnl": 52.13118097338316,
+        "vol": 45.92013888888889,
+        "ord": 45.92013888888889,
+        "total": 168.40277777777777,
+        "rk_pnl": 3,
+        "rk_vol": 1,
+        "rk_ord": 1,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 2.7980564731755795,
+        "cust_trades": 4.52,
+        "cust_trades_se": 0.2921463587818526,
+        "cust_notional": 7815.189,
+        "cust_notional_se": 638.3585435044171,
+        "fees": 30.2933,
+        "fees_se": 0.710837392862045,
+        "edge_fair": 0.8268183383781968,
+        "edge_fair_se": 0.15206036218297211,
+        "exch_units": 2126.91,
+        "exch_units_se": 50.768967883934764,
+        "inventory": -0.5853923879988614,
+        "inventory_se": 15.122040518538327,
+        "sd": 27.840310391245577,
+        "p05": 15.813909948890796,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 53.07
+      }
+    },
+    "r1like": {
+      "harsh_v1": {
+        "pnl": 47.7213113291908,
+        "vol": 42.013888888888886,
+        "ord": 42.013888888888886,
+        "total": 168.05555555555554,
+        "rk_pnl": 2,
+        "rk_vol": 2,
+        "rk_ord": 2,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 3.3748723822551256,
+        "cust_trades": 12.12,
+        "cust_trades_se": 0.6130368189710479,
+        "cust_notional": 20540.1946,
+        "cust_notional_se": 962.1023507752074,
+        "fees": 29.555,
+        "fees_se": 0.6766159034548929,
+        "edge_fair": 6.6724786257077415,
+        "edge_fair_se": 0.4861966629459136,
+        "exch_units": 2050.41,
+        "exch_units_se": 48.89443606155794,
+        "inventory": -40.85366721124214,
+        "inventory_se": 35.8839374431225,
+        "sd": 33.5795562218194,
+        "p05": 0.4542139378754655,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 39.57
+      },
+      "harsh_v2": {
+        "pnl": 51.53287886410501,
+        "vol": 38.28125,
+        "ord": 38.28125,
+        "total": 168.40277777777777,
+        "rk_pnl": 1,
+        "rk_vol": 3,
+        "rk_ord": 3,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 2.054787453507461,
+        "cust_trades": 8.28,
+        "cust_trades_se": 0.3701160069300686,
+        "cust_notional": 6711.8858,
+        "cust_notional_se": 404.78565929964725,
+        "fees": 26.819999999999993,
+        "fees_se": 0.597558500580622,
+        "edge_fair": 0.860357840927139,
+        "edge_fair_se": 0.07735430090510736,
+        "exch_units": 1907.82,
+        "exch_units_se": 43.231480252802875,
+        "inventory": -1.3610180938742025,
+        "inventory_se": 8.497481650388838,
+        "sd": 20.444877021642267,
+        "p05": 20.423960371379508,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 168.25
+      },
+      "hem_v1": {
+        "pnl": 40.65680422835387,
+        "vol": 45.92013888888889,
+        "ord": 45.92013888888889,
+        "total": 168.40277777777777,
+        "rk_pnl": 3,
+        "rk_vol": 1,
+        "rk_ord": 1,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 3.5929477583240192,
+        "cust_trades": 15.12,
+        "cust_trades_se": 0.6919858701190685,
+        "cust_notional": 23305.9702,
+        "cust_notional_se": 1101.6926869672554,
+        "fees": 31.620299999999997,
+        "fees_se": 0.6997589982676649,
+        "edge_fair": 6.17351453085693,
+        "edge_fair_se": 0.4900467857078207,
+        "exch_units": 2192.44,
+        "exch_units_se": 50.11635818348893,
+        "inventory": -41.96282348879107,
+        "inventory_se": 34.01025357743795,
+        "sd": 35.74937881712791,
+        "p05": -14.883428497530986,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 118.77
+      }
+    },
+    "replay_competitive": {
+      "harsh_v1": {
+        "pnl": 56.9983020000378,
+        "vol": 38.28125,
+        "ord": 38.28125,
+        "total": 160.59027777777777,
+        "rk_pnl": 2,
+        "rk_vol": 3,
+        "rk_ord": 3,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 4.006140841494431,
+        "cust_trades": 105.3,
+        "cust_trades_se": 1.246530538670587,
+        "cust_notional": 62917.01119999999,
+        "cust_notional_se": 1168.3575897865098,
+        "fees": 32.39339999999999,
+        "fees_se": 0.3799201463146667,
+        "edge_fair": 4.808303999999894,
+        "edge_fair_se": 0.1211414957800937,
+        "exch_units": 2301.72,
+        "exch_units_se": 28.443007271142456,
+        "inventory": -305.8253019999623,
+        "inventory_se": 37.143729879940864,
+        "sd": 39.86059808566702,
+        "p05": -11.900299999906565,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 119.17
+      },
+      "harsh_v2": {
+        "pnl": 57.240304000039615,
+        "vol": 45.92013888888889,
+        "ord": 45.92013888888889,
+        "total": 183.68055555555557,
+        "rk_pnl": 1,
+        "rk_vol": 1,
+        "rk_ord": 1,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 4.842229787027833,
+        "cust_trades": 168.62,
+        "cust_trades_se": 1.396950502727533,
+        "cust_notional": 96052.78600000001,
+        "cust_notional_se": 1342.0393087692405,
+        "fees": 31.270399999999988,
+        "fees_se": 0.4155528608998139,
+        "edge_fair": 6.337645999999751,
+        "edge_fair_se": 0.09518017864506136,
+        "exch_units": 2261.93,
+        "exch_units_se": 30.87750727561335,
+        "inventory": -87.60398799996032,
+        "inventory_se": 40.36398055965739,
+        "sd": 48.17957805676157,
+        "p05": -18.573499999940395,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 92.5
+      },
+      "hem_v1": {
+        "pnl": 49.03855500002581,
+        "vol": 42.013888888888886,
+        "ord": 42.013888888888886,
+        "total": 160.59027777777777,
+        "rk_pnl": 3,
+        "rk_vol": 2,
+        "rk_ord": 2,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 4.976241998407218,
+        "cust_trades": 122.09,
+        "cust_trades_se": 1.5125131270821948,
+        "cust_notional": 80478.3252,
+        "cust_notional_se": 1434.8516460906126,
+        "fees": 36.56669999999999,
+        "fees_se": 0.33026331872760223,
+        "edge_fair": 5.741313999999623,
+        "edge_fair_se": 0.10866544279864912,
+        "exch_units": 2623.83,
+        "exch_units_se": 25.076525523350163,
+        "inventory": -225.49176799997397,
+        "inventory_se": 37.769568717433536,
+        "sd": 49.51298272417523,
+        "p05": -41.71449999995821,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 45.96
+      }
+    },
+    "replay_tightmm": {
+      "harsh_v1": {
+        "pnl": 50.35413900002459,
+        "vol": 38.28125,
+        "ord": 42.013888888888886,
+        "total": 164.32291666666666,
+        "rk_pnl": 2,
+        "rk_vol": 3,
+        "rk_ord": 2,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 3.800714736393298,
+        "cust_trades": 69.37,
+        "cust_trades_se": 1.1795098279978147,
+        "cust_notional": 46139.6558,
+        "cust_notional_se": 1165.951320736893,
+        "fees": 31.274699999999992,
+        "fees_se": 0.3800134355679037,
+        "edge_fair": 1.3575859999999595,
+        "edge_fair_se": 0.03655561776169861,
+        "exch_units": 2238.55,
+        "exch_units_se": 28.606294338092376,
+        "inventory": -179.5265299999758,
+        "inventory_se": 28.79948489446874,
+        "sd": 37.8166341473733,
+        "p05": -18.371599999984028,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 65.4
+      },
+      "harsh_v2": {
+        "pnl": 52.576718000034305,
+        "vol": 45.92013888888889,
+        "ord": 45.92013888888889,
+        "total": 183.68055555555557,
+        "rk_pnl": 1,
+        "rk_vol": 1,
+        "rk_ord": 1,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 3.742452010640471,
+        "cust_trades": 91.24,
+        "cust_trades_se": 1.2318270900568715,
+        "cust_notional": 52960.142199999995,
+        "cust_notional_se": 1069.6026663360576,
+        "fees": 29.613499999999988,
+        "fees_se": 0.41459763566010527,
+        "edge_fair": 1.5479379999999532,
+        "edge_fair_se": 0.026051705339007008,
+        "exch_units": 2143.91,
+        "exch_units_se": 31.45287350171923,
+        "inventory": -92.27136999996584,
+        "inventory_se": 29.12525710862979,
+        "sd": 37.236927345616785,
+        "p05": -18.827899999872898,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 82.6
+      },
+      "hem_v1": {
+        "pnl": 48.11925400003456,
+        "vol": 42.013888888888886,
+        "ord": 38.28125,
+        "total": 156.85763888888889,
+        "rk_pnl": 3,
+        "rk_vol": 2,
+        "rk_ord": 3,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 3.7856644903265297,
+        "cust_trades": 68.83,
+        "cust_trades_se": 1.0498730081935306,
+        "cust_notional": 48985.833,
+        "cust_notional_se": 1052.6559892114124,
+        "fees": 35.05159999999999,
+        "fees_se": 0.3269642960769431,
+        "edge_fair": 1.3928019999999741,
+        "edge_fair_se": 0.031937505452145444,
+        "exch_units": 2504.21,
+        "exch_units_se": 24.3886432214221,
+        "inventory": -151.83637199996562,
+        "inventory_se": 25.282397260063583,
+        "sd": 37.66688608975532,
+        "p05": -21.443599999896833,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 112.14
+      }
+    },
+    "sleepy": {
+      "harsh_v1": {
+        "pnl": 54.326151318423655,
+        "vol": 34.72222222222223,
+        "ord": 38.28125,
+        "total": 149.56597222222223,
+        "rk_pnl": 3,
+        "rk_vol": 4,
+        "rk_ord": 3,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 6.20779320062363,
+        "cust_trades": 134.06,
+        "cust_trades_se": 1.949867646375989,
+        "cust_notional": 95001.2184,
+        "cust_notional_se": 1519.6641016982792,
+        "fees": 34.02659999999999,
+        "fees_se": 0.6022608451963035,
+        "edge_fair": 37.81961978023253,
+        "edge_fair_se": 1.0777092296550221,
+        "exch_units": 2325.24,
+        "exch_units_se": 43.879578370579154,
+        "inventory": -54.776341517985145,
+        "inventory_se": 84.35158331582835,
+        "sd": 61.766762467764075,
+        "p05": -56.85992253065342,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 39.18
+      },
+      "harsh_v2": {
+        "pnl": 87.1453682565529,
+        "vol": 45.92013888888889,
+        "ord": 45.92013888888889,
+        "total": 183.68055555555557,
+        "rk_pnl": 1,
+        "rk_vol": 1,
+        "rk_ord": 1,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 5.990492028214767,
+        "cust_trades": 312.19,
+        "cust_trades_se": 2.385846100686634,
+        "cust_notional": 210352.66379999998,
+        "cust_notional_se": 2471.957875634544,
+        "fees": 33.09879999999998,
+        "fees_se": 0.5225722757995716,
+        "edge_fair": 41.52382568995429,
+        "edge_fair_se": 0.637424487513876,
+        "exch_units": 2311.31,
+        "exch_units_se": 38.063500093842386,
+        "inventory": 25.277405167618575,
+        "inventory_se": 44.5274926719081,
+        "sd": 59.604643101610485,
+        "p05": -2.5976323539653094,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 68.08
+      },
+      "hem_v1": {
+        "pnl": 64.94164231703806,
+        "vol": 42.013888888888886,
+        "ord": 42.013888888888886,
+        "total": 168.05555555555554,
+        "rk_pnl": 2,
+        "rk_vol": 2,
+        "rk_ord": 2,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 6.218025481383255,
+        "cust_trades": 201.82,
+        "cust_trades_se": 1.9508806610183396,
+        "cust_notional": 149842.9496,
+        "cust_notional_se": 1696.280672076839,
+        "fees": 37.318599999999996,
+        "fees_se": 0.6100061271426013,
+        "edge_fair": 42.35466683801369,
+        "edge_fair_se": 1.0146066662227136,
+        "exch_units": 2608.83,
+        "exch_units_se": 43.190999471574344,
+        "inventory": -69.72779390258911,
+        "inventory_se": 77.35627893012858,
+        "sd": 61.86857237585181,
+        "p05": -41.890079077726114,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 42.78
+      }
+    },
+    "subsidized_war": {
+      "harsh_v1": {
+        "pnl": 57.72683719126886,
+        "vol": 19.53125,
+        "ord": 19.53125,
+        "total": 130.90277777777777,
+        "rk_pnl": 1,
+        "rk_vol": 9,
+        "rk_ord": 9,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 2.1199680681142175,
+        "cust_trades": 1.48,
+        "cust_trades_se": 0.12266403159225056,
+        "cust_notional": 3410.333,
+        "cust_notional_se": 314.30940059941196,
+        "fees": 28.028,
+        "fees_se": 0.6710538673827109,
+        "edge_fair": 1.5843258332716723,
+        "edge_fair_se": 0.1316895992083041,
+        "exch_units": 1982.2,
+        "exch_units_se": 48.04492426338861,
+        "inventory": -7.7606097410091515,
+        "inventory_se": 8.166252274624323,
+        "sd": 21.093415948408374,
+        "p05": 21.27317239799595,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 31.5
+      },
+      "harsh_v2": {
+        "pnl": 57.58095722692393,
+        "vol": 22.22222222222222,
+        "ord": 25.086805555555557,
+        "total": 123.87152777777779,
+        "rk_pnl": 3,
+        "rk_vol": 8,
+        "rk_ord": 7,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 1.9629671962774995,
+        "cust_trades": 2.45,
+        "cust_trades_se": 0.18388347210429573,
+        "cust_notional": 3413.209,
+        "cust_notional_se": 294.9912669703935,
+        "fees": 26.917399999999997,
+        "fees_se": 0.6150742193861933,
+        "edge_fair": 1.2021709494421693,
+        "edge_fair_se": 0.12947977015117346,
+        "exch_units": 1900.52,
+        "exch_units_se": 44.061505405351944,
+        "inventory": -4.2419490856653335,
+        "inventory_se": 7.2873857553008605,
+        "sd": 19.53127699748517,
+        "p05": 28.598570578338695,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 41.75
+      },
+      "hem_v1": {
+        "pnl": 56.969801060803874,
+        "vol": 25.086805555555557,
+        "ord": 22.22222222222222,
+        "total": 109.98263888888889,
+        "rk_pnl": 5,
+        "rk_vol": 7,
+        "rk_ord": 8,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 2.113022909043085,
+        "cust_trades": 1.53,
+        "cust_trades_se": 0.13666666666666666,
+        "cust_notional": 3651.4202,
+        "cust_notional_se": 334.05770570512107,
+        "fees": 30.1398,
+        "fees_se": 0.7134446242836174,
+        "edge_fair": 1.7294194358847383,
+        "edge_fair_se": 0.15979333560227083,
+        "exch_units": 2115.54,
+        "exch_units_se": 50.770176205319515,
+        "inventory": -10.030508822982098,
+        "inventory_se": 9.822324033632906,
+        "sd": 21.024312488163538,
+        "p05": 25.25386380495911,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 30.24
+      }
+    },
+    "tightmm": {
+      "harsh_v1": {
+        "pnl": 38.484277868449865,
+        "vol": 34.72222222222223,
+        "ord": 34.72222222222223,
+        "total": 146.00694444444446,
+        "rk_pnl": 3,
+        "rk_vol": 4,
+        "rk_ord": 4,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 3.9371920777737586,
+        "cust_trades": 61.87,
+        "cust_trades_se": 1.244353306547281,
+        "cust_notional": 43234.126,
+        "cust_notional_se": 1390.7998631521214,
+        "fees": 30.576899999999995,
+        "fees_se": 0.6285864805540713,
+        "edge_fair": 1.4193058798832658,
+        "edge_fair_se": 0.1339204897147776,
+        "exch_units": 2155.58,
+        "exch_units_se": 45.387890922846836,
+        "inventory": -1.3206306379780208,
+        "inventory_se": 38.65924342955822,
+        "sd": 39.174566548606,
+        "p05": -35.16813018209359,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 82.51
+      },
+      "harsh_v2": {
+        "pnl": 48.98054156092185,
+        "vol": 42.013888888888886,
+        "ord": 42.013888888888886,
+        "total": 175.86805555555557,
+        "rk_pnl": 1,
+        "rk_vol": 2,
+        "rk_ord": 2,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 2.777288641787381,
+        "cust_trades": 81.18,
+        "cust_trades_se": 1.2740121940966933,
+        "cust_notional": 44733.6666,
+        "cust_notional_se": 1077.3778709896853,
+        "fees": 29.014999999999986,
+        "fees_se": 0.5796039138667861,
+        "edge_fair": 1.4338780832346618,
+        "edge_fair_se": 0.050332342848797285,
+        "exch_units": 2068.76,
+        "exch_units_se": 42.25344913301592,
+        "inventory": -12.763934755620879,
+        "inventory_se": 28.790949790033004,
+        "sd": 27.633673077973516,
+        "p05": 6.328936990976217,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 66.29
+      },
+      "hem_v1": {
+        "pnl": 43.62166841368409,
+        "vol": 38.28125,
+        "ord": 38.28125,
+        "total": 160.59027777777777,
+        "rk_pnl": 2,
+        "rk_vol": 3,
+        "rk_ord": 3,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 3.346765519184712,
+        "cust_trades": 62.9,
+        "cust_trades_se": 1.0953990094476942,
+        "cust_notional": 43962.252,
+        "cust_notional_se": 1182.5563524584688,
+        "fees": 32.60099999999999,
+        "fees_se": 0.6736567255200411,
+        "edge_fair": 1.4013033211450463,
+        "edge_fair_se": 0.09204180364115438,
+        "exch_units": 2292.98,
+        "exch_units_se": 48.70644281527005,
+        "inventory": 4.9049095312154884,
+        "inventory_se": 33.10989442145139,
+        "sd": 33.29989646530403,
+        "p05": -12.0133116832003,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 65.74
+      }
+    },
+    "toxic_anon": {
+      "harsh_v1": {
+        "pnl": 35.370514142115866,
+        "vol": 38.28125,
+        "ord": 38.28125,
+        "total": 160.59027777777777,
+        "rk_pnl": 2,
+        "rk_vol": 3,
+        "rk_ord": 3,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 4.779859964500106,
+        "cust_trades": 96.65,
+        "cust_trades_se": 1.6741272413415953,
+        "cust_notional": 61034.7402,
+        "cust_notional_se": 1512.6604228428766,
+        "fees": 31.816399999999994,
+        "fees_se": 0.6332884277541103,
+        "edge_fair": 4.817713623507169,
+        "edge_fair_se": 0.1824732694965604,
+        "exch_units": 2231.02,
+        "exch_units_se": 45.21622793518792,
+        "inventory": -108.74076366249705,
+        "inventory_se": 55.984211167745286,
+        "sd": 47.559006158064996,
+        "p05": -53.23290710244328,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 16.17
+      },
+      "harsh_v2": {
+        "pnl": 45.32144136044241,
+        "vol": 45.92013888888889,
+        "ord": 45.92013888888889,
+        "total": 183.68055555555557,
+        "rk_pnl": 1,
+        "rk_vol": 1,
+        "rk_ord": 1,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 3.667690686646818,
+        "cust_trades": 160.24,
+        "cust_trades_se": 1.7950616882565527,
+        "cust_notional": 86621.2778,
+        "cust_notional_se": 1647.5343017127113,
+        "fees": 30.253899999999984,
+        "fees_se": 0.5578098929444208,
+        "edge_fair": 5.8437140066209325,
+        "edge_fair_se": 0.11320716913520197,
+        "exch_units": 2166.29,
+        "exch_units_se": 40.29759071174997,
+        "inventory": -151.15779264705284,
+        "inventory_se": 39.92372410831051,
+        "sd": 36.493061564065364,
+        "p05": -23.506277307809796,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 29.23
+      },
+      "hem_v1": {
+        "pnl": 33.42244788637443,
+        "vol": 42.013888888888886,
+        "ord": 42.013888888888886,
+        "total": 160.59027777777777,
+        "rk_pnl": 3,
+        "rk_vol": 2,
+        "rk_ord": 2,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 4.670002983150214,
+        "cust_trades": 111.12,
+        "cust_trades_se": 1.6573850646501112,
+        "cust_notional": 71776.35560000001,
+        "cust_notional_se": 1506.010042646988,
+        "fees": 34.264399999999995,
+        "fees_se": 0.6504967071865979,
+        "edge_fair": 5.1492557816809414,
+        "edge_fair_se": 0.1292644701883333,
+        "exch_units": 2421.42,
+        "exch_units_se": 46.58025805428777,
+        "inventory": -159.04988677752183,
+        "inventory_se": 58.824246109825324,
+        "sd": 46.465942994849016,
+        "p05": -54.35881602986774,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 28.49
+      }
+    },
+    "toxic_fast": {
+      "harsh_v1": {
+        "pnl": 35.964844244414564,
+        "vol": 38.28125,
+        "ord": 38.28125,
+        "total": 168.40277777777777,
+        "rk_pnl": 1,
+        "rk_vol": 3,
+        "rk_ord": 3,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 4.8271191284264265,
+        "cust_trades": 94.97,
+        "cust_trades_se": 1.4077315371931116,
+        "cust_notional": 59863.642400000004,
+        "cust_notional_se": 1376.025640380949,
+        "fees": 31.788099999999996,
+        "fees_se": 0.6220650635852599,
+        "edge_fair": 4.7197586914432375,
+        "edge_fair_se": 0.13617665237334212,
+        "exch_units": 2234.44,
+        "exch_units_se": 44.48237040410141,
+        "inventory": -43.50598750408686,
+        "inventory_se": 57.54717745821413,
+        "sd": 48.02922890201351,
+        "p05": -36.08999491126451,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 24.65
+      },
+      "harsh_v2": {
+        "pnl": 35.78314202460533,
+        "vol": 45.92013888888889,
+        "ord": 45.92013888888889,
+        "total": 175.86805555555554,
+        "rk_pnl": 2,
+        "rk_vol": 1,
+        "rk_ord": 1,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 3.9032079674954403,
+        "cust_trades": 160.68,
+        "cust_trades_se": 1.945150925047237,
+        "cust_notional": 86697.372,
+        "cust_notional_se": 1666.0860616779119,
+        "fees": 30.029399999999985,
+        "fees_se": 0.5774950928122438,
+        "edge_fair": 5.742832701442041,
+        "edge_fair_se": 0.1050731532979778,
+        "exch_units": 2149.57,
+        "exch_units_se": 41.51861029719204,
+        "inventory": -19.42622532752107,
+        "inventory_se": 35.681661772669756,
+        "sd": 38.83642892072427,
+        "p05": -26.433649207494454,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 37.74
+      },
+      "hem_v1": {
+        "pnl": 22.14515824054164,
+        "vol": 42.013888888888886,
+        "ord": 42.013888888888886,
+        "total": 160.59027777777777,
+        "rk_pnl": 3,
+        "rk_vol": 2,
+        "rk_ord": 2,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 4.8226103230974475,
+        "cust_trades": 111.68,
+        "cust_trades_se": 1.7440160318047304,
+        "cust_notional": 72301.5304,
+        "cust_notional_se": 1643.9303146337065,
+        "fees": 34.0819,
+        "fees_se": 0.6474082235960541,
+        "edge_fair": 5.313512546137173,
+        "edge_fair_se": 0.1931183218180917,
+        "exch_units": 2410.08,
+        "exch_units_se": 46.283408201508614,
+        "inventory": -99.6499414139356,
+        "inventory_se": 55.18680375634572,
+        "sd": 47.98436685542658,
+        "p05": -73.46961753505457,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 26.34
+      }
+    },
+    "toxic_heavy": {
+      "harsh_v1": {
+        "pnl": 36.12150445524763,
+        "vol": 38.28125,
+        "ord": 38.28125,
+        "total": 160.59027777777777,
+        "rk_pnl": 2,
+        "rk_vol": 3,
+        "rk_ord": 3,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 4.36933370050739,
+        "cust_trades": 93.43,
+        "cust_trades_se": 1.492557631325599,
+        "cust_notional": 56946.7836,
+        "cust_notional_se": 1285.74276281451,
+        "fees": 31.524499999999996,
+        "fees_se": 0.6050369948618972,
+        "edge_fair": 4.697559026230829,
+        "edge_fair_se": 0.2187072766346969,
+        "exch_units": 2214.83,
+        "exch_units_se": 43.80259218149289,
+        "inventory": -157.32045578154958,
+        "inventory_se": 57.60701256992022,
+        "sd": 43.47432140531432,
+        "p05": -48.2749888610706,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 33.24
+      },
+      "harsh_v2": {
+        "pnl": 38.19170334452749,
+        "vol": 45.92013888888889,
+        "ord": 45.92013888888889,
+        "total": 183.68055555555557,
+        "rk_pnl": 1,
+        "rk_vol": 1,
+        "rk_ord": 1,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 4.157341818128967,
+        "cust_trades": 160.48,
+        "cust_trades_se": 2.033183302959756,
+        "cust_notional": 86518.68759999999,
+        "cust_notional_se": 1861.0241469543416,
+        "fees": 30.375499999999985,
+        "fees_se": 0.5709506050739795,
+        "edge_fair": 5.861040223003494,
+        "edge_fair_se": 0.13512376422247602,
+        "exch_units": 2169.44,
+        "exch_units_se": 40.798958493341644,
+        "inventory": -143.76600216333568,
+        "inventory_se": 38.28920228735912,
+        "sd": 41.365028807963164,
+        "p05": -27.104002350431983,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 49.48
+      },
+      "hem_v1": {
+        "pnl": 30.881605113299592,
+        "vol": 42.013888888888886,
+        "ord": 42.013888888888886,
+        "total": 160.59027777777777,
+        "rk_pnl": 3,
+        "rk_vol": 2,
+        "rk_ord": 2,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 4.628891473898282,
+        "cust_trades": 112.62,
+        "cust_trades_se": 1.6352666356582248,
+        "cust_notional": 72660.496,
+        "cust_notional_se": 1566.4515387941208,
+        "fees": 34.02029999999999,
+        "fees_se": 0.6251921152006725,
+        "edge_fair": 5.267616513205571,
+        "edge_fair_se": 0.15929256245135992,
+        "exch_units": 2408.44,
+        "exch_units_se": 45.40308875711948,
+        "inventory": -158.8973958679506,
+        "inventory_se": 51.57856930291564,
+        "sd": 46.05688864258736,
+        "p05": -57.93751980633533,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 26.94
+      }
+    },
+    "toxic_light": {
+      "harsh_v1": {
+        "pnl": 40.12986305923434,
+        "vol": 31.336805555555554,
+        "ord": 31.336805555555554,
+        "total": 146.70138888888889,
+        "rk_pnl": 2,
+        "rk_vol": 5,
+        "rk_ord": 5,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 4.7029134934775785,
+        "cust_trades": 95.94,
+        "cust_trades_se": 1.4896830386211544,
+        "cust_notional": 59981.147,
+        "cust_notional_se": 1495.2945619171562,
+        "fees": 31.795199999999994,
+        "fees_se": 0.6175068392865434,
+        "edge_fair": 4.8396189571853805,
+        "edge_fair_se": 0.19047374747632945,
+        "exch_units": 2227.35,
+        "exch_units_se": 44.000494430188056,
+        "inventory": -78.71528296623151,
+        "inventory_se": 55.500813368810974,
+        "sd": 46.79339843809396,
+        "p05": -40.07898411223141,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 48.51
+      },
+      "harsh_v2": {
+        "pnl": 52.492401977391275,
+        "vol": 38.28125,
+        "ord": 42.013888888888886,
+        "total": 172.13541666666666,
+        "rk_pnl": 1,
+        "rk_vol": 3,
+        "rk_ord": 2,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 3.6406402314280335,
+        "cust_trades": 161.8,
+        "cust_trades_se": 2.0659822913768715,
+        "cust_notional": 87007.6008,
+        "cust_notional_se": 1689.612536882579,
+        "fees": 30.174999999999986,
+        "fees_se": 0.547683321091687,
+        "edge_fair": 5.816864939958593,
+        "edge_fair_se": 0.113774910691366,
+        "exch_units": 2163.73,
+        "exch_units_se": 39.466105787885965,
+        "inventory": -38.47837445957308,
+        "inventory_se": 38.783376004969064,
+        "sd": 36.22391293295831,
+        "p05": -7.304576788883423,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 69.58
+      },
+      "hem_v1": {
+        "pnl": 36.786797354843294,
+        "vol": 34.72222222222223,
+        "ord": 34.72222222222223,
+        "total": 146.00694444444446,
+        "rk_pnl": 3,
+        "rk_vol": 4,
+        "rk_ord": 4,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 4.250225363048281,
+        "cust_trades": 108.78,
+        "cust_trades_se": 1.6401884592382003,
+        "cust_notional": 71629.80440000001,
+        "cust_notional_se": 1599.029349377804,
+        "fees": 34.05949999999999,
+        "fees_se": 0.6481690042580008,
+        "edge_fair": 5.093921258324093,
+        "edge_fair_se": 0.13703738621930744,
+        "exch_units": 2403.53,
+        "exch_units_se": 46.425118277401374,
+        "inventory": -87.28617212455056,
+        "inventory_se": 48.143707820329425,
+        "sd": 42.28920841104962,
+        "p05": -40.61142990243388,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 29.84
+      }
+    },
+    "vol2_gap05": {
+      "harsh_v1": {
+        "pnl": -12.69419970838746,
+        "vol": 0.0,
+        "ord": 0.0,
+        "total": 0.0,
+        "rk_pnl": null,
+        "rk_vol": null,
+        "rk_ord": null,
+        "eligible": false,
+        "sessions": 100,
+        "pnl_se": 9.064013025635457,
+        "cust_trades": 144.46,
+        "cust_trades_se": 1.9175647434844396,
+        "cust_notional": 93365.1818,
+        "cust_notional_se": 1728.9501783117903,
+        "fees": 13.245799999999997,
+        "fees_se": 0.2640402165572433,
+        "edge_fair": 6.39488659408904,
+        "edge_fair_se": 0.11398057172335492,
+        "exch_units": 979.08,
+        "exch_units_se": 19.66852420606194,
+        "inventory": -316.76403492360095,
+        "inventory_se": 125.45407844310554,
+        "sd": 90.18579090278044,
+        "p05": -190.34259450888203,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 21.23
+      },
+      "harsh_v2": {
+        "pnl": -10.76093320024258,
+        "vol": 0.0,
+        "ord": 0.0,
+        "total": 0.0,
+        "rk_pnl": null,
+        "rk_vol": null,
+        "rk_ord": null,
+        "eligible": false,
+        "sessions": 100,
+        "pnl_se": 11.017017625922994,
+        "cust_trades": 210.2,
+        "cust_trades_se": 1.8980053325594852,
+        "cust_notional": 135610.356,
+        "cust_notional_se": 2229.7249551525733,
+        "fees": 14.137199999999998,
+        "fees_se": 0.23571263449506916,
+        "edge_fair": 8.090558455431015,
+        "edge_fair_se": 0.11218242928306554,
+        "exch_units": 1065.07,
+        "exch_units_se": 18.30857421808126,
+        "inventory": -152.8598255901008,
+        "inventory_se": 103.8185428243316,
+        "sd": 109.6179413217558,
+        "p05": -191.40066520150867,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 39.6
+      },
+      "hem_v1": {
+        "pnl": 18.613885917079752,
+        "vol": 42.013888888888886,
+        "ord": 42.013888888888886,
+        "total": 168.05555555555554,
+        "rk_pnl": 2,
+        "rk_vol": 2,
+        "rk_ord": 2,
+        "eligible": true,
+        "sessions": 100,
+        "pnl_se": 10.194427972090816,
+        "cust_trades": 159.45,
+        "cust_trades_se": 2.047288179248073,
+        "cust_notional": 106072.1522,
+        "cust_notional_se": 1839.514891286482,
+        "fees": 15.022699999999997,
+        "fees_se": 0.3253552481131162,
+        "edge_fair": 6.482639414842185,
+        "edge_fair_se": 0.1005785133593055,
+        "exch_units": 1135.63,
+        "exch_units_se": 24.808302027646903,
+        "inventory": -72.65485822926404,
+        "inventory_se": 88.73964915446547,
+        "sd": 101.43327760718677,
+        "p05": -162.73667200775526,
+        "penalties": 0.0,
+        "rejects": 0,
+        "stops": 0,
+        "max_call_ms": 31.66
+      }
+    }
+  },
+  "python_version": "3.13.4 (tags/v3.13.4:8a526ec, Jun  3 2025, 17:46:04) [MSC v.1943 64 bit (AMD64)]",
+  "elapsed_seconds": 241.0666487000417,
+  "bootstrap_draws": 2000,
+  "bootstrap_seed": 97001,
+  "paired": {
+    "arbheavy": {
+      "harsh_v1": {
+        "pnl": {
+          "difference": 19.789585906431167,
+          "ci95": [
+            7.342131934362525,
+            32.93991365897315
+          ]
+        },
+        "cust_trades": {
+          "difference": 117.41,
+          "ci95": [
+            112.92975000000001,
+            121.92
+          ]
+        },
+        "cust_notional": {
+          "difference": 62420.29799999999,
+          "ci95": [
+            58699.470299999986,
+            66349.92428499997
+          ]
+        },
+        "fees": {
+          "difference": -1.0800000000000083,
+          "ci95": [
+            -1.6484350000000103,
+            -0.5178625000000081
+          ]
+        },
+        "points": {
+          "difference": 39.4965277777778,
+          "ci95": [
+            33.072916666666686,
+            46.96180555555557
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "harsh_v1": 1.0
+        }
+      },
+      "hem_v1": {
+        "pnl": {
+          "difference": 20.841501407245087,
+          "ci95": [
+            7.613555484669797,
+            33.57593364329323
+          ]
+        },
+        "cust_trades": {
+          "difference": 83.96,
+          "ci95": [
+            79.33,
+            88.72075
+          ]
+        },
+        "cust_notional": {
+          "difference": 33945.1422,
+          "ci95": [
+            29885.235934999997,
+            38077.138449999984
+          ]
+        },
+        "fees": {
+          "difference": -4.038400000000009,
+          "ci95": [
+            -4.714420000000009,
+            -3.354880000000008
+          ]
+        },
+        "points": {
+          "difference": 33.59375000000003,
+          "ci95": [
+            22.74305555555557,
+            37.1527777777778
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "hem_v1": 1.0
+        }
+      }
+    },
+    "competitive": {
+      "harsh_v1": {
+        "pnl": {
+          "difference": 15.833934223958785,
+          "ci95": [
+            5.9288674359685904,
+            25.61058072970418
+          ]
+        },
+        "cust_trades": {
+          "difference": 65.44,
+          "ci95": [
+            61.67,
+            69.3705
+          ]
+        },
+        "cust_notional": {
+          "difference": 25549.388800000004,
+          "ci95": [
+            22061.65811500001,
+            29366.959245000013
+          ]
+        },
+        "fees": {
+          "difference": -1.9618000000000109,
+          "ci95": [
+            -2.3957500000000094,
+            -1.5185975000000105
+          ]
+        },
+        "points": {
+          "difference": 32.89930555555554,
+          "ci95": [
+            23.0902777777778,
+            33.767361111111114
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "harsh_v1": 1.0
+        }
+      },
+      "hem_v1": {
+        "pnl": {
+          "difference": 9.181971284311148,
+          "ci95": [
+            -0.9847747840207519,
+            19.33852665434739
+          ]
+        },
+        "cust_trades": {
+          "difference": 49.75,
+          "ci95": [
+            46.03925,
+            53.42
+          ]
+        },
+        "cust_notional": {
+          "difference": 15237.7808,
+          "ci95": [
+            12109.926424999998,
+            18557.398070000007
+          ]
+        },
+        "fees": {
+          "difference": -4.13390000000001,
+          "ci95": [
+            -4.700312500000012,
+            -3.5879975000000117
+          ]
+        },
+        "points": {
+          "difference": 18.66319444444443,
+          "ci95": [
+            -2.842170943040401e-14,
+            26.1284722222222
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "hem_v1": 1.0
+        }
+      }
+    },
+    "hogwar": {
+      "harsh_v1": {
+        "pnl": {
+          "difference": 0.524811389370443,
+          "ci95": [
+            -1.473292656305508,
+            2.630849684619867
+          ]
+        },
+        "cust_trades": {
+          "difference": -1.36,
+          "ci95": [
+            -1.88,
+            -0.86
+          ]
+        },
+        "cust_notional": {
+          "difference": -2618.206,
+          "ci95": [
+            -3490.0532550000007,
+            -1788.70131
+          ]
+        },
+        "fees": {
+          "difference": -1.4154000000000035,
+          "ci95": [
+            -1.6552800000000045,
+            -1.1739100000000036
+          ]
+        },
+        "points": {
+          "difference": 0.34722222222222854,
+          "ci95": [
+            -15.2777777777778,
+            7.8125
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "harsh_v1": 1.0
+        }
+      },
+      "hem_v1": {
+        "pnl": {
+          "difference": 3.2370307132489686,
+          "ci95": [
+            -0.9589379149117266,
+            7.915591250003265
+          ]
+        },
+        "cust_trades": {
+          "difference": -3.55,
+          "ci95": [
+            -4.16,
+            -2.97
+          ]
+        },
+        "cust_notional": {
+          "difference": -6631.558799999999,
+          "ci95": [
+            -7974.354320000001,
+            -5402.82921
+          ]
+        },
+        "fees": {
+          "difference": -3.7007000000000034,
+          "ci95": [
+            -4.3063775000000035,
+            -3.093697500000004
+          ]
+        },
+        "points": {
+          "difference": 0.0,
+          "ci95": [
+            -23.0902777777778,
+            0.0
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "hem_v1": 1.0
+        }
+      }
+    },
+    "r1like": {
+      "harsh_v1": {
+        "pnl": {
+          "difference": 3.8115675349142113,
+          "ci95": [
+            -2.00126448833866,
+            9.258975297110071
+          ]
+        },
+        "cust_trades": {
+          "difference": -3.84,
+          "ci95": [
+            -5.12,
+            -2.62
+          ]
+        },
+        "cust_notional": {
+          "difference": -13828.3088,
+          "ci95": [
+            -15939.719214999997,
+            -11912.922219999999
+          ]
+        },
+        "fees": {
+          "difference": -2.735000000000006,
+          "ci95": [
+            -3.151055000000006,
+            -2.3372350000000077
+          ]
+        },
+        "points": {
+          "difference": 0.34722222222222854,
+          "ci95": [
+            -15.2777777777778,
+            0.6944444444444571
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "harsh_v1": 1.0
+        }
+      },
+      "hem_v1": {
+        "pnl": {
+          "difference": 10.876074635751138,
+          "ci95": [
+            4.967967577523945,
+            16.419273341548585
+          ]
+        },
+        "cust_trades": {
+          "difference": -6.84,
+          "ci95": [
+            -8.17,
+            -5.6
+          ]
+        },
+        "cust_notional": {
+          "difference": -16594.0844,
+          "ci95": [
+            -18770.56694,
+            -14522.284129999998
+          ]
+        },
+        "fees": {
+          "difference": -4.800300000000006,
+          "ci95": [
+            -5.466440000000006,
+            -4.194800000000006
+          ]
+        },
+        "points": {
+          "difference": 0.0,
+          "ci95": [
+            -7.8125,
+            0.6944444444444571
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "hem_v1": 1.0
+        }
+      }
+    },
+    "replay_competitive": {
+      "harsh_v1": {
+        "pnl": {
+          "difference": 0.24200200000181213,
+          "ci95": [
+            -8.866535325001875,
+            9.662038149989746
+          ]
+        },
+        "cust_trades": {
+          "difference": 63.32,
+          "ci95": [
+            59.94975,
+            66.64
+          ]
+        },
+        "cust_notional": {
+          "difference": 33135.77480000001,
+          "ci95": [
+            30294.344865000014,
+            35889.768895
+          ]
+        },
+        "fees": {
+          "difference": -1.1230000000000055,
+          "ci95": [
+            -1.6713100000000054,
+            -0.5529975000000051
+          ]
+        },
+        "points": {
+          "difference": 23.0902777777778,
+          "ci95": [
+            0.0,
+            30.208333333333343
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "harsh_v1": 1.0
+        }
+      },
+      "hem_v1": {
+        "pnl": {
+          "difference": 8.201749000013805,
+          "ci95": [
+            -1.9956861999586908,
+            18.402212475025735
+          ]
+        },
+        "cust_trades": {
+          "difference": 46.53,
+          "ci95": [
+            42.949250000000006,
+            50.08
+          ]
+        },
+        "cust_notional": {
+          "difference": 15574.460799999999,
+          "ci95": [
+            12628.881930000003,
+            18685.951965000007
+          ]
+        },
+        "fees": {
+          "difference": -5.296300000000005,
+          "ci95": [
+            -5.8738100000000015,
+            -4.7554675000000035
+          ]
+        },
+        "points": {
+          "difference": 23.0902777777778,
+          "ci95": [
+            0.34722222222222854,
+            26.822916666666686
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "hem_v1": 1.0
+        }
+      }
+    },
+    "replay_tightmm": {
+      "harsh_v1": {
+        "pnl": {
+          "difference": 2.2225790000097185,
+          "ci95": [
+            -5.304325974985947,
+            9.607559175003214
+          ]
+        },
+        "cust_trades": {
+          "difference": 21.87,
+          "ci95": [
+            18.549,
+            25.220249999999997
+          ]
+        },
+        "cust_notional": {
+          "difference": 6820.486399999999,
+          "ci95": [
+            3820.3687799999957,
+            9725.154604999996
+          ]
+        },
+        "fees": {
+          "difference": -1.6612000000000071,
+          "ci95": [
+            -2.069087500000008,
+            -1.2083650000000057
+          ]
+        },
+        "points": {
+          "difference": 19.357638888888914,
+          "ci95": [
+            -3.7326388888888857,
+            30.55555555555557
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "harsh_v1": 1.0
+        }
+      },
+      "hem_v1": {
+        "pnl": {
+          "difference": 4.457463999999745,
+          "ci95": [
+            -3.01264769998036,
+            12.11034649999776
+          ]
+        },
+        "cust_trades": {
+          "difference": 22.41,
+          "ci95": [
+            19.809749999999998,
+            25.0905
+          ]
+        },
+        "cust_notional": {
+          "difference": 3974.309199999998,
+          "ci95": [
+            1316.583550000001,
+            6332.182644999999
+          ]
+        },
+        "fees": {
+          "difference": -5.438100000000007,
+          "ci95": [
+            -5.905517500000007,
+            -4.978595000000008
+          ]
+        },
+        "points": {
+          "difference": 26.822916666666686,
+          "ci95": [
+            -2.842170943040401e-14,
+            26.822916666666686
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "hem_v1": 1.0
+        }
+      }
+    },
+    "sleepy": {
+      "harsh_v1": {
+        "pnl": {
+          "difference": 32.819216938129244,
+          "ci95": [
+            15.567378542150399,
+            49.312806801663726
+          ]
+        },
+        "cust_trades": {
+          "difference": 178.13,
+          "ci95": [
+            172.62975,
+            183.5815
+          ]
+        },
+        "cust_notional": {
+          "difference": 115351.4454,
+          "ci95": [
+            109617.879835,
+            120872.76414000001
+          ]
+        },
+        "fees": {
+          "difference": -0.927800000000005,
+          "ci95": [
+            -1.4887050000000055,
+            -0.3595275000000052
+          ]
+        },
+        "points": {
+          "difference": 34.11458333333334,
+          "ci95": [
+            26.64930555555557,
+            48.00347222222223
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "harsh_v1": 1.0
+        }
+      },
+      "hem_v1": {
+        "pnl": {
+          "difference": 22.203725939514843,
+          "ci95": [
+            4.216774571965125,
+            40.111132420401916
+          ]
+        },
+        "cust_trades": {
+          "difference": 110.37,
+          "ci95": [
+            104.78925000000001,
+            115.29050000000001
+          ]
+        },
+        "cust_notional": {
+          "difference": 60509.71419999997,
+          "ci95": [
+            55498.44830499998,
+            65149.65006499999
+          ]
+        },
+        "fees": {
+          "difference": -4.219800000000008,
+          "ci95": [
+            -4.783270000000007,
+            -3.6449650000000067
+          ]
+        },
+        "points": {
+          "difference": 15.625000000000028,
+          "ci95": [
+            15.625000000000028,
+            23.0902777777778
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "hem_v1": 1.0
+        }
+      }
+    },
+    "subsidized_war": {
+      "harsh_v1": {
+        "pnl": {
+          "difference": -0.14587996434493106,
+          "ci95": [
+            -2.600133811604934,
+            2.3963272922655032
+          ]
+        },
+        "cust_trades": {
+          "difference": 0.97,
+          "ci95": [
+            0.54,
+            1.39
+          ]
+        },
+        "cust_notional": {
+          "difference": 2.876000000000049,
+          "ci95": [
+            -825.6891049999999,
+            746.8155399999987
+          ]
+        },
+        "fees": {
+          "difference": -1.110600000000004,
+          "ci95": [
+            -1.3578300000000048,
+            -0.8599900000000041
+          ]
+        },
+        "points": {
+          "difference": -7.031249999999986,
+          "ci95": [
+            -33.859592013888864,
+            42.10069444444443
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "harsh_v1": 1.0
+        }
+      },
+      "hem_v1": {
+        "pnl": {
+          "difference": 0.611156166120054,
+          "ci95": [
+            -2.298610085945693,
+            3.6024511835499404
+          ]
+        },
+        "cust_trades": {
+          "difference": 0.92,
+          "ci95": [
+            0.47,
+            1.41
+          ]
+        },
+        "cust_notional": {
+          "difference": -238.21120000000008,
+          "ci95": [
+            -1062.3697400000003,
+            597.5857099999997
+          ]
+        },
+        "fees": {
+          "difference": -3.222400000000005,
+          "ci95": [
+            -3.814470000000002,
+            -2.6527500000000037
+          ]
+        },
+        "points": {
+          "difference": 13.8888888888889,
+          "ci95": [
+            -33.85416666666664,
+            44.96527777777776
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "hem_v1": 1.0
+        }
+      }
+    },
+    "tightmm": {
+      "harsh_v1": {
+        "pnl": {
+          "difference": 10.496263692471985,
+          "ci95": [
+            3.6784238130877713,
+            17.370617296789575
+          ]
+        },
+        "cust_trades": {
+          "difference": 19.31,
+          "ci95": [
+            16.349500000000003,
+            22.290499999999998
+          ]
+        },
+        "cust_notional": {
+          "difference": 1499.5405999999996,
+          "ci95": [
+            -1474.6285049999988,
+            4317.305799999998
+          ]
+        },
+        "fees": {
+          "difference": -1.5619000000000087,
+          "ci95": [
+            -1.9776175000000114,
+            -1.179742500000009
+          ]
+        },
+        "points": {
+          "difference": 29.861111111111114,
+          "ci95": [
+            12.23090277777776,
+            32.89930555555554
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "harsh_v1": 1.0
+        }
+      },
+      "hem_v1": {
+        "pnl": {
+          "difference": 5.358873147237755,
+          "ci95": [
+            -0.6941795065061742,
+            11.113325617977376
+          ]
+        },
+        "cust_trades": {
+          "difference": 18.28,
+          "ci95": [
+            15.59,
+            21.19025
+          ]
+        },
+        "cust_notional": {
+          "difference": 771.4145999999996,
+          "ci95": [
+            -1925.265,
+            3617.731269999997
+          ]
+        },
+        "fees": {
+          "difference": -3.5860000000000083,
+          "ci95": [
+            -4.21817000000001,
+            -2.9801650000000084
+          ]
+        },
+        "points": {
+          "difference": 15.2777777777778,
+          "ci95": [
+            1.1979166666666625,
+            26.1284722222222
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "hem_v1": 1.0
+        }
+      }
+    },
+    "toxic_anon": {
+      "harsh_v1": {
+        "pnl": {
+          "difference": 9.950927218326543,
+          "ci95": [
+            0.3842880922818623,
+            19.800335001702116
+          ]
+        },
+        "cust_trades": {
+          "difference": 63.59,
+          "ci95": [
+            60.409749999999995,
+            66.8
+          ]
+        },
+        "cust_notional": {
+          "difference": 25586.537599999996,
+          "ci95": [
+            22480.086669999997,
+            28646.197184999994
+          ]
+        },
+        "fees": {
+          "difference": -1.562500000000011,
+          "ci95": [
+            -2.05770000000001,
+            -1.0775125000000108
+          ]
+        },
+        "points": {
+          "difference": 23.0902777777778,
+          "ci95": [
+            22.395833333333343,
+            33.767361111111114
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "harsh_v1": 1.0
+        }
+      },
+      "hem_v1": {
+        "pnl": {
+          "difference": 11.898993474067975,
+          "ci95": [
+            3.2427035081537396,
+            21.22435530655043
+          ]
+        },
+        "cust_trades": {
+          "difference": 49.12,
+          "ci95": [
+            45.6285,
+            52.631
+          ]
+        },
+        "cust_notional": {
+          "difference": 14844.922199999995,
+          "ci95": [
+            11685.764269999992,
+            18066.805389999987
+          ]
+        },
+        "fees": {
+          "difference": -4.010500000000011,
+          "ci95": [
+            -4.711212500000014,
+            -3.340012500000012
+          ]
+        },
+        "points": {
+          "difference": 23.0902777777778,
+          "ci95": [
+            15.277777777777771,
+            26.64930555555557
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "hem_v1": 1.0
+        }
+      }
+    },
+    "toxic_fast": {
+      "harsh_v1": {
+        "pnl": {
+          "difference": -0.18170221980923087,
+          "ci95": [
+            -10.583525941200817,
+            10.098343830689839
+          ]
+        },
+        "cust_trades": {
+          "difference": 65.71,
+          "ci95": [
+            61.93975,
+            69.29025
+          ]
+        },
+        "cust_notional": {
+          "difference": 26833.729600000006,
+          "ci95": [
+            23619.88027,
+            30196.303184999993
+          ]
+        },
+        "fees": {
+          "difference": -1.7587000000000097,
+          "ci95": [
+            -2.1653250000000104,
+            -1.3096775000000105
+          ]
+        },
+        "points": {
+          "difference": 7.4652777777777715,
+          "ci95": [
+            7.4652777777777715,
+            23.0902777777778
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "harsh_v1": 1.0
+        }
+      },
+      "hem_v1": {
+        "pnl": {
+          "difference": 13.63798378406369,
+          "ci95": [
+            3.6341917956020406,
+            23.106382999650364
+          ]
+        },
+        "cust_trades": {
+          "difference": 49.0,
+          "ci95": [
+            45.3395,
+            52.710499999999996
+          ]
+        },
+        "cust_notional": {
+          "difference": 14395.841600000002,
+          "ci95": [
+            11127.438359999995,
+            17706.568905
+          ]
+        },
+        "fees": {
+          "difference": -4.05250000000001,
+          "ci95": [
+            -4.741945000000011,
+            -3.4312850000000106
+          ]
+        },
+        "points": {
+          "difference": 15.277777777777771,
+          "ci95": [
+            15.277777777777771,
+            36.979166666666686
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "hem_v1": 1.0
+        }
+      }
+    },
+    "toxic_heavy": {
+      "harsh_v1": {
+        "pnl": {
+          "difference": 2.0701988892798546,
+          "ci95": [
+            -7.438227740299125,
+            11.433948001342996
+          ]
+        },
+        "cust_trades": {
+          "difference": 67.05,
+          "ci95": [
+            63.17975,
+            70.57
+          ]
+        },
+        "cust_notional": {
+          "difference": 29571.903999999995,
+          "ci95": [
+            26130.549779999987,
+            32889.514855
+          ]
+        },
+        "fees": {
+          "difference": -1.1490000000000102,
+          "ci95": [
+            -1.558300000000013,
+            -0.7654925000000095
+          ]
+        },
+        "points": {
+          "difference": 23.0902777777778,
+          "ci95": [
+            0.0,
+            30.55555555555557
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "harsh_v1": 1.0
+        }
+      },
+      "hem_v1": {
+        "pnl": {
+          "difference": 7.310098231227894,
+          "ci95": [
+            -2.278965796281984,
+            17.542812226012266
+          ]
+        },
+        "cust_trades": {
+          "difference": 47.86,
+          "ci95": [
+            44.12975,
+            51.46025
+          ]
+        },
+        "cust_notional": {
+          "difference": 13858.191599999993,
+          "ci95": [
+            10943.621284999988,
+            16856.981809999987
+          ]
+        },
+        "fees": {
+          "difference": -3.6448000000000094,
+          "ci95": [
+            -4.25397250000001,
+            -3.0583450000000085
+          ]
+        },
+        "points": {
+          "difference": 23.0902777777778,
+          "ci95": [
+            -2.842170943040401e-14,
+            23.0902777777778
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "hem_v1": 1.0
+        }
+      }
+    },
+    "toxic_light": {
+      "harsh_v1": {
+        "pnl": {
+          "difference": 12.362538918156934,
+          "ci95": [
+            2.317619739800615,
+            22.235839553794364
+          ]
+        },
+        "cust_trades": {
+          "difference": 65.86,
+          "ci95": [
+            61.6395,
+            69.79
+          ]
+        },
+        "cust_notional": {
+          "difference": 27026.453800000003,
+          "ci95": [
+            23572.251420000004,
+            30407.14192500001
+          ]
+        },
+        "fees": {
+          "difference": -1.6202000000000092,
+          "ci95": [
+            -2.0559825000000096,
+            -1.1690300000000085
+          ]
+        },
+        "points": {
+          "difference": 25.43402777777777,
+          "ci95": [
+            22.395833333333343,
+            33.767361111111114
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "harsh_v1": 1.0
+        }
+      },
+      "hem_v1": {
+        "pnl": {
+          "difference": 15.70560462254798,
+          "ci95": [
+            6.953036903919776,
+            24.861768682470004
+          ]
+        },
+        "cust_trades": {
+          "difference": 53.02,
+          "ci95": [
+            48.83975,
+            57.35124999999999
+          ]
+        },
+        "cust_notional": {
+          "difference": 15377.796399999997,
+          "ci95": [
+            11793.826494999998,
+            18912.194939999987
+          ]
+        },
+        "fees": {
+          "difference": -3.8845000000000103,
+          "ci95": [
+            -4.467305000000009,
+            -3.2767975000000082
+          ]
+        },
+        "points": {
+          "difference": 26.1284722222222,
+          "ci95": [
+            15.625000000000028,
+            26.64930555555557
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 1.0,
+          "hem_v1": 1.0
+        }
+      }
+    },
+    "vol2_gap05": {
+      "harsh_v1": {
+        "pnl": {
+          "difference": 1.9332665081448794,
+          "ci95": [
+            -22.263911495337595,
+            26.2054828490889
+          ]
+        },
+        "cust_trades": {
+          "difference": 65.74,
+          "ci95": [
+            61.37975,
+            69.88024999999999
+          ]
+        },
+        "cust_notional": {
+          "difference": 42245.17420000001,
+          "ci95": [
+            37998.22162500001,
+            46325.24467000002
+          ]
+        },
+        "fees": {
+          "difference": 0.8913999999999997,
+          "ci95": [
+            0.4723625000000001,
+            1.3152075000000003
+          ]
+        },
+        "points": {
+          "difference": 0.0,
+          "ci95": [
+            -115.625,
+            164.49652777777777
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 0.157,
+          "harsh_v1": 0.065
+        }
+      },
+      "hem_v1": {
+        "pnl": {
+          "difference": -29.374819117322332,
+          "ci95": [
+            -54.57299019338798,
+            -4.168429786451022
+          ]
+        },
+        "cust_trades": {
+          "difference": 50.75,
+          "ci95": [
+            46.55975,
+            54.861
+          ]
+        },
+        "cust_notional": {
+          "difference": 29538.203800000014,
+          "ci95": [
+            26222.150000000023,
+            32633.40741
+          ]
+        },
+        "fees": {
+          "difference": -0.8854999999999993,
+          "ci95": [
+            -1.3714149999999994,
+            -0.39399000000000023
+          ]
+        },
+        "points": {
+          "difference": -168.05555555555554,
+          "ci95": [
+            -183.68055555555557,
+            0.0
+          ]
+        },
+        "eligibility_probability": {
+          "harsh_v2": 0.1685,
+          "hem_v1": 0.961
+        }
+      }
+    }
+  },
+  "source_hashes": {
+    "harsh_v1": "503b0bcd2bc0fcebe168c0b51384b447f7b1a557e49550ecdb0651d40c69a859",
+    "hem_v1": "1bf4958d628c2c0eb03f7a30ccc251933e86c10014b0f0a4719f2763c288b79f",
+    "harsh_v2": "b62b593c6f84b7f4332041b8d654fe5c73132244dc822d36ac408ada40349fd8"
+  },
+  "equal_scenario_aggregate": {
+    "harsh_v1": {
+      "pnl": 41.45907398107732,
+      "cust_trades": 80.84,
+      "cust_notional": 53826.257314285715,
+      "total": 143.09275793650792
+    },
+    "harsh_v2": {
+      "pnl": 49.43973898358028,
+      "cust_trades": 137.21142857142857,
+      "cust_notional": 80940.33548571428,
+      "total": 161.06150793650795
+    },
+    "hem_v1": {
+      "pnl": 42.000638463006865,
+      "cust_trades": 96.38428571428571,
+      "cust_notional": 67042.91241428572,
+      "total": 156.31200396825398
+    }
+  },
+  "empirical_pareto_frontier": [
+    "harsh_v2"
+  ]
+}

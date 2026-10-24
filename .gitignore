@@ -11,7 +11,7 @@ quick_run/
 *.sqlite-wal
 *.sqlite-shm
 
-# Dashboard outputs
+# Dashboard outpSuts
 web/runs/
 web/arena_runs/
 web/uploads/
