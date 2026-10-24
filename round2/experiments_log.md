@@ -287,3 +287,13 @@ rounds. Seeds: 1001 (marginal/notional/taper), 2001 and 4001 (limit learner), 30
 Points columns are noisy: 2-3 rounds per cell, and rank-1 vs rank-2 on PnL is 91.5 vs 83.4. The guard is judged on the
 PnL mean/sd (eligibility probability), not on points. Candidate settings: `adaptive=True` (optionally `risk_lo=1.25,
 risk_hi=2.0`, slightly better in mid stress: 20.7 vs 17.7 PnL, sd 50 vs 54); everything else at v1 defaults.
+
+## 2026-10-24: Round 2 submission = harsh_r2_v1
+
+Arena, 200 sessions per field, `synth:uncertain`, clean customers (v7 / harsh_r2_v1 / kalp_harsh_r2_v1 with defaults): mean PnL 48.8 / 67.8 / 69.4,
+session sd 112 / 64 / 62, units filled 485 / 942 / 942; harsh_r2_v1 beat v7 in every field except that v7 had the lower mean in `r1` (35 vs 50).
+`adaptive=True` vs harsh_r2_v1 on `synth:stress` (medium, mixed, tight): 63.1 vs 64.9 mean, head-to-head 47/53: no gain, so no options used.
+Submission file: `round2/final_submission/3089_round2.py` (copy of `strategies/harsh_r2_v1.py`, docstring reworded, names removed).
+Checks: `demo/run_demo.py --check-only` passes (its sample has only products A and B, so the bot declines all four sample orders there; it needs all
+five prices, which the live R2 market has); full 20-interval, 50-RFQ WebSocket runner session passes (final PnL 170.75, 439 customer trades, no
+penalties or rejects); the R2 simulator replay session gives 179.4 PnL, 464 customer trades, zero penalties.
