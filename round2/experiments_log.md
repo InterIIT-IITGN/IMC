@@ -269,3 +269,57 @@ research quote acceleration. Actual WebSocket runner: 20 x 5-second intervals,
 50 RFQs, seed 99123, replay row 800: PnL 170.7502, 439 customer RFQs, zero penalties,
 rejections, or stops. Detailed methodology and reproducible final plans:
 `explanations/harsh_r2_v1.md`, `reports/harsh_r2_v1_results.json`.
+
+## 2026-10-24: harsh_r2_v2, Hem comparison and economic capacity pricing
+
+Refreshed `origin/hem` at `2a49258c2ebd384162922d5d18daa6e3ef580584` and copied
+its `hem_r2_v1.py` unchanged into `round2/opponents/` for reproducible comparisons.
+The published Hem result uses 10 RFQs and the demo/R1 engine and product specs;
+we benchmark with 50 RFQs, 20 intervals, the R2 limits and fees, and real points.
+Hem retains Harsh's optimizer/learner/knapsack and changes bonuses, hysteresis,
+and product-inventory shading.
+
+Research: 288 initial ablation sessions (seed 85001), 1,092 broad-screen sessions
+(13 configurations, seed 86001), 1,920 fresh selection sessions (12 configurations,
+seed 87001, rival population seed 17), and 1,200 independent 100-session Hem
+ablation checks (seed 88001). All tried plans and results are retained in
+`reports/harsh_r2_v2_tuning.json`, with explicit old defaults for reproducibility.
+
+Hem's larger bonuses explain the extra RFQs: bonus-only gains +7.69/session in
+competitive and +8.53 in tight. Shading alone reduces RFQs; lowering hysteresis
+adds about 2.24/session in fees. Full Hem minus Harsh PnL is -5.87 in competitive
+and +2.59 in tight, so broad PnL dominance was not established.
+
+V2 adds actual-fee neutral continuation pricing for customer fills and soft
+capacity charges beyond a reserved eight units. Knapsack budgets and exact
+post-hedge factor neutrality remain. Selected defaults: hysteresis 3, order
+bonus .6, notional bonus .03, skew .05, cost weight 1, reserve 8, capacity value
+.04. The selected profile is on the three-objective selection Pareto frontier
+and has highest selection mean points (177.91). Rejected alternatives include
+blanket arb shrinkage (.85), larger reserves, higher hysteresis, removing skew,
+cost pricing without enough flow incentive, and uncosted aggressive bonuses;
+the saved screens expose their PnL/flow tradeoffs rather than hiding them.
+
+Frozen before validation, strategy SHA256
+`b62b593c6f84b7f4332041b8d654fe5c73132244dc822d36ac408ada40349fd8`.
+Final: 14 fields x 100 shared sessions, fresh seeds 95001–95100, unseen rival
+population seed 73, all three candidates plus 21 rivals (24 teams). Mean across
+equally weighted fields: v2 PnL 49.44, RFQs 137.21, customer notional 80,940.34,
+points 161.06; Hem 42.00 / 96.38 / 67,042.91 / 156.31; Harsh v1
+41.46 / 80.84 / 53,826.26 / 143.09. V2 is the sole observed aggregate Pareto
+frontier member among the three, not a proof of global or per-field optimality.
+V2 vs Hem points: 11 wins, two ties, one loss. Vs Harsh v1: 12 wins, one tie,
+one loss. Zero v2 penalties, rejects, or stops; max callback 168.25 ms.
+
+Material limitation: vol x2 / gap x0.5 gives v2 -10.76 ± 11.02 PnL/session,
+versus Hem +18.61 ± 10.19. Conditional bootstrap 100-session eligibility is
+16.85% versus 96.10%. Observed eligibility is 13/14 fields. No universal claim.
+
+Invariant tests, exhaustive capacity optimization, simulator/arena suites,
+organizer preflight, and eight exact full/accelerated schedule checks pass.
+Runtime Python 3.13.4 with Python 3.11 syntax validation. Full organizer runner
+with R2 engine (20 x 5 s, 50 RFQs, seed 99023, replay row 800, both incumbents):
+v2 +59.0954, 330 RFQs, 34.92 fees, zero penalties/rejections/stops. This one
+operational session is not a performance benchmark. Details:
+`explanations/harsh_r2_v2.md`, `reports/harsh_r2_v2_benchmark.md`, and
+`reports/harsh_r2_v2_results.json`; raw artifacts `out/harsh_r2_v2/`.
