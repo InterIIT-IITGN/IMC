@@ -1,0 +1,1203 @@
+{
+  "strategy_sha256": "503b0bcd2bc0fcebe168c0b51384b447f7b1a557e49550ecdb0651d40c69a859",
+  "plan": {
+    "bots": [
+      {
+        "label": "harsh_r2_v1",
+        "path": "round2/strategies/harsh_r2_v1.py"
+      },
+      {
+        "label": "kalp_r2_v7",
+        "path": "round2/strategies/kalp_r2_v7.py"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "competitive",
+        "population": "competitive",
+        "population_seed": 17,
+        "fast_quotes": true
+      },
+      {
+        "name": "tightmm",
+        "population": "tightmm",
+        "population_seed": 23,
+        "fast_quotes": true
+      },
+      {
+        "name": "arbheavy",
+        "population": "arbheavy",
+        "population_seed": 11,
+        "fast_quotes": true
+      },
+      {
+        "name": "hogwar",
+        "population": "hogwar",
+        "population_seed": 7,
+        "fast_quotes": true
+      },
+      {
+        "name": "r1like",
+        "population": "r1like",
+        "population_seed": 19,
+        "fast_quotes": true
+      },
+      {
+        "name": "subsidized_war",
+        "extra_rivals": [
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "fair",
+              "edge": -0.015
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "fair",
+              "edge": -0.01
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "fair",
+              "edge": -0.005
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "fair",
+              "edge": 0
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "fair",
+              "edge": 0.005
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "fair",
+              "edge": 0.01
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "fair",
+              "edge": 0.02
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "fair",
+              "edge": 0.03
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "fair",
+              "edge": 0.04
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "fair",
+              "edge": 0.06
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "mid",
+              "edge": -0.03
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "mid",
+              "edge": -0.02
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "mid",
+              "edge": -0.01
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "mid",
+              "edge": 0
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "mid",
+              "edge": 0.01
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "mid",
+              "edge": 0.02
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "mid",
+              "edge": 0.04
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "mid",
+              "edge": 0.06
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "mid",
+              "edge": 0.08
+            }
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "mid",
+              "edge": 0.1
+            }
+          },
+          {
+            "path": "round2/strategies/kalp_r2_v7.py",
+            "params": {}
+          },
+          {
+            "path": "round2/strategies/kalp_r2_v6.py",
+            "params": {}
+          },
+          {
+            "path": "round2/analysis/harsh_r2_adversary.py",
+            "params": {
+              "frame": "fair",
+              "per_order": -0.08
+            }
+          }
+        ],
+        "fast_quotes": true
+      },
+      {
+        "name": "replay_competitive",
+        "population": "competitive",
+        "population_seed": 17,
+        "source": "replay",
+        "fast_quotes": true
+      },
+      {
+        "name": "replay_tightmm",
+        "population": "tightmm",
+        "population_seed": 23,
+        "source": "replay",
+        "fast_quotes": true
+      },
+      {
+        "name": "heavy_toxic",
+        "population": "competitive",
+        "population_seed": 17,
+        "toxic": "heavy",
+        "fast_quotes": true
+      },
+      {
+        "name": "vol2_gap05",
+        "population": "competitive",
+        "population_seed": 17,
+        "vol_mult": 2,
+        "gap_mult": 0.5,
+        "fast_quotes": true
+      },
+      {
+        "name": "competitive_23_teams",
+        "population": "competitive",
+        "population_seed": 17,
+        "teams": 23,
+        "fast_quotes": true
+      }
+    ],
+    "sessions": 100,
+    "rounds": 1,
+    "seed0": 65001,
+    "jobs": 8,
+    "strategy_sha256": "503b0bcd2bc0fcebe168c0b51384b447f7b1a557e49550ecdb0651d40c69a859"
+  },
+  "summary": {
+    "arbheavy": {
+      "harsh_r2_v1": [
+        {
+          "pnl": 91.84027777777779,
+          "vol": 45.92013888888889,
+          "ord": 45.92013888888889,
+          "total": 183.68055555555557,
+          "rk_pnl": 1,
+          "rk_vol": 1,
+          "rk_ord": 1,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 72.22316946160572,
+          "sd_pnl": 82.81128513171362,
+          "se_pnl": 8.322847308758513,
+          "min_pnl": -174.8608129670174,
+          "negative_sessions": 15,
+          "orders_per_session": 259.76,
+          "notional_per_session": 173742.3446,
+          "edge_per_session": 77.31807032619088,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 30.66
+        }
+      ],
+      "kalp_r2_v7": [
+        {
+          "pnl": 84.02777777777777,
+          "vol": 31.336805555555554,
+          "ord": 31.336805555555554,
+          "total": 146.70138888888889,
+          "rk_pnl": 2,
+          "rk_vol": 5,
+          "rk_ord": 5,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 63.3816867852876,
+          "sd_pnl": 175.8749092234917,
+          "se_pnl": 17.676093452489035,
+          "min_pnl": -312.08027259148366,
+          "negative_sessions": 39,
+          "orders_per_session": 95.06,
+          "notional_per_session": 74804.3692,
+          "edge_per_session": 36.19895228200845,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 227.98
+        }
+      ]
+    },
+    "competitive": {
+      "harsh_r2_v1": [
+        {
+          "pnl": 91.84027777777779,
+          "vol": 42.013888888888886,
+          "ord": 42.013888888888886,
+          "total": 175.86805555555557,
+          "rk_pnl": 1,
+          "rk_vol": 2,
+          "rk_ord": 2,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 49.65907352038165,
+          "sd_pnl": 47.100334686636714,
+          "se_pnl": 4.733761747143505,
+          "min_pnl": -88.88162362536241,
+          "negative_sessions": 14,
+          "orders_per_session": 47.14,
+          "notional_per_session": 47994.3572,
+          "edge_per_session": 5.4901339087787075,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 8.59
+        }
+      ],
+      "kalp_r2_v7": [
+        {
+          "pnl": 91.84027777777779,
+          "vol": 28.125,
+          "ord": 28.125,
+          "total": 148.09027777777777,
+          "rk_pnl": 1,
+          "rk_vol": 6,
+          "rk_ord": 6,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 31.49059083964632,
+          "sd_pnl": 51.39981956538861,
+          "se_pnl": 5.165876236071587,
+          "min_pnl": -98.613904155005,
+          "negative_sessions": 25,
+          "orders_per_session": 7.36,
+          "notional_per_session": 7043.6972,
+          "edge_per_session": -1.2000604605218996,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 21.59
+        }
+      ]
+    },
+    "competitive_23_teams": {
+      "harsh_r2_v1": [
+        {
+          "pnl": 91.49338374291116,
+          "vol": 41.682419659735345,
+          "ord": 41.682419659735345,
+          "total": 174.85822306238185,
+          "rk_pnl": 1,
+          "rk_vol": 2,
+          "rk_ord": 2,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 51.05079666882113,
+          "sd_pnl": 47.818049503531995,
+          "se_pnl": 4.805894800298665,
+          "min_pnl": -100.90360260894522,
+          "negative_sessions": 13,
+          "orders_per_session": 47.94,
+          "notional_per_session": 49147.0156,
+          "edge_per_session": 5.692478353665078,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 114.42
+        }
+      ],
+      "kalp_r2_v7": [
+        {
+          "pnl": 91.49338374291116,
+          "vol": 30.62381852551985,
+          "ord": 30.62381852551985,
+          "total": 152.74102079395087,
+          "rk_pnl": 1,
+          "rk_vol": 5,
+          "rk_ord": 5,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 24.812997462453204,
+          "sd_pnl": 61.145984202725614,
+          "se_pnl": 6.145402637498164,
+          "min_pnl": -140.58874102745904,
+          "negative_sessions": 29,
+          "orders_per_session": 10.94,
+          "notional_per_session": 10915.2672,
+          "edge_per_session": -1.4328403382445591,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 26.11
+        }
+      ]
+    },
+    "heavy_toxic": {
+      "harsh_r2_v1": [
+        {
+          "pnl": 91.84027777777779,
+          "vol": 45.92013888888889,
+          "ord": 45.92013888888889,
+          "total": 183.68055555555557,
+          "rk_pnl": 1,
+          "rk_vol": 1,
+          "rk_ord": 1,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 42.506307679396265,
+          "sd_pnl": 44.413615120724565,
+          "se_pnl": 4.463736270869652,
+          "min_pnl": -53.77025979637983,
+          "negative_sessions": 19,
+          "orders_per_session": 47.48,
+          "notional_per_session": 46913.304000000004,
+          "edge_per_session": 5.269330729553511,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 51.43
+        }
+      ],
+      "kalp_r2_v7": [
+        {
+          "pnl": 84.02777777777777,
+          "vol": 34.72222222222223,
+          "ord": 34.72222222222223,
+          "total": 153.47222222222223,
+          "rk_pnl": 2,
+          "rk_vol": 4,
+          "rk_ord": 4,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 28.256241318959948,
+          "sd_pnl": 61.674967268876976,
+          "se_pnl": 6.198567436009553,
+          "min_pnl": -117.61069165141089,
+          "negative_sessions": 28,
+          "orders_per_session": 7.46,
+          "notional_per_session": 7370.6244,
+          "edge_per_session": -1.1327266198587518,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 205.35
+        }
+      ]
+    },
+    "hogwar": {
+      "harsh_r2_v1": [
+        {
+          "pnl": 91.84027777777779,
+          "vol": 38.28125,
+          "ord": 38.28125,
+          "total": 168.40277777777777,
+          "rk_pnl": 1,
+          "rk_vol": 3,
+          "rk_ord": 3,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 55.78304774114251,
+          "sd_pnl": 19.60490359061808,
+          "se_pnl": 1.970366947308228,
+          "min_pnl": -24.028262145235203,
+          "negative_sessions": 1,
+          "orders_per_session": 0.93,
+          "notional_per_session": 1914.9744,
+          "edge_per_session": 0.5033742650273817,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 47.55
+        }
+      ],
+      "kalp_r2_v7": [
+        {
+          "pnl": 84.02777777777777,
+          "vol": 34.72222222222223,
+          "ord": 34.72222222222223,
+          "total": 153.47222222222223,
+          "rk_pnl": 2,
+          "rk_vol": 4,
+          "rk_ord": 4,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 31.713635270954402,
+          "sd_pnl": 39.827190965747775,
+          "se_pnl": 4.002783299612657,
+          "min_pnl": -110.64668237512524,
+          "negative_sessions": 7,
+          "orders_per_session": 0.66,
+          "notional_per_session": 1274.734,
+          "edge_per_session": 0.4869582078988319,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 95.07
+        }
+      ]
+    },
+    "r1like": {
+      "harsh_r2_v1": [
+        {
+          "pnl": 84.02777777777777,
+          "vol": 42.013888888888886,
+          "ord": 42.013888888888886,
+          "total": 168.05555555555554,
+          "rk_pnl": 2,
+          "rk_vol": 2,
+          "rk_ord": 2,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 40.11667122443672,
+          "sd_pnl": 45.39566725232135,
+          "se_pnl": 4.562436223750721,
+          "min_pnl": -118.10131456996896,
+          "negative_sessions": 14,
+          "orders_per_session": 22.69,
+          "notional_per_session": 33558.8294,
+          "edge_per_session": 10.58120372044397,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 56.24
+        }
+      ],
+      "kalp_r2_v7": [
+        {
+          "pnl": 84.02777777777777,
+          "vol": 42.013888888888886,
+          "ord": 42.013888888888886,
+          "total": 168.05555555555554,
+          "rk_pnl": 2,
+          "rk_vol": 2,
+          "rk_ord": 2,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 53.78269221983152,
+          "sd_pnl": 150.86100846561024,
+          "se_pnl": 15.162101835607839,
+          "min_pnl": -442.800483274812,
+          "negative_sessions": 35,
+          "orders_per_session": 12.35,
+          "notional_per_session": 17340.2554,
+          "edge_per_session": 1.6528930336951924,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 39.07
+        }
+      ]
+    },
+    "replay_competitive": {
+      "harsh_r2_v1": [
+        {
+          "pnl": 91.84027777777779,
+          "vol": 45.92013888888889,
+          "ord": 45.92013888888889,
+          "total": 183.68055555555557,
+          "rk_pnl": 1,
+          "rk_vol": 1,
+          "rk_ord": 1,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 57.45899000001213,
+          "sd_pnl": 53.049932174483,
+          "se_pnl": 5.331718793229177,
+          "min_pnl": -72.08829999997397,
+          "negative_sessions": 15,
+          "orders_per_session": 60.32,
+          "notional_per_session": 61092.978599999995,
+          "edge_per_session": 6.416265999999616,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 38.92
+        }
+      ],
+      "kalp_r2_v7": [
+        {
+          "pnl": 69.44444444444446,
+          "vol": 42.013888888888886,
+          "ord": 45.92013888888889,
+          "total": 157.37847222222223,
+          "rk_pnl": 4,
+          "rk_vol": 2,
+          "rk_ord": 1,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 11.95254000001063,
+          "sd_pnl": 44.41859893477575,
+          "se_pnl": 4.464237163028218,
+          "min_pnl": -106.88179999995918,
+          "negative_sessions": 32,
+          "orders_per_session": 6.9,
+          "notional_per_session": 6957.8984,
+          "edge_per_session": -0.7120919999999642,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 272.89
+        }
+      ]
+    },
+    "replay_tightmm": {
+      "harsh_r2_v1": [
+        {
+          "pnl": 91.84027777777779,
+          "vol": 45.92013888888889,
+          "ord": 45.92013888888889,
+          "total": 183.68055555555557,
+          "rk_pnl": 1,
+          "rk_vol": 1,
+          "rk_ord": 1,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 41.10329200003325,
+          "sd_pnl": 48.90568633960959,
+          "se_pnl": 4.915206415251351,
+          "min_pnl": -70.38579999982903,
+          "negative_sessions": 22,
+          "orders_per_session": 137.1,
+          "notional_per_session": 79994.8716,
+          "edge_per_session": 4.13028199999991,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 160.29
+        }
+      ],
+      "kalp_r2_v7": [
+        {
+          "pnl": 69.44444444444446,
+          "vol": 22.22222222222222,
+          "ord": 22.22222222222222,
+          "total": 113.88888888888891,
+          "rk_pnl": 4,
+          "rk_vol": 8,
+          "rk_ord": 8,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 19.731772000013297,
+          "sd_pnl": 45.689265618646694,
+          "se_pnl": 4.591943969816251,
+          "min_pnl": -204.01049999994575,
+          "negative_sessions": 19,
+          "orders_per_session": 4.23,
+          "notional_per_session": 2545.0728,
+          "edge_per_session": 0.01171999999999457,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 288.58
+        }
+      ]
+    },
+    "subsidized_war": {
+      "harsh_r2_v1": [
+        {
+          "pnl": 91.84027777777779,
+          "vol": 31.336805555555554,
+          "ord": 31.336805555555554,
+          "total": 154.51388888888889,
+          "rk_pnl": 1,
+          "rk_vol": 5,
+          "rk_ord": 5,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 62.88952976397602,
+          "sd_pnl": 32.63354234015396,
+          "se_pnl": 3.2797944097717333,
+          "min_pnl": -12.084687450667843,
+          "negative_sessions": 3,
+          "orders_per_session": 23.45,
+          "notional_per_session": 24275.417,
+          "edge_per_session": 10.883057758601057,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 46.74
+        }
+      ],
+      "kalp_r2_v7": [
+        {
+          "pnl": 34.027777777777786,
+          "vol": 31.336805555555554,
+          "ord": 34.72222222222223,
+          "total": 100.08680555555557,
+          "rk_pnl": 10,
+          "rk_vol": 5,
+          "rk_ord": 4,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 36.58358265966395,
+          "sd_pnl": 104.26527994592311,
+          "se_pnl": 10.47905491642407,
+          "min_pnl": -214.78595472400775,
+          "negative_sessions": 36,
+          "orders_per_session": 55.05,
+          "notional_per_session": 36281.8664,
+          "edge_per_session": 10.029883907723796,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 76.14
+        }
+      ]
+    },
+    "tightmm": {
+      "harsh_r2_v1": [
+        {
+          "pnl": 91.84027777777779,
+          "vol": 38.28125,
+          "ord": 45.92013888888889,
+          "total": 176.04166666666666,
+          "rk_pnl": 1,
+          "rk_vol": 3,
+          "rk_ord": 1,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 50.287297464984,
+          "sd_pnl": 53.22765794933012,
+          "se_pnl": 5.349580905675937,
+          "min_pnl": -95.62377078762802,
+          "negative_sessions": 15,
+          "orders_per_session": 124.63,
+          "notional_per_session": 73026.0524,
+          "edge_per_session": 3.6818093157938674,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 13.41
+        }
+      ],
+      "kalp_r2_v7": [
+        {
+          "pnl": 84.02777777777777,
+          "vol": 22.22222222222222,
+          "ord": 25.086805555555557,
+          "total": 131.33680555555554,
+          "rk_pnl": 2,
+          "rk_vol": 8,
+          "rk_ord": 7,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 28.908961002867727,
+          "sd_pnl": 45.46035854403074,
+          "se_pnl": 4.568937943199311,
+          "min_pnl": -69.9563821592601,
+          "negative_sessions": 18,
+          "orders_per_session": 5.24,
+          "notional_per_session": 2888.6714,
+          "edge_per_session": -0.03407459121096906,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 21.71
+        }
+      ]
+    },
+    "vol2_gap05": {
+      "harsh_r2_v1": [
+        {
+          "pnl": 56.25,
+          "vol": 45.92013888888889,
+          "ord": 45.92013888888889,
+          "total": 148.09027777777777,
+          "rk_pnl": 6,
+          "rk_vol": 1,
+          "rk_ord": 1,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 5.316059494331276,
+          "sd_pnl": 120.57213755000448,
+          "se_pnl": 12.117955770438972,
+          "min_pnl": -333.18743425779394,
+          "negative_sessions": 43,
+          "orders_per_session": 81.6,
+          "notional_per_session": 84130.24919999999,
+          "edge_per_session": 8.446535387927973,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 73.1
+        }
+      ],
+      "kalp_r2_v7": [
+        {
+          "pnl": 84.02777777777777,
+          "vol": 38.28125,
+          "ord": 38.28125,
+          "total": 160.59027777777777,
+          "rk_pnl": 2,
+          "rk_vol": 3,
+          "rk_ord": 3,
+          "eligible": true,
+          "round": 0,
+          "mean_pnl": 20.21707513225585,
+          "sd_pnl": 145.60482992547557,
+          "se_pnl": 14.633836015948912,
+          "min_pnl": -546.8770255121781,
+          "negative_sessions": 39,
+          "orders_per_session": 8.51,
+          "notional_per_session": 10057.4904,
+          "edge_per_session": 0.38114262582363423,
+          "penalties": 0.0,
+          "stops": 0,
+          "rejects": 0,
+          "max_call_ms": 155.35
+        }
+      ]
+    }
+  },
+  "uncertainty": {
+    "arbheavy": {
+      "paired_pnl_gain": 8.841482676318119,
+      "paired_pnl_gain_se": 18.63915522055077,
+      "paired_pnl_gain_ci95": [
+        -27.691261555961386,
+        45.37422690859762
+      ],
+      "bootstrap_mean_points_harsh": 182.44357638888894,
+      "bootstrap_mean_points_v7": 148.00151909722223,
+      "bootstrap_points_gain_ci95": [
+        21.875,
+        51.5625
+      ],
+      "bootstrap_p_positive_round_harsh": 1.0,
+      "bootstrap_p_positive_round_v7": 1.0
+    },
+    "competitive": {
+      "paired_pnl_gain": 18.168482680735323,
+      "paired_pnl_gain_se": 7.007788663730795,
+      "paired_pnl_gain_ci95": [
+        4.433216899822964,
+        31.90374846164768
+      ],
+      "bootstrap_mean_points_harsh": 178.2531828703704,
+      "bootstrap_mean_points_v7": 150.28276909722223,
+      "bootstrap_points_gain_ci95": [
+        7.8125,
+        46.45399305555558
+      ],
+      "bootstrap_p_positive_round_harsh": 1.0,
+      "bootstrap_p_positive_round_v7": 1.0
+    },
+    "competitive_23_teams": {
+      "paired_pnl_gain": 26.237799206367928,
+      "paired_pnl_gain_se": 7.81201706089261,
+      "paired_pnl_gain_ci95": [
+        10.926245767018413,
+        41.54935264571744
+      ],
+      "bootstrap_mean_points_harsh": 177.20195337114055,
+      "bootstrap_mean_points_v7": 152.45179584120982,
+      "bootstrap_points_gain_ci95": [
+        7.750472589792054,
+        46.50283553875238
+      ],
+      "bootstrap_p_positive_round_harsh": 1.0,
+      "bootstrap_p_positive_round_v7": 1.0
+    },
+    "heavy_toxic": {
+      "paired_pnl_gain": 14.250066360436321,
+      "paired_pnl_gain_se": 7.663192215741118,
+      "paired_pnl_gain_ci95": [
+        -0.7697903824162697,
+        29.26992310328891
+      ],
+      "bootstrap_mean_points_harsh": 181.74103009259264,
+      "bootstrap_mean_points_v7": 158.59447337962965,
+      "bootstrap_points_gain_ci95": [
+        -7.105427357600598e-16,
+        44.44444444444446
+      ],
+      "bootstrap_p_positive_round_harsh": 1.0,
+      "bootstrap_p_positive_round_v7": 1.0
+    },
+    "hogwar": {
+      "paired_pnl_gain": 24.06941247018811,
+      "paired_pnl_gain_se": 4.267456291445202,
+      "paired_pnl_gain_ci95": [
+        15.705198138955513,
+        32.4336268014207
+      ],
+      "bootstrap_mean_points_harsh": 168.54325810185188,
+      "bootstrap_mean_points_v7": 158.1925636574074,
+      "bootstrap_points_gain_ci95": [
+        0.0,
+        15.625000000000028
+      ],
+      "bootstrap_p_positive_round_harsh": 1.0,
+      "bootstrap_p_positive_round_v7": 1.0
+    },
+    "r1like": {
+      "paired_pnl_gain": -13.666020995394792,
+      "paired_pnl_gain_se": 16.31344902769178,
+      "paired_pnl_gain_ci95": [
+        -45.64038108967068,
+        18.3083390988811
+      ],
+      "bootstrap_mean_points_harsh": 171.78935185185188,
+      "bootstrap_mean_points_v7": 167.50282118055557,
+      "bootstrap_points_gain_ci95": [
+        -11.545138888888914,
+        19.010416666666686
+      ],
+      "bootstrap_p_positive_round_harsh": 1.0,
+      "bootstrap_p_positive_round_v7": 1.0
+    },
+    "replay_competitive": {
+      "paired_pnl_gain": 45.50645000000149,
+      "paired_pnl_gain_se": 6.896796262092133,
+      "paired_pnl_gain_ci95": [
+        31.988729326300913,
+        59.02417067370207
+      ],
+      "bootstrap_mean_points_harsh": 183.68055555555563,
+      "bootstrap_mean_points_v7": 159.27430555555554,
+      "bootstrap_points_gain_ci95": [
+        0.0,
+        36.979166666666686
+      ],
+      "bootstrap_p_positive_round_harsh": 1.0,
+      "bootstrap_p_positive_round_v7": 0.9966666666666667
+    },
+    "replay_tightmm": {
+      "paired_pnl_gain": 21.371520000019956,
+      "paired_pnl_gain_se": 6.703445878509685,
+      "paired_pnl_gain_ci95": [
+        8.232766078140974,
+        34.510273921898936
+      ],
+      "bootstrap_mean_points_harsh": 179.1276041666667,
+      "bootstrap_mean_points_v7": 117.21072048611114,
+      "bootstrap_points_gain_ci95": [
+        44.44444444444446,
+        77.08333333333334
+      ],
+      "bootstrap_p_positive_round_harsh": 1.0,
+      "bootstrap_p_positive_round_v7": 1.0
+    },
+    "subsidized_war": {
+      "paired_pnl_gain": 26.30594710431207,
+      "paired_pnl_gain_se": 11.292332384692102,
+      "paired_pnl_gain_ci95": [
+        4.172975630315552,
+        48.43891857830859
+      ],
+      "bootstrap_mean_points_harsh": 154.58738425925927,
+      "bootstrap_mean_points_v7": 104.97685185185186,
+      "bootstrap_points_gain_ci95": [
+        18.73697916666666,
+        63.4548611111111
+      ],
+      "bootstrap_p_positive_round_harsh": 1.0,
+      "bootstrap_p_positive_round_v7": 1.0
+    },
+    "tightmm": {
+      "paired_pnl_gain": 21.378336462116277,
+      "paired_pnl_gain_se": 6.937921902120718,
+      "paired_pnl_gain_ci95": [
+        7.780009533959669,
+        34.97666339027288
+      ],
+      "bootstrap_mean_points_harsh": 175.77618634259264,
+      "bootstrap_mean_points_v7": 122.6427951388889,
+      "bootstrap_points_gain_ci95": [
+        21.519097222222218,
+        82.81901041666667
+      ],
+      "bootstrap_p_positive_round_harsh": 1.0,
+      "bootstrap_p_positive_round_v7": 1.0
+    },
+    "vol2_gap05": {
+      "paired_pnl_gain": -14.901015637924575,
+      "paired_pnl_gain_se": 18.815510044927997,
+      "paired_pnl_gain_ci95": [
+        -51.77941532598344,
+        21.977384050134297
+      ],
+      "bootstrap_mean_points_harsh": 108.19733796296296,
+      "bootstrap_mean_points_v7": 146.32371238425927,
+      "bootstrap_points_gain_ci95": [
+        -175.86805555555557,
+        168.58940972222206
+      ],
+      "bootstrap_p_positive_round_harsh": 0.6766666666666666,
+      "bootstrap_p_positive_round_v7": 0.9283333333333333
+    }
+  },
+  "bootstrap_note": "Paired resampling of sessions within each field; estimates sampling uncertainty conditional on this simulator, not uncertainty about live rivals.",
+  "ablation": {
+    "plan": {
+      "bots": [
+        {
+          "label": "arb_only",
+          "path": "round2/strategies/harsh_r2_v1.py",
+          "params": {
+            "quote_fraction": 0
+          }
+        },
+        {
+          "label": "no_arb",
+          "path": "round2/strategies/harsh_r2_v1.py",
+          "params": {
+            "arb": false
+          }
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "competitive",
+          "population": "competitive",
+          "population_seed": 17,
+          "fast_quotes": true
+        }
+      ],
+      "sessions": 100,
+      "rounds": 1,
+      "seed0": 65001,
+      "jobs": 4,
+      "strategy_sha256": "503b0bcd2bc0fcebe168c0b51384b447f7b1a557e49550ecdb0651d40c69a859"
+    },
+    "summary": {
+      "competitive": {
+        "arb_only": [
+          {
+            "pnl": 91.84027777777779,
+            "vol": 0.0,
+            "ord": 0.0,
+            "total": 91.84027777777779,
+            "rk_pnl": 1,
+            "rk_vol": null,
+            "rk_ord": null,
+            "eligible": true,
+            "round": 0,
+            "mean_pnl": 56.676051756732775,
+            "sd_pnl": 16.957215368974936,
+            "se_pnl": 1.7042642687314504,
+            "min_pnl": 21.474682279716944,
+            "negative_sessions": 0,
+            "orders_per_session": 0,
+            "notional_per_session": 0.0,
+            "edge_per_session": 0.0,
+            "penalties": 0.0,
+            "stops": 0,
+            "rejects": 0,
+            "max_call_ms": 8.65
+          }
+        ],
+        "no_arb": [
+          {
+            "pnl": 0.0,
+            "vol": 0.0,
+            "ord": 0.0,
+            "total": 0.0,
+            "rk_pnl": null,
+            "rk_vol": null,
+            "rk_ord": null,
+            "eligible": false,
+            "round": 0,
+            "mean_pnl": -14.879857908764244,
+            "sd_pnl": 63.74914033641085,
+            "se_pnl": 6.407029672835928,
+            "min_pnl": -204.62267614310258,
+            "negative_sessions": 59,
+            "orders_per_session": 80.85,
+            "notional_per_session": 81151.811,
+            "edge_per_session": 10.125979276777294,
+            "penalties": 0.0,
+            "stops": 0,
+            "rejects": 0,
+            "max_call_ms": 70.28
+          }
+        ]
+      }
+    }
+  },
+  "legacy_v6": {
+    "plan": {
+      "bots": [
+        {
+          "label": "kalp_r2_v6",
+          "path": "round2/strategies/kalp_r2_v6.py"
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "competitive",
+          "population": "competitive",
+          "population_seed": 17,
+          "fast_quotes": true
+        },
+        {
+          "name": "heavy_toxic",
+          "population": "competitive",
+          "population_seed": 17,
+          "toxic": "heavy",
+          "fast_quotes": true
+        }
+      ],
+      "sessions": 100,
+      "rounds": 1,
+      "seed0": 65001,
+      "jobs": 4,
+      "strategy_sha256": "503b0bcd2bc0fcebe168c0b51384b447f7b1a557e49550ecdb0651d40c69a859"
+    },
+    "summary": {
+      "competitive": {
+        "kalp_r2_v6": [
+          {
+            "pnl": 91.84027777777779,
+            "vol": 31.336805555555554,
+            "ord": 38.28125,
+            "total": 161.45833333333334,
+            "rk_pnl": 1,
+            "rk_vol": 5,
+            "rk_ord": 3,
+            "eligible": true,
+            "round": 0,
+            "mean_pnl": 26.72672189885241,
+            "sd_pnl": 103.04225099557021,
+            "se_pnl": 10.356135881997925,
+            "min_pnl": -415.21235105795495,
+            "negative_sessions": 33,
+            "orders_per_session": 19.86,
+            "notional_per_session": 15375.328599999999,
+            "edge_per_session": -4.091535986129934,
+            "penalties": 0.0,
+            "stops": 0,
+            "rejects": 0,
+            "max_call_ms": 383.73
+          }
+        ]
+      },
+      "heavy_toxic": {
+        "kalp_r2_v6": [
+          {
+            "pnl": 91.84027777777779,
+            "vol": 45.92013888888889,
+            "ord": 45.92013888888889,
+            "total": 183.68055555555557,
+            "rk_pnl": 1,
+            "rk_vol": 1,
+            "rk_ord": 1,
+            "eligible": true,
+            "round": 0,
+            "mean_pnl": 273.2109502125555,
+            "sd_pnl": 168.72638051347255,
+            "se_pnl": 16.957639284785493,
+            "min_pnl": -30.313114963428234,
+            "negative_sessions": 6,
+            "orders_per_session": 84.4,
+            "notional_per_session": 59877.21720000001,
+            "edge_per_session": -26.07285772997042,
+            "penalties": 0.0,
+            "stops": 0,
+            "rejects": 0,
+            "max_call_ms": 428.32
+          }
+        ]
+      }
+    }
+  },
+  "live_runner_check": {
+    "status": "completed",
+    "candidate": {
+      "cash": 100170.7502,
+      "positions": {
+        "A": -50.0,
+        "B": 50.0,
+        "C": 25.0,
+        "D": -25.0,
+        "E": 0.0
+      },
+      "customer_trades": 439,
+      "exchange_trades": 88,
+      "customer_notional": 320627.57999999967,
+      "exchange_notional": 371229.4634000002,
+      "fees_paid": 44.01999999999998,
+      "penalties_paid": 0.0,
+      "type": "portfolio",
+      "equity": 100170.7502,
+      "pnl": 170.75019999999495,
+      "interval_id": 20,
+      "price_version": 204
+    },
+    "seed": 99123,
+    "intervals": 20,
+    "rfqs_per_interval": 50,
+    "start_row": 800
+  }
+}
