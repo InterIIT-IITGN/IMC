@@ -72,10 +72,31 @@ def dataset_summary(data_path, rules_path=None):
     if len(products) > 1:
         corr = np.corrcoef(np.vstack([logret[p] for p in products]))
         out["correlation"] = {"products": products, "matrix": [[round(float(x), 4) for x in row] for row in corr]}
+
     # Settlement-formula residuals: trading price minus the value its formula implies.
     residuals = {}
+    parsed_rules = {p: parse_formula(f) for p, f in out["rules"].items()}
+
+    def expand_terms(terms):
+        if terms is None:
+            return None
+        expanded = {"": terms.get("", 0.0)}
+        for name, coef in terms.items():
+            if not name:
+                continue
+            sub = parsed_rules.get(name)
+            if sub is not None:
+                sub_exp = expand_terms(sub)
+                expanded[""] += coef * sub_exp.get("", 0.0)
+                for sub_name, sub_coef in sub_exp.items():
+                    if sub_name:
+                        expanded[sub_name] = expanded.get(sub_name, 0.0) + coef * sub_coef
+            else:
+                expanded[name] = expanded.get(name, 0.0) + coef
+        return expanded
+
     for product, formula in out["rules"].items():
-        terms = parse_formula(formula)
+        terms = parsed_rules.get(product)
         if terms is None or product not in arr:
             continue
         implied = np.full(len(rows), terms.get("", 0.0))
@@ -86,6 +107,31 @@ def dataset_summary(data_path, rules_path=None):
         except KeyError:
             continue
         residuals[product] = {"formula": formula, "values": [round(float(x), 4) for x in arr[product] - implied]}
+
+        # If a formula references other derived formula products (e.g. E = C + D where C=2*A, D=2*B),
+        # also compute the fundamental residual against base LAST_PRICE products (e.g. E vs 2*A + 2*B).
+        exp = expand_terms(terms)
+        if exp and any(parsed_rules.get(k) is not None for k in terms if k):
+            exp_parts = []
+            for k in sorted(k for k in exp if k):
+                c = exp[k]
+                c_str = f"{c:g}*" if c != 1 else ""
+                exp_parts.append(f"{c_str}{k}")
+            if exp.get("", 0):
+                exp_parts.append(f"{exp['']:+g}")
+            exp_formula = " + ".join(exp_parts)
+            exp_implied = np.full(len(rows), exp.get("", 0.0))
+            try:
+                for name, coef in exp.items():
+                    if name:
+                        exp_implied = exp_implied + coef * arr[name]
+                residuals[f"{product} (fundamental)"] = {
+                    "formula": exp_formula,
+                    "values": [round(float(x), 4) for x in arr[product] - exp_implied]
+                }
+            except KeyError:
+                pass
+
     out["residuals"] = residuals
     return out
 

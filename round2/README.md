@@ -5,7 +5,7 @@
 | [`data/`](data/) | organisers' `r2_data.csv` (1,201 rows, 0.5 s steps) and `r2_settlement_rules.csv` |
 | [`kit/`](kit/) | organisers' R2 kit files: `r2_exchange.py` (limits, fees, penalties), `r2_participant.py` (starter bot), `r2_demo.py`. They need a newer kit engine we do not have; read them for the rules, run bots with `sim/` |
 | [`sim/`](sim/) | our R2 simulator: `r2sim.py` (engine with two-tier limits, prices, customers incl. toxic, rival field), `run.py` (batch CLI), `sweep.py` (parameter sweeps with sd / losing share / utilisation), `arena.py` (many-bot tournament, `run_arena()` API for the website), `synth_data.py` (synthetic price scenarios fitted to `r2_data.csv`: `base`, `uncertain`, `stress`, `calm`; CSV export), `robustness.py` (bots x scenarios x rival populations, PnL sd / losing share / eligibility), `test_sim.py`, `test_arena.py` |
-| [`strategies/`](strategies/) | our R2 bots (`kalp_r2_v1..v7`), `harsh_r2_v1.py`, and `kalp_harsh_r2_v1.py` (harsh v1 + four optional features, [notes](explanations/kalp_harsh_r2_v1.md)); see [Harsh's research and validation](explanations/harsh_r2_v1.md) |
+| [`strategies/`](strategies/) | our R2 bots (`kalp_r2_v1..v7`, `harsh_r2_v1..v2`, `hem_r2_v1..v2`), and `kalp_harsh_r2_v1.py` (harsh v1 + four optional features, [notes](explanations/kalp_harsh_r2_v1.md)); see [v2's Hem comparison and research](explanations/harsh_r2_v2.md), [frozen benchmark](reports/harsh_r2_v2_benchmark.md), and [v1 research](explanations/harsh_r2_v1.md) |
 | [`opponents/`](opponents/) | 8 rival archetypes for arenas (see its README) |
 | [`explanations/`](explanations/) | write-ups per strategy, `TEMPLATE.md` |
 | [`IDEAS.md`](IDEAS.md) | strategy ideation: where our edge comes from and what to build next |

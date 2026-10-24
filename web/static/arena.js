@@ -29,6 +29,7 @@ async function aInit() {
 }
 
 function aGroups() {
+  if (!A.opts || !A.opts.bots) return [];
   const by = {};
   for (const b of A.opts.bots) (by[b.group] = by[b.group] || []).push(b);
   const order = [...A_GROUP_ORDER, ...Object.keys(by).filter((g) => !A_GROUP_ORDER.includes(g))];
@@ -36,6 +37,7 @@ function aGroups() {
 }
 
 function renderABots() {
+  if (!A.opts || !A.opts.bots) return;
   const q = $("aSearch").value.trim().toLowerCase();
   const box = $("aBots");
   box.innerHTML = "";
@@ -76,7 +78,7 @@ function renderABots() {
 }
 
 $("aSearch").oninput = renderABots;
-$("aAll").onclick = () => { A.opts.bots.forEach((b) => A.picked.has(b.path) || A.picked.set(b.path, "{}")); renderABots(); aEstimate(); };
+$("aAll").onclick = () => { if (!A.opts || !A.opts.bots) return; A.opts.bots.forEach((b) => A.picked.has(b.path) || A.picked.set(b.path, "{}")); renderABots(); aEstimate(); };
 $("aNone").onclick = () => { A.picked.clear(); renderABots(); aEstimate(); };
 $("aUpload").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
@@ -92,8 +94,8 @@ const aChosen = (id) => [...$(id).selectedOptions].map((o) => o.value);
 
 function aScenarioCount() {
   let f = aChosen("aFields"), t = aChosen("aToxic");
-  f = f.includes("all") ? A.opts.fields.length : (f.length || 1);
-  t = t.includes("all") ? A.opts.toxic.length : (t.length || 1);
+  f = f.includes("all") ? (A.opts ? A.opts.fields.length : 1) : (f.length || 1);
+  t = t.includes("all") ? (A.opts ? A.opts.toxic.length : 1) : (t.length || 1);
   return f * t;
 }
 
