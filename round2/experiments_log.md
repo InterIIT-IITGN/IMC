@@ -351,3 +351,24 @@ v2 +59.0954, 330 RFQs, 34.92 fees, zero penalties/rejections/stops. This one
 operational session is not a performance benchmark. Details:
 `explanations/harsh_r2_v2.md`, `reports/harsh_r2_v2_benchmark.md`, and
 `reports/harsh_r2_v2_results.json`; raw artifacts `out/harsh_r2_v2/`.
+
+## 2026-10-25: final R2 pick, all 13 of our bots in one 23-team arena
+
+Every bot in `round2/strategies/` plus `kalp_harsh_r2_v1 adaptive=True`, with 10 rivals (every second bot of each
+`points.py` population), in shared sessions. Synthetic base prices (200 sessions per field, seeds 400001+) and
+`r2_data.csv` replay (100 sessions per field, seeds 410001+). Points from the PDF formula on bootstrapped 100-session
+rounds. Scripts: `round2/analysis/r2_final_arena_all.py`, `r2_final_report.py`. Full write-up: `round2/reports/r2_final_pick.md`.
+
+| Bot | Points synth | Points replay | Worst field | RFQs/session |
+| --- | ---: | ---: | ---: | ---: |
+| harsh_r2_v2 | 149.8 | 144.6 | 101.3 | 88 |
+| hem_r2_v1 | 146.1 | 138.2 | 129.1 | 51 |
+| kalp_harsh_r2_v1 | 127.6 | 133.4 | 120.9 | 36 |
+| harsh_r2_v1 (submitted) | 124.0 | 133.4 | 117.6 | 36 |
+| kalp_harsh adaptive | 125.5 | 124.3 | 108.6 | 36 |
+| hem_r2_v2 | 112.1 | 102.7 | 86.2 | 11 |
+| kalp_r2_v7 | 85.9 | 85.9 | 63.8 | 17 |
+
+harsh_v2 beats hem_v1 by +20 to +34 in competitive, tightmm, sleepy and arbheavy, and loses by -30 (r1like) and -44
+(hogwar), where rivals buy flow through the mid. Break-even P(loss-leader field) is about 41%. Decision: harsh_r2_v2.
+hem_r2_v2 shows that PnL rank without flow is a bad trade: PnL rank 1-2, volume and orders ranks 9-13.
