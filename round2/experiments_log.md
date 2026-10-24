@@ -269,3 +269,21 @@ research quote acceleration. Actual WebSocket runner: 20 x 5-second intervals,
 50 RFQs, seed 99123, replay row 800: PnL 170.7502, 439 customer RFQs, zero penalties,
 rejections, or stops. Detailed methodology and reproducible final plans:
 `explanations/harsh_r2_v1.md`, `reports/harsh_r2_v1_results.json`.
+
+## 2026-10-24: kalp_harsh_r2_v1 (first written as harsh_r2_v2) = harsh_r2_v1 + four optional ideas (all off by default; defaults reproduce v1 exactly)
+
+Paired runs in `round2/sim` (23 teams: candidate + a 22-rival population, same seeds per variant), 20-session
+rounds. Seeds: 1001 (marginal/notional/taper), 2001 and 4001 (limit learner), 3001 and 5001 (guard, notional),
+6001 (fresh-seed confirmation). dPnL is paired, per session, +- 1 se.
+
+| Idea (flag) | Result | Verdict |
+| --- | --- | --- |
+| Marginal pricing: value a fill by its change in the hedged book (`marginal`) | competitive: orders 34 -> 13, PnL +2.5 +- 4.4, points 180 -> 175; tightmm: orders 104 -> 59, points 178 -> 174. order_bonus 0.2/0.3 does not win the orders back; `marg_h=3` is worse (orders 7) | rejected |
+| Eligibility guard: estimate root vol / gap size online, scale bonuses to 0 and raise min_edge when it is high (`adaptive`) | never fires on replay, competitive, tightmm, arbheavy, r1like, hogwar (identical results). vol x2 / gaps x0.5: PnL 4.9 -> 15.6, sd 114 -> 69, P(100-session avg <= 0) 0.33 -> 0.01 (seeds 3001); 8.4 -> 12.3, sd 90 -> 73, 0.18 -> 0.05 (seeds 6001). vol x1.5 / gaps x0.7: 0.4 -> 6.3, P 0.48 -> 0.13 (5001); 17.3 -> 17.7 (6001). Costs volume/order points when the bot would have stayed eligible anyway (stress 6001: 148 -> 135) | adopt as insurance |
+| Notional bonus (`notional_bonus` 0.05/0.1/0.2) | PnL -0.3 to -12.5 per session, always negative; points +1 to +8 in some fields (seeds 1001, 5001) but -8 on replay with fresh seeds (6001) | noise; keep 0 |
+| Learn the customers' hidden limit (`learn_limit`, MAP uniform fit on RFQs we quoted; `explore` probes above the estimate) | limits never bind in competitive (a loss-leader fills every RFQ through mid): identical. sleepy, limits U(0.01,0.12): orders 357 -> 424, PnL +0.9 +- 4.8; default and wide limits: PnL -0.6/-0.9 (ns). explore 0.05 costs -1 to -5 | optional, low value |
+| Taper the arb book to the settlement limits over the last interval (`taper=1`) | PnL -1.5 +- 0.8 (competitive), -3.8 +- 1.2 (tightmm), no points | rejected |
+
+Points columns are noisy: 2-3 rounds per cell, and rank-1 vs rank-2 on PnL is 91.5 vs 83.4. The guard is judged on the
+PnL mean/sd (eligibility probability), not on points. Candidate settings: `adaptive=True` (optionally `risk_lo=1.25,
+risk_hi=2.0`, slightly better in mid stress: 20.7 vs 17.7 PnL, sd 50 vs 54); everything else at v1 defaults.
