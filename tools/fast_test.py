@@ -6,13 +6,13 @@ in-memory engine directly.
 
 Usage:
     # 50 sessions in ~0.5 seconds:
-    python tools/fast_test.py strategies/hem_round1_v3.py --seeds 1-25 --rows 0,300
+    python tools/fast_test.py round1/strategies/hem_round1_v3.py --seeds 1-25 --rows 0,300
 
     # 100 random sessions:
-    python tools/fast_test.py strategies/hem_round1_v3.py --rand-seeds 10 --rand-rows 10
+    python tools/fast_test.py round1/strategies/hem_round1_v3.py --rand-seeds 10 --rand-rows 10
 
     # Fast head-to-head arena (Bot 1 vs Bot 2 vs Bot 3):
-    python tools/fast_test.py strategies/hem_round1_v3.py strategies/kalp_v4_round1.py --rand-seeds 10 --rand-rows 10
+    python tools/fast_test.py round1/strategies/hem_round1_v3.py round1/strategies/kalp_v6_round1.py --rand-seeds 10 --rand-rows 10
 """
 import argparse
 import copy

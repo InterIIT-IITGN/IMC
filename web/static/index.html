@@ -10,25 +10,139 @@
 <header>
   <h1>Dealer Lab</h1>
   <nav>
-    <button class="tab active" data-tab="dataset">Dataset</button>
-    <button class="tab" data-tab="backtest">Backtest</button>
-    <button class="tab" data-tab="arena">Arena</button>
-    <button class="tab" data-tab="simarena">sim-arena</button>
+    <button class="tab active" data-tab="arena">Arena</button>
+    <button class="tab" data-tab="r2">Backtest</button>
+    <button class="tab" data-tab="dataset">Dataset</button>
   </nav>
   <div class="range">
-    <label>Ticks <input id="rangeFrom" type="number" min="1" placeholder="from"> – <input id="rangeTo" type="number" min="1" placeholder="to"></label>
+    <label>Ticks <input autocomplete="off" id="rangeFrom" type="number" min="1" placeholder="from"> – <input autocomplete="off" id="rangeTo" type="number" min="1" placeholder="to"></label>
     <button id="rangeReset" class="ghost" title="Show all ticks (drag on a chart to zoom, shift+drag to pan)">Reset zoom</button>
   </div>
 </header>
 
 <main>
+<!-- ============================ ARENA ============================ -->
+<section id="tab-arena" class="tabpane active">
+  <div class="layout">
+    <aside class="card" id="arenaForm">
+      <h3>Arena</h3>
+      <p class="muted small">Many bots in one Round 2 tournament on <code>round2/sim</code>. <b>Pit</b>: everyone plays every session together (they compete for the same RFQs; good up to ~12 bots). <b>Heats</b>: bots are shuffled into heats of about N; every heat of a round sees the same prices and RFQs and each bot plays once per round (use for 20–60 bots).</p>
+      <h4>Bots <span id="aCount" class="muted small"></span></h4>
+      <input autocomplete="off" id="aSearch" placeholder="search bots…">
+      <div class="toolbar" style="margin:6px 0 0"><button id="aAll" class="ghost">all</button><button id="aNone" class="ghost">none</button><span id="aGroupBtns" style="display:flex;gap:4px;flex-wrap:wrap"></span></div>
+      <div class="simfield" id="aBots" style="max-height:340px"></div>
+      <label class="btn ghost" style="font-size:12px">Upload bot (.py) <input autocomplete="off" id="aUpload" type="file" accept=".py" hidden></label>
+      <div class="two">
+        <label>Mode <select id="aMode"><option value="heats">heats</option><option value="pit">pit</option></select></label>
+        <label>Heat size <input autocomplete="off" id="aHeat" type="number" value="8" min="2"></label>
+        <label>Sessions <span class="muted small">per bot / scenario</span><input autocomplete="off" id="aSessions" type="number" value="30" min="1" max="2000"></label>
+        <label>Round size <span class="muted small">sessions per scored round</span><input autocomplete="off" id="aRound" type="number" value="100" min="1"></label>
+        <label>First seed <input autocomplete="off" id="aSeed0" type="number" value="1" min="0"></label>
+        <label>Prices <select id="aSource"><option value="synth">synthetic (fitted)</option><option value="replay">replay r2_data.csv</option></select></label>
+        <label>Recorded <span class="muted small">sessions / scenario</span><input autocomplete="off" id="aRecord" type="number" value="2" min="0" max="10"></label>
+        <label>RFQs / interval <input autocomplete="off" id="aRfqs" type="number" value="50" min="0"></label>
+        <label>Intervals <input autocomplete="off" id="aIntervals" type="number" value="20" min="1"></label>
+        <label>Field edge × <input autocomplete="off" id="aFieldMult" type="number" value="1" step="0.1" min="0"></label>
+        <label>Hidden limit lo,hi <input autocomplete="off" id="aLimit" value="0.03,0.30"></label>
+      </div>
+      <label>Rival field <span class="muted small">(ctrl/shift for several; "none" = bots only)</span><select id="aFields" multiple size="5"></select></label>
+      <label>Customers <span class="muted small">(toxic situation)</span><select id="aToxic" multiple size="5"></select></label>
+      <label>Run name <input autocomplete="off" id="aName" placeholder="optional"></label>
+      <div id="aEstimate" class="muted small"></div>
+      <button id="aRun" class="primary">Run arena</button>
+      <button id="aCancel" class="ghost" hidden>Cancel</button>
+      <progress id="aProg" value="0" max="1" style="width:100%" hidden></progress>
+      <h4>Past arena runs</h4>
+      <ul id="aRuns" class="runs"></ul>
+    </aside>
+    <div class="results">
+      <div id="aStatus" class="card muted">Tick bots, pick scenarios, then Run arena. Results appear here.</div>
+      <div id="aResults" hidden>
+        <div class="toolbar">
+          <label>Scenario <select id="aScen"></select></label>
+          <label>Bar metric <select id="aMetric"><option value="points">competition points</option><option value="score">score (mean − 0.5·sd)</option><option value="mean">mean PnL</option><option value="p5">5th percentile</option><option value="edge">edge</option><option value="inventory">inventory</option><option value="win_pct">win %</option><option value="mean_rank">mean rank</option></select></label>
+          <label>Show top <select id="aTop"><option>10</option><option selected>20</option><option>40</option><option>100</option></select></label>
+          <span class="muted small" id="aMeta"></span>
+        </div>
+        <div class="card" style="margin-bottom:14px"><h3>Leaderboard <span class="muted small">click a header to sort · click rows to select bots for the charts below · green = best in column</span></h3><div class="scroll" id="aBoard" style="max-height:480px"></div></div>
+        <div class="grid">
+          <div class="card wide"><h3>Bar chart <span class="muted small">black = ±1 se of the mean · grey whisker = 5th percentile … mean + sd (mean and score)</span></h3><div class="chart" id="aBarBox"><canvas id="chABar"></canvas></div></div>
+          <div class="card"><h3>Risk vs return <span class="muted small">x = sd, y = mean, bubble size = losing sessions %</span></h3><div class="chart tall"><canvas id="chAScatter"></canvas></div></div>
+          <div class="card"><h3>Mean rank by scenario <span class="muted small">selected bots · 1 = best</span></h3><div class="chart tall"><canvas id="chARank"></canvas></div></div>
+          <div class="card wide"><h3>PnL distribution <span class="muted small">selected bots · share of sessions per PnL bin</span></h3><div class="chart"><canvas id="chADist"></canvas></div></div>
+          <div class="card wide"><h3>Head-to-head <span class="muted small">share of shared sessions where ROW beats COLUMN · top <select id="aH2hN"><option>8</option><option selected>12</option><option>20</option><option>30</option></select> by score</span></h3><div class="scroll" id="aH2h" style="max-height:none"></div></div>
+        </div>
+        <div class="card" style="margin-top:14px" id="aRecCard"><h3>Recorded sessions</h3>
+          <div class="toolbar">
+            <label>Session <select id="aRecSel"></select></label>
+            <label>Bot <select id="aRecBot"></select></label>
+            <label>Product <select id="aRecProd"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></label>
+          </div>
+          <div class="grid">
+            <div class="card wide"><h3>PnL by tick <span class="muted small">selected bots (bold = the bot chosen above)</span></h3><div class="chart"><canvas id="chAPnl"></canvas></div></div>
+            <div class="card wide"><h3>Inventory by tick <span class="muted small">chosen bot · dashed = chosen product's end-of-session limit, dotted = interval limit</span></h3><div class="chart"><canvas id="chAInv"></canvas></div></div>
+          </div>
+        </div>
+      </div>
+      <details class="card"><summary>Run log</summary><pre id="aLog"></pre></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ BACKTEST ============================ -->
+<section id="tab-r2" class="tabpane">
+  <div class="layout">
+    <aside class="card" id="r2Form">
+      <h3>Round 2 backtest</h3>
+      <p class="muted small">In-memory Round 2 simulator (<code>round2/sim</code>): products A–E, interval and end-of-session limits, 50 RFQs × 20 intervals, a rival field and toxic customers. Same seed = same prices and RFQs for every bot.</p>
+      <h4>Bots</h4>
+      <div id="r2Slots"></div>
+      <button id="r2AddBot" class="ghost" style="width:100%;font-size:12px">+ Add bot</button>
+      <label class="check"><input autocomplete="off" id="r2Arena" type="checkbox"> Arena: all bots in the same sessions (else each plays alone, paired)</label>
+      <div class="two">
+        <label>Sessions <input autocomplete="off" id="r2Sessions" type="number" value="20" min="1" max="2000"></label>
+        <label>First seed <input autocomplete="off" id="r2Seed0" type="number" value="1" min="0"></label>
+        <label>Prices <select id="r2Source"><option value="synth">synthetic (fitted)</option><option value="replay">replay r2_data.csv</option></select></label>
+        <label>Recorded sessions <input autocomplete="off" id="r2Record" type="number" value="5" min="0" max="20" title="first N seeds keep per-tick series for the charts"></label>
+        <label>RFQs / interval <input autocomplete="off" id="r2Rfqs" type="number" value="50" min="0"></label>
+        <label>Intervals <input autocomplete="off" id="r2Intervals" type="number" value="20" min="1"></label>
+        <label>Field edge × <input autocomplete="off" id="r2FieldMult" type="number" value="1" step="0.1" min="0"></label>
+        <label>Hidden limit lo,hi <input autocomplete="off" id="r2Limit" value="0.03,0.30"></label>
+      </div>
+      <label>Rival field <span class="muted small">(ctrl/shift for several)</span><select id="r2Fields" multiple size="4"></select></label>
+      <label>Customers <span class="muted small">(toxic situation; several allowed)</span><select id="r2Toxic" multiple size="4"></select></label>
+      <button id="r2Run" class="primary">Run Round 2 backtest</button>
+      <button id="r2Cancel" class="ghost" hidden>Cancel</button>
+      <h4>Past Round 2 runs</h4>
+      <ul id="r2Runs" class="runs"></ul>
+    </aside>
+    <div class="results">
+      <div id="r2Status" class="card muted">Pick bots and scenarios, then Run. Results appear here.</div>
+      <div id="r2Results" hidden>
+        <div class="card" style="margin-bottom:14px"><h3>Summary <span class="muted small">means per session · edge = customer edge vs settlement-formula fair · inv = fills marked fair→settlement · exch = exchange trades net of fees</span></h3><div class="scroll" id="r2Summary" style="max-height:none"></div></div>
+        <div class="toolbar">
+          <label>Session <select id="r2Sess"></select></label>
+          <label>Bot <select id="r2Bot"></select></label>
+          <label>Product <select id="r2Product"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></label>
+        </div>
+        <div class="grid">
+          <div class="card wide"><h3>PnL by tick <span class="muted small">mark-to-market; last point at settlement</span></h3><div class="chart"><canvas id="chR2Pnl"></canvas></div></div>
+          <div class="card wide"><h3>Inventory by tick <span class="muted small">selected bot · dashed = chosen product's end-of-session limit, dotted = interval limit</span></h3><div class="chart"><canvas id="chR2Inv"></canvas></div></div>
+          <div class="card wide"><h3>Price with fills <span class="muted small">◆ customer fill, ▲▼ exchange trade (green buy, red sell)</span></h3><div class="chart"><canvas id="chR2Fills"></canvas></div></div>
+        </div>
+      </div>
+      <details class="card" id="r2LogBox"><summary>Run log</summary><pre id="r2Log"></pre></details>
+    </div>
+  </div>
+</section>
+
 <!-- ============================ DATASET ============================ -->
-<section id="tab-dataset" class="tabpane active">
+<section id="tab-dataset" class="tabpane">
   <div class="toolbar">
     <label>Data <select id="dsData"></select></label>
     <label>Settlement rules <select id="dsRules"></select></label>
-    <label class="btn ghost">Upload CSV <input id="dsUpload" type="file" accept=".csv" hidden></label>
-    <label class="check"><input id="dsNorm" type="checkbox"> Rebase to 100</label>
+    <label class="btn ghost">Upload CSV <input autocomplete="off" id="dsUpload" type="file" accept=".csv" hidden></label>
+    <label class="check"><input autocomplete="off" id="dsNorm" type="checkbox"> Rebase to 100</label>
     <span id="dsInfo" class="muted"></span>
   </div>
   <div class="grid">
@@ -43,211 +157,13 @@
   </div>
 </section>
 
-<!-- ============================ BACKTEST ============================ -->
-<section id="tab-backtest" class="tabpane">
-  <div class="layout">
-    <aside class="card" id="runForm">
-      <h3>Run a dealer</h3>
-      <label>Dealer file
-        <select id="btStrategy"></select>
-      </label>
-      <label class="btn ghost">Upload .py <input id="btUpload" type="file" accept=".py" hidden></label>
-      <div id="btUploaded" class="muted small"></div>
-      <label>Parameters (JSON for <code>Dealer(**params)</code>)
-        <textarea id="btParams" rows="2" placeholder='{"base_edge": 0.08}'>{}</textarea></label>
-      <label>Data <select id="btData"></select></label>
-      <label>Rules <select id="btRules"></select></label>
-      <div class="two">
-        <label>Seeds <input id="btSeeds" value="42" title="Comma separated; one session per seed"></label>
-        <label>Opponents <select id="btOpp"><option>2</option><option>1</option><option>0</option></select></label>
-        <label>Intervals <input id="btIntervals" type="number" value="12" min="1"></label>
-        <label>Sec / interval <input id="btInterval" type="number" value="1" step="0.5" min="0.2"></label>
-        <label>Start row <input id="btStart" type="number" value="0" min="0"></label>
-        <label>RFQs / interval <input id="btRfqs" type="number" value="3" min="0"></label>
-        <label>Opp. markup low <input id="btOppLow" type="number" value="0.03" step="0.01" min="0"></label>
-        <label>Opp. markup high <input id="btOppHigh" type="number" value="0.20" step="0.01" min="0"></label>
-      </div>
-      <label>Opponents play
-        <select id="btOppBot"></select></label>
-      <p class="muted small">Example opponents quote a random markup between low and high (demo: 0.03–0.20). Lower both for tighter competition, or choose a dealer file to play against your own strategies.</p>
-      <p class="muted small">1 s per interval is fast but the 2 s closing window then holds more ticks than a 5 s run; use 5 to match the real timing.</p>
-      <div style="margin: 8px 0;">
-        <label class="check" style="font-weight: 500; color: #4ade80;"><input id="btFast" type="checkbox" checked> ⚡ Fast mode (in-memory engine: ~100x faster)</label>
-      </div>
-      <div style="display: flex; gap: 8px;">
-        <button id="btRun" class="primary" style="flex: 1;">Run backtest</button>
-        <button id="btRandomize" type="button" class="ghost" title="Randomize Seeds & Start Row">🎲 Randomize</button>
-      </div>
-      <button id="btCancel" class="ghost" hidden>Cancel</button>
-      <h4>Past runs</h4>
-      <ul id="btRuns" class="runs"></ul>
-    </aside>
-
-    <div class="results">
-      <div id="btStatus" class="card muted">Pick a dealer file and press Run. Results appear here.</div>
-      <div id="btResults" hidden>
-        <div class="toolbar">
-          <label>Seed <select id="btSeedSel"></select></label>
-          <label>View dealer <select id="btDealer"></select></label>
-          <label>Product <select id="btProduct"></select></label>
-        </div>
-        <div id="btCards" class="cards"></div>
-        <div class="grid">
-          <div class="card wide" id="seedCard" hidden><h3>All seeds</h3><div id="seedTable"></div></div>
-          <div class="card wide"><h3>PnL by tick (mark-to-market; last point at settlement prices)</h3><div class="chart"><canvas id="chPnl"></canvas></div></div>
-          <div class="card wide"><h3>Price with fills <span class="muted small">▲ buy &nbsp; ▼ sell &nbsp; ◆ customer trade (filled), ● exchange trade</span></h3><div class="chart"><canvas id="chFills"></canvas></div></div>
-          <div class="card wide"><h3>Inventory by tick <span class="muted small">dashed = position limits</span></h3><div class="chart"><canvas id="chInv"></canvas></div></div>
-          <div class="card"><h3>Cumulative fees &amp; penalties</h3><div class="chart short"><canvas id="chCosts"></canvas></div></div>
-          <div class="card"><h3>Markup per customer fill <span class="muted small">(quote − exchange price, in your favour)</span></h3><div class="chart short"><canvas id="chEdge"></canvas></div></div>
-          <div class="card"><h3>Leaderboard</h3><div id="btBoard"></div></div>
-          <div class="card"><h3>RFQ outcomes</h3><div id="btRfqSummary"></div></div>
-          <div class="card wide"><h3>Trades</h3><div class="scroll" id="btTrades"></div></div>
-          <div class="card wide"><h3>RFQs</h3><div class="scroll" id="btRfqTable"></div></div>
-        </div>
-      </div>
-      <details class="card" id="logBox"><summary>Run log</summary><pre id="btLog"></pre></details>
-    </div>
-  </div>
-</section>
 </main>
-
-<!-- ============================ ARENA ============================ -->
-<section id="tab-arena" class="tabpane">
-  <div class="layout">
-    <aside class="card" id="arenaForm">
-      <h3>Arena</h3>
-      <p class="muted small">All bots play identical sessions (same prices, RFQs, seed) for a fair head-to-head comparison. Add as many bots as you like (2–40); the more bots, the slower each session.</p>
-
-      <h4>Bots</h4>
-      <div id="arenaSlots"></div>
-      <button id="arenaAddBot" class="ghost" style="width:100%;margin-top:2px;font-size:12px">+ Add bot</button>
-
-      <label>Data <select id="arenaData"></select></label>
-      <label>Rules <select id="arenaRules"></select></label>
-      <div class="two">
-        <label>Seeds <input id="arenaSeeds" value="1-4" title="e.g. 1-8 or 1,2,4"></label>
-        <label>Start rows <input id="arenaRows" value="0,300,600,900" title="e.g. 0-960:80"></label>
-        <label>Random seeds count <input id="arenaRandSeedCount" type="number" value="3" min="1" max="50" title="Number of random seeds to generate"></label>
-        <label>Random rows count <input id="arenaRandRowCount" type="number" value="10" min="1" max="50" title="Number of random start rows to generate"></label>
-        <label>Intervals <input id="arenaIntervals" type="number" value="12" min="1"></label>
-        <label>Sec / interval <input id="arenaInterval" type="number" value="1" step="0.5" min="0.2"></label>
-        <label>RFQs / interval <input id="arenaRfqs" type="number" value="3" min="0"></label>
-      </div>
-      <label>Params (JSON, same for all bots)
-        <textarea id="arenaParams" rows="1" placeholder="{}">{}</textarea>
-      </label>
-      <div style="margin: 8px 0;">
-        <label class="check" style="font-weight: 500; color: #4ade80;"><input id="arenaFast" type="checkbox" checked> ⚡ Fast mode (in-memory engine: ~100x faster)</label>
-      </div>
-      <div style="display: flex; gap: 8px;">
-        <button id="arenaRun" class="primary" style="flex: 1;">Run Arena</button>
-        <button id="arenaRandomize" type="button" class="ghost" title="Generate random seeds and start rows">🎲 Randomize</button>
-      </div>
-      <button id="arenaCancel" class="ghost" hidden>Cancel</button>
-      <h4>Past arena runs</h4>
-      <ul id="arenaRuns" class="runs"></ul>
-    </aside>
-
-    <div class="results">
-      <div id="arenaStatus" class="card muted">Configure 2–3 bots above and press Run Arena.</div>
-      <div id="arenaResults" hidden>
-        <div id="arenaCards" class="cards" style="margin-bottom:14px"></div>
-        <div class="grid">
-          <div class="card wide">
-            <h3>Leaderboard</h3>
-            <div class="scroll" id="arenaTable"></div>
-          </div>
-          <div class="card wide">
-            <h3>PnL per session <span class="muted small">each dot = one session result</span></h3>
-            <div class="chart"><canvas id="chArenaPnl"></canvas></div>
-          </div>
-          <div class="card">
-            <h3>Mean PnL comparison <span class="muted small">hover for ±SE and range</span></h3>
-            <div class="chart short"><canvas id="chArenaMean"></canvas></div>
-          </div>
-          <div class="card">
-            <h3>Win rate &amp; avg rank</h3>
-            <div class="chart short"><canvas id="chArenaWin"></canvas></div>
-          </div>
-          <div class="card">
-            <h3>Customer volume <span class="muted small">total notional traded with customers (scored)</span></h3>
-            <div class="chart short"><canvas id="chArenaVol"></canvas></div>
-          </div>
-          <div class="card">
-            <h3>Customer orders <span class="muted small">total RFQs filled (scored)</span></h3>
-            <div class="chart short"><canvas id="chArenaOrd"></canvas></div>
-          </div>
-          <div class="card wide">
-            <h3>Customer volume per session <span class="muted small">notional per session</span></h3>
-            <div class="chart"><canvas id="chArenaVolSess"></canvas></div>
-          </div>
-        </div>
-      </div>
-      <details class="card" id="arenaLogBox"><summary>Run log</summary><pre id="arenaLog"></pre></details>
-    </div>
-  </div>
-</section>
-
-<!-- ============================ SIM-ARENA ============================ -->
-<section id="tab-simarena" class="tabpane">
-  <div class="layout">
-    <aside class="card" id="simForm">
-      <h3>sim-arena</h3>
-      <p class="muted small">Your bot against a full field of placeholder IITs (loose, tight, and bots modelled on earlier team bots), all in identical sessions. Runs on the fast in-memory engine.</p>
-
-      <h4>Your bot</h4>
-      <label>Dealer file <select id="simMe"></select></label>
-      <label class="btn ghost">Upload .py <input id="simUpload" type="file" accept=".py" hidden></label>
-      <div id="simUploaded" class="muted small"></div>
-      <label>Params (JSON for <code>Dealer(**params)</code>, your bot only)
-        <textarea id="simParams" rows="1" placeholder="{}">{}</textarea></label>
-
-      <h4>Field <span id="simFieldCount" class="muted small"></span></h4>
-      <div class="muted small"><a href="#" id="simAll">all</a> · <a href="#" id="simNone">none</a></div>
-      <div id="simField" class="simfield"></div>
-
-      <label>Data <select id="simData"></select></label>
-      <label>Rules <select id="simRules"></select></label>
-      <div class="two">
-        <label>Seeds <input id="simSeeds" value="1-4" title="e.g. 1-8 or 1,2,4"></label>
-        <label>Start rows <input id="simRows" value="0,300,600,900" title="e.g. 0-960:80"></label>
-        <label>Random seeds <input id="simRandSeedCount" type="number" value="3" min="1" max="50"></label>
-        <label>Random rows <input id="simRandRowCount" type="number" value="10" min="1" max="50"></label>
-        <label>Intervals <input id="simIntervals" type="number" value="12" min="1"></label>
-        <label>RFQs / interval <input id="simRfqs" type="number" value="3" min="0" title="Real rounds have more RFQs; a field of 23 shares them"></label>
-      </div>
-      <div style="margin: 8px 0;">
-        <label class="check" style="font-weight: 500; color: #4ade80;"><input id="simFast" type="checkbox" checked> ⚡ Fast mode (in-memory engine)</label>
-      </div>
-      <div style="display: flex; gap: 8px;">
-        <button id="simRun" class="primary" style="flex: 1;">Run sim-arena</button>
-        <button id="simRandomize" type="button" class="ghost" title="Generate random seeds and start rows">🎲 Randomize</button>
-      </div>
-      <button id="simCancel" class="ghost" hidden>Cancel</button>
-      <h4>Past sim-arena runs</h4>
-      <ul id="simRuns" class="runs"></ul>
-    </aside>
-
-    <div class="results">
-      <div id="simStatus" class="card muted">Pick your bot, choose the field and press Run.</div>
-      <div id="simResults" hidden>
-        <div id="simCards" class="cards" style="margin-bottom:14px"></div>
-        <div class="grid">
-          <div class="card wide"><h3>Leaderboard <span class="muted small">your bot is highlighted</span></h3><div class="scroll" id="simTable"></div></div>
-          <div class="card"><h3>Mean PnL <span class="muted small">sorted; your bot in orange</span></h3><div class="chart tall"><canvas id="chSimMean"></canvas></div></div>
-          <div class="card"><h3>Where you finish <span class="muted small">sessions by final rank</span></h3><div class="chart tall"><canvas id="chSimRank"></canvas></div></div>
-          <div class="card wide"><h3>Your PnL vs the field per session <span class="muted small">field = 10th–90th percentile band and median</span></h3><div class="chart"><canvas id="chSimSess"></canvas></div></div>
-        </div>
-      </div>
-      <details class="card" id="simLogBox"><summary>Run log</summary><pre id="simLog"></pre></details>
-    </div>
-  </div>
-</section>
 
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/hammer.js"></script>
 <script src="vendor/zoom.js"></script>
 <script src="app.js"></script>
-<script src="simarena.js"></script>
+<script src="r2.js"></script>
+<script src="arena.js"></script>
 </body>
 </html>
