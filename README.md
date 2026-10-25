@@ -34,8 +34,8 @@ On Windows, set UTF-8 output before running the organisers' simulator (it prints
 | 5. Write it up | `round2/explanations/<file>.md` from the template; log every experiment in `round2/experiments_log.md` |
 | 6. Submit | rename to `<team>_round2.py`; pre-flight again |
 
-Our local `rfq/` engine is the organisers' Round 1 engine: it has no interval limits. Use `round2/sim/`
-for Round 2 numbers; `demo/run_demo.py` is still the right pre-flight check.
+The local `rfq/` engine is the organisers' updated one and implements the Round 2 interval limits. Use `round2/sim/`
+for Round 2 numbers and `python r2/r2_demo.py --bot FILE` for the organisers' pre-flight check.
 
 ## Dashboard
 
@@ -56,5 +56,6 @@ python web/server.py          # then open http://127.0.0.1:8000
 | `round1/` | Round 1 post-mortem, organisers' results, our final bots and submission, analysis scripts |
 | `tools/` | Round 1 batch tools on the organisers' engine (`backtest.py`, `compare.py`, `arena.py`, `fast_test.py`); not used by the dashboard |
 | `web/` | the dashboard |
-| `demo/`, `examples/`, `rfq/` | organisers' kit: simulator, example dealer, engine and SDK (`rfq/sdk.py`: `round_quote`, `round_lot`) |
+| `r1/`, `r2/`, `kit/`, `examples/`, `rfq/` | organisers' kit (25 Oct update): per-round folders (`r2/r2_demo.py` is the R2 check), shared simulator, example dealer, engine and SDK (`rfq/sdk.py`: `round_quote`, `round_lot`); `r1/sessions/` has the published R1 results |
+| `demo/` | the earlier kit folder, kept for the R1-era tools in `tools/` |
 | `requirements.txt`, `environment.json` | pinned packages and the submission contract |

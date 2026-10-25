@@ -24,7 +24,7 @@ Read sections 1–5 before writing any code. The rest is reference.
 13. [Glossary](#13-glossary)
 
 **Two words to keep apart:**
-- A **round** is one of the competition's nine rounds (Round 1 on 22 Oct, and so on). Each round is evaluated over many **sessions**.
+- A **round** is one of the competition's nine rounds (deadlines and points in [§9](#round-deadlines-and-points)). Each round is evaluated over many **sessions**.
 - An **interval** is one 5-second RFQ cycle inside a session: RFQs go out, dealers quote, the RFQs are matched. A session is a sequence of intervals.
 
 ---
@@ -64,23 +64,32 @@ source .venv/bin/activate            # Windows: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
 
-### The `demo/` folder
+### The kit's folders
+
+Each round has its own folder, which works on its own with the shared folders `kit/`, `rfq/` and `examples/`.
 
 | File | What it is |
 | --- | --- |
-| `demo/demo_participant.py` | baseline bot and template: copy it and fill in your logic |
-| `demo/run_demo.py` | **one command to test your bot end to end** |
-| `demo/demo_data.csv` | demo price history (see §3) |
-| `demo/demo_data_holdout.csv` | a second history from the same model, with a different path: keep it for testing, don't tune on it |
-| `demo/demo_settlement_rules.csv` | demo settlement rules (see §3) |
-| `demo/demo_exchange.py` | the demo exchange: replays a price history and settles with a rules file |
+| `r1/r1_participant.py` | Round 1 baseline bot and template: copy it and fill in your logic |
+| `r1/r1_demo.py` | **one command to test a Round 1 bot end to end** |
+| `r1/r1_data.csv` | Round 1 price history (see §3) |
+| `r1/r1_settlement_rules.csv` | Round 1 settlement rules (see §3) |
+| `r1/r1_exchange.py` | the Round 1 demo exchange: replays a price history, settles with a rules file, Round 1 product specifications |
+| `r1/sessions/` | published results of the 100 Round 1 sessions (see below) |
+| `r2/` | the same files for Round 2: `r2_participant.py`, `r2_demo.py`, `r2_data.csv`, `r2_settlement_rules.csv`, `r2_exchange.py` (products A-E; read the docstrings of `r2_participant.py` and `r2_exchange.py` for its settlement rules and two-tier position limits) |
+| `r3/`, `r4/`, `r5/` | the same files for Rounds 3–5 (products A-C, A-G and A-G), plus an RFQ history `rN_rfqs.csv` (see §3). Read the docstrings of `rN_participant.py` and `rN_exchange.py` for each round's settlement rules, limits and customers |
+| `kit/run_demo.py`, `kit/replay_exchange.py` | the simulator and replay exchange that every `rN_demo.py` / `rN_exchange.py` uses; you don't run these directly |
 
-### Test your bot with `run_demo.py`
+`r1/sessions/` has one folder per session (`session_1` ... `session_100`), with `exchange_prices.csv`, `rfq.csv` (every RFQ, who quoted and who won), `trades.csv`, `settlement_value.csv` and `final_pnl.csv`, plus `total_pnl.csv` (totals per team across sessions) and `timeouts.csv`. Teams appear by their numeric team ID.
+
+For another round, use its folder in place of `r1/` in the commands below, e.g. `python r2/r2_demo.py --bot myteam_round2.py` or `python r3/r3_demo.py --bot myteam_round3.py`.
+
+### Test your bot with `r1_demo.py`
 
 ```bash
-cp demo/demo_participant.py myteam_round1.py          # start from the template (see the naming rule in §4)
+cp r1/r1_participant.py myteam_round1.py          # start from the template (see the naming rule in §4)
 
-python demo/run_demo.py --bot myteam_round1.py        # ~1 minute: your bot vs 2 example dealers, 12 intervals
+python r1/r1_demo.py --bot myteam_round1.py        # ~1 minute: your bot vs 2 example dealers, 12 intervals
 ```
 
 The script does four things:
@@ -116,15 +125,15 @@ The script does four things:
 
    If everything looks healthy, it ends with `✓ Your bot connected, quoted, traded, and stayed up for the whole session.` Otherwise it lists what needs a look, e.g. no customer orders won, rejections, penalties, or fees larger than your PnL. If your bot stopped, it exits with an error.
 
-**⚠ The demo is the same every time.** It replays the same rows of `demo_data.csv`, with the same RFQs (for a given `--seed`) and the same opponents.
-- If you tuned your bot on `demo_data.csv`, a good demo result is **in-sample** and says little about the live rounds.
-- Rows you fitted on are in-sample **whatever `--start-row` you pick**. For an honest test, tune on `demo_data.csv` and test on the **held-out file**: `--data demo/demo_data_holdout.csv`. It comes from the same model with a different path, like the live rounds will. Alternatively, fit on one part of a file and test on another.
+**⚠ The demo is the same every time.** It replays the same rows of `r1_data.csv`, with the same RFQs (for a given `--seed`) and the same opponents.
+- If you tuned your bot on `r1_data.csv`, a good demo result is **in-sample** and says little about the live rounds.
+- Rows you fitted on are in-sample **whatever `--start-row` you pick**. For an honest test, fit on one part of the file and test on another that you never tuned on (see §11).
 - One session of 12 intervals uses 124 rows, so 1,201 rows hold only about 9 separate sessions. A single session's PnL is noisy: compare the **average over several sessions**, using different `--seed` values too.
 - The script prints which rows it replays. It warns if `--start-row` is so close to the end that prices would freeze (counting starts at 0).
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `--bot FILE` | `demo/demo_participant.py` | your submission |
+| `--bot FILE` | `r1/r1_participant.py` | your submission |
 | `--params JSON` | `{}` | constructor arguments; the names must match your `Dealer.__init__`. For the template: `'{"base_edge": 0.08}'` |
 | `--opponents N` | 2 | example dealers to compete against (0–2). They quote a random markup of 0.03–0.20 per order and immediately flatten every position |
 | `--intervals N` | 12 | intervals before settlement (`--rounds` also works). The demo data has 120; after that, prices hold at the last row |
@@ -141,13 +150,13 @@ The script does four things:
 
 ### Running the pieces by hand
 
-`run_demo.py` starts everything for you. To start the demo exchange and your bot separately, e.g. to debug a reconnect, use separate terminals.
+`r1_demo.py` starts everything for you. To start the demo exchange and your bot separately, e.g. to debug a reconnect, use separate terminals.
 - **In each terminal,** first `cd` into the kit folder and activate the virtual environment.
 - **On a port other than 8765,** pass `--port N` to the exchange and `--url ws://127.0.0.1:N` to every runner.
 
 ```bash
 # Terminal 1: the demo exchange
-python -m rfq.exchange --config demo.demo_exchange --rounds 12 --output run_manual --wait-for-dealers 2
+python -m rfq.exchange --config r1.r1_exchange --rounds 12 --output run_manual --wait-for-dealers 2
 
 # Terminal 2: your bot
 python -m rfq.runner --file myteam_round1.py --id dealer_1 --token local-1
@@ -177,7 +186,15 @@ The local login IDs and tokens are `dealer_1`/`local-1`, `dealer_2`/`local-2` an
 
 ## 3. The data you're given
 
-For each round, the organiser gives you two files: `data_round_x.csv` and `settlement_rules_round_x.csv`. This guide calls them `data.csv` and `settlement_rules.csv`. The repository includes **demo versions**, `demo/demo_data.csv` and `demo/demo_settlement_rules.csv`, prepared by the organisers. You can build and test your analysis now, and `demo/run_demo.py` runs your bot on exactly these files.
+For each round, the organiser gives you two files: `data_round_x.csv` and `settlement_rules_round_x.csv`. This guide calls them `data.csv` and `settlement_rules.csv`. The repository includes **demo versions**, `r1/r1_data.csv` and `r1/r1_settlement_rules.csv`, prepared by the organisers (later rounds' are in `r2/` to `r5/`, named the same way). You can build and test your analysis now, and `r1/r1_demo.py` (or `rN/rN_demo.py` for Round N) runs your bot on exactly these files.
+
+**From Round 3 there is a third file, `rN_rfqs.csv`:** the customer RFQs of the same history, in step with `rN_data.csv` (its `interval_id` matches the data's `round` column). Every RFQ has a `customer_id` from a fixed roster that is the same in the history and in every session, so you can study how each customer's RFQs relate to later price moves. The demo replays these RFQs, 20 per interval.
+
+```
+interval_id,order_id,customer_id,product_id,side,quantity
+1,r1-1,CN1W,A,SELL,10
+1,r1-2,MR8Y,A,BUY,4
+```
 
 ### `data.csv`: price history
 
@@ -248,7 +265,7 @@ In the demo, **B settles at exactly 2 × A**.
 ```python
 import csv, math, statistics as st
 
-rows = list(csv.DictReader(open("demo/demo_data.csv")))
+rows = list(csv.DictReader(open("r1/r1_data.csv")))
 products = [c for c in rows[0] if c not in ("time_s", "round", "price_version")]
 prices = {p: [float(r[p]) for r in rows] for p in products}
 
@@ -329,7 +346,7 @@ This is deliberate. Price it into your quotes and sizes, measuring the typical m
 
 Each round publishes its own product specifications. The demo uses:
 
-| Product | Settles at (`demo_settlement_rules.csv`) | Limits (long / short) | Penalty per unit over | Fee per unit |
+| Product | Settles at (`r1_settlement_rules.csv`) | Limits (long / short) | Penalty per unit over | Fee per unit |
 | --- | --- | --- | --- | --- |
 | A | `LAST_PRICE` | 50 / 50 | 1.00 | 0.01 |
 | B | `2*A` | 25 / 25 | 2.00 | 0.02 |
@@ -372,13 +389,13 @@ class Dealer:
         return trades
 ```
 
-**[`demo/demo_participant.py`](demo/demo_participant.py) is a fuller starting point.** It has marked `=== YOUR LOGIC HERE ===` sections:
+**[`r1/r1_participant.py`](r1/r1_participant.py) is a fuller starting point.** It has marked `=== YOUR LOGIC HERE ===` sections:
 - fair value
 - quote price
 - hedging
 - results
 
-Each section is filled with simple baseline logic. Test it with `python demo/run_demo.py --bot myteam_round1.py`. The simulator's opponents run `examples/dealer.py`, another baseline.
+Each section is filled with simple baseline logic. Test it with `python r1/r1_demo.py --bot myteam_round1.py`. The simulator's opponents run `examples/dealer.py`, another baseline.
 
 ### When each method is called
 
@@ -604,7 +621,41 @@ final PnL = cash + Σ (position × settlement price × multiplier) − starting 
 3. Half a second later B is 200.43. Your `hedge()` buys 4 B for 801.72, plus a fee of 4 × 0.02 = 0.08.
 4. **Profit: 802.00 − 801.72 − 0.08 = +0.20.** You earned 0.10 per unit of markup, minus 0.03 per unit of price move and 0.02 per unit of fee.
 
-The results table also shows customer orders won, notional traded, fees and penalties. **Competition points** come from three rankings: net PnL, customer volume and customer orders filled. See §7 of the challenge document for the exact rules. Exchange trades (hedges) don't count towards volume.
+The results table also shows customer orders won, notional traded, fees and penalties.
+
+### Round deadlines and points
+
+| Round | Submission deadline (23:59 IST) | Points (P) |
+| --- | --- | --- |
+| Round 1 | 20 Oct 2026 | 100 |
+| Round 2 | 25 Oct 2026 | 100 |
+| Round 3 | 29 Oct 2026 | 1,000 |
+| Round 4 | 2 Nov 2026 | 1,000 |
+| Round 5 | 6 Nov 2026 | 1,000 |
+| Round 6 | 13 Nov 2026 | 2,500 |
+| Round 7 | 20 Nov 2026 | 2,500 |
+| Round 8 | 27 Nov 2026 | 2,500 |
+| Round 9 | 4 Dec 2026 | 2,500 |
+
+**Competition points** come from three rankings in each round. Rank `i` counts from 0 for the best team.
+
+| Ranking | Who is ranked | Points for rank `i` |
+| --- | --- | --- |
+| **Net PnL** | all `N_t` teams in the round, by net PnL over the round's sessions | `(N_t − i) / N_t × P` |
+| **Customer volume** | the `N_p` teams with net PnL > 0, by customer notional (Σ quantity × price × multiplier) summed over the round's sessions | `(N_p − i) / N_p × P / 2` |
+| **Customer orders** | the same `N_p` teams, by the number of customer RFQs filled, summed over the round's sessions | `(N_p − i) / N_p × P / 2` |
+
+- `N_t` is the number of teams in the round; `N_p` is the number of teams with net PnL > 0.
+- Every team gets PnL points, including teams with net PnL ≤ 0. Only teams with net PnL > 0 get volume and order points.
+- Volume and orders count only trades with customers. Exchange trades (hedges) don't count: use the `Cust orders` and `Cust notional` columns of the results table.
+- **Ties:** tied teams share the points of the places they occupy equally. For example, if the 4th and 5th teams (`i = 3` and `i = 4`) tie, each gets (points for `i = 3` + points for `i = 4`) / 2.
+- The best possible score in a round is 2 × P: first in all three rankings.
+
+**Worked example (Round 3, P = 1,000; 40 teams, 25 of them with positive PnL).** Team X is 3rd on PnL (`i = 2`), 1st on customer volume (`i = 0`) and 5th on customer orders (`i = 4`):
+- PnL: (40 − 2) / 40 × 1,000 = 950
+- Customer volume: (25 − 0) / 25 × 500 = 500
+- Customer orders: (25 − 4) / 25 × 500 = 420
+- **Total: 1,870 points.**
 
 ---
 
@@ -627,11 +678,11 @@ The results table also shows customer orders won, notional traded, fees and pena
 
 | Goal | Command |
 | --- | --- |
-| **Test your bot end to end** (pre-flight check, then a session on the demo files) | `python demo/run_demo.py --bot myteam_round1.py` |
+| **Test your bot end to end** (pre-flight check, then a session on the demo files) | `python r1/r1_demo.py --bot myteam_round1.py` |
 | Start the pieces separately | the terminals in §2, "Running the pieces by hand" |
 | Pass parameters to your bot | `--params '{"edge": 0.08}'` (JSON; becomes `Dealer(**params)`) |
-| Faster iteration | `python demo/run_demo.py --bot myteam_round1.py --interval 1 --intervals 30` (1-second intervals; prices still move 10 times per interval) |
-| Test out of sample | `--data demo/demo_data_holdout.csv` (never tune on it), plus other `--seed` and `--start-row` values; or fit on part of the data and replay the rest with `--data` (see below) |
+| Faster iteration | `python r1/r1_demo.py --bot myteam_round1.py --interval 1 --intervals 30` (1-second intervals; prices still move 10 times per interval) |
+| Test out of sample | fit on part of the data and replay the rest with `--data` (see below), plus other `--seed` values |
 | Practise with more products | your own `--data` and `--rules` files (see below) |
 
 **Your own data and rules files.**
@@ -640,11 +691,11 @@ The results table also shows customer orders won, notional traded, fees and pena
 - For example, to practise a basket, write a history with columns `A, B, C`, rules `A,LAST_PRICE`, `B,LAST_PRICE`, `C,A + B`, and run:
 
   ```bash
-  python demo/run_demo.py --bot myteam_round1.py --data my_data.csv --rules my_rules.csv \
+  python r1/r1_demo.py --bot myteam_round1.py --data my_data.csv --rules my_rules.csv \
       --products '{"C": {"max_long": 20, "max_short": 20, "fee_per_unit": 0.03}}'
   ```
 
-- To test out of sample, split `demo_data.csv` into two files, keeping the header in both: fit on the first, replay the second.
+- To test out of sample, split `r1_data.csv` into two files, keeping the header in both: fit on the first, replay the second.
 
 **After a run, the output folder** (`run_demo/` by default) **holds** the following. `audit.sqlite` keeps every run in that folder, one session per run; `results.json` and `trades.csv` are the latest run only.
 - **`results.json`:** final prices and every account.

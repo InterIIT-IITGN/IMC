@@ -76,9 +76,11 @@ class R2Engine(Engine):
         self._tier = "interval"
         self.penalty_log = []          # (dealer, checkpoint, interval_id, product, excess, charge)
 
-    def excess(self, product_id, position):
+    def excess(self, product_id, position, checkpoint=None):
+        # the organisers' Engine passes the checkpoint ("interval" or "settlement"); older callers do not
         p = self.products[product_id]
-        if self._tier == "interval":
+        tier = self._tier if checkpoint is None else ("interval" if checkpoint == "interval" else "end")
+        if tier == "interval":
             hi = getattr(p, "interval_max_long", None)
             lo = getattr(p, "interval_max_short", None)
             hi = p.max_long if hi is None else hi

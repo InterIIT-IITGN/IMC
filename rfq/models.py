@@ -15,10 +15,22 @@ class Product:
     multiplier: float = 1.0
     tradable_against_exchange: bool = True
     # Position limits in units (None = unlimited); a short limit of 50 allows positions down to -50.
+    # max_long/max_short are the end-of-session limits, checked at settlement.
     max_long: float | None = None
     max_short: float | None = None
+    # Limits during the session: checked at every interval checkpoint, and the limit exchange
+    # trades are rejected against. None = the same as max_long/max_short.
+    interval_max_long: float | None = None
+    interval_max_short: float | None = None
     # Charged per unit beyond a limit at every penalty checkpoint (see HostConfig.penalty_checkpoints).
     breach_penalty_per_unit: float = 0.0
+
+    def limits(self, checkpoint="interval"):
+        """(long, short) limits at an "interval" or "settlement" checkpoint; None = unlimited."""
+        if checkpoint == "settlement":
+            return self.max_long, self.max_short
+        return (self.max_long if self.interval_max_long is None else self.interval_max_long,
+                self.max_short if self.interval_max_short is None else self.interval_max_short)
     # Exchange-trade fees: per unit traded plus a fraction of traded notional. Customer trades are free.
     fee_per_unit: float = 0.0
     fee_rate: float = 0.0
@@ -223,4 +235,41 @@ class RandomCustomers:
                 quantity=rng.choice(self.quantities), expires_interval=interval_id,
                 limit_offset=None if self.limit_offset is None else rng.uniform(*self.limit_offset),
             ))
+        return state, orders
+
+
+class ReplayCustomers:
+    """Replays customer RFQs from an RFQ history CSV (the rN_rfqs.csv format).
+
+    columns: interval_id, order_id, customer_id, product_id, side, quantity. Session interval i
+    replays history interval i + start_interval; once the history runs out there are no RFQs.
+    Hidden limits are not in the file: each RFQ draws one from limit_offset, like RandomCustomers.
+    """
+    def __init__(self, rows, start_interval=0, limit_offset=None):
+        self.by_interval = {}
+        for row in rows:
+            self.by_interval.setdefault(int(row["interval_id"]), []).append(row)
+        self.start_interval = start_interval
+        self.limit_offset = limit_offset
+
+    @classmethod
+    def from_csv(cls, path, start_interval=0, limit_offset=None):
+        import csv
+        with open(path, newline="", encoding="utf-8-sig") as handle:
+            reader = csv.DictReader(handle)
+            missing = {"interval_id", "customer_id", "product_id", "side", "quantity"} - set(reader.fieldnames or ())
+            if missing:
+                raise ValueError(f"{Path(path).name}: missing columns {sorted(missing)}")
+            rows = list(reader)
+        return cls(rows, start_interval, limit_offset)
+
+    def generate(self, interval_id, market, state, rng):
+        orders = []
+        for i, row in enumerate(self.by_interval.get(interval_id + self.start_interval, [])):
+            if row["product_id"] not in market["prices"]:
+                raise ValueError(f"RFQ history names product {row['product_id']!r}, which is not traded")
+            orders.append(CustomerOrder(
+                order_id=f"r{interval_id}-{i+1}", customer_id=row["customer_id"], product_id=row["product_id"],
+                side=row["side"], quantity=float(row["quantity"]), expires_interval=interval_id,
+                limit_offset=None if self.limit_offset is None else rng.uniform(*self.limit_offset)))
         return state, orders
