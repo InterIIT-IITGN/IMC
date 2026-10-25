@@ -283,7 +283,7 @@ class ExchangeServer:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--config", default="demo.demo_exchange", help="Importable exchange config module")
+    p.add_argument("--config", default="r1.r1_exchange", help="Importable exchange config module (r1.r1_exchange ... r5.r5_exchange)")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--rounds", type=int, default=0, help="0: run until Ctrl+C")
