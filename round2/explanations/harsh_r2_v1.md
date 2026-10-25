@@ -210,6 +210,8 @@ permission to open a localhost WebSocket server. The in-memory engine tests are
 `round2/sim/test_sim.py` and `round2/sim/test_arena.py`.
 
 For official upload, copy the strategy under the organizer's required filename,
-`3089_round2.py`. The existing `round2/final_submission/3089_round2.py` has not
-been overwritten. No local test result is a guarantee against unknown live
+`3089_round2.py`. This strategy is now the Round 2 submission:
+`round2/final_submission/3089_round2.py` is a copy of `strategies/harsh_r2_v1.py`
+with only the module docstring reworded (the earlier kalp_r2_v7 submission is in git history).
+No local test result is a guarantee against unknown live
 submissions, hidden limits, or a different customer process.

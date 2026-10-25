@@ -76,9 +76,11 @@ class R2Engine(Engine):
         self._tier = "interval"
         self.penalty_log = []          # (dealer, checkpoint, interval_id, product, excess, charge)
 
-    def excess(self, product_id, position):
+    def excess(self, product_id, position, checkpoint=None):
+        # the organisers' Engine passes the checkpoint ("interval" or "settlement"); older callers do not
         p = self.products[product_id]
-        if self._tier == "interval":
+        tier = self._tier if checkpoint is None else ("interval" if checkpoint == "interval" else "end")
+        if tier == "interval":
             hi = getattr(p, "interval_max_long", None)
             lo = getattr(p, "interval_max_short", None)
             hi = p.max_long if hi is None else hi
@@ -186,6 +188,12 @@ def price_model(source, seed, start_row=0, vol_mult=1.0, gap_mult=1.0):
         if "rows" not in _REPLAY_ROWS:
             _REPLAY_ROWS["rows"] = ReplayPrices.from_csv(str(DATA), str(RULES)).all_rows
         return PathPrices(_REPLAY_ROWS["rows"][start_row:])
+    if source.startswith("synth:"):      # scenarios from synth_data.py: base / uncertain / stress / calm
+        from round2.sim.synth_data import synth_session_rows
+        rows = synth_session_rows(source.split(":", 1)[1], seed)
+        if vol_mult != 1.0 or gap_mult != 1.0:
+            raise ValueError("vol_mult/gap_mult apply to source='synth' only")
+        return PathPrices(rows)
     return PathPrices(synthetic_rows(seed, vol_mult=vol_mult, gap_mult=gap_mult))
 
 

@@ -38,7 +38,7 @@
         <label>Sessions <span class="muted small">per bot / scenario</span><input autocomplete="off" id="aSessions" type="number" value="30" min="1" max="2000"></label>
         <label>Round size <span class="muted small">sessions per scored round</span><input autocomplete="off" id="aRound" type="number" value="100" min="1"></label>
         <label>First seed <input autocomplete="off" id="aSeed0" type="number" value="1" min="0"></label>
-        <label>Prices <select id="aSource"><option value="synth">synthetic (fitted)</option><option value="replay">replay r2_data.csv</option></select></label>
+        <label>Prices <select id="aSource"><option value="synth">synthetic (fitted)</option><option value="synth:uncertain">synthetic: uncertain params</option><option value="synth:stress">synthetic: stress</option><option value="synth:calm">synthetic: calm</option><option value="replay">replay r2_data.csv</option></select></label>
         <label>Recorded <span class="muted small">sessions / scenario</span><input autocomplete="off" id="aRecord" type="number" value="2" min="0" max="10"></label>
         <label>RFQs / interval <input autocomplete="off" id="aRfqs" type="number" value="50" min="0"></label>
         <label>Intervals <input autocomplete="off" id="aIntervals" type="number" value="20" min="1"></label>
@@ -102,7 +102,7 @@
       <div class="two">
         <label>Sessions <input autocomplete="off" id="r2Sessions" type="number" value="20" min="1" max="2000"></label>
         <label>First seed <input autocomplete="off" id="r2Seed0" type="number" value="1" min="0"></label>
-        <label>Prices <select id="r2Source"><option value="synth">synthetic (fitted)</option><option value="replay">replay r2_data.csv</option></select></label>
+        <label>Prices <select id="r2Source"><option value="synth">synthetic (fitted)</option><option value="synth:uncertain">synthetic: uncertain params</option><option value="synth:stress">synthetic: stress</option><option value="synth:calm">synthetic: calm</option><option value="replay">replay r2_data.csv</option></select></label>
         <label>Recorded sessions <input autocomplete="off" id="r2Record" type="number" value="5" min="0" max="20" title="first N seeds keep per-tick series for the charts"></label>
         <label>RFQs / interval <input autocomplete="off" id="r2Rfqs" type="number" value="50" min="0"></label>
         <label>Intervals <input autocomplete="off" id="r2Intervals" type="number" value="20" min="1"></label>
