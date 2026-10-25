@@ -1,0 +1,6 @@
+product,settlement
+A,LAST_PRICE
+B,LAST_PRICE
+C,2*A
+D,2*B
+E,C + D

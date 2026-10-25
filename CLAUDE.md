@@ -46,7 +46,11 @@ Round points P = 100 (Rounds 1-2), 1,000 (3-5), 2,500 (6-9). Three rankings, eac
     would take a position further beyond them are rejected. Customer fills may go past either limit.
   - penalty per unit beyond a limit, at each checkpoint: A 1.0, B 0.5, C 2.0, D 1.0, E 3.0
   - exchange fee per unit: A 0.01, B 0.01, C 0.02, D 0.02, E 0.03
-- The local `rfq/` engine does NOT implement interval limits. `round2/sim/` does.
+- The local `rfq/` engine (updated 2026-10-25 from the organisers' new kit) now implements both limit tiers; `round2/sim/`
+  `R2Engine` still subclasses it (results unchanged on the new engine). The new kit lives in `r1/`, `r2/`, `kit/`;
+  run the organisers' R2 check with `python r2/r2_demo.py --bot FILE`. The old `demo/` folder is kept for the R1 tools.
+- **Scoring: the PDF rule only** (squared, PnL points only for positive average PnL). The new `PARTICIPANTS.md` has a
+  different, linear scoring table; the team decided to ignore it (2026-10-25).
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 

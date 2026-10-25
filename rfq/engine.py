@@ -48,7 +48,8 @@ class Engine:
                 raise ValueError(f"{p.product_id}: tradable_against_exchange must be true or false")
             for field in ("initial_price", "tick_size", "lot_size", "multiplier"):
                 positive(getattr(p, field), field)
-            for field in ("max_long", "max_short", "breach_penalty_per_unit", "fee_per_unit", "fee_rate"):
+            for field in ("max_long", "max_short", "interval_max_long", "interval_max_short",
+                          "breach_penalty_per_unit", "fee_per_unit", "fee_rate"):
                 value = getattr(p, field)
                 if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float))
                                           or not math.isfinite(value) or value < 0):
@@ -165,14 +166,18 @@ class Engine:
             quotes.pop(name, None)
         return self.store.commit([("*", {"type": "dealer_disconnected", "dealer_id": name})])
 
-    def excess(self, product_id, position):
-        """Units by which a position is beyond its long or short limit (0 if within)."""
-        p = self.products[product_id]
-        over = position - p.max_long if p.max_long is not None else 0.0
-        under = -p.max_short - position if p.max_short is not None else 0.0
+    def excess(self, product_id, position, checkpoint="interval"):
+        """Units by which a position is beyond its long or short limit (0 if within).
+
+        "interval" uses the during-session limits, "settlement" the end-of-session limits.
+        """
+        max_long, max_short = self.products[product_id].limits(checkpoint)
+        over = position - max_long if max_long is not None else 0.0
+        under = -max_short - position if max_short is not None else 0.0
         return max(0.0, over, under)
 
     def worsens_breach(self, name, product_id, signed):
+        """Against the during-session limits; trades that reduce a breach are always allowed."""
         position = self.accounts[name]["positions"][product_id]
         return self.excess(product_id, position + signed) > self.excess(product_id, position) + 1e-12
 
@@ -357,7 +362,7 @@ class Engine:
         events = []
         for name, account in self.accounts.items():
             for key, position in account["positions"].items():
-                units = self.excess(key, position)
+                units = self.excess(key, position, checkpoint)
                 charge = units * self.products[key].breach_penalty_per_unit
                 if units > 0:
                     account["cash"] -= charge
