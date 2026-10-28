@@ -301,3 +301,25 @@ Final vs 3089_round3 (seeds 46000/47000): points identical 1901 in 7 populations
 348 vs 354 (drift 1), 127 vs 130 (drift 0.5), 7.5 vs 7.9 (drift 0, mean of 6 cells); replay 419/409 vs 419/408. Pre-flight passes.
 So: +16 points in one extreme population for -3 to -6 PnL. The no-trend problem is unchanged (still ineligible at drift 0 in the
 clean/tight cells). Candidate file: `round3/final_submission/3089_round3_merged.py` (the submitted 3089_round3.py is untouched).
+
+## 2026-10-29: ace_r3 = merged_r3 + C as extra trend exposure (`round3/strategies/ace_r3.py`)
+
+**Finding: the trend book left a third of its capacity unused.** Each factor was capped at the A/B interval limit (100), but C has its
+own interval limit (50) and one unit of C carries both A and B exposure (one 0.02 fee). When the A and B trend signals agree
+(~half the time) hold C = +-50 on top of A = B = +-100: factor exposure 150 each. At the close the existing logic already used
+C (75 per factor); during the session it did not. New params: `c_book` (50), `c_band` (8). C quotes skew against `c - c_goal`
+so the deliberate C book is not unwound by the quote skew. Closing and gap-arb logic unchanged.
+- Synth, field mixed, 150 sessions, paired: fit 428 -> 558 (c_book 50; 25: 504, 40: 537), impact 355 -> 478, clean 360 -> 461.
+- **Real-history replay** (100 windows): mixed 418 -> 560, tight 409 -> 557. Sd rises ~40% (414 -> 593); losing sessions unchanged (14-17%).
+- Half drift: 171 -> 230 (fit), 87 -> 120 (clean). No drift: +58 -> +79 (fit), -12 -> -7 (clean); never worse. 0 penalties.
+- Points (8 populations, 3 x 40, seeds 53000+): 1901 in every population, incl. volwar_hard (merged: 1901 on these seeds);
+  avg PnL ace 497-587 vs merged 337-449; best eligible rival PnL 280-394 (trend / volwar / volwar_hard).
+- Live demo (organisers' exchange, 10 intervals, 50 RFQs): seed 11 row 1500 +538, seed 5 row 300 +1239; 0 rejects, 0 penalties,
+  end positions inside the settlement limits. Pre-flight passes.
+
+Tried and dropped in the same session:
+- Forecast kernel (history 580 windows, synth 600; sign-follow score): ewma5 6.9 | ewma10 8.4 | ewma20 8.6 | ewma30 8.9 | ewma50 9.2 |
+  expanding mean 9.3 | Kalman OU (rho .99/.995) 9.0/9.4 vs synth 9.3/9.2. All within noise (se ~0.5): the kernel is not where gains are.
+- C - (A + B) gap as a predictor of A / B moves: raw t of +-3 to 5 comes from overlapping windows (about 1 independent); dropped.
+- Not changed: per-ranking (orders vs notional) split controller, because the sim is saturated at 1901 and cannot show it.
+Candidate file: `round3/final_submission/3089_round3_ace.py` (3089_round3.py and the earlier merged candidate are untouched).
