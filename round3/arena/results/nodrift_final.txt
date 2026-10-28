@@ -1,0 +1,16 @@
+
+[customers fit | field mixed | 200 sessions | synth]
+bot                               mean     sd    se lose%      p5  fills  units    edge  inform     inv   exch    pen
+3089_round3                      -62.3  342.3  24.2    57    -578    409   2189   -92.7  -131.6   -54.3   84.7    0.0
+sayeed_r3_mm                     -11.4  313.8  22.2    54    -496    333   1688   -42.8   -94.3   -50.3   81.7    0.0
+sub_r1_3089_r3 {"win_bonus":0.   -31.4  335.0  23.7    52    -544    384   2054   -76.3  -117.4   -73.3  118.2    0.0
+sub_r1_3089_r3 {"win_bonus":0.    20.5  338.8  24.0    48    -502    324   1732   -28.0   -84.5   -54.5  103.0    0.0
+sayeed_r1_v5_r3 {"lam_order":1    12.7  313.4  22.2    50    -466    193    989   -31.9   -53.4    -1.2   45.8    0.0
+
+[customers impact | field mixed | 200 sessions | synth]
+bot                               mean     sd    se lose%      p5  fills  units    edge  inform     inv   exch    pen
+3089_round3                        6.9  367.4  26.0    50    -550    409   2187   -92.7  -102.9   -12.9  112.5    0.0
+sayeed_r3_mm                      55.7  339.6  24.0    44    -461    337   1711   -46.8   -88.0   -31.1  133.6    0.0
+sub_r1_3089_r3 {"win_bonus":0.    36.5  363.9  25.7    46    -548    385   2061   -76.3   -94.4   -25.0  137.8    0.0
+sub_r1_3089_r3 {"win_bonus":0.    90.3  365.5  25.8    44    -490    324   1730   -27.8   -65.3     3.8  114.3    0.0
+sayeed_r1_v5_r3 {"lam_order":1    79.3  342.5  24.2    44    -471    212   1091   -36.8   -42.8    24.8   91.3    0.0
