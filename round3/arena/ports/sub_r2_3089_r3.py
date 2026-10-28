@@ -266,7 +266,7 @@ class Dealer:
                     float(specs[k].get('multiplier', 1.0))) *
                    abs(target[k] - pos.get(k, 0.0)) for k in KEYS)
 
-    def _target(self, market, pos, actual_cost=False):
+    def _target(self, market, pos, actual_cost=False, h=None):
         """R3: neutral gap arb, C against A + B (A = B = -C), with fees x hysteresis and the soft capacity charge.
         With the R3 chassis on, positions are relative to the trend book, so the target deviation is 0."""
         if getattr(self, "_r3_on", False):
@@ -282,9 +282,11 @@ class Dealer:
         fees = {k: float(specs[k].get("fee_per_unit", 0.0)) +
                    float(specs[k].get("fee_rate", 0.0)) * px[k] * float(specs[k].get("multiplier", 1.0))
                 for k in KEYS}
-        h = 1.0 if closing or actual_cost else self.hysteresis
-        shadow = 0.0 if closing or actual_cost else self.capacity_value
-        soft = {k: (max(0, hi - self.reserve_units), max(0, lo - self.reserve_units)) for k, (hi, lo) in caps.items()}
+        if h is None:
+            h = 1.0 if closing or actual_cost else getattr(self, "hysteresis", 1.0)
+        shadow = 0.0 if closing or actual_cost else getattr(self, "capacity_value", 0.0)
+        reserve = getattr(self, "reserve_units", 0)
+        soft = {k: (max(0, hi - reserve), max(0, lo - reserve)) for k, (hi, lo) in caps.items()}
         g = px["C"] - px["A"] - px["B"]
         lo_c = -min(caps["C"][1], caps["A"][0], caps["B"][0])
         hi_c = min(caps["C"][0], caps["A"][1], caps["B"][1])
@@ -296,7 +298,8 @@ class Dealer:
                            + max(-c - soft["B"][0], c - soft["B"][1], 0))
             if v > best_v + 1e-9:
                 best_v, best_c = v, c
-        return {"A": float(-best_c), "B": float(-best_c), "C": float(best_c)}
+        target = {"A": float(-best_c), "B": float(-best_c), "C": float(best_c)}
+        return target
 
     def hedge(self, market, portfolio):
         try:
