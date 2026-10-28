@@ -31,6 +31,7 @@ Round points P = 100 (Rounds 1-2), 1,000 (3-5), 2,500 (6-9). Three rankings, eac
 | --- | --- |
 | `rfq/`, `demo/`, `examples/`, `PARTICIPANTS.md` | organisers' kit (do not edit `rfq/`; our R2 rules live in `round2/sim/`) |
 | `round1/` | everything from Round 1: post-mortem, organisers' results, our final bots, the submission |
+| `round3/` | Round 3: notes, starter, strategies |
 | `round2/` | Round 2: data, organisers' R2 kit files, the R2 simulator, strategies, ideas, experiment log |
 | `tools/` | R1-era batch tools (websocket `backtest.py`, `arena.py`, `fast_test.py`) |
 | `web/` | dashboard (`python web/server.py`) |
@@ -51,6 +52,22 @@ Round points P = 100 (Rounds 1-2), 1,000 (3-5), 2,500 (6-9). Three rankings, eac
   run the organisers' R2 check with `python r2/r2_demo.py --bot FILE`. The old `demo/` folder is kept for the R1 tools.
 - **Scoring: the PDF rule only** (squared, PnL points only for positive average PnL). The new `PARTICIPANTS.md` has a
   different, linear scoring table; the team decided to ignore it (2026-10-25).
+
+## Round 3 facts (kit 2026-10-27; organisers' session info; details and findings in `round3/README.md`)
+
+- **10 intervals per session, 500 sessions, 50 RFQs per interval.** The same customer ids are used for testing and each id has
+  the same type (informed / random / uninformed) in every session.
+- Products A, B, C; A and B settle at last price, **C = A + B**. Fixed roster of 12 customer ids (`r3/r3_rfqs.csv`, history has 20
+  RFQs per interval). Limits A 50 / B 50 / C 25 at settlement, 2x during; penalties 1.0 / 0.5 / 1.5; fees 0.01 / 0.01 / 0.02.
+- History analysis: FK5S, H3VN, MR8Y look informed (long-horizon signal, stable in both halves, modest); A and B have persistent
+  drift (variance ratio about 3 over a session), so inventory is risky and informed flow matters a lot.
+- **Simulator: `round3/sim/`** (`run.py` for PnL, `points.py` for 40-team points, `test_sim.py`). `round2/sim/` is A-E only.
+  Organisers' check: `python r3/r3_demo.py --bot FILE`.
+- Round 3 is worth P = 1,000. R4/R5 will add products A-G (kit folders `r4/`, `r5/` not released yet).
+- **R3 result (2026-10-27): the drift is the PnL.** A trend book on A/B (EWMA hl 20, ±100) earns ~+400/session on the real history
+  (t ≈ +6), about 40x quoting. Submission `round3/final_submission/3089_round3.py`: trend book + informed-flow tilt + every fill
+  hedged to the book + adaptive volume controller (v2: quote just hard enough to lead the best eligible rival on orders
+  and notional); mean 1896, worst 1877 of 2000 over 8 simulated populations incl. volume wars. Risk: no trend live → ineligible. Details: `round3/explanations/strategy.md`, `round3/experiments_log.md`.
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 
