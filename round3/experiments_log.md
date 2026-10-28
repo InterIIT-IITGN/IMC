@@ -272,3 +272,32 @@ all three rankings in 6 of 8 populations, never below 1877, while keeping PnL hi
 
 Not verified: the `fit` customer model for these runs (stopped to save time; it never changed a ranking before); the 150
 rival budget is a judgment; the volume populations are my calibration of the real field.
+
+## 2026-10-29: kalp vs sayeed, and the merge (`round3/strategies/merged_r3.py`)
+
+Both bots share the trend book and hedging; they differ only in quoting. Head-to-head (alone vs 39 rivals, 2 rounds x 40 sessions,
+seeds 21000+): identical 1901 in naive / competitive / aware / sleepy / hogwar / trend; **volwar_hard: 3089 1877, sayeed 1572**
+(fixed edges cannot escalate: volume rank 8). Sayeed earns more PnL where the field is soft (+20 to +90) and 8-16 more on replay
+(403 vs 388-419 depending on seeds). No drift (`--drift-mult 0`): both about equally bad (-50 to -120 tight field, clean customers);
+the guard is weak. Noise: se ~30 per 150 sessions, so only paired differences mean anything.
+
+Merge = 3089 v2 controller + Sayeed's PnL guard on the aggression level (level capped at g(session PnL): g0 at start, 1 at +60,
+falling to 0 at -140) + optional size scaling of the per-unit edge.
+- Guard g0 0.7 / 0.5 (paired, 120 sessions): +8 to +15 PnL at no drift, +3 to +9 with drift, +30 to +40 in soft-field points runs.
+  g0 0.85 / guard_full 30 are indistinguishable from 0.7. Cost: volwar_hard 1877 -> 1871 (orders rank 2 either way).
+- Size scaling (size 10 edge x0.5): +3 PnL, but volwar_hard falls to 1822. Dropped (option left, default off).
+- Final (seeds 31000+, 3 rounds x 40, all 8 populations): merged 1898 mean / 1877 worst / PnL 418; 3089 1898 / 1877 / 404;
+  sayeed 1858 / 1551 / 442. Replay: merged 422 / 413 (mixed / tight), 3089 419 / 408, sayeed 403 / 396.
+- Verdict: merged_r3 is a small, safe improvement over 3089 (same points, +14 PnL, ~+10 at no drift), not a step change.
+  Not fixed: with no live trend, every variant is still ineligible. Pre-flight passes.
+
+### 2026-10-29 (later): tuning the merge, branch `r3_merged`
+Defaults now g0 0.7 (guard) and order_hi -0.45 (per-order cap was -0.3). Sweeps (volwar_hard / volwar / trend, 4 rounds x 40, seeds 41000+):
+- Guard shape (guard_lo -60, g0 0.5, floor 0.2): no change in points, no-drift PnL -35 to -39 vs -39 (nothing gained).
+- level0 0.8 / step 0.2: volwar_hard 1877 (vs 1871), no-drift -53.
+- order_hi -0.45 + edge_hi -0.07: volwar_hard 1901, but PnL -14 per session in every population and no-drift -51 (vs -39).
+- order_hi -0.45 with edge_hi kept at -0.06: 1893 over 6 rounds (vs 1873 at -0.38/-0.065). **Adopted.**
+Final vs 3089_round3 (seeds 46000/47000): points identical 1901 in 7 populations, volwar_hard 1893 vs 1877; PnL per session
+348 vs 354 (drift 1), 127 vs 130 (drift 0.5), 7.5 vs 7.9 (drift 0, mean of 6 cells); replay 419/409 vs 419/408. Pre-flight passes.
+So: +16 points in one extreme population for -3 to -6 PnL. The no-trend problem is unchanged (still ineligible at drift 0 in the
+clean/tight cells). Candidate file: `round3/final_submission/3089_round3_merged.py` (the submitted 3089_round3.py is untouched).
