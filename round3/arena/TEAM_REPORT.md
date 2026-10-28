@@ -75,6 +75,27 @@ kalp_r3_v1 1755; the losses are all in the `trend` population (1342-1807) and pa
 3. sayeed_r3_mm and 3089_round3 are the top two; 3089 wins more notional, sayeed_r3_mm more orders and PnL.
 4. The real difference is eligibility if prices don't trend: 3089 −43 / −39 (zero points), sayeed_r3_mm +17 / +18.
 
+## How to make each bot more competitive
+
+"Tested" = run in this study; everything else is a proposal to check with `points.py` and `arena.py` first.
+
+| bot | what holds it back | change to try | status |
+| --- | --- | --- | --- |
+| sayeed_r3_mm | volume rank 3.6 vs 2.3 for 3089; no-drift margin only +17 | edge_big −0.04 on C and A size-10 RFQs (B stays −0.03); guard threshold that grows through the session | proposal |
+| 3089_round3 | no drift −43 / −39 (zero points); same −0.05 edge on every RFQ | add sayeed_r3_mm's PnL guard and size edges (drop-in: same code otherwise) | tested: +49 PnL, no drift −62 → −11 |
+| kalp_r3_v1 | 0 arena orders at edge +0.01 | edge −0.03 to −0.05, or retire for 3089 | tested by Kalp |
+| kalp_v6_round1 | min_profit 0.002 floor: never quotes through fair (951) | floor −0.06, win_bonus 0.4 → 1532 arena / 1901 individual, but no drift −11; allow the negative floor only while session PnL covers it | floor tested; budget proposal |
+| kalp_r2_v7 | 1 order/session; min_edge 0.02; arb off | min_edge −0.03, higher lam_o; re-enable arb with A = B = −C | proposal |
+| harsh_r2_v2 | 0 arena fills; min_edge 0, small bonuses | min_edge −0.04, notional_bonus ~0.1; keep knapsack allocation | proposal |
+| kalp_harsh_r2_v1 | 0 fills; taper dropped in port | as harsh_r2_v2; restore taper on R3 end limits | proposal |
+| hem_round1_v3 | PnL 394 (−65 edge), no drift +4, alone −66 | pay less on size-10 RFQs; drop its B = 2A arb | proposal |
+| hem_r2_v2 | 0 arena fills | as harsh_r2_v2 | proposal |
+| raj_v4_round1 | orders rank 2.6 but PnL rank 8.1 (−71 edge); no drift +2 | size-dependent edge; PnL guard; drop B = 2A arb | proposal |
+| sayeed_r1_v5 tuned | 11 orders/session (volume rank 6.2) | loosen capacity_aware / match_std_budget (fills are hedged anyway), raise lam_order | lam/floor tested (1658 → 1886) |
+
+Common to all: pay for extra edge only out of PnL already earned in the session; don't quote the informed ids wider once
+fills are hedged.
+
 Caveats: all numbers come from the team simulator (rivals, informed customers and drift are fitted assumptions). In the
 arena all bots share one trend book and compete for the same flow; live only one of ours plays. The ports test each bot's
 quoting; Round 3 hedging comes from the shared chassis.
