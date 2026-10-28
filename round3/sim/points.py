@@ -29,7 +29,7 @@ from round3.sim.run import parse_bot  # noqa: E402
 
 pts.P = 1000.0           # round points for Round 3
 N_TEAMS = 40
-POPULATIONS = ("naive", "competitive", "aware", "sleepy", "hogwar", "trend")
+POPULATIONS = ("naive", "competitive", "aware", "sleepy", "hogwar", "trend", "volwar", "volwar_hard")
 
 
 def population(name, n=N_TEAMS - 1, seed=0, arb_share=0.65):
@@ -73,6 +73,18 @@ def population(name, n=N_TEAMS - 1, seed=0, arb_share=0.65):
         add(12, ref="exchange", lo=lambda: U(0.0, 0.02), hi=lambda: U(0.03, 0.08), skew=lambda: U(0.0, 0.004))
         add(4, ref="exchange", lo=lambda: U(-0.1, -0.03), hi=lambda: U(-0.03, 0.0))
         add(6, ref="exchange", lo=lambda: U(0.08, 0.15), hi=lambda: U(0.2, 0.3))
+    elif name in ("volwar", "volwar_hard"):
+        # Volume-focused teams that stay eligible: they pay a fixed bonus per order (Round 1's pattern) and fund it with the
+        # gap arb and, for some, a trend book. "hard": bigger bonuses and every volume team has a strong trend book
+        hard = name == "volwar_hard"
+        add(12, ref="formula" if hard else "exchange", lo=lambda: U(-0.01, 0.01), hi=lambda: U(0.01, 0.03),
+            order_bonus=lambda: U(0.1, 0.8) if hard else U(0.05, 0.4),
+            trend_hl=lambda: U(10, 30), trend_book=lambda: r.choice([75, 100] if hard else [0, 0, 50, 100]),
+            trend_sat=lambda: U(0.03, 0.1) if hard else U(0.1, 0.4), arb_thr=lambda: U(0.05, 0.12), arb_size=20)
+        add(10, ref="formula", lo=lambda: U(0.0, 0.015), hi=lambda: U(0.02, 0.05), skew=lambda: U(0.001, 0.006),
+            trend_hl=lambda: U(10, 40), trend_book=lambda: r.choice([25, 50, 75, 100]), trend_sat=lambda: U(0.05, 0.3))
+        add(10, ref="exchange", lo=lambda: U(0.0, 0.02), hi=lambda: U(0.03, 0.08), skew=lambda: U(0.0, 0.004))
+        add(7, ref="exchange", lo=lambda: U(0.08, 0.15), hi=lambda: U(0.2, 0.3))
     else:
         raise ValueError(f"unknown population {name!r}")
     spec = (spec * 2)[:n]
@@ -117,14 +129,18 @@ def evaluate(candidates, pops=("competitive",), rounds=3, sessions=100, seed0=1,
         table = {lab: (st.mean(s[lab][0] for s in sess), sum(s[lab][1] for s in sess), sum(s[lab][2] for s in sess))
                  for lab in sess[0]}
         sc = pts.score_round(table, n=len(table))[cl]
+        riv = [v for lab, v in table.items() if lab != cl and round(v[0], 2) > 0]
         o = out.setdefault(pname, {}).setdefault(cl, {"rounds": []})
-        o["rounds"].append({**sc, "avg_pnl": table[cl][0], "notional": table[cl][1], "orders": table[cl][2],
+        o["rounds"].append({**sc, "riv_pnl": max((v[0] for v in riv), default=0.0),
+                            "riv_vol": max((v[1] for v in riv if v[2] >= 1), default=0.0),
+                            "riv_ord": max((v[2] for v in riv), default=0), "avg_pnl": table[cl][0], "notional": table[cl][1], "orders": table[cl][2],
                             "stopped": sum(1 for s in sess if s[cl][3]), "penalties": st.mean(s[cl][4] for s in sess),
                             "edge": st.mean(s[cl][5] for s in sess), "informed": st.mean(s[cl][6] for s in sess)})
     for d in out.values():
         for o in d.values():
             rs = o["rounds"]
-            for k in ("pnl", "vol", "ord", "total", "avg_pnl", "notional", "orders", "edge", "penalties", "informed"):
+            for k in ("pnl", "vol", "ord", "total", "avg_pnl", "notional", "orders", "edge", "penalties", "informed",
+                      "riv_pnl", "riv_vol", "riv_ord"):
                 o[k] = st.mean(r[k] for r in rs)
             o["total_sd"] = st.pstdev([r["total"] for r in rs]) if len(rs) > 1 else 0.0
             o["total_min"] = min(r["total"] for r in rs)
@@ -159,14 +175,16 @@ def main():
     print(f"{a.rounds} rounds x {a.sessions} sessions; {N_TEAMS} teams; customers={a.customers}; points per round, max 2000")
     for pname in pops:
         print(f"\n[population {pname}]")
-        print(f"{'bot':<34}{'POINTS':>7}{'sd':>7}{'min':>7}{'pnl':>7}{'vol':>7}{'ord':>7}{'avgPnL':>8}{'orders':>8}"
-              f"{'informed':>9}{'rkP':>5}{'rkV':>5}{'rkO':>5}{'elig%':>6}")
+        w = max(34, max(len(cl) for cl in res[pname]) + 1)
+        print(f"{'bot':<{w}}{'POINTS':>7}{'sd':>7}{'min':>7}{'pnl':>7}{'vol':>7}{'ord':>7}{'avgPnL':>8}{'orders':>8}"
+              f"{'informed':>9}{'rkP':>5}{'rkV':>5}{'rkO':>5}{'elig%':>6}  best eligible rival: pnl / notional / orders")
         for cl, o in sorted(res[pname].items(), key=lambda kv: -kv[1]["total"]):
             rk = o["rk"]
             f = lambda x: f"{x:.0f}" if x is not None else "-"
-            print(f"{cl[:34]:<34}{o['total']:>7.0f}{o['total_sd']:>7.0f}{o['total_min']:>7.0f}{o['pnl']:>7.0f}{o['vol']:>7.0f}"
+            print(f"{cl:<{w}}{o['total']:>7.0f}{o['total_sd']:>7.0f}{o['total_min']:>7.0f}{o['pnl']:>7.0f}{o['vol']:>7.0f}"
                   f"{o['ord']:>7.0f}{o['avg_pnl']:>8.1f}{o['orders']:>8.0f}{o['informed']:>9.1f}{f(rk['rk_pnl']):>5}"
-                  f"{f(rk['rk_vol']):>5}{f(rk['rk_ord']):>5}{o['eligible_pct']:>6.0f}")
+                  f"{f(rk['rk_vol']):>5}{f(rk['rk_ord']):>5}{o['eligible_pct']:>6.0f}"
+                  f"  {o['riv_pnl']:.1f} / {o['riv_vol'] / 1e6:.2f}M / {o['riv_ord']:.0f}  (ours {o['notional'] / 1e6:.2f}M)")
     if a.dump:
         Path(a.dump).parent.mkdir(parents=True, exist_ok=True)
         json.dump(res, open(a.dump, "w"))

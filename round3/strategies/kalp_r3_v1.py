@@ -28,7 +28,7 @@ class Dealer:
     def __init__(self, mom_hl=20.0, mom_sat=0.05, flow_w=0.01, flow_lam=0.9, book=100.0, book_end=75.0,
                  band=4.0, edge=0.01, edge_size=None, drift_beta=0.3, informed_edge=0.0, c_cap=40.0,
                  arb_thr=0.12, arb_size=20.0, c_skew=0.002, informed=INFORMED, momentum=True, hedge_fills=True,
-                 online_k=0.0, online_lag=3, prior=1.0, learn_q=None, edge_floor=-0.03, learn_min=20):
+                 online_k=0.0, online_lag=3, prior=1.0, learn_q=None, edge_floor=-0.03, learn_min=20, edge_order=0.0):
         # trend: EWMA half-life in ticks of the log moves; z = EWMA / tick sd; |z| >= mom_sat gives a full book
         self.mom_hl, self.mom_sat = mom_hl, mom_sat
         # informed flow: forecast += flow_w x sqrt(20 / RFQs per interval) x EWMA(lam per interval) of the net signed
@@ -38,6 +38,7 @@ class Dealer:
         self.book, self.book_end, self.band = book, book_end, band       # max factor exposure, during / at settlement
         self.edge = edge                       # quote edge vs fair (price units, scaled by product vol below)
         self.edge_size = edge_size or {}       # optional per-size extra edge {"2": -0.01, ...}
+        self.edge_order = edge_order           # per-order part of the edge: per-unit edge += edge_order / size
         self.drift_beta = drift_beta           # quote fair shifted by drift_beta x EWMA tick move (one tick of drift risk)
         self.informed_edge = informed_edge     # extra edge for the informed ids
         self.c_cap, self.arb_thr, self.arb_size, self.c_skew = c_cap, arb_thr, arb_size, c_skew
@@ -165,6 +166,7 @@ class Dealer:
                     else:
                         e = self.edge_floor * scale
                 e += self.edge_size.get(str(int(o["quantity"])), 0.0)
+                e += self.edge_order / max(1.0, float(o["quantity"]))
                 if o.get("customer_id") in self.informed:
                     e += self.informed_edge
                 ref = fair[pid] + mu[pid]

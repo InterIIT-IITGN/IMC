@@ -85,8 +85,8 @@ Organisers' check: `python r3/r3_demo.py --bot FILE --check-only`.
 
 **The trend is the PnL.** An EWMA trend book on A and B (±100 during, ±75 at settlement) earns about +400 per session on the real
 history (t ≈ +6), and the synthetic model reproduces it. Customer fills are hedged back to the book after every fill, so informed
-customers are cheap flow. Their RFQs also tilt the forecast. Quotes go slightly through fair (edge −0.05) to win the volume
-and orders rankings. Points: 1853-1901 of 2000 in every population × customer model. Write-up: `explanations/strategy.md`;
+customers are cheap flow. Their RFQs also tilt the forecast. Quotes are set by an adaptive volume controller (v2, 2026-10-28) that stays just ahead of the best
+eligible rival on orders and notional. Points: 1853-1901 of 2000 in every population × customer model. Write-up: `explanations/strategy.md`;
 every experiment: `experiments_log.md`. Main risk: no trend live → likely ineligible (`edge=-0.03` is the safer setting).
 
 ## Layout
