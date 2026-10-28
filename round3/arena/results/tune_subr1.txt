@@ -1,0 +1,41 @@
+  120/2400 sessions  240/2400 sessions  360/2400 sessions  480/2400 sessions  600/2400 sessions  720/2400 sessions  840/2400 sessions  960/2400 sessions  1080/2400 sessions  1200/2400 sessions  1320/2400 sessions  1440/2400 sessions  1560/2400 sessions  1680/2400 sessions  1800/2400 sessions  1920/2400 sessions  2040/2400 sessions  2160/2400 sessions  2280/2400 sessions  2400/2400 sessions
+2 rounds x 40 sessions; 40 teams; customers=fit; points per round, max 2000
+
+[population competitive]
+bot                                POINTS     sd    min    pnl    vol    ord  avgPnL  orders informed  rkP  rkV  rkO elig%
+sayeed_r3_mm                         1901      0   1901    951    475    475   376.0    5895    -57.0    1    1    1   100
+sub_r1_3089_r3 {"win_bonus":0.15,"   1901      0   1901    951    475    475   411.8    2480      6.4    1    1    1   100
+sub_r1_3089_r3 {"win_bonus":0.15,"   1901      0   1901    951    475    475   390.1    3748    -19.6    1    1    1   100
+sub_r1_3089_r3 {"win_bonus":0.4,"m   1901      0   1901    951    475    475   405.8    3168     -1.7    1    1    1   100
+sub_r1_3089_r3 {"win_bonus":0.4,"m   1901      0   1901    951    475    475   372.7    5322    -29.4    1    1    1   100
+sub_r1_3089_r3 {"win_bonus":0.4,"m   1901      0   1901    951    475    475   442.2     652      5.9    1    1    1   100
+sub_r1_3089_r3 {"win_bonus":0.8,"m   1901      0   1901    951    475    475   403.8    3292     -4.5    1    1    1   100
+sub_r1_3089_r3 {"win_bonus":0.8,"m   1901      0   1901    951    475    475   366.7    5588    -43.4    1    1    1   100
+sub_r1_3089_r3 {"win_bonus":0.8,"m   1901      0   1901    951    475    475   442.4     686      8.5    1    1    1   100
+sub_r1_3089_r3 {"win_bonus":0.15,"   1877     24   1853    951    463    463   443.6     530      6.0    1    2    2   100
+
+[population trend]
+bot                                POINTS     sd    min    pnl    vol    ord  avgPnL  orders informed  rkP  rkV  rkO elig%
+sayeed_r3_mm                         1901      0   1901    951    475    475   407.0    3408     43.2    1    1    1   100
+sub_r1_3089_r3 {"win_bonus":0.4,"m   1901      0   1901    951    475    475   411.5    2330     37.0    1    1    1   100
+sub_r1_3089_r3 {"win_bonus":0.8,"m   1877     24   1853    951    463    463   408.0    2456     33.4    1    2    2   100
+sub_r1_3089_r3 {"win_bonus":0.15,"   1865     12   1853    951    463    451   419.3    1962     31.5    1    2    2   100
+sub_r1_3089_r3 {"win_bonus":0.15,"   1695     22   1673    951    372    372   429.4     542      6.0    1    6    6   100
+sub_r1_3089_r3 {"win_bonus":0.4,"m   1695     22   1673    951    372    372   427.4     682      9.1    1    6    6   100
+sub_r1_3089_r3 {"win_bonus":0.8,"m   1695     22   1673    951    372    372   426.6     715     10.7    1    6    6   100
+sub_r1_3089_r3 {"win_bonus":0.8,"m   1407     17   1390    951    236    220   442.3     134      2.3    1   12   14   100
+sub_r1_3089_r3 {"win_bonus":0.15,"   1391     49   1342    951    228    212   443.4      99      2.5    1   13   14   100
+sub_r1_3089_r3 {"win_bonus":0.4,"m   1373      0   1373    951    220    203   442.7     112      2.3    1   14   14   100
+
+[population hogwar]
+bot                                POINTS     sd    min    pnl    vol    ord  avgPnL  orders informed  rkP  rkV  rkO elig%
+sayeed_r3_mm                         1901      0   1901    951    475    475   426.9     587      2.6    1    1    1   100
+sub_r1_3089_r3 {"win_bonus":0.15,"   1901      0   1901    951    475    475   432.8     452      1.1    1    1    1   100
+sub_r1_3089_r3 {"win_bonus":0.4,"m   1901      0   1901    951    475    475   429.0     522      0.5    1    1    1   100
+sub_r1_3089_r3 {"win_bonus":0.8,"m   1901      0   1901    951    475    475   428.7     534      0.1    1    1    1   100
+sub_r1_3089_r3 {"win_bonus":0.4,"m   1889     12   1877    951    475    463   438.7     194      1.8    1    1    2   100
+sub_r1_3089_r3 {"win_bonus":0.8,"m   1889     12   1877    951    475    463   438.8     198      1.7    1    1    2   100
+sub_r1_3089_r3 {"win_bonus":0.15,"   1877     24   1853    951    463    463   439.1     174      1.9    1    2    2   100
+sub_r1_3089_r3 {"win_bonus":0.15,"   1707    146   1561    951    386    371   444.9      21      0.4    1    5    6   100
+sub_r1_3089_r3 {"win_bonus":0.4,"m   1707    146   1561    951    386    371   445.0      22      1.6    1    5    6   100
+sub_r1_3089_r3 {"win_bonus":0.8,"m   1707    146   1561    951    386    371   445.0      22      1.6    1    5    6   100

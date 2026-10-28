@@ -1,0 +1,86 @@
+  16/320 sessions  32/320 sessions  48/320 sessions  64/320 sessions  80/320 sessions  96/320 sessions  112/320 sessions  128/320 sessions  144/320 sessions  160/320 sessions  176/320 sessions  192/320 sessions  208/320 sessions  224/320 sessions  240/320 sessions  256/320 sessions  272/320 sessions  288/320 sessions  304/320 sessions  320/320 sessions
+14 candidates + 26 rivals in shared sessions; 2 rounds x 40 sessions; customers=fit; points per round, max 2000
+
+[competitive | replay]
+bot                                      POINTS   min   pnl   vol   ord  avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+sub_r1_3089_r3                             1657  1555   812   416   428   461.8       1       660    4    4    3   100    0
+sayeed_r3_mm                               1607  1607   681   451   475   437.0      59     21961    7    2    1   100    0
+3089_round3                                1567  1567   640   475   451   429.4      42     38088    8    1    2   100    0
+sayeed_v3_r3                               1553  1491   856   351   346   462.6       0       396    3    6    6   100    0
+sayeed_r1_v1_r3                            1494  1445   766   372   356   461.7       0       461    5    6    6   100    0
+sayeed_r1_v5_r3                            1471  1447   903   273   296   462.6       0       193    2   10    9   100    0
+sayeed_r1_v4_r3                            1456  1300   858   291   306   462.5       0       268    3   10    8   100    0
+sub_r2_3089_r3                             1339  1212   811   233   296   462.1       0       145    4   13    9   100    0
+sub_r1_3089_r3 {"r3_book":false}           1303  1255   492   416   394     7.0       1       738   12    4    4   100    0
+sub_r2_3089_r3 {"r3_book":false}           1059  1001   601   167   291    12.7       0        77    9   17   10   100    0
+sayeed_r1_v1_r3 {"r3_book":false}           959   942   492   216   250     7.4       0       124   12   14   11   100    0
+sayeed_v3_r3 {"r3_book":false}              948   872   491   212   245     6.9       0       100   12   14   12   100    0
+sayeed_r1_v4_r3 {"r3_book":false}           861   859   473   173   216     7.0       0        71   12   16   12   100    0
+sayeed_r1_v5_r3 {"r3_book":false}           815   776   508   108   200     7.3       0        34   12   22   14   100    0
+
+[competitive | synth]
+bot                                      POINTS   min   pnl   vol   ord  avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+sayeed_r3_mm                               1595  1583   681   451   463   392.2     115     41562    7    2    2   100    0
+3089_round3                                1579  1567   640   475   463   373.5      96     74343    8    1    2   100    0
+sub_r1_3089_r3                             1576  1532   766   405   405   436.7       3      1275    5    4    4   100    0
+sayeed_r1_v5_r3                            1572  1563   927   330   315   439.7       1       501    2    8    8   100    0
+sayeed_v3_r3                               1556  1513   879   342   336   439.0       1       552    2    7    7   100    0
+sub_r2_3089_r3                             1488  1467   744   372   372   436.1       1       672    6    6    6   100    0
+sayeed_r1_v4_r3                            1485  1418   903   291   291   439.4       0       368    2   10   10   100    0
+sayeed_r1_v1_r3                            1469  1467   788   341   340   438.0       1       603    4    7    7   100    0
+sub_r1_3089_r3 {"r3_book":false}           1295  1278   439   428   428     4.1       4      3326   14    3    3   100    0
+sub_r2_3089_r3 {"r3_book":false}           1045  1041   601   228   216    11.9       0       194    9   13   13   100    0
+sayeed_v3_r3 {"r3_book":false}              979   939   509   223   246     5.8       0       215   12   14   12   100    0
+sayeed_r1_v1_r3 {"r3_book":false}           899   846   492   195   212     5.6       0       158   12   15   14   100    0
+sayeed_r1_v5_r3 {"r3_book":false}           887   800   508   183   196     6.1       0       104   12   16   14   100    0
+sayeed_r1_v4_r3 {"r3_book":false}           850   850   508   158   184     5.8       0        48   12   18   15   100    0
+
+[trend | replay]
+bot                                      POINTS   min   pnl   vol   ord  avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+sayeed_r3_mm                               1607  1607   681   451   475   440.1      54     20522    7    2    1   100    0
+3089_round3                                1567  1567   640   475   451   432.2      41     37517    8    1    2   100    0
+sayeed_r1_v1_r3                            1194  1113   903   146   145   462.9       0       412    2   18   18   100    0
+sub_r1_3089_r3                             1142  1064   812   138   192   461.9       1       396    4   19   15   100    0
+sayeed_r1_v4_r3                            1124   921   837   138   149   462.4       0       345    4   20   18   100    0
+sub_r2_3089_r3                             1116  1113   856   128   132   462.4       0       324    3   20   19   100    0
+sayeed_v3_r3                               1051   997   766   146   139   461.7       0       370    5   18   18   100    0
+sayeed_r1_v5_r3                            1003   978   833    66   104   462.5       0       139    4   26   22   100    0
+sub_r1_3089_r3 {"r3_book":false}            509   446   152   180   177     7.3       1       603   24   16   16   100    0
+sub_r2_3089_r3 {"r3_book":false}            302   289   202    28    71    12.7       0        40   22   30   24   100    0
+sayeed_r1_v4_r3 {"r3_book":false}           293   240   141    59    93     7.4       0       122   25   26   22   100    0
+sayeed_r1_v1_r3 {"r3_book":false}           286   267   118    70    99     6.5       0       137   26   26   22   100    0
+sayeed_v3_r3 {"r3_book":false}              247   178    90    66    91     5.8       0       196   28   26   22   100    0
+sayeed_r1_v5_r3 {"r3_book":false}           247   241   133    32    81     7.2       0        69   26   30   24   100    0
+
+[trend | synth]
+bot                                      POINTS   min   pnl   vol   ord  avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+sayeed_r3_mm                               1595  1583   681   451   463   401.7     109     38613    7    2    2   100    0
+3089_round3                                1579  1567   640   475   463   374.1     105     80280    8    1    2   100    0
+sub_r1_3089_r3                             1176  1040   837   152   188   438.7       1       776    4   18   16   100    0
+sayeed_r1_v5_r3                            1106  1093   856   119   131   439.0       1       501    3   20   20   100    0
+sayeed_r1_v1_r3                            1091  1082   788   151   152   438.8       1       790    4   18   18   100    0
+sayeed_v3_r3                               1076  1012   812   131   132   438.9       1       699    4   20   20   100    0
+sayeed_r1_v4_r3                            1065  1036   880    83   102   439.5       0       370    2   24   22   100    0
+sub_r2_3089_r3                             1005   957   834    85    86   439.3       0       302    4   24   24   100    0
+sub_r1_3089_r3 {"r3_book":false}            705   703   123   301   281     4.8       4      2839   26    9   10   100    0
+sayeed_r1_v5_r3 {"r3_book":false}           319   286   161    70    88     5.9       0       256   24   25   23   100    0
+sayeed_r1_v4_r3 {"r3_book":false}           316   296   181    57    78     6.2       0       225   23   26   24   100    0
+sub_r2_3089_r3 {"r3_book":false}            302   295   226    35    41    12.1       0        97   21   30   28   100    0
+sayeed_r1_v1_r3 {"r3_book":false}           258   212   122    68    68     4.6       0       224   26   26   26   100    0
+sayeed_v3_r3 {"r3_book":false}              223   181   125    41    57     4.8       0       147   26   28   26   100    0
+
+[overall: mean points over every population x source]
+sayeed_r3_mm                               1601   1595
+3089_round3                                1573   1567
+sub_r1_3089_r3                             1388   1142
+sayeed_r1_v1_r3                            1312   1091
+sayeed_v3_r3                               1309   1051
+sayeed_r1_v5_r3                            1288   1003
+sayeed_r1_v4_r3                            1282   1065
+sub_r2_3089_r3                             1237   1005
+sub_r1_3089_r3 {"r3_book":false}            953    509
+sub_r2_3089_r3 {"r3_book":false}            677    302
+sayeed_r1_v1_r3 {"r3_book":false}           601    258
+sayeed_v3_r3 {"r3_book":false}              599    223
+sayeed_r1_v4_r3 {"r3_book":false}           580    293
+sayeed_r1_v5_r3 {"r3_book":false}           567    247
