@@ -66,8 +66,8 @@ Round points P = 100 (Rounds 1-2), 1,000 (3-5), 2,500 (6-9). Three rankings, eac
 - Round 3 is worth P = 1,000. R4/R5 will add products A-G (kit folders `r4/`, `r5/` not released yet).
 - **R3 result (2026-10-27): the drift is the PnL.** A trend book on A/B (EWMA hl 20, ±100) earns ~+400/session on the real history
   (t ≈ +6), about 40x quoting. Submission `round3/final_submission/3089_round3.py`: trend book + informed-flow tilt + every fill
-  hedged to the book + quotes through fair (edge −0.05) for volume/orders; 1853-1901 of 2000 points in every simulated
-  population. Risk: no trend live → ineligible. Details: `round3/explanations/strategy.md`, `round3/experiments_log.md`.
+  hedged to the book + adaptive volume controller (v2: quote just hard enough to lead the best eligible rival on orders
+  and notional); mean 1896, worst 1877 of 2000 over 8 simulated populations incl. volume wars. Risk: no trend live → ineligible. Details: `round3/explanations/strategy.md`, `round3/experiments_log.md`.
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 

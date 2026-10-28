@@ -1,4 +1,16 @@
-"""Round 3 dealer, team 3089: trend-following factor book + aggressive quotes to every customer, fills hedged to the book.
+"""Round 3 submission, team 3089 (= round3/strategies/kalp_r3_v2.py): trend book + hedged quoting + volume controller.
+
+Volume controller: every customer result names the winner, so the bot counts, within the session, its own filled orders and
+notional and those of the best single rival. Quote aggressiveness is a level in [0, 1] mapping to
+    per-unit edge  = edge_lo + level x (edge_hi - edge_lo)          (x the product's vol scale)
+    per-order part = level x order_hi / size                        (a fixed "win bonus" per order, cheap on small RFQs)
+After every match: behind the best rival on orders or notional (ratio < 1 + margin) -> level up; comfortably ahead
+(ratio > 1 + 3 x margin) -> level down. The cap (level 1) bounds the cost.
+Only rivals that can plausibly stay eligible count: for every RFQ we lose we know the winning price and our fair at the
+time, so each rival's customer-edge giveaway is tallied; a rival paying away more than rival_budget per session (pro rata
+over the intervals so far) cannot be covered by any realistic trend book, would score nothing, and is ignored.
+
+v1 docstring follows.
 
 Strategy (numbers and tests in round3/experiments_log.md and round3/explanations/strategy.md):
   1. Trend book (the PnL). A and B trend: an EWMA of past log moves (half-life 20 ticks) predicts the next moves (t ~ +6 on
@@ -29,7 +41,8 @@ LIMITS = {"A": (50.0, 100.0), "B": (50.0, 100.0), "C": (25.0, 50.0)}   # (end, d
 class Dealer:
     def __init__(self, mom_hl=20.0, mom_sat=0.05, flow_w=0.01, flow_lam=0.9, book=100.0, book_end=75.0, band=4.0,
                  edge=-0.05, drift_beta=0.3, informed_edge=0.0, c_cap=40.0, arb_thr=0.12, arb_size=20.0,
-                 c_skew=0.002, informed=INFORMED):
+                 c_skew=0.002, informed=INFORMED, edge_order=0.0, adaptive=True, edge_lo=0.01, edge_hi=-0.06,
+                 order_hi=-0.3, level0=0.5, step=0.1, margin=0.05, warmup=2, rival_budget=150.0, intervals=10):
         # trend: z = EWMA(half-life mom_hl ticks) of log moves / tick sd; |forecast| >= mom_sat gives a full book
         self.mom_hl, self.mom_sat = mom_hl, mom_sat
         # informed flow: forecast += flow_w x sqrt(20 / RFQs per interval) x EWMA(flow_lam per interval) of the net signed
@@ -41,6 +54,15 @@ class Dealer:
         self.informed_edge = informed_edge     # extra edge for the informed ids (0: hedging makes their flow cheap)
         self.c_cap, self.arb_thr, self.arb_size, self.c_skew = c_cap, arb_thr, arb_size, c_skew
         self.informed = set(informed or ())
+        self.edge_order = edge_order           # fixed (non-adaptive) per-order part: per-unit edge += edge_order / size
+        # volume controller (see the module docstring)
+        self.adaptive, self.edge_lo, self.edge_hi, self.order_hi = adaptive, edge_lo, edge_hi, order_hi
+        self.level, self.step, self.margin, self.warmup = level0, step, margin, warmup
+        self.orders_by, self.notional_by = {}, {}       # dealer id ("us" for us) -> filled orders / notional this session
+        self.giveaway_by = {}                           # rival id -> customer edge paid away vs our fair (price units)
+        self.rival_budget, self.intervals = rival_budget, intervals
+        self.fair_at = {}                               # order_id -> (buy, fair) at our latest quote
+        self.ctl_iv = None
         self.lam = 0.5 ** (1.0 / mom_hl)
         self.m = {"A": 0.0, "B": 0.0}          # EWMA of log tick moves
         self.last = {}                         # last log price per factor
@@ -92,6 +114,48 @@ class Dealer:
                 self.flow["A"] += s * fa
                 self.flow["B"] += s * fb
 
+    def _control(self, iv):
+        """Once per interval: move the aggressiveness level toward 'just ahead of the best rival'."""
+        if iv == self.ctl_iv:
+            return
+        self.ctl_iv = iv
+        if not self.adaptive or iv is None or iv <= self.warmup:
+            return
+        allowed = self.rival_budget * min(1.0, iv / max(1.0, float(self.intervals)))
+        rivals = [k for k in self.orders_by if k != "us" and self.giveaway_by.get(k, 0.0) <= allowed]
+        if not rivals:
+            self.level = max(0.0, self.level - self.step)
+            return
+        ro = max(self.orders_by[k] for k in rivals)
+        rn = max(self.notional_by[k] for k in rivals)
+        ratio = min(self.orders_by.get("us", 0) / max(ro, 1), self.notional_by.get("us", 0.0) / max(rn, 1.0))
+        if ratio < 1 + self.margin:
+            self.level = min(1.0, self.level + self.step)
+        elif ratio > 1 + 3 * self.margin:
+            self.level = max(0.0, self.level - self.step)
+
+    def _edges(self):
+        """(per-unit edge for A, per-order part) at the current level."""
+        if not self.adaptive:
+            return self.edge, self.edge_order
+        return self.edge_lo + self.level * (self.edge_hi - self.edge_lo), self.level * self.order_hi
+
+    def on_customer_result(self, result):
+        try:
+            who = "us" if result.get("traded") else result.get("winner")
+            if not who or result.get("price") is None:
+                return
+            q = float(result.get("quantity") or 0.0)
+            info = self.fair_at.pop(result.get("order_id"), None)
+            if info is not None and who != "us":
+                buy, fair = info
+                paid = (fair - result["price"]) * q if buy else (result["price"] - fair) * q
+                self.giveaway_by[who] = self.giveaway_by.get(who, 0.0) + paid
+            self.orders_by[who] = self.orders_by.get(who, 0) + 1
+            self.notional_by[who] = self.notional_by.get(who, 0.0) + q * float(result["price"])
+        except Exception:  # noqa: BLE001
+            pass
+
     def _target(self, k, cap):
         f = self.m[k] / SIG[k] + self.flow_w * math.sqrt(20.0 / max(1.0, self.n_rfq)) * self.flow[k]
         return max(-cap, min(cap, cap * f / self.mom_sat))
@@ -103,6 +167,8 @@ class Dealer:
         try:
             self._update(market)
             self._see_orders(orders, market)
+            self._control(market.get("interval_id"))
+            e_unit, e_order = self._edges()
             px = market["prices"]
             fair = {"A": px["A"], "B": px["B"], "C": px["A"] + px["B"]}
             # one tick of expected drift: we hold the fill until the next hedge
@@ -117,10 +183,11 @@ class Dealer:
                     out[o["order_id"]] = None
                     continue
                 buy = o["side"] == "BUY"            # customer buys: we sell
-                e = self.edge * VOL_SCALE[pid]
+                e = e_unit * VOL_SCALE[pid] + e_order / max(1.0, float(o.get("quantity") or 1.0))
                 if o.get("customer_id") in self.informed:
                     e += self.informed_edge
                 ref = fair[pid] + mu[pid]
+                self.fair_at[o["order_id"]] = (buy, fair[pid])
                 if pid == "C":
                     ref -= self.c_skew * c          # long C: cheaper asks, lower bids
                 p = ref + e if buy else ref - e

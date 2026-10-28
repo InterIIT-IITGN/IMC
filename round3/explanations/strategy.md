@@ -1,5 +1,16 @@
 # Round 3 submission: `round3/final_submission/3089_round3.py`
 
+**Update 2026-10-28: the submission is now `kalp_r3_v2`** (v1 below + an adaptive volume controller). Instead of a fixed
+edge of -0.05, quote aggressiveness moves within the session so that our filled orders and notional stay just ahead of the
+best single rival's (winners are named in every customer result): per-unit edge 0.01 -> -0.06 (x vol scale) plus a per-order
+bonus 0 -> -0.3 / size; behind (ratio < 1.05) -> more aggressive, ahead by > 15% -> less. Rivals giving away more than 150 per
+session (pro rata) are treated as ineligible and ignored. Why: against eligible volume teams that also run trend books
+(`volwar_hard`), the fixed -0.05 fell to 1807 points; paying more everywhere loses PnL rank (worth twice volume or orders)
+and halves PnL in soft fields. v2: mean 1896, worst 1877 over 8 populations (fixed -0.05: 1886 / 1807), PnL 242-380 per
+session. Details and all numbers: `round3/experiments_log.md`, section "2026-10-28: the volume strategy". The rest of this
+document (trend book, informed flow, hedging) still applies; the quoting section and points tables describe v1.
+
+
 Built from `round3/strategies/kalp_r3_v1.py` (the research version, with switches for every variant tested).
 Experiments, with numbers: `round3/experiments_log.md`. Pre-flight: `python r3/r3_demo.py --bot round3/final_submission/3089_round3.py --check-only`.
 

@@ -296,10 +296,13 @@ class RivalDealer:
     """A parametric rival bot: quotes ref +- vol-scaled edge, optional inventory skew, optional knowledge of which
     customers are informed (quotes them wide), optional hedging back inside a fraction of the limits."""
     def __init__(self, ref="exchange", lo=0.02, hi=0.10, skew=0.0, known=(), known_extra=0.0, hedge_frac=None, seed=0,
-                 arb_thr=None, arb_size=10, trend_hl=None, trend_book=0.0, trend_sat=0.15):
+                 arb_thr=None, arb_size=10, trend_hl=None, trend_book=0.0, trend_sat=0.15, order_bonus=0.0):
         self.ref, self.lo, self.hi, self.skew = ref, lo, hi, skew
         self.known, self.known_extra, self.hedge_frac = set(known), known_extra, hedge_frac
         self.seed = seed
+        # a fixed "win bonus" per order (price units per RFQ, paid through the reference): per-unit edge -= bonus / size,
+        # the pattern of Round 1's volume teams (winning edge ~ -0.14 per unit at size 2, -0.06 at size 10)
+        self.order_bonus = order_bonus
         self.u = {}
         # gap arb: when C - (A + B) is beyond +-arb_thr, hold arb_size units of C the other way against A and B
         # (C settles at A + B, so the gap is locked in; the legs net to zero exposure)
@@ -326,6 +329,8 @@ class RivalDealer:
             e = (self.lo + (self.hi - self.lo) * self._u(o["order_id"])) * VOL_REL[pid]
             if o["customer_id"] in self.known:
                 e += self.known_extra * VOL_REL[pid]
+            if self.order_bonus:
+                e -= self.order_bonus / max(1.0, float(o["quantity"]))
             buy = o["side"] == "BUY"
             shift = self.skew * pos.get(pid, 0.0)
             px = base + e - shift if buy else base - e - shift

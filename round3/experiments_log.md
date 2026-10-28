@@ -213,3 +213,62 @@ halves), and the organisers say the live sessions come from the same model as th
 the market: intended). A full websocket demo session with v1 (edge +0.01): +402, 179 orders, 0 rejects, 0 penalties.
 The final adds a guard for skipped price updates (the live runner drops stale updates when the bot falls behind: the EWMA now
 decays over the whole price-version gap).
+
+## 2026-10-28: the volume strategy ("smaller profits, more volume")
+
+### What Round 1 says (`round1/analysis/r1_points.py`, `round1/POSTMORTEM.md`)
+The five volume teams scored 75-100 points (we scored 44.8), but the winner (141.5) won on PnL rank 1 with moderate volume.
+Volume only counts for teams with positive average PnL, and the volume teams stayed eligible only because the exchange arb
+(+13/session) paid for their customer losses (-5 to -9). They paid a roughly fixed bonus per ORDER: winning edge -0.14 per
+unit at size 2, -0.06 at size 10 (A tick sd 0.34 in R1 vs 0.32 in R3, so the numbers transfer). In R3 (500 RFQs per session)
+that bonus on most RFQs costs ~200 per session: only a team with a big PnL source (the trend book) can pay it and stay eligible.
+
+### Sim additions
+- `RivalDealer(order_bonus=)`: per-unit edge -= bonus / size (the R1 pattern).
+- Populations `volwar` (12 eligible volume teams, bonus 0.05-0.4 per order, half with trend books) and `volwar_hard` (bonus
+  0.1-0.8, every volume team with a strong trend book; the best one makes ~330 per session).
+- `points.py` prints the best ELIGIBLE rival's PnL, notional and orders, and full bot labels.
+- `round3/analysis/volume_cost.py`: PnL, orders and notional won per quoting structure.
+
+### Cost of volume (solo vs the crowd field, impact customers, 150 sessions, field mixed)
+| quoting | PnL | orders (of 500) | cost per order |
+| --- | ---: | ---: | ---: |
+| edge +0.01 | 402 | 225 | -0.03 |
+| -0.03 | 334 | 371 | 0.14 |
+| -0.05 | 289 | 410 | 0.23 |
+| -0.08 | 213 | 452 | 0.38 |
+| -0.12 | 106 | 486 | 0.57 |
+| -0.02 per unit, -0.1 per order | 312 | 408 | 0.18 |
+Steeply diminishing returns; a per-order bonus buys orders ~20% cheaper than a flat per-unit edge (cheap on size-2 RFQs).
+Against a single crowd that loses everything we don't win, a fixed -0.05/-0.3 setting gives away ~250 per session and goes
+negative at half the drift.
+
+### Points (impact customers, report seeds 8000+, 3 rounds x 50 sessions)
+| population | fixed -0.05 (submitted) | fixed -0.08 / -0.1 per order | fixed -0.05 / -0.3 per order | v2 adaptive, default (margin 0.15, cap -0.08 / -0.4) | **v2, margin 0.05, cap -0.06 / -0.3** |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| naive | 1901 | 1901 | 1901 | 1901 | 1901 (PnL 280) |
+| competitive | 1901 | 1901 | 1901 | 1901 | 1901 (368) |
+| aware | 1901 | 1901 | 1901 | 1901 | 1901 (367) |
+| sleepy | 1901 | 1901 | 1901 | 1901 | 1901 (353) |
+| hogwar | 1901 | 1901 | 1901 | 1901 | 1901 (337) |
+| trend | 1869 | 1885 | 1854 | 1901 | 1901 (344) |
+| volwar | 1901 | 1869 | 1838 | 1869 | 1885 (288) |
+| volwar_hard | **1807** | 1901 | 1901 | 1870 | 1877 (380) |
+| mean / worst | 1886 / 1807 | 1895 / 1869 | 1887 / 1838 | 1893 / 1869 | **1896 / 1877** |
+
+Earlier sweep (seeds 3000, volwar_hard): flat -0.03 1611, -0.05 1807, -0.08 1885, -0.12 1823 (loses PnL rank to the volume
+teams' trend books). Paying more for flow backfires once the volume teams have trend books: PnL rank is worth twice volume or
+orders. Variant tuning of v2 (margin 0.05 vs 0.15; rival budget 100 vs 150; cap) on volwar / trend / volwar_hard / naive:
+margin 0.05 1901 / 1901 / 1870 / 1901; + cap -0.06/-0.3 1885 / 1901 / 1877 / 1901; budget 100 1869 / 1901 / 1870 / 1901.
+
+### kalp_r3_v2: adaptive volume controller
+Every customer result names the winner, so v2 counts its own orders and notional and the best single rival's during the
+session. Aggressiveness level in [0, 1]: per-unit edge 0.01 -> -0.06 (x vol scale), per-order bonus 0 -> -0.3 / size. After
+every match: behind on orders or notional (ratio < 1.05) -> level +0.1; ahead by > 15% -> level -0.1. Rivals whose customer
+giveaway (winning price vs our fair) exceeds 150 per session pro rata are treated as ineligible and ignored. Result: rank 1 in
+all three rankings in 6 of 8 populations, never below 1877, while keeping PnL high where the field is soft (353 in sleepy vs
+153 for fixed -0.08 / -0.1). Live demo session (seed 11, row 1500): +285, 188 orders, markup -26, 0 rejects, 0 penalties
+(the submitted bot: +248, 194 orders, markup -54).
+
+Not verified: the `fit` customer model for these runs (stopped to save time; it never changed a ranking before); the 150
+rival budget is a judgment; the volume populations are my calibration of the real field.
