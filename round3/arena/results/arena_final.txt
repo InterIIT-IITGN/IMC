@@ -1,0 +1,57 @@
+  24/480 sessions  48/480 sessions  72/480 sessions  96/480 sessions  120/480 sessions  144/480 sessions  168/480 sessions  192/480 sessions  216/480 sessions  240/480 sessions  264/480 sessions  288/480 sessions  312/480 sessions  336/480 sessions  360/480 sessions  384/480 sessions  408/480 sessions  432/480 sessions  456/480 sessions  480/480 sessions
+5 candidates + 35 rivals in shared sessions; 2 rounds x 40 sessions; customers=fit; points per round, max 2000
+
+[competitive | replay]
+bot                                      POINTS   min   pnl   vol   ord  avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+3089_round3                                1806  1782   879   475   451   446.4      24     23166    2    1    2   100    0
+sub_r1_3089_r3 {"win_bonus":0.15,"min_pr   1705  1695   951   383   372   457.8       9      6546    1    5    6   100    0
+sayeed_r1_v5_r3 {"lam_order":1.0,"lam_no   1700  1666   879   405   416   447.6      17     12286    2    4    4   100    0
+sayeed_r3_mm                               1692  1692   766   451   475   439.9      50     18358    5    2    1   100    0
+sub_r1_3089_r3 {"win_bonus":0.4,"min_pro   1654  1643   810   428   416   441.5      18     13871    4    3    4   100    0
+
+[competitive | synth]
+bot                                      POINTS   min   pnl   vol   ord  avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+sayeed_r3_mm                               1737  1737   810   451   475   383.3     102     36119    4    2    1   100    0
+sayeed_r1_v5_r3 {"lam_order":1.0,"lam_no   1737  1712   927   405   405   403.3      27     17258    2    4    4   100    0
+sub_r1_3089_r3 {"win_bonus":0.4,"min_pro   1711  1711   856   428   428   389.2      40     28657    3    3    3   100    0
+3089_round3                                1692  1692   766   475   451   372.7      66     52480    5    1    2   100    0
+sub_r1_3089_r3 {"win_bonus":0.15,"min_pr   1692  1668   927   383   383   405.2      21     14428    2    5    5   100    0
+
+[hogwar | replay]
+bot                                      POINTS   min   pnl   vol   ord  avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+sub_r1_3089_r3 {"win_bonus":0.4,"min_pro   1806  1758   903   451   451   464.1       2      1787    2    2    2   100    0
+sayeed_r3_mm                               1761  1761   810   475   475   462.4       5      2272    4    1    1   100    0
+3089_round3                                1680  1621   858   416   405   464.7       1      1583    3    4    4   100    0
+sayeed_r1_v5_r3 {"lam_order":1.0,"lam_no   1640  1621   834   416   389   462.3       1      1311    4    4    4   100    0
+sub_r1_3089_r3 {"win_bonus":0.15,"min_pr   1634  1625   879   372   383   464.9       1       587    2    6    5   100    0
+
+[hogwar | synth]
+bot                                      POINTS   min   pnl   vol   ord  avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+sub_r1_3089_r3 {"win_bonus":0.15,"min_pr   1772  1761   951   405   416   417.9       3      1850    1    4    4   100    0
+sub_r1_3089_r3 {"win_bonus":0.4,"min_pro   1746  1735   856   440   451   413.2       6      3578    3    2    2   100    0
+sayeed_r3_mm                               1738  1716   788   475   475   412.1      10      4828    4    1    1   100    0
+sayeed_r1_v5_r3 {"lam_order":1.0,"lam_no   1657  1647   902   383   372   416.6       1      1178    2    5    6   100    0
+3089_round3                                1644  1643   788   440   416   411.8       3      3452    4    2    4   100    0
+
+[trend | replay]
+bot                                      POINTS   min   pnl   vol   ord  avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+sayeed_r3_mm                               1679  1666   788   428   463   447.4      33     12165    4    3    2   100    0
+3089_round3                                1580  1555   856   394   330   455.1       9     10119    3    4    8   100    0
+sayeed_r1_v5_r3 {"lam_order":1.0,"lam_no   1510  1400   856   332   323   453.2      10      6336    3    8    8   100    0
+sub_r1_3089_r3 {"win_bonus":0.15,"min_pr   1496  1441   951   273   273   463.7       3      1621    1   10   10   100    0
+sub_r1_3089_r3 {"win_bonus":0.4,"min_pro   1495  1406   834   351   310   450.9       9      6480    4    6    8   100    0
+
+[trend | synth]
+bot                                      POINTS   min   pnl   vol   ord  avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+sayeed_r3_mm                               1726  1716   788   463   475   397.5      66     22991    4    2    1   100    0
+3089_round3                                1634  1624   788   463   383   395.3      23     22464    4    2    5   100    0
+sayeed_r1_v5_r3 {"lam_order":1.0,"lam_no   1618  1583   927   340   351   410.2      18      8871    2    7    6   100    0
+sub_r1_3089_r3 {"win_bonus":0.4,"min_pro   1600  1579   856   394   351   402.2      19     12212    3    4    6   100    0
+sub_r1_3089_r3 {"win_bonus":0.15,"min_pr   1567  1542   927   320   320   410.1      10      6094    2    8    8   100    0
+
+[overall: mean points over every population x source]
+sayeed_r3_mm                               1722   1679
+3089_round3                                1673   1580
+sub_r1_3089_r3 {"win_bonus":0.4,"min_pro   1669   1495
+sub_r1_3089_r3 {"win_bonus":0.15,"min_pr   1644   1496
+sayeed_r1_v5_r3 {"lam_order":1.0,"lam_no   1644   1510

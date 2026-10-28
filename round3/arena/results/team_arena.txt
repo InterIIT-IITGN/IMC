@@ -1,0 +1,106 @@
+  24/480 sessions  48/480 sessions  72/480 sessions  96/480 sessions  120/480 sessions  144/480 sessions  168/480 sessions  192/480 sessions  216/480 sessions  240/480 sessions  264/480 sessions  288/480 sessions  312/480 sessions  336/480 sessions  360/480 sessions  384/480 sessions  408/480 sessions  432/480 sessions  456/480 sessions  480/480 sessions
+12 candidates + 28 rivals in shared sessions; 2 rounds x 40 sessions; customers=fit; points per round, max 2000
+
+[competitive | replay]
+bot                                      POINTS   min   pnl   vol   ord  avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+3089_round3                                1691  1646   811   475   405   443.3      24     20694    4    1    4   100    0
+sayeed_r3_mm                               1658  1626   766   416   475   439.3      32     12564    5    4    1   100    0
+kalp_v6_round1_r3 {"win_bonus":0.4,"min_   1515  1474   681   451   383   422.6      21     17525    7    2    5   100    0
+raj_v4_round1_r3                           1488  1457   620   416   451   416.9      28     12412    8    4    2   100    0
+kalp_r2_v7_r3                              1478  1465   856   311   311   449.2       1       270    3    8    8   100    0
+sayeed_r1_v5_r3 {"lam_order":1.0,"lam_no   1446  1403   723   361   361   426.2      11      9396    6    6    6   100    0
+hem_round1_v3_r3                           1432  1373   622   383   428   417.5      27     11908    8    5    3   100    0
+sub_r2_3089_r3                             1380  1256   904   221   255   450.2       0         9    1   14   10   100    0
+kalp_v6_round1_r3                          1142   857   856   141   146   450.2       0        17    2   10    8   100    0
+kalp_r3_v1                                  856   856   856     0     0   450.2       0         0    2    -    -   100    0
+kalp_harsh_r2_v1_r3                         856   856   856     0     0   450.2       0         0    2    -    -   100    0
+hem_r2_v2_r3                                856   856   856     0     0   450.2       0         0    2    -    -   100    0
+
+[competitive | synth]
+bot                                      POINTS   min   pnl   vol   ord  avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+3089_round3                                1628  1607   702   475   451   409.7      65     49667    6    1    2   100    0
+sayeed_r3_mm                               1606  1543   703   428   475   415.9      84     30538    6    3    1   100    0
+kalp_v6_round1_r3 {"win_bonus":0.4,"min_   1536  1515   702   451   383   410.9      48     35115    6    2    5   100    0
+kalp_r2_v7_r3                              1513  1491   833   340   340   448.9       2       646    4    7    7   100    0
+sayeed_r1_v5_r3 {"lam_order":1.0,"lam_no   1510  1488   788   361   361   435.6      23     16601    4    6    6   100    0
+raj_v4_round1_r3                           1414  1395   582   405   428   374.2      61     24970   10    4    3   100    0
+hem_round1_v3_r3                           1408  1388   620   383   405   381.1      57     23294    8    5    4   100    0
+sub_r2_3089_r3                             1177   903   927   114   136   449.7       0         4    1   13    9   100    0
+kalp_v6_round1_r3                          1173   833   868   160   145   449.6       0        28    2    8    9   100    0
+kalp_harsh_r2_v1_r3                        1099   833   845   131   123   449.5       0        18    2   11   11   100    0
+kalp_r3_v1                                  868   833   868     0     0   449.7       0         0    2    -    -   100    0
+hem_r2_v2_r3                                868   833   868     0     0   449.7       0         0    2    -    -   100    0
+
+[hogwar | replay]
+bot                                      POINTS   min   pnl   vol   ord  avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+3089_round3                                1716  1716   951   383   383   455.2       1      1741    1    5    5   100    0
+sayeed_r3_mm                               1689  1643   856   405   428   450.7       4      2178    3    4    3   100    0
+raj_v4_round1_r3                           1607  1607   681   451   475   411.5      30     12821    7    2    1   100    0
+hem_round1_v3_r3                           1567  1567   640   475   451   410.3      29     13060    8    1    2   100    0
+kalp_v6_round1_r3 {"win_bonus":0.4,"min_   1555  1555   722   428   405   438.4       3      2558    6    3    4   100    0
+sayeed_r1_v5_r3 {"lam_order":1.0,"lam_no   1488  1488   766   361   361   445.9       1      1252    5    6    6   100    0
+kalp_r2_v7_r3                              1473  1456   833   320   320   449.6       0       250    4    8    8   100    0
+kalp_r3_v1                                  789   767   789     0     0   450.2       0         0    2    -    -   100    0
+kalp_v6_round1_r3                           789   767   789     0     0   450.2       0         0    2    -    -   100    0
+sub_r2_3089_r3                              789   767   789     0     0   450.2       0         0    2    -    -   100    0
+kalp_harsh_r2_v1_r3                         789   767   789     0     0   450.2       0         0    2    -    -   100    0
+hem_r2_v2_r3                                789   767   789     0     0   450.2       0         0    2    -    -   100    0
+
+[hogwar | synth]
+bot                                      POINTS   min   pnl   vol   ord  avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+3089_round3                                1716  1716   951   383   383   453.3       3      3507    1    5    5   100    0
+sayeed_r3_mm                               1610  1555   766   416   428   445.4      10      4727    5    4    3   100    0
+raj_v4_round1_r3                           1591  1591   640   475   475   351.2      73     29640    8    1    1   100    0
+hem_round1_v3_r3                           1583  1583   681   451   451   357.9      71     28284    7    2    2   100    0
+kalp_v6_round1_r3 {"win_bonus":0.4,"min_   1565  1532   744   416   405   442.1       6      4465    6    4    4   100    0
+sayeed_r1_v5_r3 {"lam_order":1.0,"lam_no   1531  1437   879   331   321   449.9       1       821    2    8    8   100    0
+kalp_r2_v7_r3                              1430  1372   788   321   321   448.0       1       599    4    8    8   100    0
+kalp_r3_v1                                  789   767   789     0     0   449.7       0         0    2    -    -   100    0
+kalp_v6_round1_r3                           789   767   789     0     0   449.7       0         0    2    -    -   100    0
+sub_r2_3089_r3                              789   767   789     0     0   449.7       0         0    2    -    -   100    0
+kalp_harsh_r2_v1_r3                         789   767   789     0     0   449.7       0         0    2    -    -   100    0
+hem_r2_v2_r3                                789   767   789     0     0   449.7       0         0    2    -    -   100    0
+
+[trend | replay]
+bot                                      POINTS   min   pnl   vol   ord  avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+3089_round3                                1736  1713   833   475   428   443.3      24     21274    4    1    3   100    0
+sayeed_r3_mm                               1668  1646   788   405   475   439.5      30     12197    4    4    1   100    0
+kalp_v6_round1_r3 {"win_bonus":0.4,"min_   1516  1496   681   451   383   421.0      21     17536    7    2    5   100    0
+sayeed_r1_v5_r3 {"lam_order":1.0,"lam_no   1447  1425   744   383   320   429.4      12      9918    6    5    8   100    0
+raj_v4_round1_r3                           1425  1404   681   351   394   421.7      21      9218    7    6    4   100    0
+hem_round1_v3_r3                           1343  1323   620   351   372   419.3      20      9022    8    6    6   100    0
+kalp_r2_v7_r3                              1165  1127   879   113   173   449.3       1       190    2   21   16   100    0
+kalp_v6_round1_r3                           940   857   880    22    38   450.2       0         1    2   28   23   100    0
+kalp_r3_v1                                  868   857   868     0     0   450.2       0         0    1    -    -   100    0
+sub_r2_3089_r3                              868   857   868     0     0   450.2       0         0    1    -    -   100    0
+kalp_harsh_r2_v1_r3                         868   857   868     0     0   450.2       0         0    1    -    -   100    0
+hem_r2_v2_r3                                868   857   868     0     0   450.2       0         0    1    -    -   100    0
+
+[trend | synth]
+bot                                      POINTS   min   pnl   vol   ord  avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+sayeed_r3_mm                               1646  1626   766   416   463   418.1      73     28400    5    4    2   100    0
+3089_round3                                1616  1607   702   475   440   408.3      64     49257    6    1    2   100    0
+kalp_v6_round1_r3 {"win_bonus":0.4,"min_   1504  1474   703   440   362   410.4      46     34162    6    2    6   100    0
+sayeed_r1_v5_r3 {"lam_order":1.0,"lam_no   1472  1467   811   341   320   435.1      20     14106    4    7    8   100    0
+hem_round1_v3_r3                           1400  1395   622   373   405   376.3      50     19939    8    6    4   100    0
+raj_v4_round1_r3                           1397  1388   620   372   405   375.4      51     20359    8    6    4   100    0
+kalp_r2_v7_r3                              1250  1219   927   158   165   449.1       1       503    2   18   17   100    0
+kalp_r3_v1                                  984   857   880    56    48   449.7       0        19    2   21   21   100    0
+sub_r2_3089_r3                              944   857   856    40    48   449.7       0         4    2   24   21   100    0
+kalp_v6_round1_r3                           875   766   811    31    33   449.7       0         2    2   26   25   100    0
+kalp_harsh_r2_v1_r3                         811   766   811     0     0   449.7       0         0    2    -    -   100    0
+hem_r2_v2_r3                                811   766   811     0     0   449.7       0         0    2    -    -   100    0
+
+[overall: mean points over every population x source]
+3089_round3                                1684   1616
+sayeed_r3_mm                               1646   1606
+kalp_v6_round1_r3 {"win_bonus":0.4,"min_   1532   1504
+raj_v4_round1_r3                           1487   1397
+sayeed_r1_v5_r3 {"lam_order":1.0,"lam_no   1482   1446
+hem_round1_v3_r3                           1455   1343
+kalp_r2_v7_r3                              1385   1165
+sub_r2_3089_r3                              991    789
+kalp_v6_round1_r3                           951    789
+kalp_harsh_r2_v1_r3                         869    789
+kalp_r3_v1                                  859    789
+hem_r2_v2_r3                                830    789
