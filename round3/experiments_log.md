@@ -323,3 +323,40 @@ Tried and dropped in the same session:
 - C - (A + B) gap as a predictor of A / B moves: raw t of +-3 to 5 comes from overlapping windows (about 1 independent); dropped.
 - Not changed: per-ranking (orders vs notional) split controller, because the sim is saturated at 1901 and cannot show it.
 Candidate file: `round3/final_submission/3089_round3_ace.py` (3089_round3.py and the earlier merged candidate are untouched).
+
+## 2026-10-29: fine tuning and out-of-sample comparison -> `ace_r3_final` (`round3/final_submission/3089_round3_final.py`)
+
+Method: one-parameter sweeps on tuning seeds 60000-66000 (200 sessions x 4 customer models fit/impact/clean/other x fields mixed,tight, so
+8 cells, paired with the base), then combinations on new seeds, then a confirmation on untouched seeds (80000+, 81000, 82000) and replay.
+`run.py` plays one passive crowd as rival, so only trend-side parameters can be tuned on PnL; quoting-controller parameters were
+checked on points against volwar_hard / volwar / trend / hogwar / naive / competitive (4 x 40, seeds 63000).
+
+Sweep results (change vs ace_r3 default, mean over 8 cells): flow_w 0 -34, 0.005 -13, 0.02 +9; mom_sat 0.02 +5.5, 0.1 -27; g0 0.5 +2,
+1.0 -12; c_skew 0 -6, 0.004 +2; drift_beta 0 / 0.6 -4.5; band 2 / 8 0; mom_hl 15 -5, 30 -2, 45 -8 (later, on the tuned base, 25 +4/+13);
+c_book 40 -20 (50 stays). Guard shape (guard_full 30/120, guard_lo -80/-250, floor 0.2): 0 to -9, left as is; g0 0.3 +3.
+Quoting controller on points (volwar_hard / volwar / trend / hogwar / naive / competitive): default 1889/1901x5; level0 0.2, step 0.2,
+edge_lo 0.03, edge_hi -0.04, order_hi -0.3 all within 1860-1889 on volwar_hard (noise ~10) with PnL +/-20: **defaults kept**.
+Combined trend tuning (seeds 64000-66000): {flow_w .015, mom_sat .03, c_skew .003, g0 .5} +18 (ace_tuned); then {flow_w .02, mom_sat .02,
+mom_hl 25, g0 .3} +9 / +25 / +36 at drift 1 / 0.5 / 0 (FINAL). Each piece alone is smaller (+7 to +20), so the gain is from the combination.
+
+**Out-of-sample confirmation** (seeds 80000+, 150 sessions x 6 customer models fit/impact/clean/other/strong/many x fields mixed,tight,aware;
+mean PnL per session over the 18 cells, worst cell, losing sessions):
+
+| bot | drift 1 | drift 0.5 | drift 0 | replay (real history) |
+| --- | ---: | ---: | ---: | ---: |
+| 3089_round3 (submitted) | 341 (min 285) 23.8% | 106 (31) 40% | +6 (-84) 49% | 413 |
+| sayeed_r3_mm | 304 (252) | 87 (19) | -4 (-85) | 400 |
+| merged_r3 | 339 (288) | 108 (34) | +9 (-76) | 414 |
+| ace_r3_tuned | 490 (373) 22.8% | 172 (30) 37% | +47 (-111) 47% | 572 |
+| **ace_r3_final** | **514 (359) 21.6%** | **203 (29) 35%** | **+93 (-98) 43%** | **592** |
+
+Points (40 teams, all 8 populations, 3 x 40 sessions, two untouched seed sets 81000 / 82000; mean / worst population / avg PnL):
+3089 1898 / 1877 / 326 and 1896 / 1830 / 455; sayeed 1855 / 1532 and 1857 / 1551 (collapses in volwar_hard, 1565-1578);
+merged 1899 / 1877 and 1899 / 1853; ace_tuned 1900 / 1877 / 482 and 1901 / 1901 / 642;
+**FINAL 1900 / 1877 / 518 and 1901 / 1901 / 669.** FINAL loses nothing against anyone in any population and has ~1.6x the PnL of 3089.
+Pre-flight passes (6 warnings: quotes through the market, intended); test_sim.py passes; three live demo sessions (seeds 11/5/23):
++831, +1296, +2237 with 0 rejects, 0 penalties, end positions inside the settlement limits.
+
+Caveats: the rival field, informed-customer model and drift are our calibration; with zero drift FINAL is still negative in the worst
+cells (-98), so a no-trend world could still cost eligibility, although the average is now positive. The PnL gain is ~+50% over 3089
+from the C-book plus tuning; points cannot show it because rank 1 saturates at 1901 in the sim.
