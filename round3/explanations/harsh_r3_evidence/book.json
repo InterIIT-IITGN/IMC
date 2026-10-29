@@ -1,0 +1,857 @@
+{
+  "candidates": [
+    [
+      "sayeed",
+      "round3/strategies/sayeed_r3_mm.py",
+      {}
+    ],
+    [
+      "kalp",
+      "round3/strategies/kalp_r3_v2.py",
+      {}
+    ],
+    [
+      "h10_c0.0",
+      "round3/strategies/harsh_r3_v1.py",
+      {
+        "mom_hl": 10,
+        "mom_sat": 0.05,
+        "flow_w": 0.01,
+        "flow_lam": 0.9,
+        "book": 1.0,
+        "c_book": 0.0,
+        "band": 4.0,
+        "edge_small": -0.08,
+        "edge_big": -0.04,
+        "edge_safe": 0.02,
+        "g0": 0.7,
+        "guard_full": 80.0,
+        "drift_beta": 0.3,
+        "arb_thr": 0.1,
+        "arb_size": 20.0,
+        "c_skew": 0.0,
+        "adaptive": false,
+        "learn": false,
+        "subsidy_order": 0.3,
+        "subsidy_volume": 0.04,
+        "level0": 0.5,
+        "step": 0.12,
+        "informed": [
+          "FK5S",
+          "H3VN",
+          "MR8Y"
+        ],
+        "c_gap": 0.0,
+        "separate": false
+      }
+    ],
+    [
+      "h10_c1.0",
+      "round3/strategies/harsh_r3_v1.py",
+      {
+        "mom_hl": 10,
+        "mom_sat": 0.05,
+        "flow_w": 0.01,
+        "flow_lam": 0.9,
+        "book": 1.0,
+        "c_book": 1.0,
+        "band": 4.0,
+        "edge_small": -0.08,
+        "edge_big": -0.04,
+        "edge_safe": 0.02,
+        "g0": 0.7,
+        "guard_full": 80.0,
+        "drift_beta": 0.3,
+        "arb_thr": 0.1,
+        "arb_size": 20.0,
+        "c_skew": 0.0,
+        "adaptive": false,
+        "learn": false,
+        "subsidy_order": 0.3,
+        "subsidy_volume": 0.04,
+        "level0": 0.5,
+        "step": 0.12,
+        "informed": [
+          "FK5S",
+          "H3VN",
+          "MR8Y"
+        ],
+        "c_gap": 0.0,
+        "separate": false
+      }
+    ],
+    [
+      "h20_c0.0",
+      "round3/strategies/harsh_r3_v1.py",
+      {
+        "mom_hl": 20,
+        "mom_sat": 0.05,
+        "flow_w": 0.01,
+        "flow_lam": 0.9,
+        "book": 1.0,
+        "c_book": 0.0,
+        "band": 4.0,
+        "edge_small": -0.08,
+        "edge_big": -0.04,
+        "edge_safe": 0.02,
+        "g0": 0.7,
+        "guard_full": 80.0,
+        "drift_beta": 0.3,
+        "arb_thr": 0.1,
+        "arb_size": 20.0,
+        "c_skew": 0.0,
+        "adaptive": false,
+        "learn": false,
+        "subsidy_order": 0.3,
+        "subsidy_volume": 0.04,
+        "level0": 0.5,
+        "step": 0.12,
+        "informed": [
+          "FK5S",
+          "H3VN",
+          "MR8Y"
+        ],
+        "c_gap": 0.0,
+        "separate": false
+      }
+    ],
+    [
+      "h20_c1.0",
+      "round3/strategies/harsh_r3_v1.py",
+      {
+        "mom_hl": 20,
+        "mom_sat": 0.05,
+        "flow_w": 0.01,
+        "flow_lam": 0.9,
+        "book": 1.0,
+        "c_book": 1.0,
+        "band": 4.0,
+        "edge_small": -0.08,
+        "edge_big": -0.04,
+        "edge_safe": 0.02,
+        "g0": 0.7,
+        "guard_full": 80.0,
+        "drift_beta": 0.3,
+        "arb_thr": 0.1,
+        "arb_size": 20.0,
+        "c_skew": 0.0,
+        "adaptive": false,
+        "learn": false,
+        "subsidy_order": 0.3,
+        "subsidy_volume": 0.04,
+        "level0": 0.5,
+        "step": 0.12,
+        "informed": [
+          "FK5S",
+          "H3VN",
+          "MR8Y"
+        ],
+        "c_gap": 0.0,
+        "separate": false
+      }
+    ],
+    [
+      "h35_c0.0",
+      "round3/strategies/harsh_r3_v1.py",
+      {
+        "mom_hl": 35,
+        "mom_sat": 0.05,
+        "flow_w": 0.01,
+        "flow_lam": 0.9,
+        "book": 1.0,
+        "c_book": 0.0,
+        "band": 4.0,
+        "edge_small": -0.08,
+        "edge_big": -0.04,
+        "edge_safe": 0.02,
+        "g0": 0.7,
+        "guard_full": 80.0,
+        "drift_beta": 0.3,
+        "arb_thr": 0.1,
+        "arb_size": 20.0,
+        "c_skew": 0.0,
+        "adaptive": false,
+        "learn": false,
+        "subsidy_order": 0.3,
+        "subsidy_volume": 0.04,
+        "level0": 0.5,
+        "step": 0.12,
+        "informed": [
+          "FK5S",
+          "H3VN",
+          "MR8Y"
+        ],
+        "c_gap": 0.0,
+        "separate": false
+      }
+    ],
+    [
+      "h35_c1.0",
+      "round3/strategies/harsh_r3_v1.py",
+      {
+        "mom_hl": 35,
+        "mom_sat": 0.05,
+        "flow_w": 0.01,
+        "flow_lam": 0.9,
+        "book": 1.0,
+        "c_book": 1.0,
+        "band": 4.0,
+        "edge_small": -0.08,
+        "edge_big": -0.04,
+        "edge_safe": 0.02,
+        "g0": 0.7,
+        "guard_full": 80.0,
+        "drift_beta": 0.3,
+        "arb_thr": 0.1,
+        "arb_size": 20.0,
+        "c_skew": 0.0,
+        "adaptive": false,
+        "learn": false,
+        "subsidy_order": 0.3,
+        "subsidy_volume": 0.04,
+        "level0": 0.5,
+        "step": 0.12,
+        "informed": [
+          "FK5S",
+          "H3VN",
+          "MR8Y"
+        ],
+        "c_gap": 0.0,
+        "separate": false
+      }
+    ],
+    [
+      "h50_c0.0",
+      "round3/strategies/harsh_r3_v1.py",
+      {
+        "mom_hl": 50,
+        "mom_sat": 0.05,
+        "flow_w": 0.01,
+        "flow_lam": 0.9,
+        "book": 1.0,
+        "c_book": 0.0,
+        "band": 4.0,
+        "edge_small": -0.08,
+        "edge_big": -0.04,
+        "edge_safe": 0.02,
+        "g0": 0.7,
+        "guard_full": 80.0,
+        "drift_beta": 0.3,
+        "arb_thr": 0.1,
+        "arb_size": 20.0,
+        "c_skew": 0.0,
+        "adaptive": false,
+        "learn": false,
+        "subsidy_order": 0.3,
+        "subsidy_volume": 0.04,
+        "level0": 0.5,
+        "step": 0.12,
+        "informed": [
+          "FK5S",
+          "H3VN",
+          "MR8Y"
+        ],
+        "c_gap": 0.0,
+        "separate": false
+      }
+    ],
+    [
+      "h50_c1.0",
+      "round3/strategies/harsh_r3_v1.py",
+      {
+        "mom_hl": 50,
+        "mom_sat": 0.05,
+        "flow_w": 0.01,
+        "flow_lam": 0.9,
+        "book": 1.0,
+        "c_book": 1.0,
+        "band": 4.0,
+        "edge_small": -0.08,
+        "edge_big": -0.04,
+        "edge_safe": 0.02,
+        "g0": 0.7,
+        "guard_full": 80.0,
+        "drift_beta": 0.3,
+        "arb_thr": 0.1,
+        "arb_size": 20.0,
+        "c_skew": 0.0,
+        "adaptive": false,
+        "learn": false,
+        "subsidy_order": 0.3,
+        "subsidy_volume": 0.04,
+        "level0": 0.5,
+        "step": 0.12,
+        "informed": [
+          "FK5S",
+          "H3VN",
+          "MR8Y"
+        ],
+        "c_gap": 0.0,
+        "separate": false
+      }
+    ]
+  ],
+  "scenarios": [
+    [
+      "fast",
+      "fit",
+      1.0
+    ],
+    [
+      "fast",
+      "impact",
+      1.0
+    ],
+    [
+      "fast",
+      "clean",
+      0.0
+    ]
+  ],
+  "sessions": 100,
+  "seed": 310000,
+  "summary": [
+    {
+      "name": "sayeed",
+      "scenario": [
+        "fast",
+        "fit",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 408.9097274572047,
+      "se": 48.572500349231895,
+      "fills": 379.81,
+      "notional": 187771.26320000002,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 0.81,
+      "competition_points_valid": false
+    },
+    {
+      "name": "kalp",
+      "scenario": [
+        "fast",
+        "fit",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 450.13492261087043,
+      "se": 50.32314912038779,
+      "fills": 320.15,
+      "notional": 159143.015,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 0.75,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h10_c0.0",
+      "scenario": [
+        "fast",
+        "fit",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 406.1909758750568,
+      "se": 51.9637871541403,
+      "fills": 381.67,
+      "notional": 193641.67059999998,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 0.58,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h10_c1.0",
+      "scenario": [
+        "fast",
+        "fit",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 589.9362392917652,
+      "se": 77.60881400542455,
+      "fills": 375.24,
+      "notional": 190442.857,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 0.56,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h20_c0.0",
+      "scenario": [
+        "fast",
+        "fit",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 431.4209210303616,
+      "se": 51.35970872159155,
+      "fills": 391.61,
+      "notional": 198512.2046,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 1.15,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h20_c1.0",
+      "scenario": [
+        "fast",
+        "fit",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 637.5347592277379,
+      "se": 76.29632901599416,
+      "fills": 384.1,
+      "notional": 195165.4752,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 1.77,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h35_c0.0",
+      "scenario": [
+        "fast",
+        "fit",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 449.2456308495654,
+      "se": 49.97189238189664,
+      "fills": 396.82,
+      "notional": 201406.67780000006,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 1.19,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h35_c1.0",
+      "scenario": [
+        "fast",
+        "fit",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 664.5649956575119,
+      "se": 73.98189428261496,
+      "fills": 390.13,
+      "notional": 198364.88019999999,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 0.66,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h50_c0.0",
+      "scenario": [
+        "fast",
+        "fit",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 448.69085399459914,
+      "se": 48.85449351078823,
+      "fills": 397.66,
+      "notional": 201896.98980000004,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 0.7,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h50_c1.0",
+      "scenario": [
+        "fast",
+        "fit",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 666.9480867317126,
+      "se": 72.13383943331024,
+      "fills": 391.22,
+      "notional": 199117.38739999998,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 0.83,
+      "competition_points_valid": false
+    },
+    {
+      "name": "sayeed",
+      "scenario": [
+        "fast",
+        "impact",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 385.10862172104913,
+      "se": 52.55812320256689,
+      "fills": 367.35,
+      "notional": 181761.962,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 0.85,
+      "competition_points_valid": false
+    },
+    {
+      "name": "kalp",
+      "scenario": [
+        "fast",
+        "impact",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 423.4024364323671,
+      "se": 55.223261830922276,
+      "fills": 321.89,
+      "notional": 160602.9586,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 0.62,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h10_c0.0",
+      "scenario": [
+        "fast",
+        "impact",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 393.1765295224798,
+      "se": 55.054559496663515,
+      "fills": 374.02,
+      "notional": 189457.52799999996,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 0.71,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h10_c1.0",
+      "scenario": [
+        "fast",
+        "impact",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 573.8532459083008,
+      "se": 82.59785902345834,
+      "fills": 364.55,
+      "notional": 184968.0012,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 0.73,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h20_c0.0",
+      "scenario": [
+        "fast",
+        "impact",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 410.4554436687153,
+      "se": 56.008437342371124,
+      "fills": 377.79,
+      "notional": 191467.8852,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 0.79,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h20_c1.0",
+      "scenario": [
+        "fast",
+        "impact",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 615.4200239134655,
+      "se": 82.3230098863684,
+      "fills": 369.6,
+      "notional": 187750.2352,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 0.73,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h35_c0.0",
+      "scenario": [
+        "fast",
+        "impact",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 408.5827897624753,
+      "se": 56.03205718595999,
+      "fills": 380.44,
+      "notional": 193147.02259999997,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 1.09,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h35_c1.0",
+      "scenario": [
+        "fast",
+        "impact",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 620.5745686532558,
+      "se": 81.57732038370605,
+      "fills": 373.07,
+      "notional": 189763.41559999998,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 1.14,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h50_c0.0",
+      "scenario": [
+        "fast",
+        "impact",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 407.2383896235609,
+      "se": 55.12116780527689,
+      "fills": 384.41,
+      "notional": 195210.2842,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 0.93,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h50_c1.0",
+      "scenario": [
+        "fast",
+        "impact",
+        1.0
+      ],
+      "n": 100,
+      "avg_pnl": 616.3780725065163,
+      "se": 80.61661453672555,
+      "fills": 375.9,
+      "notional": 191292.32439999998,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 1.49,
+      "competition_points_valid": false
+    },
+    {
+      "name": "sayeed",
+      "scenario": [
+        "fast",
+        "clean",
+        0.0
+      ],
+      "n": 100,
+      "avg_pnl": -94.39776051280947,
+      "se": 29.73613243907285,
+      "fills": 312.42,
+      "notional": 154840.00199999998,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 0.81,
+      "competition_points_valid": false
+    },
+    {
+      "name": "kalp",
+      "scenario": [
+        "fast",
+        "clean",
+        0.0
+      ],
+      "n": 100,
+      "avg_pnl": -93.92944179104379,
+      "se": 32.49083270390321,
+      "fills": 325.99,
+      "notional": 161074.84040000002,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 1.17,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h10_c0.0",
+      "scenario": [
+        "fast",
+        "clean",
+        0.0
+      ],
+      "n": 100,
+      "avg_pnl": -145.94488509986985,
+      "se": 34.291351309491105,
+      "fills": 319.49,
+      "notional": 162562.11359999998,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 2.96,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h10_c1.0",
+      "scenario": [
+        "fast",
+        "clean",
+        0.0
+      ],
+      "n": 100,
+      "avg_pnl": -200.61409745543685,
+      "se": 48.82453426188904,
+      "fills": 307.86,
+      "notional": 156937.37639999998,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 1.37,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h20_c0.0",
+      "scenario": [
+        "fast",
+        "clean",
+        0.0
+      ],
+      "n": 100,
+      "avg_pnl": -117.1672126961677,
+      "se": 32.631952915142335,
+      "fills": 323.94,
+      "notional": 165027.841,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 1.95,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h20_c1.0",
+      "scenario": [
+        "fast",
+        "clean",
+        0.0
+      ],
+      "n": 100,
+      "avg_pnl": -147.16929202303916,
+      "se": 46.09282463606401,
+      "fills": 312.91,
+      "notional": 159793.7586,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 1.42,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h35_c0.0",
+      "scenario": [
+        "fast",
+        "clean",
+        0.0
+      ],
+      "n": 100,
+      "avg_pnl": -95.63403289041526,
+      "se": 29.443202005850605,
+      "fills": 328.1,
+      "notional": 166995.39940000002,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 1.59,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h35_c1.0",
+      "scenario": [
+        "fast",
+        "clean",
+        0.0
+      ],
+      "n": 100,
+      "avg_pnl": -119.47447648153845,
+      "se": 41.96132030393716,
+      "fills": 315.44,
+      "notional": 161164.5292,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 1.69,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h50_c0.0",
+      "scenario": [
+        "fast",
+        "clean",
+        0.0
+      ],
+      "n": 100,
+      "avg_pnl": -81.60616128098336,
+      "se": 27.614274425156843,
+      "fills": 330.74,
+      "notional": 168207.87960000001,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 4.07,
+      "competition_points_valid": false
+    },
+    {
+      "name": "h50_c1.0",
+      "scenario": [
+        "fast",
+        "clean",
+        0.0
+      ],
+      "n": 100,
+      "avg_pnl": -105.55679815346622,
+      "se": 39.623410941274415,
+      "fills": 316.74,
+      "notional": 161927.01880000002,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 4.88,
+      "competition_points_valid": false
+    }
+  ],
+  "stage": "development",
+  "historical_note": "Exploratory implementation before the final C hedge rounding/band correction. quote2/quote3 include work in progress; use shortlist/static08 for selection evidence, and validation for final comparisons. Final code is hashed there."
+}

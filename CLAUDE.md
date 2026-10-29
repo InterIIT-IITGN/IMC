@@ -64,10 +64,13 @@ Round points P = 100 (Rounds 1-2), 1,000 (3-5), 2,500 (6-9). Three rankings, eac
 - **Simulator: `round3/sim/`** (`run.py` for PnL, `points.py` for 40-team points, `test_sim.py`). `round2/sim/` is A-E only.
   Organisers' check: `python r3/r3_demo.py --bot FILE`.
 - Round 3 is worth P = 1,000. R4/R5 will add products A-G (kit folders `r4/`, `r5/` not released yet).
-- **R3 result (2026-10-27): the drift is the PnL.** A trend book on A/B (EWMA hl 20, ±100) earns ~+400/session on the real history
-  (t ≈ +6), about 40x quoting. Submission `round3/final_submission/3089_round3.py`: trend book + informed-flow tilt + every fill
-  hedged to the book + adaptive volume controller (v2: quote just hard enough to lead the best eligible rival on orders
-  and notional); mean 1896, worst 1877 of 2000 over 8 simulated populations incl. volume wars. Risk: no trend live → ineligible. Details: `round3/explanations/strategy.md`, `round3/experiments_log.md`.
+- **R3 result: the drift is the PnL.** A trend book on A/B (EWMA, ±100, plus C as extra exposure when the A and B trends agree,
+  up to 150 per factor) earns several hundred per session on the real history (t ≈ +6), about 40x quoting. **Submission
+  (decided 2026-10-29): `round3/final_submission/3089_round3.py` = Harsh's `round3/strategies/harsh_r3_v1.py`** (trend + C book +
+  informed-flow tilt + every fill hedged + budgeted order/notional pricing with a clearing-price learner). Earlier candidates
+  (Kalp v2, Sayeed's bot, the merged and "ace" bots in `round3/final_submission/candidates/`) tied or trailed it in Harsh's
+  stricter evaluator. Risk: no trend live → negative average PnL → zero points. Details: `round3/README.md`,
+  `round3/explanations/harsh_r3_v1.md`, `round3/experiments_log.md`, `round3/RUN_TABLES.md`.
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 

@@ -1,0 +1,485 @@
+{
+  "candidates": [
+    [
+      "harsh",
+      "round3/strategies/harsh_r3_v1.py",
+      {
+        "mom_hl": 35.0,
+        "mom_sat": 0.025,
+        "flow_w": 0.02,
+        "flow_lam": 0.9,
+        "book": 1.0,
+        "c_book": 1.0,
+        "band": 4.0,
+        "edge_small": -0.08,
+        "edge_big": -0.04,
+        "edge_safe": 0.02,
+        "g0": 0.7,
+        "guard_full": 80.0,
+        "drift_beta": 0.3,
+        "arb_thr": 0.1,
+        "arb_size": 20.0,
+        "c_skew": 0.0,
+        "adaptive": true,
+        "learn": true,
+        "subsidy_order": 0.8,
+        "subsidy_volume": 0.08,
+        "level0": 0.8,
+        "step": 0.2,
+        "informed": [
+          "FK5S",
+          "H3VN",
+          "MR8Y"
+        ],
+        "c_gap": 0.0,
+        "separate": false
+      }
+    ],
+    [
+      "sayeed",
+      "round3/strategies/sayeed_r3_mm.py",
+      {
+        "mom_hl": 20.0,
+        "mom_sat": 0.05,
+        "flow_w": 0.01,
+        "flow_lam": 0.9,
+        "book": 100.0,
+        "book_end": 75.0,
+        "band": 4.0,
+        "edge_small": -0.08,
+        "edge_big": -0.03,
+        "small_max": 4,
+        "edge_safe": 0.02,
+        "g0": 0.7,
+        "guard_full": 60.0,
+        "drift_beta": 0.3,
+        "c_skew": 0.002,
+        "c_cap": 40.0,
+        "arb_thr": 0.12,
+        "arb_size": 20.0,
+        "informed": [
+          "FK5S",
+          "H3VN",
+          "MR8Y"
+        ]
+      }
+    ],
+    [
+      "kalp",
+      "round3/strategies/kalp_r3_v2.py",
+      {
+        "mom_hl": 20.0,
+        "mom_sat": 0.05,
+        "flow_w": 0.01,
+        "flow_lam": 0.9,
+        "book": 100.0,
+        "book_end": 75.0,
+        "band": 4.0,
+        "edge": -0.05,
+        "drift_beta": 0.3,
+        "informed_edge": 0.0,
+        "c_cap": 40.0,
+        "arb_thr": 0.12,
+        "arb_size": 20.0,
+        "c_skew": 0.002,
+        "informed": [
+          "FK5S",
+          "H3VN",
+          "MR8Y"
+        ],
+        "edge_order": 0.0,
+        "adaptive": true,
+        "edge_lo": 0.01,
+        "edge_hi": -0.06,
+        "order_hi": -0.3,
+        "level0": 0.5,
+        "step": 0.1,
+        "margin": 0.05,
+        "warmup": 2,
+        "rival_budget": 150.0,
+        "intervals": 10
+      }
+    ]
+  ],
+  "source_sha256": {
+    "round3/strategies/harsh_r3_v1.py": "fc83e8d1476f3ebfa3553879e9b502a24dca0ee960da1f008cb2f8e217c9c854",
+    "round3/strategies/sayeed_r3_mm.py": "f4f40af6e2304b0e08918ce09941608ed1349181662c12433a7b81428cda4d19",
+    "round3/strategies/kalp_r3_v2.py": "473688ee575697e1acb6994d0d3ab41c24ea34155ade631942d7b6110f05751a"
+  },
+  "scenarios": [
+    [
+      "peers",
+      "fit",
+      1.0
+    ],
+    [
+      "arms",
+      "fit",
+      1.0
+    ],
+    [
+      "arms",
+      "impact",
+      1.0
+    ]
+  ],
+  "sessions": 500,
+  "seed": 90000000,
+  "field_seed": 73,
+  "summary": [
+    {
+      "name": "harsh",
+      "scenario": [
+        "peers",
+        "fit",
+        1.0
+      ],
+      "n": 500,
+      "total": 1914.9338374291115,
+      "pnl": 1000.0,
+      "vol": 457.4669187145558,
+      "orders": 457.4669187145558,
+      "rank_pnl": 1,
+      "rank_vol": 2,
+      "rank_orders": 2,
+      "avg_pnl": 661.2414204245971,
+      "se": 28.916835774730753,
+      "fills": 96.93,
+      "notional": 39747.521680000005,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 54.24,
+      "competition_points_valid": true,
+      "teams": 23,
+      "overall_rank": 1
+    },
+    {
+      "name": "sayeed",
+      "scenario": [
+        "peers",
+        "fit",
+        1.0
+      ],
+      "n": 500,
+      "total": 833.6483931947068,
+      "pnl": 833.6483931947068,
+      "vol": 0.0,
+      "orders": 0.0,
+      "rank_pnl": 3,
+      "rank_vol": null,
+      "rank_orders": null,
+      "avg_pnl": 465.0582263613387,
+      "se": 19.98791892402064,
+      "fills": 0.0,
+      "notional": 0.0,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 34.18,
+      "competition_points_valid": true,
+      "teams": 23,
+      "overall_rank": 9
+    },
+    {
+      "name": "kalp",
+      "scenario": [
+        "peers",
+        "fit",
+        1.0
+      ],
+      "n": 500,
+      "total": 833.6483931947068,
+      "pnl": 833.6483931947068,
+      "vol": 0.0,
+      "orders": 0.0,
+      "rank_pnl": 3,
+      "rank_vol": null,
+      "rank_orders": null,
+      "avg_pnl": 465.0582263613387,
+      "se": 19.98791892402064,
+      "fills": 0.0,
+      "notional": 0.0,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 37.95,
+      "competition_points_valid": true,
+      "teams": 23,
+      "overall_rank": 9
+    },
+    {
+      "name": "harsh",
+      "scenario": [
+        "arms",
+        "fit",
+        1.0
+      ],
+      "n": 500,
+      "total": 1382.7977315689982,
+      "pnl": 425.33081285444234,
+      "vol": 500.0,
+      "orders": 457.4669187145558,
+      "rank_pnl": 9,
+      "rank_vol": 1,
+      "rank_orders": 2,
+      "avg_pnl": 617.3240324203741,
+      "se": 28.594566325699017,
+      "fills": 134.248,
+      "notional": 86994.76748000005,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 55.98,
+      "competition_points_valid": true,
+      "teams": 23,
+      "overall_rank": 3
+    },
+    {
+      "name": "sayeed",
+      "scenario": [
+        "arms",
+        "fit",
+        1.0
+      ],
+      "n": 500,
+      "total": 493.38374291115315,
+      "pnl": 425.33081285444234,
+      "vol": 34.02646502835539,
+      "orders": 34.02646502835539,
+      "rank_pnl": 9,
+      "rank_vol": 18,
+      "rank_orders": 18,
+      "avg_pnl": 465.00438842846717,
+      "se": 19.98931068613915,
+      "fills": 0.142,
+      "notional": 211.85020000000003,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 63.62,
+      "competition_points_valid": true,
+      "teams": 23,
+      "overall_rank": 13
+    },
+    {
+      "name": "kalp",
+      "scenario": [
+        "arms",
+        "fit",
+        1.0
+      ],
+      "n": 500,
+      "total": 1224.007561436673,
+      "pnl": 425.33081285444234,
+      "vol": 457.4669187145558,
+      "orders": 341.20982986767484,
+      "rank_pnl": 9,
+      "rank_vol": 2,
+      "rank_orders": 5,
+      "avg_pnl": 440.8231788638109,
+      "se": 20.863331182249276,
+      "fills": 36.972,
+      "notional": 39803.113560000005,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 38.81,
+      "competition_points_valid": true,
+      "teams": 23,
+      "overall_rank": 4
+    },
+    {
+      "name": "harsh",
+      "scenario": [
+        "arms",
+        "impact",
+        1.0
+      ],
+      "n": 500,
+      "total": 1382.7977315689982,
+      "pnl": 425.33081285444234,
+      "vol": 500.0,
+      "orders": 457.4669187145558,
+      "rank_pnl": 9,
+      "rank_vol": 1,
+      "rank_orders": 2,
+      "avg_pnl": 487.13095337887006,
+      "se": 30.332512563339748,
+      "fills": 127.776,
+      "notional": 82695.77604000001,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 30.21,
+      "competition_points_valid": true,
+      "teams": 23,
+      "overall_rank": 3
+    },
+    {
+      "name": "sayeed",
+      "scenario": [
+        "arms",
+        "impact",
+        1.0
+      ],
+      "n": 500,
+      "total": 517.9584120982987,
+      "pnl": 425.33081285444234,
+      "vol": 46.31379962192817,
+      "orders": 46.31379962192817,
+      "rank_pnl": 9,
+      "rank_vol": 17,
+      "rank_orders": 17,
+      "avg_pnl": 396.38625369921635,
+      "se": 19.888285114497243,
+      "fills": 0.144,
+      "notional": 215.92260000000002,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 13.17,
+      "competition_points_valid": true,
+      "teams": 23,
+      "overall_rank": 13
+    },
+    {
+      "name": "kalp",
+      "scenario": [
+        "arms",
+        "impact",
+        1.0
+      ],
+      "n": 500,
+      "total": 1303.4026465028355,
+      "pnl": 425.33081285444234,
+      "vol": 500.0,
+      "orders": 378.0718336483932,
+      "rank_pnl": 9,
+      "rank_vol": 1,
+      "rank_orders": 4,
+      "avg_pnl": 369.9675875923392,
+      "se": 20.810651841018117,
+      "fills": 37.83,
+      "notional": 40880.318040000035,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 12.32,
+      "competition_points_valid": true,
+      "teams": 23,
+      "overall_rank": 3
+    }
+  ],
+  "stage": "frozen validation",
+  "paired_comparisons": [
+    {
+      "scenario": [
+        "peers",
+        "fit",
+        1.0
+      ],
+      "baseline": "sayeed",
+      "paired_pnl_gain": 196.18319406325836,
+      "pnl_gain_ci95": [
+        168.4576844501136,
+        223.90870367640312
+      ],
+      "bootstrap_points_gain_ci95": [
+        999.9999999999999,
+        1081.2854442344046
+      ],
+      "bootstrap_points_win": 1.0
+    },
+    {
+      "scenario": [
+        "peers",
+        "fit",
+        1.0
+      ],
+      "baseline": "kalp",
+      "paired_pnl_gain": 196.18319406325836,
+      "pnl_gain_ci95": [
+        168.4576844501136,
+        223.90870367640312
+      ],
+      "bootstrap_points_gain_ci95": [
+        999.9999999999999,
+        1081.2854442344046
+      ],
+      "bootstrap_points_win": 1.0
+    },
+    {
+      "scenario": [
+        "arms",
+        "fit",
+        1.0
+      ],
+      "baseline": "sayeed",
+      "paired_pnl_gain": 152.31964399190693,
+      "pnl_gain_ci95": [
+        124.8669823348306,
+        179.77230564898326
+      ],
+      "bootstrap_points_gain_ci95": [
+        864.8393194706995,
+        1031.1909262759923
+      ],
+      "bootstrap_points_win": 1.0
+    },
+    {
+      "scenario": [
+        "arms",
+        "fit",
+        1.0
+      ],
+      "baseline": "kalp",
+      "paired_pnl_gain": 176.50085355656321,
+      "pnl_gain_ci95": [
+        149.87646665021796,
+        203.12524046290847
+      ],
+      "bootstrap_points_gain_ci95": [
+        79.39508506616266,
+        279.7731568998106
+      ],
+      "bootstrap_points_win": 1.0
+    },
+    {
+      "scenario": [
+        "arms",
+        "impact",
+        1.0
+      ],
+      "baseline": "sayeed",
+      "paired_pnl_gain": 90.74469967965365,
+      "pnl_gain_ci95": [
+        61.154674270889366,
+        120.33472508841794
+      ],
+      "bootstrap_points_gain_ci95": [
+        864.8393194706995,
+        931.9470699432891
+      ],
+      "bootstrap_points_win": 1.0
+    },
+    {
+      "scenario": [
+        "arms",
+        "impact",
+        1.0
+      ],
+      "baseline": "kalp",
+      "paired_pnl_gain": 117.16336578653083,
+      "pnl_gain_ci95": [
+        88.19438486887907,
+        146.1323467041826
+      ],
+      "bootstrap_points_gain_ci95": [
+        0.0,
+        158.7901701323251
+      ],
+      "bootstrap_points_win": 0.8925
+    }
+  ]
+}
