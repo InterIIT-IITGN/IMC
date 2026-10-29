@@ -360,3 +360,47 @@ Pre-flight passes (6 warnings: quotes through the market, intended); test_sim.py
 Caveats: the rival field, informed-customer model and drift are our calibration; with zero drift FINAL is still negative in the worst
 cells (-98), so a no-trend world could still cost eligibility, although the average is now positive. The PnL gain is ~+50% over 3089
 from the C-book plus tuning; points cannot show it because rank 1 saturates at 1901 in the sim.
+
+## 2026-10-29: harsh_r3_v1, branch r3_harsh
+
+Training-only history analysis plus 15,690 generated development candidate-sessions;
+new strategy uses the C directional limit as well as A/B, causal trend/flow forecasts,
+and budgeted order/notional subsidies with learned winning prices. Selected defaults:
+half-life 35, saturation .025, flow .02, order subsidy .8, notional subsidy .08,
+initial aggression .8, step .2, formula-marked funding guard .7 -> 1 at PnL 80.
+
+Frozen-source validation: 500 sessions/cell, 10 intervals, 50 RFQs/interval, exactly
+22 rivals. Independent price/RFQ seeds 90000000-90000499 and fresh field seed 73.
+First-place-full scoring, 1000/500/500 weights, occupied-place tie averaging.
+
+| Field | Harsh points | Sayeed default | Kalp v2 default | Harsh overall place |
+| --- | ---: | ---: | ---: | ---: |
+| peers / fitted | 1914.9 | 833.6 | 833.6 | 1/23 |
+| arms / fitted | 1382.8 | 493.4 | 1224.0 | 3/23 |
+| arms / impact | 1382.8 | 518.0 | 1303.4 | 3/23 |
+
+Not a claim of a guaranteed win: same-capacity rivals lead PnL in the arms-race
+fields. The final impact points advantage over Kalp has bootstrap 95% interval
+[0,158.8]. No actual test datasets were read or used for tuning. The final source
+was not modified after independent validation started.
+
+4,800 additional frozen PnL stress candidate-sessions: Harsh beats both defaults
+with weak drift, wrong customer IDs, fast drift changes and double volatility,
+but loses with zero/reverting drift (-195.6 / -207.6 per session). The funding guard
+does not guarantee eligibility. Preflight, 9 contract tests, 10 simulator checks,
+and actual organiser runner demo passed; no penalties/rejects/stops in validation.
+
+Complete analysis, all parameter/scenario manifests, seeds and compact evidence:
+[harsh_r3_v1.md](explanations/harsh_r3_v1.md) and
+[harsh_r3_evidence/](explanations/harsh_r3_evidence/).
+
+## 2026-10-29: submission decision and cleanup
+Decision (team): **submit Harsh's bot.** `final_submission/3089_round3.py` is now byte-identical to `strategies/harsh_r3_v1.py`
+(sha256 fc83e8d1... in his notes; pre-flight passes). Kalp's v2 stays as `strategies/kalp_r3_v2.py`. The merged / ace / ace-final
+candidates moved to `final_submission/candidates/` (the paths above refer to `final_submission/3089_round3_{merged,ace,final}.py`).
+Cross-evaluation in Harsh's evaluator (6 bots x 9 scenarios, 200 sessions, field seeds 73 and 91; tables in `RUN_TABLES.md`):
+mean points harsh 1368 / 1341, ace_r3_final 1334 / 1341, ace_r3_tuned 1288 / 1303, merged 1077 / 1104, 3089 (Kalp v2) 1059 / 1078,
+sayeed 750 / 842. Harsh leads vs volume-chasing peers (1915 vs 1682: ace_final wins 2.8 fills/session there, its controller caps
+are too small), ace leads in the arms race and loses less at zero drift. Raising ace's cap (order_hi -0.8) closed most of the gap
+on tuning seeds (1753 vs harsh 1768) at ~85 PnL/session cost; `hybrid_r3.py` (ace core + Harsh-style quoting) landed at 1710-1763
+on one tuning set and was not validated further. No further experiments were run.

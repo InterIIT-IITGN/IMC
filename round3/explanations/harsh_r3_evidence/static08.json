@@ -1,0 +1,145 @@
+{
+  "candidates": [
+    [
+      "midstatic08",
+      "round3/strategies/harsh_r3_v1.py",
+      {
+        "mom_hl": 35,
+        "mom_sat": 0.025,
+        "flow_w": 0.01,
+        "flow_lam": 0.9,
+        "book": 1.0,
+        "c_book": 1.0,
+        "band": 4.0,
+        "edge_small": -0.25,
+        "edge_big": -0.08,
+        "edge_safe": 0.02,
+        "g0": 0.7,
+        "guard_full": 80.0,
+        "drift_beta": 0.3,
+        "arb_thr": 0.1,
+        "arb_size": 20.0,
+        "c_skew": 0.0,
+        "adaptive": false,
+        "learn": false,
+        "subsidy_order": 0.3,
+        "subsidy_volume": 0.04,
+        "level0": 0.5,
+        "step": 0.12,
+        "informed": [
+          "FK5S",
+          "H3VN",
+          "MR8Y"
+        ],
+        "c_gap": 0.0,
+        "separate": false
+      }
+    ]
+  ],
+  "source_sha256": {
+    "round3/strategies/harsh_r3_v1.py": "a7e97dcdb238442498abd471249605a136c1d16fac9d7eff23dc6161d7867334"
+  },
+  "scenarios": [
+    [
+      "peers",
+      "fit",
+      1.0
+    ],
+    [
+      "arms",
+      "fit",
+      1.0
+    ],
+    [
+      "arms",
+      "impact",
+      1.0
+    ]
+  ],
+  "sessions": 100,
+  "seed": 350000,
+  "summary": [
+    {
+      "name": "midstatic08",
+      "scenario": [
+        "peers",
+        "fit",
+        1.0
+      ],
+      "n": 100,
+      "total": 1914.9338374291115,
+      "pnl": 1000.0,
+      "vol": 457.4669187145558,
+      "orders": 457.4669187145558,
+      "rank_pnl": 1,
+      "rank_vol": 2,
+      "rank_orders": 2,
+      "avg_pnl": 576.6784555888321,
+      "se": 67.68766506626586,
+      "fills": 83.69,
+      "notional": 34658.208000000006,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 11.35,
+      "competition_points_valid": true,
+      "teams": 23,
+      "overall_rank": 1
+    },
+    {
+      "name": "midstatic08",
+      "scenario": [
+        "arms",
+        "fit",
+        1.0
+      ],
+      "n": 100,
+      "total": 1461.2476370510396,
+      "pnl": 546.3137996219281,
+      "vol": 457.4669187145558,
+      "orders": 457.4669187145558,
+      "rank_pnl": 7,
+      "rank_vol": 2,
+      "rank_orders": 2,
+      "avg_pnl": 606.4213105383591,
+      "se": 68.97178152262212,
+      "fills": 64.24,
+      "notional": 26937.26739999999,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 9.78,
+      "competition_points_valid": true,
+      "teams": 23,
+      "overall_rank": 2
+    },
+    {
+      "name": "midstatic08",
+      "scenario": [
+        "arms",
+        "impact",
+        1.0
+      ],
+      "n": 100,
+      "total": 1461.2476370510396,
+      "pnl": 546.3137996219281,
+      "vol": 457.4669187145558,
+      "orders": 457.4669187145558,
+      "rank_pnl": 7,
+      "rank_vol": 2,
+      "rank_orders": 2,
+      "avg_pnl": 510.56783599724326,
+      "se": 70.82553753077676,
+      "fills": 63.92,
+      "notional": 27006.453200000007,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 9.75,
+      "competition_points_valid": true,
+      "teams": 23,
+      "overall_rank": 1
+    }
+  ],
+  "stage": "development"
+}
