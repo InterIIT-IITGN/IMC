@@ -1,0 +1,28 @@
+{
+  "status": "completed",
+  "intervals": 10,
+  "rfqs_per_interval": 20,
+  "note": "Published training-history replay; integration check only.",
+  "dealer": {
+    "type": "portfolio",
+    "cash": 111720.5194,
+    "positions": {
+      "A": -50.0,
+      "B": -50.0,
+      "C": -25.0
+    },
+    "customer_trades": 189,
+    "exchange_trades": 38,
+    "customer_notional": 92820.13999999998,
+    "exchange_notional": 84751.06519999997,
+    "fees_paid": 10.759999999999998,
+    "penalties_paid": 0.0,
+    "equity": 100992.5794,
+    "pnl": 992.5794000000024,
+    "interval_id": 10,
+    "price_version": 104
+  },
+  "additional_unit_tests": 9,
+  "simulator_regressions": 10,
+  "preflight": "passed; 6 intentional negative-edge warnings"
+}

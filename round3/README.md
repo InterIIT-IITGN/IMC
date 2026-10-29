@@ -91,12 +91,20 @@ every experiment: `experiments_log.md`. Main risk: no trend live → likely inel
 
 ## Layout
 
+Harsh's candidate on branch `r3_harsh`: [`strategies/harsh_r3_v1.py`](strategies/harsh_r3_v1.py).
+It adds full C directional capacity and learned, budgeted order/notional pricing. Independent
+500-session rounds against 22 rivals: 1914.9 / 1382.8 / 1382.8 points, versus Kalp v2's
+833.6 / 1224.0 / 1303.4, using first-place-full scoring. Overall places: 1st / 3rd / 3rd.
+These stronger fields and scoring differ from the older tables above. Full parameters, data boundaries,
+stress failures, uncertainty and reproduction: [`explanations/harsh_r3_v1.md`](explanations/harsh_r3_v1.md).
+
 | Path | What |
 | --- | --- |
 | `sim/` | the simulator |
 | `analysis/` | customer markouts, horizon scan, price statistics |
 | `strategies/r3_starter.py` | copy of the organisers' starter, to build from |
 | `strategies/kalp_r3_v1.py` | research bot: trend book + flow tilt + hedged quoting, with switches for every variant tested |
+| `strategies/harsh_r3_v1.py` | three-product capacity, adaptive order/notional pricing, and clearing-price learning; standalone submission |
 | `final_submission/3089_round3.py` | the submission (v1 with final defaults, unused options removed) |
 | `explanations/strategy.md` | strategy, parameters, results, assumptions, failure modes |
 | `analysis/signal.py`, `momentum.py`, `calib_flow.py` | informed flow as a signal, trend following, sim calibration |

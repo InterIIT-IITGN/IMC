@@ -272,3 +272,36 @@ all three rankings in 6 of 8 populations, never below 1877, while keeping PnL hi
 
 Not verified: the `fit` customer model for these runs (stopped to save time; it never changed a ranking before); the 150
 rival budget is a judgment; the volume populations are my calibration of the real field.
+
+## 2026-10-29: harsh_r3_v1, branch r3_harsh
+
+Training-only history analysis plus 15,690 generated development candidate-sessions;
+new strategy uses the C directional limit as well as A/B, causal trend/flow forecasts,
+and budgeted order/notional subsidies with learned winning prices. Selected defaults:
+half-life 35, saturation .025, flow .02, order subsidy .8, notional subsidy .08,
+initial aggression .8, step .2, formula-marked funding guard .7 -> 1 at PnL 80.
+
+Frozen-source validation: 500 sessions/cell, 10 intervals, 50 RFQs/interval, exactly
+22 rivals. Independent price/RFQ seeds 90000000-90000499 and fresh field seed 73.
+First-place-full scoring, 1000/500/500 weights, occupied-place tie averaging.
+
+| Field | Harsh points | Sayeed default | Kalp v2 default | Harsh overall place |
+| --- | ---: | ---: | ---: | ---: |
+| peers / fitted | 1914.9 | 833.6 | 833.6 | 1/23 |
+| arms / fitted | 1382.8 | 493.4 | 1224.0 | 3/23 |
+| arms / impact | 1382.8 | 518.0 | 1303.4 | 3/23 |
+
+Not a claim of a guaranteed win: same-capacity rivals lead PnL in the arms-race
+fields. The final impact points advantage over Kalp has bootstrap 95% interval
+[0,158.8]. No actual test datasets were read or used for tuning. The final source
+was not modified after independent validation started.
+
+4,800 additional frozen PnL stress candidate-sessions: Harsh beats both defaults
+with weak drift, wrong customer IDs, fast drift changes and double volatility,
+but loses with zero/reverting drift (-195.6 / -207.6 per session). The funding guard
+does not guarantee eligibility. Preflight, 9 contract tests, 10 simulator checks,
+and actual organiser runner demo passed; no penalties/rejects/stops in validation.
+
+Complete analysis, all parameter/scenario manifests, seeds and compact evidence:
+[harsh_r3_v1.md](explanations/harsh_r3_v1.md) and
+[harsh_r3_evidence/](explanations/harsh_r3_evidence/).
