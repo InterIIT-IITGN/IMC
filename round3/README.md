@@ -113,6 +113,7 @@ quoting) was a last experiment, tested on one set of seeds only and not validate
 | `final_submission/3089_round3.py` | **the submission**, identical to `strategies/harsh_r3_v1.py` (earlier Kalp v2 submission: `strategies/kalp_r3_v2.py`) |
 | `final_submission/candidates/` | merged / ace / ace-final bots as candidates (not submitted) |
 | `strategies/merged_r3.py`, `ace_r3*.py`, `hybrid_r3.py` | Bhavay's merged and ace research bots |
+| `strategies/r3_candidate_3089_bot.py` | an extra team candidate (20-tick EWMA, size-aware quotes, factor hedging); untested against the official simulator, not submitted |
 | `RUN_TABLES.md` | every column of the saved points runs and Harsh-evaluator runs |
 | `explanations/strategy.md` | strategy, parameters, results, assumptions, failure modes |
 | `analysis/signal.py`, `momentum.py`, `calib_flow.py` | informed flow as a signal, trend following, sim calibration |
