@@ -23,3 +23,10 @@ Facts established while building it (data: `r4/r4_data.csv`, `r4/r4_rfqs.csv`):
   edge >= 0.03 wins nothing against the competitive field; no-flatten edge 0.02 earns ~188 points (eligible, mid-table).
 
 Assumptions to revisit: customer type magnitude, rival populations and side-book scale (`--income`), hidden-limit scale, intervals per session (R4 not stated).
+
+## kalp_r4_v1 / v2 (bot) results, sim (4 pops x synth/replay x abs/vol limits, income 1500, solo runs via round4/arena/solo.sh)
+- No trend in P001-P030 (VR ~1.1): trend book dropped. Fair = settlement formula on legs (rand at mean). Edges in per-tick price-sd units.
+- v1 (arb_frac 0.5): 1819 pts, vol/orders rank 1. Without the gap arb: 0 pts (quote-through-fair loses PnL; the arb is the PnL gate).
+- arb_frac 0.8: 1982 (worst cell 1917); 1.0: 1979; smart/dumb edge tweaks, hedge band tweaks: no change at saturation.
+- Stress (strong customer impact, 20 intervals, income 3000, all pops): v2 2000 / 2000 worst.
+- v2 = v1 with arb_frac 0.8 = round4/final_submission/3089_round4.py. Caveat: sim rivals and hidden-limit scale are guesses; PnL rank depends on rivals' arb.
