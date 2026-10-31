@@ -1,0 +1,589 @@
+{
+  "candidates": [
+    [
+      "harsh",
+      "round3/strategies/harsh_r3_v1.py",
+      {
+        "mom_hl": 35.0,
+        "mom_sat": 0.025,
+        "flow_w": 0.02,
+        "flow_lam": 0.9,
+        "book": 1.0,
+        "c_book": 1.0,
+        "band": 4.0,
+        "edge_small": -0.08,
+        "edge_big": -0.04,
+        "edge_safe": 0.02,
+        "g0": 0.7,
+        "guard_full": 80.0,
+        "drift_beta": 0.3,
+        "arb_thr": 0.1,
+        "arb_size": 20.0,
+        "c_skew": 0.0,
+        "adaptive": true,
+        "learn": true,
+        "subsidy_order": 0.8,
+        "subsidy_volume": 0.08,
+        "level0": 0.8,
+        "step": 0.2,
+        "informed": [
+          "FK5S",
+          "H3VN",
+          "MR8Y"
+        ],
+        "c_gap": 0.0,
+        "separate": false
+      }
+    ],
+    [
+      "sayeed",
+      "round3/strategies/sayeed_r3_mm.py",
+      {
+        "mom_hl": 20.0,
+        "mom_sat": 0.05,
+        "flow_w": 0.01,
+        "flow_lam": 0.9,
+        "book": 100.0,
+        "book_end": 75.0,
+        "band": 4.0,
+        "edge_small": -0.08,
+        "edge_big": -0.03,
+        "small_max": 4,
+        "edge_safe": 0.02,
+        "g0": 0.7,
+        "guard_full": 60.0,
+        "drift_beta": 0.3,
+        "c_skew": 0.002,
+        "c_cap": 40.0,
+        "arb_thr": 0.12,
+        "arb_size": 20.0,
+        "informed": [
+          "FK5S",
+          "H3VN",
+          "MR8Y"
+        ]
+      }
+    ],
+    [
+      "kalp",
+      "round3/strategies/kalp_r3_v2.py",
+      {
+        "mom_hl": 20.0,
+        "mom_sat": 0.05,
+        "flow_w": 0.01,
+        "flow_lam": 0.9,
+        "book": 100.0,
+        "book_end": 75.0,
+        "band": 4.0,
+        "edge": -0.05,
+        "drift_beta": 0.3,
+        "informed_edge": 0.0,
+        "c_cap": 40.0,
+        "arb_thr": 0.12,
+        "arb_size": 20.0,
+        "c_skew": 0.002,
+        "informed": [
+          "FK5S",
+          "H3VN",
+          "MR8Y"
+        ],
+        "edge_order": 0.0,
+        "adaptive": true,
+        "edge_lo": 0.01,
+        "edge_hi": -0.06,
+        "order_hi": -0.3,
+        "level0": 0.5,
+        "step": 0.1,
+        "margin": 0.05,
+        "warmup": 2,
+        "rival_budget": 150.0,
+        "intervals": 10
+      }
+    ]
+  ],
+  "source_sha256": {
+    "round3/strategies/harsh_r3_v1.py": "fc83e8d1476f3ebfa3553879e9b502a24dca0ee960da1f008cb2f8e217c9c854",
+    "round3/strategies/sayeed_r3_mm.py": "f4f40af6e2304b0e08918ce09941608ed1349181662c12433a7b81428cda4d19",
+    "round3/strategies/kalp_r3_v2.py": "473688ee575697e1acb6994d0d3ab41c24ea34155ade631942d7b6110f05751a"
+  },
+  "scenarios": [
+    [
+      "fast",
+      "fit",
+      1.0
+    ],
+    [
+      "fast",
+      "impact",
+      1.0
+    ],
+    [
+      "fast",
+      "other",
+      1.0
+    ],
+    [
+      "fast",
+      "fit",
+      0.5
+    ],
+    [
+      "fast",
+      "clean",
+      0.0
+    ],
+    [
+      "fast",
+      "fit_vol2",
+      1.0
+    ],
+    [
+      "fast",
+      "fit_fastdrift",
+      1.0
+    ],
+    [
+      "fast",
+      "clean_revert",
+      1.0
+    ]
+  ],
+  "sessions": 200,
+  "seed": 91000000,
+  "field_seed": 73,
+  "summary": [
+    {
+      "name": "harsh",
+      "scenario": [
+        "fast",
+        "fit",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": 559.9408976866885,
+      "se": 43.846682395198656,
+      "fills": 303.345,
+      "notional": 156047.82489999992,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 52.55,
+      "competition_points_valid": false
+    },
+    {
+      "name": "sayeed",
+      "scenario": [
+        "fast",
+        "fit",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": 308.8662269340086,
+      "se": 28.564989329942776,
+      "fills": 366.385,
+      "notional": 179909.3923,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 7.87,
+      "competition_points_valid": false
+    },
+    {
+      "name": "kalp",
+      "scenario": [
+        "fast",
+        "fit",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": 338.4240615111779,
+      "se": 30.451146997088216,
+      "fills": 320.52,
+      "notional": 158816.02370000014,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 15.11,
+      "competition_points_valid": false
+    },
+    {
+      "name": "harsh",
+      "scenario": [
+        "fast",
+        "impact",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": 448.098530522926,
+      "se": 45.08462057869316,
+      "fills": 298.77,
+      "notional": 154031.6326,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 53.2,
+      "competition_points_valid": false
+    },
+    {
+      "name": "sayeed",
+      "scenario": [
+        "fast",
+        "impact",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": 255.71852646047154,
+      "se": 28.319011355894617,
+      "fills": 361.79,
+      "notional": 177326.2264,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 61.97,
+      "competition_points_valid": false
+    },
+    {
+      "name": "kalp",
+      "scenario": [
+        "fast",
+        "impact",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": 282.3849901865244,
+      "se": 30.40581757404017,
+      "fills": 321.235,
+      "notional": 158753.9331,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 14.93,
+      "competition_points_valid": false
+    },
+    {
+      "name": "harsh",
+      "scenario": [
+        "fast",
+        "other",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": 322.85716471173475,
+      "se": 44.21862578539467,
+      "fills": 297.83,
+      "notional": 153628.5941,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 33.03,
+      "competition_points_valid": false
+    },
+    {
+      "name": "sayeed",
+      "scenario": [
+        "fast",
+        "other",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": 234.64796652399514,
+      "se": 29.00986610567704,
+      "fills": 358.525,
+      "notional": 175970.11990000002,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 59.71,
+      "competition_points_valid": false
+    },
+    {
+      "name": "kalp",
+      "scenario": [
+        "fast",
+        "other",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": 261.9212947543931,
+      "se": 31.032719889476287,
+      "fills": 320.31,
+      "notional": 158105.426,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 35.82,
+      "competition_points_valid": false
+    },
+    {
+      "name": "harsh",
+      "scenario": [
+        "fast",
+        "fit",
+        0.5
+      ],
+      "n": 200,
+      "avg_pnl": 250.13419595756213,
+      "se": 32.857813514777895,
+      "fills": 296.08,
+      "notional": 152402.0615,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 32.2,
+      "competition_points_valid": false
+    },
+    {
+      "name": "sayeed",
+      "scenario": [
+        "fast",
+        "fit",
+        0.5
+      ],
+      "n": 200,
+      "avg_pnl": 91.70149521862913,
+      "se": 21.873423771813254,
+      "fills": 338.945,
+      "notional": 167112.75320000006,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 28.72,
+      "competition_points_valid": false
+    },
+    {
+      "name": "kalp",
+      "scenario": [
+        "fast",
+        "fit",
+        0.5
+      ],
+      "n": 200,
+      "avg_pnl": 103.51213953504332,
+      "se": 23.838038383773426,
+      "fills": 322.54,
+      "notional": 159458.16350000002,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 42.69,
+      "competition_points_valid": false
+    },
+    {
+      "name": "harsh",
+      "scenario": [
+        "fast",
+        "clean",
+        0.0
+      ],
+      "n": 200,
+      "avg_pnl": -195.63850969115853,
+      "se": 33.88757846199848,
+      "fills": 273.03,
+      "notional": 141477.94700000013,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 65.3,
+      "competition_points_valid": false
+    },
+    {
+      "name": "sayeed",
+      "scenario": [
+        "fast",
+        "clean",
+        0.0
+      ],
+      "n": 200,
+      "avg_pnl": -111.72126464014057,
+      "se": 20.999383664336072,
+      "fills": 302.665,
+      "notional": 150184.8716,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 33.32,
+      "competition_points_valid": false
+    },
+    {
+      "name": "kalp",
+      "scenario": [
+        "fast",
+        "clean",
+        0.0
+      ],
+      "n": 200,
+      "avg_pnl": -113.83090767275723,
+      "se": 23.043244694480812,
+      "fills": 324.675,
+      "notional": 160293.97000000003,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 34.54,
+      "competition_points_valid": false
+    },
+    {
+      "name": "harsh",
+      "scenario": [
+        "fast",
+        "fit_vol2",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": 1141.8744948768053,
+      "se": 93.13422412047912,
+      "fills": 299.525,
+      "notional": 155907.168,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 40.43,
+      "competition_points_valid": false
+    },
+    {
+      "name": "sayeed",
+      "scenario": [
+        "fast",
+        "fit_vol2",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": 675.4322470121288,
+      "se": 61.77113288769225,
+      "fills": 347.795,
+      "notional": 171741.60669999997,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 34.46,
+      "competition_points_valid": false
+    },
+    {
+      "name": "kalp",
+      "scenario": [
+        "fast",
+        "fit_vol2",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": 699.7257036998298,
+      "se": 63.68509248865228,
+      "fills": 311.94,
+      "notional": 155659.98619999987,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 55.57,
+      "competition_points_valid": false
+    },
+    {
+      "name": "harsh",
+      "scenario": [
+        "fast",
+        "fit_fastdrift",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": 364.2012888566496,
+      "se": 36.45930266585576,
+      "fills": 297.885,
+      "notional": 153347.7314999999,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 61.34,
+      "competition_points_valid": false
+    },
+    {
+      "name": "sayeed",
+      "scenario": [
+        "fast",
+        "fit_fastdrift",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": 211.15788393734744,
+      "se": 21.835481209735683,
+      "fills": 364.89,
+      "notional": 178904.15219999998,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 45.11,
+      "competition_points_valid": false
+    },
+    {
+      "name": "kalp",
+      "scenario": [
+        "fast",
+        "fit_fastdrift",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": 234.43129492185247,
+      "se": 23.672656106488052,
+      "fills": 321.065,
+      "notional": 158768.2815,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 63.93,
+      "competition_points_valid": false
+    },
+    {
+      "name": "harsh",
+      "scenario": [
+        "fast",
+        "clean_revert",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": -207.63234096490865,
+      "se": 33.99604082202175,
+      "fills": 272.255,
+      "notional": 141145.98689999996,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 45.43,
+      "competition_points_valid": false
+    },
+    {
+      "name": "sayeed",
+      "scenario": [
+        "fast",
+        "clean_revert",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": -122.2528213609536,
+      "se": 20.916342496966664,
+      "fills": 300.38,
+      "notional": 148962.95249999993,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 37.39,
+      "competition_points_valid": false
+    },
+    {
+      "name": "kalp",
+      "scenario": [
+        "fast",
+        "clean_revert",
+        1.0
+      ],
+      "n": 200,
+      "avg_pnl": -128.1796967746257,
+      "se": 22.9379415283154,
+      "fills": 324.325,
+      "notional": 160071.2751000001,
+      "penalties": 0.0,
+      "stopped": 0,
+      "rejects": 0,
+      "max_call": 38.4,
+      "competition_points_valid": false
+    }
+  ],
+  "stage": "frozen validation"
+}

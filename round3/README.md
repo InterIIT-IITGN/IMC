@@ -81,13 +81,25 @@ Organisers' check: `python r3/r3_demo.py --bot FILE --check-only`.
 - Gap arb alone is worth about +6 per session (threshold 0.08, 20 units); flow decides the ranking, the arb provides eligibility.
 - In `points.py` the unmodified starter earns 0 points (negative average PnL = ineligible).
 
-## Result (2026-10-27): submission `final_submission/3089_round3.py`
+## Result: the submission is `final_submission/3089_round3.py` = `strategies/harsh_r3_v1.py` (decided 2026-10-29)
 
-**The trend is the PnL.** An EWMA trend book on A and B (±100 during, ±75 at settlement) earns about +400 per session on the real
-history (t ≈ +6), and the synthetic model reproduces it. Customer fills are hedged back to the book after every fill, so informed
-customers are cheap flow. Their RFQs also tilt the forecast. Quotes are set by an adaptive volume controller (v2, 2026-10-28) that stays just ahead of the best
-eligible rival on orders and notional. Points: 1853-1901 of 2000 in every population × customer model. Write-up: `explanations/strategy.md`;
-every experiment: `experiments_log.md`. Main risk: no trend live → likely ineligible (`edge=-0.03` is the safer setting).
+**Harsh's bot** (branch `r3_harsh`) is the Round 3 submission. It holds the trend book on A and B with C as extra directional
+exposure (full native A/B/C capacity: up to 150 per factor when the trends agree), tilts the forecast with the informed ids'
+flow, hedges every customer fill to the book, and prices RFQs with an adaptive controller that buys orders and notional through
+a per-order and a per-notional subsidy, funded by the session's formula-marked PnL, with a clearing-price learner so it does not
+overpay. Independent 500-session rounds against 22 rivals (first place = full weight): 1914.9 points against strong volume-chasing
+peers (1st of 23), 1382.8 in the two C-capacity arms-race fields (3rd of 23). Full write-up, parameters, stress tests and
+reproduction: [`explanations/harsh_r3_v1.md`](explanations/harsh_r3_v1.md). Main risk (same as every bot here): no trend live
+means negative average PnL and zero points; it loses about 196 per session at zero drift in Harsh's stress run.
+
+How we got here (all in `experiments_log.md`): Kalp's v2 (trend book + adaptive volume controller, the earlier submission,
+`strategies/kalp_r3_v2.py`), Sayeed's `sayeed_r3_mm`, the merged bot, and the "ace" family (C held as extra trend exposure during the
+session, tuned trend parameters; `strategies/ace_r3*.py`, copies in `final_submission/candidates/`) were compared with Harsh's bot in
+his stricter evaluator (`analysis/harsh_r3_research.py`): Harsh and `ace_r3_final` tie on mean points (1368 vs 1334 and 1341 vs 1341
+over nine scenarios on two rival-field seeds), both well ahead of Kalp v2 (1059-1078) and Sayeed (750-842). Harsh wins against
+volume-chasing peers, ace wins against the arms race and loses less at zero drift; the team picked Harsh's bot.
+Every table behind these numbers: [`RUN_TABLES.md`](RUN_TABLES.md). `strategies/hybrid_r3.py` (ace core with Harsh-style
+quoting) was a last experiment, tested on one set of seeds only and not validated.
 
 ## Layout
 
@@ -97,7 +109,12 @@ every experiment: `experiments_log.md`. Main risk: no trend live → likely inel
 | `analysis/` | customer markouts, horizon scan, price statistics |
 | `strategies/r3_starter.py` | copy of the organisers' starter, to build from |
 | `strategies/kalp_r3_v1.py` | research bot: trend book + flow tilt + hedged quoting, with switches for every variant tested |
-| `final_submission/3089_round3.py` | the submission (v1 with final defaults, unused options removed) |
+| `strategies/harsh_r3_v1.py` | **the submission:** three-product capacity, adaptive order/notional pricing, clearing-price learning |
+| `final_submission/3089_round3.py` | **the submission**, identical to `strategies/harsh_r3_v1.py` (earlier Kalp v2 submission: `strategies/kalp_r3_v2.py`) |
+| `final_submission/candidates/` | merged / ace / ace-final bots as candidates (not submitted) |
+| `strategies/merged_r3.py`, `ace_r3*.py`, `hybrid_r3.py` | Bhavay's merged and ace research bots |
+| `strategies/r3_candidate_3089_bot.py` | an extra team candidate (20-tick EWMA, size-aware quotes, factor hedging); untested against the official simulator, not submitted |
+| `RUN_TABLES.md` | every column of the saved points runs and Harsh-evaluator runs |
 | `explanations/strategy.md` | strategy, parameters, results, assumptions, failure modes |
 | `analysis/signal.py`, `momentum.py`, `calib_flow.py` | informed flow as a signal, trend following, sim calibration |
 | `../r3/` | organisers' files (do not edit) |
