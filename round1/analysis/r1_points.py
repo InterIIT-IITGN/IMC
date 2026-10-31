@@ -13,12 +13,11 @@ P = 100.0
 def dense_points(values, n, weight):
     """values: {team: score}, higher is better. Dense ranking, tied teams split the points of their ranks."""
     order = sorted(set(values.values()), reverse=True)
-    rank = {v: i + 1 for i, v in enumerate(order)}
+    rank = {v: i for i, v in enumerate(order)}  # PS: r = 0 for the best team (1st gets full points)
     pts = {}
     for team, v in values.items():
         r = rank[v]
         tied = [t for t, x in values.items() if x == v]
-        # ranks occupied by the tie group in a dense ranking: r .. r + len(tied) - 1 (dense: they all hold rank r)
         occupied = [r + k for k in range(len(tied))]
         pts[team] = sum(((n - o) / n) ** 2 * weight for o in occupied) / len(tied)
     return pts, {team: rank[v] for team, v in values.items()}

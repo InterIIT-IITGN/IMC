@@ -42,6 +42,10 @@ for Round 2 numbers and `python r2/r2_demo.py --bot FILE` for the organisers' pr
 
 See [round3/README.md](round3/README.md). Simulator: `python round3/sim/run.py BOT --customers fit,clean --field mixed,aware` (PnL) and `python round3/sim/points.py BOT --pop all` (40-team points); tests: `python round3/sim/test_sim.py`. Organisers' check: `python r3/r3_demo.py --bot FILE --check-only`.
 
+## Round 4
+
+Plan and notes in [round4/README.md](round4/README.md). Kit in `r4/` (200 products, customer types given; check with `python r4/r4_demo.py --bot FILE --check-only`). Facts in [CLAUDE.md](CLAUDE.md). Points per the problem-statement (quadratic) rule: `python eval/points/official_points.py`.
+
 ## Dashboard
 
 ```bash
@@ -57,11 +61,12 @@ python web/server.py          # then open http://127.0.0.1:8000
 
 | Path | What it is |
 | --- | --- |
+| `round4/` | Round 4 plan: same strategy as R3 (volume + orders, PnL positive), R3 recap, kit facts, task list |
 | `round3/` | Round 3 notes and strategies (`strategies/r3_starter.py` is the organisers' starter) |
 | `round2/` | Round 2 data, organisers' R2 kit files, our simulator, strategies, opponents, ideas, experiment log |
 | `round1/` | Round 1 post-mortem, organisers' results, our final bots and submission, analysis scripts |
 | `tools/` | Round 1 batch tools on the organisers' engine (`backtest.py`, `compare.py`, `arena.py`, `fast_test.py`); not used by the dashboard |
 | `web/` | the dashboard |
-| `r1/`, `r2/`, `r3/`, `kit/`, `examples/`, `rfq/` | organisers' kit (25 Oct update): per-round folders (`r2/r2_demo.py` is the R2 check), shared simulator, example dealer, engine and SDK (`rfq/sdk.py`: `round_quote`, `round_lot`); `r1/sessions/` has the published R1 results |
+| `r1/`, `r2/`, `r3/`, `r4/`, `kit/`, `examples/`, `rfq/` | organisers' kit (25 Oct update): per-round folders (`r2/r2_demo.py` is the R2 check), shared simulator, example dealer, engine and SDK (`rfq/sdk.py`: `round_quote`, `round_lot`); `r1/sessions/` has the published R1 results |
 | `demo/` | the earlier kit folder, kept for the R1-era tools in `tools/` |
 | `requirements.txt`, `environment.json` | pinned packages and the submission contract |

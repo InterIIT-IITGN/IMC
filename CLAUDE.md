@@ -4,7 +4,7 @@ Working notes and plan for Claude and the team. Read this first in every session
 
 ## THE OBJECTIVE IS POINTS, NOT PnL (problem statement, "Scoring mechanism"; found 2026-10-23)
 
-Round points P = 100 (Rounds 1-2), 1,000 (3-5), 2,500 (6-9). Three rankings, each scored ((N - r) / N)^2 x weight, N = number of teams (23 in R1), dense ranking:
+Round points P = 100 (Rounds 1-2), 1,000 (3-5), 2,500 (6-9). Three rankings, each scored ((N - r) / N)^2 x weight, N = number of teams (23), dense ranking, **r = 0 for 1st (1st gets full weight)**:
 
 | Ranking | Weight | Who is ranked |
 | --- | ---: | --- |
@@ -16,11 +16,15 @@ Round points P = 100 (Rounds 1-2), 1,000 (3-5), 2,500 (6-9). Three rankings, eac
 - **Cliff:** zero or negative average PnL = no points from any ranking. Eligibility matters more than anything.
 - Exchange trading (hedges, arb) earns no volume or orders points; the arb still counts in PnL.
 - Mid-session crash counts at its actual PnL; a session where the bot did not connect counts as 0.
-- Round 1 in points (`python round1/analysis/r1_points.py`): leader 141.5; **we were 14th with 44.8**; the five loss-leaders
+- Round 1 in points (`python round1/analysis/r1_points.py`): leader 156.4 (4389); **we were 53.4** (r = 0 for 1st; the earlier 141.5/44.8 used r = 1 for 1st); the five loss-leaders
   made 6/session but scored 75-100; arb-only would have scored 83; arb plus a few hundred positive-edge fills about 146.
 - Tools: `round2/sim/points.py` plays a candidate as team 23 against 22 rival bots (populations r1like / competitive /
   hogwar / sleepy) in shared sessions and prints expected points, components, ranks and eligibility rate.
-- Convexity: rank 1 = 0.92 of the weight, 2 = 0.83, 3 = 0.76, 5 = 0.61, 10 = 0.32. Each step at the top is worth ~8%.
+- Convexity (N = 23): 1st = 1.00 of the weight, 2nd = 0.92, 3rd = 0.83, 5th = 0.68, 10th = 0.37. Each step at the top is worth ~8%.
+- **The organisers' published tables (R1, R2, R3) use the linear rule of PARTICIPANTS.md instead** (every team gets PnL points, B/C ranked
+  among all positive-PnL teams incl. those with no customer trade). Our quadratic PS-rule recomputation: `python eval/points/official_points.py`
+  -> `eval/points/scoring_r{1,2,3}.csv`, `eval/points/cumulative_scores.csv` (`--linear` reproduces theirs to 0.01).
+  Cumulative after R3 (PS rule): 1. 2152 1836.8, 2. 9786 1598.2, 3. 7669 1486.0, **4. us (3089) 1330.5**, 5. 6522 1316.7 (organisers' linear: us 4th, 1724.5).
 - Consequences for strategy: (1) keep average PnL clearly positive (the arb is a +28/session, sd 9 cushion);
   (2) buy volume/orders with the cheapest edge, volume cares about notional (E, C, D), orders about count;
   (3) the "tightest" bot that loses money scores zero; (4) variance matters through the eligibility cliff.
@@ -32,6 +36,7 @@ Round points P = 100 (Rounds 1-2), 1,000 (3-5), 2,500 (6-9). Three rankings, eac
 | `rfq/`, `demo/`, `examples/`, `PARTICIPANTS.md` | organisers' kit (do not edit `rfq/`; our R2 rules live in `round2/sim/`) |
 | `round1/` | everything from Round 1: post-mortem, organisers' results, our final bots, the submission |
 | `round3/` | Round 3: notes, starter, strategies |
+| `round4/` | Round 4: decision, R3 recap and lessons, kit facts, task list (`README.md`); kit in `r4/` |
 | `round2/` | Round 2: data, organisers' R2 kit files, the R2 simulator, strategies, ideas, experiment log |
 | `tools/` | R1-era batch tools (websocket `backtest.py`, `arena.py`, `fast_test.py`) |
 | `web/` | dashboard (`python web/server.py`) |
@@ -68,6 +73,24 @@ Round points P = 100 (Rounds 1-2), 1,000 (3-5), 2,500 (6-9). Three rankings, eac
   (t ≈ +6), about 40x quoting. Submission `round3/final_submission/3089_round3.py`: trend book + informed-flow tilt + every fill
   hedged to the book + adaptive volume controller (v2: quote just hard enough to lead the best eligible rival on orders
   and notional); mean 1896, worst 1877 of 2000 over 8 simulated populations incl. volume wars. Risk: no trend live → ineligible. Details: `round3/explanations/strategy.md`, `round3/experiments_log.md`.
+
+## Round 4 decision (2026-11-01): same strategy as R3, volume + orders first, PnL safely positive
+
+Go in with the R3 strategy (`round3/final_submission/3089_round3.py`, kalp_r3_v2) ported to the 200-product world: win customer volume and orders
+with quote-through-fair and the adaptive controller, hedge fills, keep average PnL clearly > 0 (the gate for all points). R3 actual: **4th, 1,193.8**
+(PnL ~11th 319, volume 2nd 457, orders 3rd 417; the sim had promised PnL rank 1). Recap, lessons, kit facts and task list: **`round4/README.md`**.
+
+## Round 4 facts (kit 2026-10-31, `r4/`; no results yet, deadline 2 Nov, P = 1,000)
+
+- **200 products P001..P200**, 12 customer ids in `r4/r4_rfqs.csv` (300 intervals, 50 RFQs each, sizes 2/4/10); `r4_data.csv` 3,001 rows (0.5 s ticks).
+- P001-P030 settle at LAST_PRICE; P031-P200 settle as linear formulas of other products, many with a constant and/or `rand(lo, hi)` drawn once per
+  session and unseen until settlement (see `r4/r4_settlement_rules.csv`).
+- Limits and fees per product are in `PRODUCT_SPECS` of `r4/r4_exchange.py` (base products 50/100 long-short end/during, fee 0.01; formula products
+  smaller limits down to 5/10, fee up to 0.05, penalties up to ~20/unit). Same two-tier check as R2.
+- Customer types are **given** in `r4/r4_participant.py` `CUSTOMER_TYPES`: smart AU3P, WX2F, ZE1K (price moves their way), dumb CJ4N, DQ2W, RT3B
+  (moves against them), normal the other six. Organisers' check: `python r4/r4_demo.py --bot FILE --check-only`.
+- `r2/sessions/total_pnl.csv` and `timeouts.csv` were added (organisers' R2 results). The zip's `r3/sessions/` is a byte copy of R2's sessions (A-E, 100
+  sessions), not R3 data, so it was not imported; the only R3 results are the aggregates in `r3/organiser_scoring_linear.csv`.
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 
