@@ -272,3 +272,135 @@ all three rankings in 6 of 8 populations, never below 1877, while keeping PnL hi
 
 Not verified: the `fit` customer model for these runs (stopped to save time; it never changed a ranking before); the 150
 rival budget is a judgment; the volume populations are my calibration of the real field.
+
+## 2026-10-29: kalp vs sayeed, and the merge (`round3/strategies/merged_r3.py`)
+
+Both bots share the trend book and hedging; they differ only in quoting. Head-to-head (alone vs 39 rivals, 2 rounds x 40 sessions,
+seeds 21000+): identical 1901 in naive / competitive / aware / sleepy / hogwar / trend; **volwar_hard: 3089 1877, sayeed 1572**
+(fixed edges cannot escalate: volume rank 8). Sayeed earns more PnL where the field is soft (+20 to +90) and 8-16 more on replay
+(403 vs 388-419 depending on seeds). No drift (`--drift-mult 0`): both about equally bad (-50 to -120 tight field, clean customers);
+the guard is weak. Noise: se ~30 per 150 sessions, so only paired differences mean anything.
+
+Merge = 3089 v2 controller + Sayeed's PnL guard on the aggression level (level capped at g(session PnL): g0 at start, 1 at +60,
+falling to 0 at -140) + optional size scaling of the per-unit edge.
+- Guard g0 0.7 / 0.5 (paired, 120 sessions): +8 to +15 PnL at no drift, +3 to +9 with drift, +30 to +40 in soft-field points runs.
+  g0 0.85 / guard_full 30 are indistinguishable from 0.7. Cost: volwar_hard 1877 -> 1871 (orders rank 2 either way).
+- Size scaling (size 10 edge x0.5): +3 PnL, but volwar_hard falls to 1822. Dropped (option left, default off).
+- Final (seeds 31000+, 3 rounds x 40, all 8 populations): merged 1898 mean / 1877 worst / PnL 418; 3089 1898 / 1877 / 404;
+  sayeed 1858 / 1551 / 442. Replay: merged 422 / 413 (mixed / tight), 3089 419 / 408, sayeed 403 / 396.
+- Verdict: merged_r3 is a small, safe improvement over 3089 (same points, +14 PnL, ~+10 at no drift), not a step change.
+  Not fixed: with no live trend, every variant is still ineligible. Pre-flight passes.
+
+### 2026-10-29 (later): tuning the merge, branch `r3_merged`
+Defaults now g0 0.7 (guard) and order_hi -0.45 (per-order cap was -0.3). Sweeps (volwar_hard / volwar / trend, 4 rounds x 40, seeds 41000+):
+- Guard shape (guard_lo -60, g0 0.5, floor 0.2): no change in points, no-drift PnL -35 to -39 vs -39 (nothing gained).
+- level0 0.8 / step 0.2: volwar_hard 1877 (vs 1871), no-drift -53.
+- order_hi -0.45 + edge_hi -0.07: volwar_hard 1901, but PnL -14 per session in every population and no-drift -51 (vs -39).
+- order_hi -0.45 with edge_hi kept at -0.06: 1893 over 6 rounds (vs 1873 at -0.38/-0.065). **Adopted.**
+Final vs 3089_round3 (seeds 46000/47000): points identical 1901 in 7 populations, volwar_hard 1893 vs 1877; PnL per session
+348 vs 354 (drift 1), 127 vs 130 (drift 0.5), 7.5 vs 7.9 (drift 0, mean of 6 cells); replay 419/409 vs 419/408. Pre-flight passes.
+So: +16 points in one extreme population for -3 to -6 PnL. The no-trend problem is unchanged (still ineligible at drift 0 in the
+clean/tight cells). Candidate file: `round3/final_submission/3089_round3_merged.py` (the submitted 3089_round3.py is untouched).
+
+## 2026-10-29: ace_r3 = merged_r3 + C as extra trend exposure (`round3/strategies/ace_r3.py`)
+
+**Finding: the trend book left a third of its capacity unused.** Each factor was capped at the A/B interval limit (100), but C has its
+own interval limit (50) and one unit of C carries both A and B exposure (one 0.02 fee). When the A and B trend signals agree
+(~half the time) hold C = +-50 on top of A = B = +-100: factor exposure 150 each. At the close the existing logic already used
+C (75 per factor); during the session it did not. New params: `c_book` (50), `c_band` (8). C quotes skew against `c - c_goal`
+so the deliberate C book is not unwound by the quote skew. Closing and gap-arb logic unchanged.
+- Synth, field mixed, 150 sessions, paired: fit 428 -> 558 (c_book 50; 25: 504, 40: 537), impact 355 -> 478, clean 360 -> 461.
+- **Real-history replay** (100 windows): mixed 418 -> 560, tight 409 -> 557. Sd rises ~40% (414 -> 593); losing sessions unchanged (14-17%).
+- Half drift: 171 -> 230 (fit), 87 -> 120 (clean). No drift: +58 -> +79 (fit), -12 -> -7 (clean); never worse. 0 penalties.
+- Points (8 populations, 3 x 40, seeds 53000+): 1901 in every population, incl. volwar_hard (merged: 1901 on these seeds);
+  avg PnL ace 497-587 vs merged 337-449; best eligible rival PnL 280-394 (trend / volwar / volwar_hard).
+- Live demo (organisers' exchange, 10 intervals, 50 RFQs): seed 11 row 1500 +538, seed 5 row 300 +1239; 0 rejects, 0 penalties,
+  end positions inside the settlement limits. Pre-flight passes.
+
+Tried and dropped in the same session:
+- Forecast kernel (history 580 windows, synth 600; sign-follow score): ewma5 6.9 | ewma10 8.4 | ewma20 8.6 | ewma30 8.9 | ewma50 9.2 |
+  expanding mean 9.3 | Kalman OU (rho .99/.995) 9.0/9.4 vs synth 9.3/9.2. All within noise (se ~0.5): the kernel is not where gains are.
+- C - (A + B) gap as a predictor of A / B moves: raw t of +-3 to 5 comes from overlapping windows (about 1 independent); dropped.
+- Not changed: per-ranking (orders vs notional) split controller, because the sim is saturated at 1901 and cannot show it.
+Candidate file: `round3/final_submission/3089_round3_ace.py` (3089_round3.py and the earlier merged candidate are untouched).
+
+## 2026-10-29: fine tuning and out-of-sample comparison -> `ace_r3_final` (`round3/final_submission/3089_round3_final.py`)
+
+Method: one-parameter sweeps on tuning seeds 60000-66000 (200 sessions x 4 customer models fit/impact/clean/other x fields mixed,tight, so
+8 cells, paired with the base), then combinations on new seeds, then a confirmation on untouched seeds (80000+, 81000, 82000) and replay.
+`run.py` plays one passive crowd as rival, so only trend-side parameters can be tuned on PnL; quoting-controller parameters were
+checked on points against volwar_hard / volwar / trend / hogwar / naive / competitive (4 x 40, seeds 63000).
+
+Sweep results (change vs ace_r3 default, mean over 8 cells): flow_w 0 -34, 0.005 -13, 0.02 +9; mom_sat 0.02 +5.5, 0.1 -27; g0 0.5 +2,
+1.0 -12; c_skew 0 -6, 0.004 +2; drift_beta 0 / 0.6 -4.5; band 2 / 8 0; mom_hl 15 -5, 30 -2, 45 -8 (later, on the tuned base, 25 +4/+13);
+c_book 40 -20 (50 stays). Guard shape (guard_full 30/120, guard_lo -80/-250, floor 0.2): 0 to -9, left as is; g0 0.3 +3.
+Quoting controller on points (volwar_hard / volwar / trend / hogwar / naive / competitive): default 1889/1901x5; level0 0.2, step 0.2,
+edge_lo 0.03, edge_hi -0.04, order_hi -0.3 all within 1860-1889 on volwar_hard (noise ~10) with PnL +/-20: **defaults kept**.
+Combined trend tuning (seeds 64000-66000): {flow_w .015, mom_sat .03, c_skew .003, g0 .5} +18 (ace_tuned); then {flow_w .02, mom_sat .02,
+mom_hl 25, g0 .3} +9 / +25 / +36 at drift 1 / 0.5 / 0 (FINAL). Each piece alone is smaller (+7 to +20), so the gain is from the combination.
+
+**Out-of-sample confirmation** (seeds 80000+, 150 sessions x 6 customer models fit/impact/clean/other/strong/many x fields mixed,tight,aware;
+mean PnL per session over the 18 cells, worst cell, losing sessions):
+
+| bot | drift 1 | drift 0.5 | drift 0 | replay (real history) |
+| --- | ---: | ---: | ---: | ---: |
+| 3089_round3 (submitted) | 341 (min 285) 23.8% | 106 (31) 40% | +6 (-84) 49% | 413 |
+| sayeed_r3_mm | 304 (252) | 87 (19) | -4 (-85) | 400 |
+| merged_r3 | 339 (288) | 108 (34) | +9 (-76) | 414 |
+| ace_r3_tuned | 490 (373) 22.8% | 172 (30) 37% | +47 (-111) 47% | 572 |
+| **ace_r3_final** | **514 (359) 21.6%** | **203 (29) 35%** | **+93 (-98) 43%** | **592** |
+
+Points (40 teams, all 8 populations, 3 x 40 sessions, two untouched seed sets 81000 / 82000; mean / worst population / avg PnL):
+3089 1898 / 1877 / 326 and 1896 / 1830 / 455; sayeed 1855 / 1532 and 1857 / 1551 (collapses in volwar_hard, 1565-1578);
+merged 1899 / 1877 and 1899 / 1853; ace_tuned 1900 / 1877 / 482 and 1901 / 1901 / 642;
+**FINAL 1900 / 1877 / 518 and 1901 / 1901 / 669.** FINAL loses nothing against anyone in any population and has ~1.6x the PnL of 3089.
+Pre-flight passes (6 warnings: quotes through the market, intended); test_sim.py passes; three live demo sessions (seeds 11/5/23):
++831, +1296, +2237 with 0 rejects, 0 penalties, end positions inside the settlement limits.
+
+Caveats: the rival field, informed-customer model and drift are our calibration; with zero drift FINAL is still negative in the worst
+cells (-98), so a no-trend world could still cost eligibility, although the average is now positive. The PnL gain is ~+50% over 3089
+from the C-book plus tuning; points cannot show it because rank 1 saturates at 1901 in the sim.
+
+## 2026-10-29: harsh_r3_v1, branch r3_harsh
+
+Training-only history analysis plus 15,690 generated development candidate-sessions;
+new strategy uses the C directional limit as well as A/B, causal trend/flow forecasts,
+and budgeted order/notional subsidies with learned winning prices. Selected defaults:
+half-life 35, saturation .025, flow .02, order subsidy .8, notional subsidy .08,
+initial aggression .8, step .2, formula-marked funding guard .7 -> 1 at PnL 80.
+
+Frozen-source validation: 500 sessions/cell, 10 intervals, 50 RFQs/interval, exactly
+22 rivals. Independent price/RFQ seeds 90000000-90000499 and fresh field seed 73.
+First-place-full scoring, 1000/500/500 weights, occupied-place tie averaging.
+
+| Field | Harsh points | Sayeed default | Kalp v2 default | Harsh overall place |
+| --- | ---: | ---: | ---: | ---: |
+| peers / fitted | 1914.9 | 833.6 | 833.6 | 1/23 |
+| arms / fitted | 1382.8 | 493.4 | 1224.0 | 3/23 |
+| arms / impact | 1382.8 | 518.0 | 1303.4 | 3/23 |
+
+Not a claim of a guaranteed win: same-capacity rivals lead PnL in the arms-race
+fields. The final impact points advantage over Kalp has bootstrap 95% interval
+[0,158.8]. No actual test datasets were read or used for tuning. The final source
+was not modified after independent validation started.
+
+4,800 additional frozen PnL stress candidate-sessions: Harsh beats both defaults
+with weak drift, wrong customer IDs, fast drift changes and double volatility,
+but loses with zero/reverting drift (-195.6 / -207.6 per session). The funding guard
+does not guarantee eligibility. Preflight, 9 contract tests, 10 simulator checks,
+and actual organiser runner demo passed; no penalties/rejects/stops in validation.
+
+Complete analysis, all parameter/scenario manifests, seeds and compact evidence:
+[harsh_r3_v1.md](explanations/harsh_r3_v1.md) and
+[harsh_r3_evidence/](explanations/harsh_r3_evidence/).
+
+## 2026-10-29: submission decision and cleanup
+Decision (team): **submit Harsh's bot.** `final_submission/3089_round3.py` is now byte-identical to `strategies/harsh_r3_v1.py`
+(sha256 fc83e8d1... in his notes; pre-flight passes). Kalp's v2 stays as `strategies/kalp_r3_v2.py`. The merged / ace / ace-final
+candidates moved to `final_submission/candidates/` (the paths above refer to `final_submission/3089_round3_{merged,ace,final}.py`).
+Cross-evaluation in Harsh's evaluator (6 bots x 9 scenarios, 200 sessions, field seeds 73 and 91; tables in `RUN_TABLES.md`):
+mean points harsh 1368 / 1341, ace_r3_final 1334 / 1341, ace_r3_tuned 1288 / 1303, merged 1077 / 1104, 3089 (Kalp v2) 1059 / 1078,
+sayeed 750 / 842. Harsh leads vs volume-chasing peers (1915 vs 1682: ace_final wins 2.8 fills/session there, its controller caps
+are too small), ace leads in the arms race and loses less at zero drift. Raising ace's cap (order_hi -0.8) closed most of the gap
+on tuning seeds (1753 vs harsh 1768) at ~85 PnL/session cost; `hybrid_r3.py` (ace core + Harsh-style quoting) landed at 1710-1763
+on one tuning set and was not validated further. No further experiments were run.
