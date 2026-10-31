@@ -55,6 +55,11 @@ Lessons:
 
 ## Plan for Round 4 (open; tick off as you go)
 
+- [ ] **FIRST, before choosing the market-making strategy: analyse the behaviour of the first 30 assets (P001-P030) in `r4/r4_data.csv`.** They settle at
+      last price and every other product is built from them, so their dynamics drive everything. Measure per asset: volatility, drift / variance ratio
+      (trend or mean reversion, as in `round3/analysis/prices.py`), EWMA-momentum t-stat, cross-asset correlations, lead-lag, and how the RFQ flow
+      (esp. the smart / dumb customers) relates to later moves. Write the findings to `round4/analysis/` and `round4/experiments_log.md`, and let them
+      decide whether a trend book is kept, how wide the quotes are and how fills are hedged.
 - [ ] Resolve all 200 settlement rules to P001-P030 legs (with rand() means) -> fair value of every product from the exchange prices of the legs.
 - [ ] Port `kalp_r3_v2` to the 200-product world: quote-through-fair edge scaled per product, hedge each fill into the legs, respect per-product limits
       (small limits on the formula products: size inventory and hedges to them; their penalties are large).

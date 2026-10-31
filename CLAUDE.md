@@ -82,6 +82,7 @@ Round points P = 100 (Rounds 1-2), 1,000 (3-5), 2,500 (6-9). Three rankings, eac
 Go in with the R3 strategy (`round3/final_submission/3089_round3.py`, kalp_r3_v2) ported to the 200-product world: win customer volume and orders
 with quote-through-fair and the adaptive controller, hedge fills, keep average PnL clearly > 0 (the gate for all points). R3 actual: **4th, 1,193.8**
 (PnL ~11th 319, volume 2nd 457, orders 3rd 417; the sim had promised PnL rank 1). Recap, lessons, kit facts and task list: **`round4/README.md`**.
+**Before choosing the market-making strategy, analyse the behaviour of the first 30 assets (P001-P030)**: the settlement legs of everything else (details in `round4/README.md` plan).
 
 ## Round 4 facts (kit 2026-10-31, `r4/`; no results yet, deadline 2 Nov, P = 1,000)
 
