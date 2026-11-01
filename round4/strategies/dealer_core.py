@@ -8,10 +8,10 @@ from rfq.sdk import round_quote, round_lot
 
 
 class Dealer:
-    def __init__(self, risk_aversion=.003, horizon=6., basis_weight=1.,
-                 trend_weight=1., flow_weight=1., subsidy_order=.5,
-                 subsidy_volume=.00002, subsidy_fraction=.12, seed_budget=2.,
-                 noise_weight=.05, gross_limit=180000., sweeps=5, learn=True,
+    def __init__(self, risk_aversion=.00001, horizon=6., basis_weight=1.,
+                 trend_weight=0., flow_weight=.5, subsidy_order=2.,
+                 subsidy_volume=.35, subsidy_fraction=.5, seed_budget=300.,
+                 noise_weight=.1, gross_limit=2000000., sweeps=3, learn=True,
                  quote_edge=.02, smart_charge=.02, band=2., book=True):
         self.ids = MODEL["ids"]
         self.idx = {k:i for i,k in enumerate(self.ids)}
@@ -93,16 +93,11 @@ class Dealer:
         mu = (self.trend_weight*self.beta*self.mom +
               self.flow_weight*self.flow_beta*np.clip(self.flow,-8,8)*self.sigma)*p[:30]
         mu = np.clip(mu, -.3*self.sigma*p[:30], .3*self.sigma*p[:30])
-        future = np.zeros(self.n); future[:30] = p[:30]+horizon*mu
-        for i in range(30,self.n):
-            c,parents,_ = self.local[i]
-            local_fair = c+sum(v*p[j] for j,v in parents)
-            future[i] = c+sum(v*future[j] for j,v in parents)
-            residual = p[i]-local_fair
-            # Without basis, preserve residuals even in the terminal ablation.
-            decay = 0. if terminal else self.phi[i]**horizon
-            future[i] += residual*(1-self.basis_weight*(1-decay))
-        return future-p
+        fair=self.w@p[:30]+self.constants
+        # Total formula gap: independent residuals need not propagate through
+        # each intermediate exchange product. Fit only the training prefix.
+        decay=0. if terminal else .93**horizon
+        return self.w@(horizon*mu)+(fair-p)*self.basis_weight*(1-decay)
 
     def _limits(self, market, closing):
         lo=np.zeros(self.n);hi=np.zeros(self.n);lots=np.ones(self.n);fees=np.zeros(self.n);mult=np.ones(self.n)
@@ -217,9 +212,9 @@ class Dealer:
             sign=1 if side=="BUY" else -1
             typ=self.types.get(o.get("customer_id"),"normal")
             riskvol=float(np.linalg.norm(self.w[i]*self.last[:30]*self.sigma))
-            charge=self.smart_charge*min(3.,riskvol)*(1 if typ=="smart" else -.5 if typ=="dumb" else 0)
+            charge=self.smart_charge*riskvol*(1 if typ=="smart" else -.5 if typ=="dumb" else 0)
             edge=fees[i]/mult[i]+self.quote_edge+charge
-            desired=self.level*(self.subsidy_order/q+self.subsidy_volume*self.last[i])
+            desired=self.level*(self.subsidy_order/q+self.subsidy_volume)*riskvol
             bucket=(i<30,typ,side,q<=4)
             if self.learn and bucket in self.clearing:
                 learned,count=self.clearing[bucket]
@@ -237,7 +232,7 @@ class Dealer:
             if new>cap:continue
             bucket_units[i]=new
             edge-=scale*desired
-            ref=self.last[i]+alpha[i]
+            ref=expected[i]+alpha[i] if i<30 else expected[i]
             price=ref+sign*edge
             if price>0 and math.isfinite(price):
                 price=float(round_quote(price,tick,side))
@@ -286,4 +281,4 @@ class Dealer:
         if winner=="us":self.spent+=max(0,-edge)*q*mult
         else:
             old,count=self.clearing.get(bucket,(edge,0))
-            self.clearing[bucket]=(.8*old+.2*max(-2,min(2,edge)),count+1)
+            self.clearing[bucket]=(.8*old+.2*edge,count+1)

@@ -1,0 +1,20 @@
+{
+  "stage": "frozen after six development sessions; no changes after validation",
+  "hashes": {
+    "round4/strategies/raj_r4_v4.py": "e934ef2e52b2370cc34a6b562cf8ad83716c2d23d7c8d2827e7893357a3c6b9b",
+    "round4/strategies/kalp_r4_v2.py": "43a7eb9a7c5b96a51204a4ff2247f3f80be036bd5219b8432ac60fe962ac78d8",
+    "round4/sim/r4sim.py": "2b7cacac9fc53bbe635c697d3ef127ba9f8851e08e712f40e1adf22af17ad55c",
+    "round4/sim/synth_params.json": "7cbdded3182ecdca01f5c639a162dd1c8eaa56b36ffa618b067221eb24fe7061",
+    "round4/benchmarks/compare.py": "6ca5dba45daf90b80ee120ef90f2e2d435a1be37f4e551b362ea44ed4a55b6c5"
+  },
+  "main_source": "45acefe",
+  "validation_seeds": {
+    "main": 820000,
+    "quarter_gap": 830000,
+    "zero_gap": 840000,
+    "independent": 850000
+  },
+  "sessions_per_population": 10,
+  "intervals": 100,
+  "rfqs": 50
+}

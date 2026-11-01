@@ -14,7 +14,7 @@ from round4.analysis.data import ROOT
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('rivals',nargs='+')
-    parser.add_argument('--candidate',default='round4/strategies/raj_r4_v3.py')
+    parser.add_argument('--candidate',default='round4/strategies/raj_r4_v4.py')
     parser.add_argument('--output',default='out/round4_research/field23.json')
     args=parser.parse_args()
     if len(args.rivals)!=22:parser.error('Exactly 22 rival files are required for 23 total seats')

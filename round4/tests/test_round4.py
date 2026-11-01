@@ -22,7 +22,7 @@ from round4.sim.exchange import configuration,SettlementPrices
 class Round4Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.dealer=load(ROOT/'round4/strategies/raj_r4_v3.py')
+        cls.dealer=load(ROOT/'round4/strategies/raj_r4_v4.py')
         cls.config=configuration('train',0,9)
         cls.market={'prices':cls.config.price_model.rows[30], 'price_version':31,
                     'products':{p.product_id:asdict(p) for p in cls.config.products},
@@ -95,12 +95,16 @@ class Round4Tests(unittest.TestCase):
         self.assertEqual(d.hedge(m,pf),[('P002','SELL',7.)])
 
     def test_tick_rounding_fees_and_no_io_contract(self):
-        d=self.dealer();m=copy.deepcopy(self.market);m['products']['P001']['tick_size']=.05
-        orders=[{'order_id':side,'product_id':'P001','customer_id':'notlisted','quantity':4,'side':side} for side in ['BUY','SELL']]
-        result=d.quote(orders,m,self.pf)
-        for value in result.values():self.assertTrue(increment_ok(value,.05));self.assertTrue(math.isfinite(value))
-        self.assertGreaterEqual(result['BUY'],result['SELL'])
-        json.dumps(result)
+        m=copy.deepcopy(self.market);m['products']['P001']['tick_size']=.05
+        orders=[{'order_id':s,'product_id':'P001','customer_id':'notlisted','quantity':4,'side':s} for s in ['BUY','SELL']]
+        for funded in [False,True]:
+            d=self.dealer(seed_budget=300 if funded else 0,subsidy_fraction=0)
+            result=d.quote(orders,m,self.pf)
+            for value in result.values():
+                self.assertTrue(increment_ok(value,.05));self.assertTrue(math.isfinite(value))
+            if not funded:self.assertGreaterEqual(result['BUY'],result['SELL'])
+            else:self.assertLess(result['BUY'],result['SELL'])
+            json.dumps(result)
 
     def test_asymmetric_fractional_limits_multiplers_and_closing(self):
         d=self.dealer();m=copy.deepcopy(self.market);m['closing']=True
@@ -132,7 +136,7 @@ class Round4Tests(unittest.TestCase):
         self.assertEqual(squared['b']['points_orders'],0);self.assertEqual(squared['c']['total_points'],0)
 
     def test_paired_engine_session_and_endpoint_guard(self):
-        bots=[{'name':'candidate','path':'round4/strategies/raj_r4_v3.py'}]
+        bots=[{'name':'candidate','path':'round4/strategies/raj_r4_v4.py'}]
         a=run_session(bots,seed=411,start=0,intervals=2,split='train')
         b=run_session(bots,seed=411,start=0,intervals=2,split='train')
         x=a['dealers']['candidate'];y=b['dealers']['candidate']
@@ -152,6 +156,20 @@ class Round4Tests(unittest.TestCase):
         self.assertEqual(sum(len(v) for v in a.customer_model.by_interval.values()),5000)
         self.assertTrue(all(len(v)==50 for v in a.customer_model.by_interval.values()))
         self.assertEqual(a.price_model.settle(1003),a.price_model.settle(1003))
+
+
+    def test_total_formula_gap_ignores_intermediate_exchange_basis(self):
+        import numpy as np
+        d=self.dealer(flow_weight=0,trend_weight=0)
+        m=copy.deepcopy(self.market)
+        d._observe(m)
+        expected=(d.w@d.last[:30]+d.constants-d.last)*(1-.93**6)
+        np.testing.assert_allclose(d._forecast(6),expected)
+        np.testing.assert_allclose(d._forecast(2,terminal=True),d.w@d.last[:30]+d.constants-d.last)
+
+    def test_kalp_adapter_refuses_whole_history(self):
+        from round4.sim import r4sim
+        with self.assertRaises(RuntimeError):r4sim.history()
 
 
 if __name__=='__main__':unittest.main()

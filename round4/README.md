@@ -4,28 +4,17 @@ Rules supplied by Raj on **1 November 2026**: **50 RFQs per interval, 100
 intervals per session, 100 sessions per round** (500,000 RFQs per evaluated round).
 The supplied kit has 200 products and explicit smart/dumb/normal customer IDs.
 
-Read [PLAN.md](PLAN.md), [DATA_POLICY.md](DATA_POLICY.md) and
-[the frozen evaluation report](reports/RESULTS.md) before interpreting scores. Research files distinguish
-short development replays, full-length fitted-model simulations, and actual
-websocket integration. None is the official hidden competition.
+Current candidate: **`round4/strategies/raj_r4_v4.py`**. The local
+`round4/submission/3089_round4.py` is an identical V4 copy. See
+[V4 strategy and reproduction](benchmarks/README.md), [results](benchmarks/RESULTS.md)
+and [data policy](DATA_POLICY.md). V4 increases flow capture and portfolio risk;
+it loses substantially in the non-reverting-gap stress.
 
-Frozen candidate: **`round4/strategies/raj_r4_v3.py`**. Its default risk
-aversion is .01, root trend weight is zero, and the training-shrunk flow
-forecast receives a further .5 weight. It was chosen for the strongest
-worst-scenario score across the two requested scoring conventions. See
-`reports/freeze.json` for source/model/engine hashes and the exact selection
-record. The balanced challenger uses risk .003, trend .25 and flow .5.
-It is also materialized as `round4/strategies/raj_r4_balanced.py` so both
-already-frozen profiles can be compared against the real 22-opponent field
-in separate paired 23-seat runs. This is not a parameter change after testing.
-
-In the completed 100-session fitted-model round, the cautious candidate earned
-mean PnL 3867.66, while the balanced challenger earned 3487.03 and won combined
-points under both scoring modes by capturing more customer flow. All four
-variants lost money in the non-reverting-basis stress. These results support
-keeping both profiles for the real rival comparison; they do not establish
-either profile as universally best. The local submission copy
-`round4/submission/3089_round4.py` matches the cautious candidate exactly.
+At Raj's request, V1/V2/V3, the balanced bot and the old reference bot were
+removed. They remain recoverable from Git commit `3a651b2`. Files under
+`reports/`, PLAN.md and STRATEGY.md retain historical evidence; their old bot
+paths and manifests do not refer to the current V4 candidate. Benchmark results
+also retain the V3 comparison label as historical evidence.
 
 ## Environment
 
@@ -44,11 +33,7 @@ not run this Round 4 engine; use the CLI below.
 
 ```sh
 .venv-r4/bin/python -m round4.analysis.fit
-.venv-r4/bin/python -m round4.analysis.build --name raj_r4_v3 \
-  --trend-default 0 --risk-default .01 --flow-default .5
-.venv-r4/bin/python -m round4.sim.arena \
-  --spec round4/reports/long_screen_fit_spec.json \
-  --output out/round4_research/reproduced_screen.json --jobs 4
+.venv-r4/bin/python -m round4.analysis.build --name raj_r4_v4
 ```
 
 `fit` can only load rows 0..1800. All forward labels remain inside the training
@@ -101,7 +86,7 @@ Pass exactly 22 supplied rival files to prepare a 23-seat full-sized manifest:
 ```sh
 .venv-r4/bin/python -m round4.sim.prepare_field \
   path/to/rival01.py path/to/rival02.py ... path/to/rival22.py \
-  --candidate round4/strategies/raj_r4_v3.py \
+  --candidate round4/strategies/raj_r4_v4.py \
   --output out/round4_research/field23.json
 .venv-r4/bin/python -m round4.sim.arena \
   --spec out/round4_research/field23.json \
@@ -124,7 +109,7 @@ the desired bot. For example:
 
 ```sh
 RFQ_R4_SOURCE=synth RFQ_R4_INTERVALS=100 .venv-r4/bin/python r4/r4_demo.py \
-  --exchange round4.sim.exchange --bot round4/strategies/raj_r4_v3.py \
+  --exchange round4.sim.exchange --bot round4/strategies/raj_r4_v4.py \
   --intervals 100 --rfqs 50 --opponents 2 --seed 650000 \
   --output out/round4_research/websocket_v3_full
 ```

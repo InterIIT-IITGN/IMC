@@ -1,3 +1,5 @@
+> Historical V1–V3 document. Current V4 documentation: [benchmarks/README.md](benchmarks/README.md). Superseded bot sources are in Git commit `3a651b2`.
+
 # What the frozen dealer actually does
 
 The goal is positive round-average PnL plus customer order/notional ranks.

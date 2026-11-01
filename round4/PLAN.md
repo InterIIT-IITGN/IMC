@@ -1,3 +1,5 @@
+> Historical V1–V3 document. Current V4 documentation: [benchmarks/README.md](benchmarks/README.md). Superseded bot sources are in Git commit `3a651b2`.
+
 # Round 4 research and implementation plan
 
 Prepared on Raj's `raj` branch, starting from remote main `f5e9378` on

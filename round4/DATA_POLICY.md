@@ -56,3 +56,14 @@ endings were flagged as whitespace. This packaging check occurred after all
 model and strategy freezes and evaluations; no values from it were used for
 training, tuning or performance analysis. The original kit bytes are preserved;
 the subsequent whitespace check treats carriage returns as line endings.
+
+## Subsequent Kalp comparison
+
+Upstream main45acefe's simulator fitter uses the full history. Its fitted
+synth_params.json was not imported. The comparison adapter refits all price
+parameters on rows0..1800 and RFQ frequencies on intervals1..180, and disables
+whole-history replay. The fixed Kalp opponent retains its externally fitted
+constants solely as an opponent; V4 embeds Raj's original training-only model.
+The V4 development screen and later frozen validation use distinct synthetic
+seeds. Previous V3 evidence motivated this new development cycle and is not
+independent validation of V4.

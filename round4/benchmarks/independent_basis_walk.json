@@ -1,0 +1,29 @@
+{
+  "source": "synth",
+  "scenario": "basis_walk",
+  "intervals": 100,
+  "rfqs": 50,
+  "starts": [
+    0
+  ],
+  "repeats": 3,
+  "seed": 850100,
+  "teams": 3,
+  "bots": [
+    {
+      "name": "kalp",
+      "path": "round4/strategies/kalp_r4_v2.py",
+      "params": {}
+    },
+    {
+      "name": "v4",
+      "path": "round4/strategies/raj_r4_v4.py",
+      "params": {}
+    },
+    {
+      "name": "v3",
+      "path": "round4/strategies/raj_r4_v3.py",
+      "params": {}
+    }
+  ]
+}

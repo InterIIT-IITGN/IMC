@@ -1,0 +1,12 @@
+[
+  [
+    "kalp",
+    "round4/strategies/kalp_r4_v2.py",
+    {}
+  ],
+  [
+    "v4",
+    "round4/strategies/raj_r4_v4.py",
+    {}
+  ]
+]
