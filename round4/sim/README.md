@@ -15,7 +15,7 @@ fees, matching, tie-breaking), the R4 specs imported from `r4/r4_exchange.py` (`
 
 ```bash
 python round4/sim/test_sim.py [--demo]
-python round4/sim/points.py BOT[:{json params}] [BOT ...] --pop competitive,volwar --source synth,replay --limits abs --rounds 3 --sessions 30
+python round4/sim/points.py BOT[:{json params}] [BOT ...] --pop competitive,volwar --mode synthetic,holdout --limits abs --rounds 3 --sessions 30
 python round4/arena/arena.py BOT [BOT ...]            # same engine, leaderboard over all cells (round4/arena/README.md)
 python round4/sim/fit_prices.py                       # refit synth_params.json
 ```

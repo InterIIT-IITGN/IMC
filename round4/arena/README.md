@@ -14,7 +14,7 @@ python round4/arena/arena.py BOT --customers strong --intervals 20 --income 400 
 | Option | Default | |
 | --- | --- | --- |
 | `--pop` | `competitive,volwar` | `naive`, `competitive`, `volwar`, `sleepy`, `hogwar` or `all` |
-| `--source` | `synth,replay` | synthetic random-walk legs + typed customers, and/or windows of `r4_data.csv` with the real RFQs |
+| `--mode` | `synth,replay` | synthetic random-walk legs + typed customers, and/or windows of `r4_data.csv` with the real RFQs |
 | `--limits` | `abs` | customers' hidden limit: `abs` (0.05-0.25 price units from the exchange price, as `r4_exchange.py`), `vol` (same fraction of the product's per-interval vol) |
 | `--customers` | `default` | smart/dumb price impact: `clean`, `default`, `strong` (synth only) |
 | `--rounds` x `--sessions` | 2 x 30 | each round is scored once; sessions of a round are averaged / summed like a real round |

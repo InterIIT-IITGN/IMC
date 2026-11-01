@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from round4.sim import r4sim as S  # noqa: E402
+from round4.sim.splits import MAX_HOLDOUT_INTERVALS  # noqa: E402
 
 P = 1000.0
 N_TEAMS = 23
@@ -143,8 +144,11 @@ def parse_bot(spec):
 
 
 def session_kw(source, seed, limits, customers, intervals):
-    kw = dict(seed=seed, source=source, limit_mode=limits, customers=customers, intervals=intervals)
-    return kw
+    """source "synth" = synthetic mode; "replay" = holdout mode (rows 2401-3000 only, so sessions are capped at
+    splits.MAX_HOLDOUT_INTERVALS intervals; a short-window diagnostic)."""
+    if source == "replay":
+        intervals = min(intervals, MAX_HOLDOUT_INTERVALS)
+    return dict(seed=seed, source=source, limit_mode=limits, customers=customers, intervals=intervals, split="holdout")
 
 
 def _session(args):
