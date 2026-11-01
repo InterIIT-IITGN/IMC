@@ -1,0 +1,43 @@
+
+3 candidate(s) + 20 rivals in shared sessions; 1 rounds x 100 sessions x 100 intervals; customers=default; points per round, max 2000
+
+[pop competitive | synth | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+kalp_r4_v2 {"arb_frac":0.8}                2000     0  2000  1000   500   500  54492.4  1417.2   9989153    1    1    1   100    0
+kalp_r4_v2 {"arb_frac":1.0}                1789     0  1789   915   417   457  50674.3  1410.7   9882294    2    3    2   100    0
+kalp_r4_v2 {"arb_frac":0.5}                1708     0  1708   834   457   417  30020.2  1406.4   9893034    3    2    3   100    0
+  best eligible rival per session: 224 orders, notional 4581328
+
+[pop hogwar | synth | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+kalp_r4_v2 {"arb_frac":0.8}                1915     0  1915  1000   457   457  54650.6  1107.8   9249630    1    2    2   100    0
+kalp_r4_v2 {"arb_frac":1.0}                1915     0  1915   915   500   500  50712.2  1108.5   9267431    2    1    1   100    0
+kalp_r4_v2 {"arb_frac":0.5}                1667     0  1667   834   417   417  30263.9  1101.2   9097438    3    3    3   100    0
+  best eligible rival per session: 690 orders, notional 5893532
+
+[pop naive | synth | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+kalp_r4_v2 {"arb_frac":0.8}                1915     0  1915  1000   457   457  54495.8  1279.3   9616638    1    2    2   100    0
+kalp_r4_v2 {"arb_frac":1.0}                1832     0  1832   915   417   500  50530.1  1280.0   9580394    2    3    1   100    0
+kalp_r4_v2 {"arb_frac":0.5}                1750     0  1750   834   500   417  30073.9  1277.5   9643150    3    1    3   100    0
+  best eligible rival per session: 81 orders, notional 3068336
+
+[pop sleepy | synth | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+kalp_r4_v2 {"arb_frac":0.8}                2000     0  2000  1000   500   500  54458.3  1448.8  10194824    1    1    1   100    0
+kalp_r4_v2 {"arb_frac":1.0}                1830     0  1830   915   457   457  50615.1  1445.8  10153248    2    2    2   100    0
+kalp_r4_v2 {"arb_frac":0.5}                1667     0  1667   834   417   417  30158.7  1445.1  10117348    3    3    3   100    0
+  best eligible rival per session: 313 orders, notional 6939570
+
+[pop volwar | synth | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+kalp_r4_v2 {"arb_frac":0.8}                1915     0  1915  1000   457   457  54601.0  1380.7   9900738    1    2    2   100    0
+kalp_r4_v2 {"arb_frac":1.0}                1915     0  1915   915   500   500  50494.6  1381.1   9911143    2    1    1   100    0
+kalp_r4_v2 {"arb_frac":0.5}                1667     0  1667   834   417   417  29983.7  1374.7   9857160    3    3    3   100    0
+  best eligible rival per session: 154 orders, notional 3289038
+
+[leaderboard over 5 cells]
+bot                                      MEAN PTS worst cell  mean PnL vol place ord place  elig%
+kalp_r4_v2 {"arb_frac":0.8}                  1949       1915   54539.6         2         2    100
+kalp_r4_v2 {"arb_frac":1.0}                  1856       1789   50605.3         2         1    100
+kalp_r4_v2 {"arb_frac":0.5}                  1692       1667   30100.1         2         3    100
