@@ -6,7 +6,7 @@ from rules import parse_rules, resolve
 def block():
     R = resolve(parse_rules())
     rows = list(csv.DictReader(open('r4/r4_data.csv')))
-    B = np.array([[float(r[f"P{i:03d}"]) for i in range(1, 31)] for r in rows])
+    B = np.array([[float(r[f"P{i:03d}"]) for i in range(1, 31)] for r in rows[:1801]])   # train rows 0-1800 only
     sig = np.diff(np.log(B), axis=0).std(0)
     legs = {}
     for p, (l, c, v) in sorted(R.items()):

@@ -30,3 +30,6 @@ Assumptions to revisit: customer type magnitude, rival populations and side-book
 - arb_frac 0.8: 1982 (worst cell 1917); 1.0: 1979; smart/dumb edge tweaks, hedge band tweaks: no change at saturation.
 - Stress (strong customer impact, 20 intervals, income 3000, all pops): v2 2000 / 2000 worst.
 - v2 = v1 with arb_frac 0.8 = round4/final_submission/3089_round4.py. Caveat: sim rivals and hidden-limit scale are guesses; PnL rank depends on rivals' arb.
+
+## Validation fix (2026-11-01): train-only fits, two arena modes
+Raj's review: a simulator fitter that uses the whole history includes the reserved holdout. Ours did too (fit_prices, RFQ mix, bot SIG constants). Fixed: all fits use rows 0-1800 (`round4/DATA_POLICY.md`, `sim/splits.py`); arena `--mode synthetic|holdout` (holdout = rows 2401-3000 + real RFQs, <= 59 intervals); `sim/synth_gen.py validate` shows synthetic vs train vs holdout statistics (tick sd corr 0.995 vs holdout, gap phi 0.926 vs 0.927, kurtosis 3.03 vs 3.04). kalp_r4_v2 after refit: competitive pop, 8 sessions: synthetic (100 intervals) 2000 pts, holdout (59 intervals) 2000 pts, volume and orders rank 1. Earlier results used all rows and predate this.
