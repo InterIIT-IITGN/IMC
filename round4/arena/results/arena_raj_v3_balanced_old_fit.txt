@@ -1,0 +1,29 @@
+
+3 candidate(s) + 20 rivals in shared sessions; 1 rounds x 30 sessions x 100 intervals; customers=default; points per round, max 2000
+
+[pop competitive | synth | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+kalp_r4_v2                                 2000     0  2000  1000   500   500  53490.8  1412.1  14233495    1    1    1   100    0
+raj_r4_balanced                            1319     0  1319   484   378   457   3948.7  1118.7   3959934    8    4    2   100    0
+raj_r4_v3                                  1183     0  1183   425   341   417   3917.9  1065.4   3841304    9    5    3   100    0
+  best eligible rival per session: 255 orders, notional 4975078
+
+[pop hogwar | synth | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+kalp_r4_v2                                 2000     0  2000  1000   500   500  52852.7  1258.6  13963186    1    1    1   100    0
+raj_r4_balanced                             612     0   612   121   185   306   4052.1   286.6    687487   16   10    6   100    0
+raj_r4_v3                                   578     0   578    93   213   273   3908.4   282.4    711515   17    9    7   100    0
+  best eligible rival per session: 1091 orders, notional 7380195
+
+[pop volwar | synth | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+kalp_r4_v2                                 2000     0  2000  1000   500   500  53374.6  1371.9  13642040    1    1    1   100    0
+raj_r4_balanced                            1165     0  1165   371   378   417   4189.6   631.0   2912831   10    4    3   100    0
+raj_r4_v3                                  1039     0  1039   319   341   378   3917.7   598.4   2862751   11    5    4   100    0
+  best eligible rival per session: 1112 orders, notional 9266304
+
+[leaderboard over 3 cells]
+bot                                      MEAN PTS worst cell  mean PnL vol place ord place  elig%
+kalp_r4_v2                                   2000       2000   53239.4         1         1    100
+raj_r4_balanced                              1032        612    4063.5         6         4    100
+raj_r4_v3                                     934        578    3914.7         6         5    100

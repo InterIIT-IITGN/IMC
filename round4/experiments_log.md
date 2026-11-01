@@ -33,3 +33,6 @@ Assumptions to revisit: customer type magnitude, rival populations and side-book
 
 ## Validation fix (2026-11-01): train-only fits, two arena modes
 Raj's review: a simulator fitter that uses the whole history includes the reserved holdout. Ours did too (fit_prices, RFQ mix, bot SIG constants). Fixed: all fits use rows 0-1800 (`round4/DATA_POLICY.md`, `sim/splits.py`); arena `--mode synthetic|holdout` (holdout = rows 2401-3000 + real RFQs, <= 59 intervals); `sim/synth_gen.py validate` shows synthetic vs train vs holdout statistics (tick sd corr 0.995 vs holdout, gap phi 0.926 vs 0.927, kurtosis 3.03 vs 3.04). kalp_r4_v2 after refit: competitive pop, 8 sessions: synthetic (100 intervals) 2000 pts, holdout (59 intervals) 2000 pts, volume and orders rank 1. Earlier results used all rows and predate this.
+
+## Arena comparison with Raj's bots (train-only fits)
+See `round4/arena/results/RESULTS.md`. Head-to-head v4 beats kalp_r4_v2 (1,995 vs 1,835; PnL +37%, orders 1.3-2x); solo both 2,000 in all cells. v3/balanced: ~860/810 points.
