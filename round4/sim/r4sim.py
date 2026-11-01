@@ -57,6 +57,7 @@ from r4.r4_participant import CUSTOMER_TYPES  # noqa: E402
 from rfq.engine import Reject  # noqa: E402
 from rfq.models import CustomerOrder, HostConfig, Product, ReplayCustomers  # noqa: E402
 from rfq.sdk import Customers, Exchange  # noqa: E402
+from round4.sim.splits import SPLITS, TRAIN, max_intervals  # noqa: E402
 from round2.sim.r2sim import (MemoryStore, R2Engine, _Slot, _normalise_trades,  # noqa: E402
                               load_dealer_class)
 
@@ -233,9 +234,11 @@ class SynthPrices:
         inn = np.array(p["gap_inn"]) * gap_mult
         eps = rng.normal(size=(self.n, 170)) * inn
         gap = np.zeros((self.n, 170))
-        phi = p["phi"]
+        phi = np.array(p["phi_j"]) if "phi_j" in p else p["phi"]
+        mu = np.array(p["gap_mu"]) if "gap_mu" in p else 0.0
+        # gap[0] = 0 as in the history (row 0 is exactly the formula); it reaches its stationary law within ~30 ticks
         for t in range(1, self.n):
-            gap[t] = phi * gap[t - 1] + eps[t]
+            gap[t] = mu + phi * (gap[t - 1] - mu) + eps[t]
         self.gap = gap
         self.slope = np.zeros((self.n + 1, NBASE))      # customer impulses: per-tick dollar shifts of the legs
         self.sd_leg = sig * base0                       # dollar sd per tick of each leg
@@ -290,10 +293,14 @@ class SynthPrices:
 
 class ReplayPrices:
     """A window of r4_data.csv. Settles with the rules, rand drawn fresh per session (seeded)."""
-    def __init__(self, seed, start_row=0, intervals=INTERVALS, rand_mode="draw"):
+    def __init__(self, seed, start_row=0, intervals=INTERVALS, rand_mode="draw", split="holdout"):
         self.X = history()
-        self.start = min(max(0, (start_row // TICKS) * TICKS), len(self.X) - (TICKS * intervals + FINAL_TICKS + 3))
+        lo, hi = SPLITS[split]
         self.n = TICKS * intervals + FINAL_TICKS + 3
+        if intervals > max_intervals(split):
+            raise ValueError(f"the {split} split ({lo}-{hi}) holds at most {max_intervals(split)} intervals, asked for {intervals}")
+        self.start = min(max(lo, (start_row // TICKS) * TICKS), hi + 1 - self.n)
+        self.split = split
         self.rands = draw_rands(random.Random(seed * 7919 + 101), rand_mode)
         self.rows = {}
 
@@ -323,6 +330,8 @@ def _rfq_stats():
         cust, prod = {}, {}
         with open(RFQS, newline="") as fh:
             for r in csv.DictReader(fh):
+                if int(r["interval_id"]) > TRAIN[1] // TICKS:       # train intervals only (1-180)
+                    continue
                 cust[r["customer_id"]] = cust.get(r["customer_id"], 0) + 1
                 prod[r["product_id"]] = prod.get(r["product_id"], 0) + 1
         ids = sorted(cust)
@@ -493,16 +502,19 @@ class R4Engine(R2Engine):
     pass
 
 
-def _window_start(seed, intervals):
+def _window_start(seed, intervals, split="holdout"):
+    """Start row of the seed's replay window, always inside the split (rows are never taken from train/dev unless asked)."""
+    lo, hi = SPLITS[split]
     n = TICKS * intervals + FINAL_TICKS + 3
-    return ((seed * 97) % (len(history()) - n)) // TICKS * TICKS
+    span = max(1, hi + 1 - lo - n + 1)
+    return lo + ((seed * 97) % span) // TICKS * TICKS
 
 
 # ----------------------------------------------------------------------------------------------
 # Session
 # ----------------------------------------------------------------------------------------------
 def run_session(bots, seed=1, source="synth", start_row=None, intervals=INTERVALS, rfqs=N_RFQ, customers="default",
-                limit_mode="abs", limit_offset=LIMIT_OFFSET, time_limit=1.0, vol_mult=1.0, gap_mult=1.0, detail=True, rand="draw"):
+                limit_mode="abs", limit_offset=LIMIT_OFFSET, time_limit=1.0, vol_mult=1.0, gap_mult=1.0, detail=True, rand="draw", split="holdout"):
     """Run one session. bots: list of (label, path_or_class, params); they become dealer_1, dealer_2, ...
     A class that subclasses RivalDealer is a rival (quotes once per interval, no per-fill stats unless detail='all').
     customers: a name from CUSTOMERS or SynthCustomers kwargs (synth only; replay uses the history's own RFQs), or a ready
@@ -512,8 +524,8 @@ def run_session(bots, seed=1, source="synth", start_row=None, intervals=INTERVAL
     ready = hasattr(customers, "generate")
     ckw = {} if ready else dict(CUSTOMERS[customers]) if isinstance(customers, str) else dict(customers)
     if source == "replay":
-        start = _window_start(seed, intervals) if start_row is None else start_row
-        pm = ReplayPrices(seed, start, intervals, rand)
+        start = _window_start(seed, intervals, split) if start_row is None else start_row
+        pm = ReplayPrices(seed, start, intervals, rand, split)
         cust = customers if ready else HistoryCustomers(pm.start, limit_mode, limit_offset)
     else:
         pm = SynthPrices(seed, intervals, vol_mult, gap_mult, rand)
