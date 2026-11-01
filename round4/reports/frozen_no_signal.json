@@ -1,0 +1,786 @@
+{
+  "provenance": [
+    {
+      "name": "raj_frozen",
+      "path": "round4/strategies/raj_r4_v3.py",
+      "sha256": "e60284d9a1a8a095a0f929761e8f31b61f9ae86931926d408bd93d61c75e9a74"
+    },
+    {
+      "name": "balanced_challenger",
+      "path": "round4/strategies/raj_r4_v3.py",
+      "sha256": "e60284d9a1a8a095a0f929761e8f31b61f9ae86931926d408bd93d61c75e9a74",
+      "params": {
+        "risk_aversion": 0.003,
+        "trend_weight": 0.25,
+        "flow_weight": 0.5
+      }
+    },
+    {
+      "name": "flow_free_challenger",
+      "path": "round4/strategies/raj_r4_v3.py",
+      "sha256": "e60284d9a1a8a095a0f929761e8f31b61f9ae86931926d408bd93d61c75e9a74",
+      "params": {
+        "risk_aversion": 0.003,
+        "trend_weight": 0,
+        "flow_weight": 0
+      }
+    },
+    {
+      "name": "aggressive_challenger",
+      "path": "round4/strategies/raj_r4_v3.py",
+      "sha256": "e60284d9a1a8a095a0f929761e8f31b61f9ae86931926d408bd93d61c75e9a74",
+      "params": {
+        "risk_aversion": 0.001,
+        "trend_weight": 0,
+        "flow_weight": 0.5
+      }
+    }
+  ],
+  "spec": {
+    "source": "synth",
+    "scenario": "no_signal",
+    "intervals": 100,
+    "rfqs": 50,
+    "starts": [
+      0
+    ],
+    "repeats": 10,
+    "seed": 620000,
+    "teams": 4,
+    "bots": [
+      {
+        "name": "raj_frozen",
+        "path": "round4/strategies/raj_r4_v3.py",
+        "sha256": "e60284d9a1a8a095a0f929761e8f31b61f9ae86931926d408bd93d61c75e9a74"
+      },
+      {
+        "name": "balanced_challenger",
+        "path": "round4/strategies/raj_r4_v3.py",
+        "sha256": "e60284d9a1a8a095a0f929761e8f31b61f9ae86931926d408bd93d61c75e9a74",
+        "params": {
+          "risk_aversion": 0.003,
+          "trend_weight": 0.25,
+          "flow_weight": 0.5
+        }
+      },
+      {
+        "name": "flow_free_challenger",
+        "path": "round4/strategies/raj_r4_v3.py",
+        "sha256": "e60284d9a1a8a095a0f929761e8f31b61f9ae86931926d408bd93d61c75e9a74",
+        "params": {
+          "risk_aversion": 0.003,
+          "trend_weight": 0,
+          "flow_weight": 0
+        }
+      },
+      {
+        "name": "aggressive_challenger",
+        "path": "round4/strategies/raj_r4_v3.py",
+        "sha256": "e60284d9a1a8a095a0f929761e8f31b61f9ae86931926d408bd93d61c75e9a74",
+        "params": {
+          "risk_aversion": 0.001,
+          "trend_weight": 0,
+          "flow_weight": 0.5
+        }
+      }
+    ],
+    "frozen_evaluation": true
+  },
+  "summary": {
+    "sessions": 10,
+    "distinct_price_windows": 10,
+    "stats": {
+      "raj_frozen": {
+        "mean_pnl": 4100.4093181679,
+        "pnl_sd": 913.7390196762003,
+        "min_pnl": 2243.929474910401,
+        "loss_fraction": 0.0,
+        "customer_trades": 11831,
+        "customer_notional": 78735979.64000002,
+        "fees_paid": 22160.339999994132,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 110.63091600954067,
+        "worst_decile_mean": 2243.929474910401
+      },
+      "balanced_challenger": {
+        "mean_pnl": 3244.8038280226333,
+        "pnl_sd": 722.760822288679,
+        "min_pnl": 2125.0283331030805,
+        "loss_fraction": 0.0,
+        "customer_trades": 12358,
+        "customer_notional": 88847641.39999999,
+        "fees_paid": 25059.419999995698,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 130.89066599786747,
+        "worst_decile_mean": 2125.0283331030805
+      },
+      "flow_free_challenger": {
+        "mean_pnl": 3768.225329987814,
+        "pnl_sd": 1223.4888712548466,
+        "min_pnl": 2356.5807739908487,
+        "loss_fraction": 0.0,
+        "customer_trades": 13330,
+        "customer_notional": 113112307.86000006,
+        "fees_paid": 25107.619999995757,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 175.25445800856687,
+        "worst_decile_mean": 2356.5807739908487
+      },
+      "aggressive_challenger": {
+        "mean_pnl": 2465.5091091884124,
+        "pnl_sd": 353.36159407602923,
+        "min_pnl": 1833.4084926810756,
+        "loss_fraction": 0.0,
+        "customer_trades": 9934,
+        "customer_notional": 62104182.00000003,
+        "fees_paid": 26196.559999997113,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 101.6861669922946,
+        "worst_decile_mean": 1833.4084926810756
+      }
+    },
+    "pdf_squared": {
+      "raj_frozen": {
+        "points_pnl": 1000.0,
+        "points_volume": 125.0,
+        "points_orders": 125.0,
+        "total_points": 1250.0
+      },
+      "balanced_challenger": {
+        "points_pnl": 250.0,
+        "points_volume": 281.25,
+        "points_orders": 281.25,
+        "total_points": 812.5
+      },
+      "flow_free_challenger": {
+        "points_pnl": 562.5,
+        "points_volume": 500.0,
+        "points_orders": 500.0,
+        "total_points": 1562.5
+      },
+      "aggressive_challenger": {
+        "points_pnl": 62.5,
+        "points_volume": 31.25,
+        "points_orders": 31.25,
+        "total_points": 125.0
+      }
+    },
+    "linear_eligible": {
+      "raj_frozen": {
+        "points_pnl": 1000.0,
+        "points_volume": 250.0,
+        "points_orders": 250.0,
+        "total_points": 1500.0
+      },
+      "balanced_challenger": {
+        "points_pnl": 500.0,
+        "points_volume": 375.0,
+        "points_orders": 375.0,
+        "total_points": 1250.0
+      },
+      "flow_free_challenger": {
+        "points_pnl": 750.0,
+        "points_volume": 500.0,
+        "points_orders": 500.0,
+        "total_points": 1750.0
+      },
+      "aggressive_challenger": {
+        "points_pnl": 250.0,
+        "points_volume": 125.0,
+        "points_orders": 125.0,
+        "total_points": 500.0
+      }
+    }
+  },
+  "uncertainty": {
+    "interpretation": "Conditional on this fitted generator and declared field; not real competition win probabilities.",
+    "paired_pnl_difference_95pct": {
+      "balanced_challenger": [
+        398.0968919749998,
+        1438.987254354785
+      ],
+      "flow_free_challenger": [
+        -431.7899814634114,
+        1006.6708922759124
+      ],
+      "aggressive_challenger": [
+        934.6110394685774,
+        2219.7567611984405
+      ]
+    },
+    "bootstrap_first_or_tied_fraction": {
+      "pdf_squared": {
+        "raj_frozen": 0.104,
+        "balanced_challenger": 0.007,
+        "flow_free_challenger": 0.987,
+        "aggressive_challenger": 0.0
+      },
+      "linear_eligible": {
+        "raj_frozen": 0.104,
+        "balanced_challenger": 0.065,
+        "flow_free_challenger": 0.987,
+        "aggressive_challenger": 0.0
+      }
+    }
+  },
+  "sessions": [
+    {
+      "seed": 620000,
+      "start": 0,
+      "split": "synthetic",
+      "source": "synth",
+      "scenario": "no_signal",
+      "intervals": 100,
+      "noise_scale": 1,
+      "dealers": {
+        "raj_frozen": {
+          "pnl": 4503.777123340231,
+          "customer_trades": 1092,
+          "customer_notional": 6765918.239999998,
+          "fees_paid": 2183.5199999993893,
+          "penalties_paid": 0.0,
+          "exchange_trades": 28802,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 77.01683399500325
+        },
+        "balanced_challenger": {
+          "pnl": 4142.561146138949,
+          "customer_trades": 1258,
+          "customer_notional": 10162274.119999984,
+          "fees_paid": 2495.6299999995563,
+          "penalties_paid": 0.0,
+          "exchange_trades": 23720,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 130.89066599786747
+        },
+        "flow_free_challenger": {
+          "pnl": 3673.3042878567358,
+          "customer_trades": 1337,
+          "customer_notional": 10913766.339999983,
+          "fees_paid": 2508.0299999995786,
+          "penalties_paid": 0.0,
+          "exchange_trades": 23121,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 108.69866599387024
+        },
+        "aggressive_challenger": {
+          "pnl": 2476.4486241229315,
+          "customer_trades": 1062,
+          "customer_notional": 6727961.120000002,
+          "fees_paid": 2607.679999999696,
+          "penalties_paid": 0.0,
+          "exchange_trades": 18390,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 101.6861669922946
+        }
+      }
+    },
+    {
+      "seed": 620001,
+      "start": 0,
+      "split": "synthetic",
+      "source": "synth",
+      "scenario": "no_signal",
+      "intervals": 100,
+      "noise_scale": 1,
+      "dealers": {
+        "balanced_challenger": {
+          "pnl": 2829.140436379399,
+          "customer_trades": 1279,
+          "customer_notional": 8542933.040000003,
+          "fees_paid": 2498.969999999583,
+          "penalties_paid": 0.0,
+          "exchange_trades": 23428,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 102.86520900262985
+        },
+        "flow_free_challenger": {
+          "pnl": 2766.9245808828127,
+          "customer_trades": 1271,
+          "customer_notional": 11605384.039999995,
+          "fees_paid": 2565.729999999575,
+          "penalties_paid": 0.0,
+          "exchange_trades": 23223,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 175.25445800856687
+        },
+        "aggressive_challenger": {
+          "pnl": 2492.792461409379,
+          "customer_trades": 1053,
+          "customer_notional": 6319318.460000003,
+          "fees_paid": 2600.609999999703,
+          "penalties_paid": 0.0,
+          "exchange_trades": 18225,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 99.05479100416414
+        },
+        "raj_frozen": {
+          "pnl": 3603.579207445713,
+          "customer_trades": 1147,
+          "customer_notional": 7815648.86,
+          "fees_paid": 2218.0999999994197,
+          "penalties_paid": 0.0,
+          "exchange_trades": 28807,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 49.72541600000113
+        }
+      }
+    },
+    {
+      "seed": 620002,
+      "start": 0,
+      "split": "synthetic",
+      "source": "synth",
+      "scenario": "no_signal",
+      "intervals": 100,
+      "noise_scale": 1,
+      "dealers": {
+        "flow_free_challenger": {
+          "pnl": 4414.088656599066,
+          "customer_trades": 1254,
+          "customer_notional": 10442893.300000023,
+          "fees_paid": 2465.669999999566,
+          "penalties_paid": 0.0,
+          "exchange_trades": 22876,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 43.41812500206288
+        },
+        "aggressive_challenger": {
+          "pnl": 2284.5811929737974,
+          "customer_trades": 1018,
+          "customer_notional": 6407642.540000003,
+          "fees_paid": 2652.819999999716,
+          "penalties_paid": 0.0,
+          "exchange_trades": 18315,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 59.03016599768307
+        },
+        "raj_frozen": {
+          "pnl": 4514.0308251596725,
+          "customer_trades": 1217,
+          "customer_notional": 8371232.060000002,
+          "fees_paid": 2222.1199999994046,
+          "penalties_paid": 0.0,
+          "exchange_trades": 28881,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 110.63091600954067
+        },
+        "balanced_challenger": {
+          "pnl": 3641.2574765256577,
+          "customer_trades": 1254,
+          "customer_notional": 8872135.939999979,
+          "fees_paid": 2436.8799999995754,
+          "penalties_paid": 0.0,
+          "exchange_trades": 23300,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 114.22708298778161
+        }
+      }
+    },
+    {
+      "seed": 620003,
+      "start": 0,
+      "split": "synthetic",
+      "source": "synth",
+      "scenario": "no_signal",
+      "intervals": 100,
+      "noise_scale": 1,
+      "dealers": {
+        "aggressive_challenger": {
+          "pnl": 2809.7579685137025,
+          "customer_trades": 814,
+          "customer_notional": 4572983.08,
+          "fees_paid": 2630.079999999707,
+          "penalties_paid": 0.0,
+          "exchange_trades": 18262,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 53.46866699983366
+        },
+        "raj_frozen": {
+          "pnl": 4783.352003838183,
+          "customer_trades": 1143,
+          "customer_notional": 8078382.4200000055,
+          "fees_paid": 2252.2799999994195,
+          "penalties_paid": 0.0,
+          "exchange_trades": 28964,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 42.38379099115264
+        },
+        "balanced_challenger": {
+          "pnl": 4182.175405103073,
+          "customer_trades": 1341,
+          "customer_notional": 9840022.5,
+          "fees_paid": 2610.1399999995656,
+          "penalties_paid": 0.0,
+          "exchange_trades": 23986,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 80.80262500152458
+        },
+        "flow_free_challenger": {
+          "pnl": 2356.5807739908487,
+          "customer_trades": 1451,
+          "customer_notional": 10997287.199999997,
+          "fees_paid": 2584.799999999571,
+          "penalties_paid": 0.0,
+          "exchange_trades": 23475,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 62.97941600496415
+        }
+      }
+    },
+    {
+      "seed": 620004,
+      "start": 0,
+      "split": "synthetic",
+      "source": "synth",
+      "scenario": "no_signal",
+      "intervals": 100,
+      "noise_scale": 1,
+      "dealers": {
+        "raj_frozen": {
+          "pnl": 2926.363559868987,
+          "customer_trades": 1358,
+          "customer_notional": 8379534.139999994,
+          "fees_paid": 2127.9799999994325,
+          "penalties_paid": 0.0,
+          "exchange_trades": 27687,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 60.66362500132527
+        },
+        "balanced_challenger": {
+          "pnl": 2353.8052414331614,
+          "customer_trades": 919,
+          "customer_notional": 6300278.4600000065,
+          "fees_paid": 2316.1599999995883,
+          "penalties_paid": 0.0,
+          "exchange_trades": 22605,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 71.26362499548122
+        },
+        "flow_free_challenger": {
+          "pnl": 3296.5555115491006,
+          "customer_trades": 1376,
+          "customer_notional": 11318055.720000003,
+          "fees_paid": 2353.4199999995844,
+          "penalties_paid": 0.0,
+          "exchange_trades": 22266,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 66.826708993176
+        },
+        "aggressive_challenger": {
+          "pnl": 2687.0782489426056,
+          "customer_trades": 1095,
+          "customer_notional": 6894993.760000006,
+          "fees_paid": 2619.459999999745,
+          "penalties_paid": 0.0,
+          "exchange_trades": 18014,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 78.79295799648389
+        }
+      }
+    },
+    {
+      "seed": 620005,
+      "start": 0,
+      "split": "synthetic",
+      "source": "synth",
+      "scenario": "no_signal",
+      "intervals": 100,
+      "noise_scale": 1,
+      "dealers": {
+        "balanced_challenger": {
+          "pnl": 3190.436828037986,
+          "customer_trades": 1262,
+          "customer_notional": 9052227.780000014,
+          "fees_paid": 2603.329999999559,
+          "penalties_paid": 0.0,
+          "exchange_trades": 23697,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 90.72858400759287
+        },
+        "flow_free_challenger": {
+          "pnl": 5235.023628882307,
+          "customer_trades": 1358,
+          "customer_notional": 12207330.340000011,
+          "fees_paid": 2608.79999999958,
+          "penalties_paid": 0.0,
+          "exchange_trades": 23505,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 54.211833004956134
+        },
+        "aggressive_challenger": {
+          "pnl": 2256.4332785643637,
+          "customer_trades": 1064,
+          "customer_notional": 6589022.299999999,
+          "fees_paid": 2742.9699999997056,
+          "penalties_paid": 0.0,
+          "exchange_trades": 18619,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 32.90341699903365
+        },
+        "raj_frozen": {
+          "pnl": 4755.117544309265,
+          "customer_trades": 1047,
+          "customer_notional": 6740237.679999997,
+          "fees_paid": 2257.899999999426,
+          "penalties_paid": 0.0,
+          "exchange_trades": 29127,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 57.96941700100433
+        }
+      }
+    },
+    {
+      "seed": 620006,
+      "start": 0,
+      "split": "synthetic",
+      "source": "synth",
+      "scenario": "no_signal",
+      "intervals": 100,
+      "noise_scale": 1,
+      "dealers": {
+        "flow_free_challenger": {
+          "pnl": 3112.2679929794394,
+          "customer_trades": 1245,
+          "customer_notional": 10649394.580000006,
+          "fees_paid": 2425.669999999596,
+          "penalties_paid": 0.0,
+          "exchange_trades": 22674,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 102.27695800131187
+        },
+        "aggressive_challenger": {
+          "pnl": 3050.264398845189,
+          "customer_trades": 1108,
+          "customer_notional": 6863732.620000008,
+          "fees_paid": 2642.699999999708,
+          "penalties_paid": 0.0,
+          "exchange_trades": 18470,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 53.282207998563536
+        },
+        "raj_frozen": {
+          "pnl": 2243.929474910401,
+          "customer_trades": 1157,
+          "customer_notional": 7759098.219999995,
+          "fees_paid": 2174.0699999994135,
+          "penalties_paid": 0.0,
+          "exchange_trades": 28244,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 67.69916600023862
+        },
+        "balanced_challenger": {
+          "pnl": 2696.8824727835017,
+          "customer_trades": 1202,
+          "customer_notional": 8504607.079999998,
+          "fees_paid": 2461.939999999573,
+          "penalties_paid": 0.0,
+          "exchange_trades": 23642,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 57.99362499965355
+        }
+      }
+    },
+    {
+      "seed": 620007,
+      "start": 0,
+      "split": "synthetic",
+      "source": "synth",
+      "scenario": "no_signal",
+      "intervals": 100,
+      "noise_scale": 1,
+      "dealers": {
+        "aggressive_challenger": {
+          "pnl": 1833.4084926810756,
+          "customer_trades": 1012,
+          "customer_notional": 6005748.800000004,
+          "fees_paid": 2514.0599999997007,
+          "penalties_paid": 0.0,
+          "exchange_trades": 17965,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 66.86779099982232
+        },
+        "raj_frozen": {
+          "pnl": 3995.032437408925,
+          "customer_trades": 1186,
+          "customer_notional": 8186679.219999998,
+          "fees_paid": 2251.0799999994174,
+          "penalties_paid": 0.0,
+          "exchange_trades": 28983,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 71.02512499841396
+        },
+        "balanced_challenger": {
+          "pnl": 3547.9928222745657,
+          "customer_trades": 1381,
+          "customer_notional": 10038191.019999996,
+          "fees_paid": 2564.9999999995907,
+          "penalties_paid": 0.0,
+          "exchange_trades": 23630,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 56.10816700209398
+        },
+        "flow_free_challenger": {
+          "pnl": 2953.039552860748,
+          "customer_trades": 1190,
+          "customer_notional": 10420803.600000005,
+          "fees_paid": 2495.54999999958,
+          "penalties_paid": 0.0,
+          "exchange_trades": 22900,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 55.2847499930067
+        }
+      }
+    },
+    {
+      "seed": 620008,
+      "start": 0,
+      "split": "synthetic",
+      "source": "synth",
+      "scenario": "no_signal",
+      "intervals": 100,
+      "noise_scale": 1,
+      "dealers": {
+        "raj_frozen": {
+          "pnl": 4604.7160391793,
+          "customer_trades": 1184,
+          "customer_notional": 7623923.019999996,
+          "fees_paid": 2255.129999999413,
+          "penalties_paid": 0.0,
+          "exchange_trades": 29045,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 35.6633749906905
+        },
+        "balanced_challenger": {
+          "pnl": 3738.75811844696,
+          "customer_trades": 1441,
+          "customer_notional": 10666874.479999999,
+          "fees_paid": 2642.149999999544,
+          "penalties_paid": 0.0,
+          "exchange_trades": 24565,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 33.86529198905919
+        },
+        "flow_free_challenger": {
+          "pnl": 6324.478071675854,
+          "customer_trades": 1376,
+          "customer_notional": 12481793.759999989,
+          "fees_paid": 2605.0599999995525,
+          "penalties_paid": 0.0,
+          "exchange_trades": 23752,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 25.557749992003664
+        },
+        "aggressive_challenger": {
+          "pnl": 2133.6829304588755,
+          "customer_trades": 746,
+          "customer_notional": 4617720.8999999985,
+          "fees_paid": 2589.339999999709,
+          "penalties_paid": 0.0,
+          "exchange_trades": 17966,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 37.69954200834036
+        }
+      }
+    },
+    {
+      "seed": 620009,
+      "start": 0,
+      "split": "synthetic",
+      "source": "synth",
+      "scenario": "no_signal",
+      "intervals": 100,
+      "noise_scale": 1,
+      "dealers": {
+        "balanced_challenger": {
+          "pnl": 2125.0283331030805,
+          "customer_trades": 1021,
+          "customer_notional": 6868096.980000005,
+          "fees_paid": 2429.219999999563,
+          "penalties_paid": 0.0,
+          "exchange_trades": 23007,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 33.10454200254753
+        },
+        "flow_free_challenger": {
+          "pnl": 3549.990242601227,
+          "customer_trades": 1472,
+          "customer_notional": 12075598.980000017,
+          "fees_paid": 2494.8899999995747,
+          "penalties_paid": 0.0,
+          "exchange_trades": 22932,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 24.243249994469807
+        },
+        "aggressive_challenger": {
+          "pnl": 2630.6434953722055,
+          "customer_trades": 962,
+          "customer_notional": 7105058.420000006,
+          "fees_paid": 2596.839999999727,
+          "penalties_paid": 0.0,
+          "exchange_trades": 18129,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 45.84704199805856
+        },
+        "raj_frozen": {
+          "pnl": 5074.194966218318,
+          "customer_trades": 1300,
+          "customer_notional": 9015325.780000025,
+          "fees_paid": 2218.1599999994005,
+          "penalties_paid": 0.0,
+          "exchange_trades": 28597,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 32.41779201198369
+        }
+      }
+    }
+  ]
+}

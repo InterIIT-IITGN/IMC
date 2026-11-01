@@ -1,0 +1,30 @@
+{
+  "frozen_at": "2026-11-01T00:23:07.731343+05:30",
+  "branch": "raj",
+  "base_head": "f5e9378d2008c49040ea2492198d128842cfba7e",
+  "candidate": "round4/strategies/raj_r4_v3.py",
+  "sha256": "e60284d9a1a8a095a0f929761e8f31b61f9ae86931926d408bd93d61c75e9a74",
+  "python": "3.11.17",
+  "selection": "Maximize worst-scenario score across both scoring interpretations over fit/no_signal/volatile 5-session development screens. Cautious profile selected; balanced retained as challenger.",
+  "defaults": {
+    "risk_aversion": 0.01,
+    "trend_weight": 0.0,
+    "flow_weight": 0.5
+  },
+  "evaluation_rule": "Do not retune based on frozen validation; report failures.",
+  "holdout": "No holdout values/statistics/results used. See DATA_POLICY access audit.",
+  "model_sha256": "220d1ffa4ce94a70e0684076c61c87c64b31730ec42743f811fdc1b3c895ee7a",
+  "engine_sha256": "941727564feb710b6eec3c2066ff91b6e0f7e02d0c2bf8b820e88ce27af7e433",
+  "synthetic_sha256": "36962d5248f46af902c4915057204bcc84a882fd2481a50f97bc05e348f7b0f4",
+  "arena_sha256": "f5546a355f33f8bdb27c7933ee432c2639b07b8d2a317eed7e56fc70d3132a00",
+  "materialized_balanced_challenger": {
+    "path": "round4/strategies/raj_r4_balanced.py",
+    "sha256": "2747db07ce97d8b2cd6b51a11facc2e4864d856f5c394ca47fdeb6df541274db",
+    "params": {
+      "risk_aversion": 0.003,
+      "trend_weight": 0.25,
+      "flow_weight": 0.5
+    },
+    "note": "Standalone copy of the balanced parameter profile frozen and evaluated before materialization. No new tuning; same MODEL and core code."
+  }
+}

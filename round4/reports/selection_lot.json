@@ -1,0 +1,289 @@
+{
+  "provenance": [
+    {
+      "name": "initial",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "risk_aversion": 0.003,
+        "trend_weight": 1
+      },
+      "sha256": "c28848b8ba336b74bd521ddc2858615c69ba95b8cdfa8be27743492c0c59bcc3"
+    },
+    {
+      "name": "no_trend",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "trend_weight": 0,
+        "risk_aversion": 0.003
+      },
+      "sha256": "c28848b8ba336b74bd521ddc2858615c69ba95b8cdfa8be27743492c0c59bcc3"
+    },
+    {
+      "name": "low_risk_aversion",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "trend_weight": 0,
+        "risk_aversion": 0.001
+      },
+      "sha256": "c28848b8ba336b74bd521ddc2858615c69ba95b8cdfa8be27743492c0c59bcc3"
+    },
+    {
+      "name": "high_risk_aversion",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "trend_weight": 0,
+        "risk_aversion": 0.01
+      },
+      "sha256": "c28848b8ba336b74bd521ddc2858615c69ba95b8cdfa8be27743492c0c59bcc3"
+    },
+    {
+      "name": "no_subsidy",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "trend_weight": 0,
+        "subsidy_order": 0,
+        "subsidy_volume": 0,
+        "risk_aversion": 0.003
+      },
+      "sha256": "c28848b8ba336b74bd521ddc2858615c69ba95b8cdfa8be27743492c0c59bcc3"
+    },
+    {
+      "name": "no_flow_no_trend",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "trend_weight": 0,
+        "flow_weight": 0,
+        "smart_charge": 0,
+        "risk_aversion": 0.003
+      },
+      "sha256": "c28848b8ba336b74bd521ddc2858615c69ba95b8cdfa8be27743492c0c59bcc3"
+    }
+  ],
+  "spec": {
+    "split": "dev",
+    "intervals": 10,
+    "starts": [
+      0,
+      120,
+      240,
+      360
+    ],
+    "repeats": 8,
+    "seed": 412000,
+    "teams": 6,
+    "bots": [
+      {
+        "name": "initial",
+        "path": "round4/strategies/raj_r4_v2.py",
+        "params": {
+          "risk_aversion": 0.003,
+          "trend_weight": 1
+        }
+      },
+      {
+        "name": "no_trend",
+        "path": "round4/strategies/raj_r4_v2.py",
+        "params": {
+          "trend_weight": 0,
+          "risk_aversion": 0.003
+        }
+      },
+      {
+        "name": "low_risk_aversion",
+        "path": "round4/strategies/raj_r4_v2.py",
+        "params": {
+          "trend_weight": 0,
+          "risk_aversion": 0.001
+        }
+      },
+      {
+        "name": "high_risk_aversion",
+        "path": "round4/strategies/raj_r4_v2.py",
+        "params": {
+          "trend_weight": 0,
+          "risk_aversion": 0.01
+        }
+      },
+      {
+        "name": "no_subsidy",
+        "path": "round4/strategies/raj_r4_v2.py",
+        "params": {
+          "trend_weight": 0,
+          "subsidy_order": 0,
+          "subsidy_volume": 0,
+          "risk_aversion": 0.003
+        }
+      },
+      {
+        "name": "no_flow_no_trend",
+        "path": "round4/strategies/raj_r4_v2.py",
+        "params": {
+          "trend_weight": 0,
+          "flow_weight": 0,
+          "smart_charge": 0,
+          "risk_aversion": 0.003
+        }
+      }
+    ]
+  },
+  "summary": {
+    "sessions": 32,
+    "distinct_price_windows": 4,
+    "stats": {
+      "initial": {
+        "mean_pnl": 321.37691231741246,
+        "pnl_sd": 254.49419543551755,
+        "min_pnl": -24.336662379733752,
+        "loss_fraction": 0.09375,
+        "customer_trades": 4232,
+        "customer_notional": 27955969.340000004,
+        "fees_paid": 9348.050000000048,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 23.066916008247063
+      },
+      "no_trend": {
+        "mean_pnl": 224.60351189711355,
+        "pnl_sd": 297.01933258597825,
+        "min_pnl": -283.2008760966419,
+        "loss_fraction": 0.25,
+        "customer_trades": 2467,
+        "customer_notional": 17019487.119999997,
+        "fees_paid": 8830.430000000048,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 23.390957998344675
+      },
+      "low_risk_aversion": {
+        "mean_pnl": 466.2411750340884,
+        "pnl_sd": 281.5133111251419,
+        "min_pnl": -154.34342032314453,
+        "loss_fraction": 0.0625,
+        "customer_trades": 2264,
+        "customer_notional": 14280891.899999999,
+        "fees_paid": 9096.60000000003,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 17.607000001589768
+      },
+      "high_risk_aversion": {
+        "mean_pnl": 227.24358578982446,
+        "pnl_sd": 195.28358116470397,
+        "min_pnl": -62.02285952249076,
+        "loss_fraction": 0.125,
+        "customer_trades": 2521,
+        "customer_notional": 17055825.440000005,
+        "fees_paid": 8066.470000000113,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 18.92691699322313
+      },
+      "no_subsidy": {
+        "mean_pnl": 338.51961555452317,
+        "pnl_sd": 177.06083089211018,
+        "min_pnl": 102.61327107367106,
+        "loss_fraction": 0.0,
+        "customer_trades": 27,
+        "customer_notional": 52714.55999999999,
+        "fees_paid": 8454.460000000057,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 17.637625001952983
+      },
+      "no_flow_no_trend": {
+        "mean_pnl": 325.9528629701422,
+        "pnl_sd": 230.27137179140436,
+        "min_pnl": -339.2358720000193,
+        "loss_fraction": 0.0625,
+        "customer_trades": 3397,
+        "customer_notional": 32048546.599999998,
+        "fees_paid": 8795.60000000005,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 14.915292005753145
+      }
+    },
+    "pdf_squared": {
+      "initial": {
+        "points_pnl": 250.0,
+        "points_volume": 347.2222222222223,
+        "points_orders": 500.0,
+        "total_points": 1097.2222222222222
+      },
+      "no_trend": {
+        "points_pnl": 27.777777777777775,
+        "points_volume": 125.0,
+        "points_orders": 125.0,
+        "total_points": 277.77777777777777
+      },
+      "low_risk_aversion": {
+        "points_pnl": 1000.0,
+        "points_volume": 55.55555555555555,
+        "points_orders": 55.55555555555555,
+        "total_points": 1111.1111111111113
+      },
+      "high_risk_aversion": {
+        "points_pnl": 111.1111111111111,
+        "points_volume": 222.2222222222222,
+        "points_orders": 222.2222222222222,
+        "total_points": 555.5555555555555
+      },
+      "no_subsidy": {
+        "points_pnl": 694.4444444444446,
+        "points_volume": 13.888888888888888,
+        "points_orders": 13.888888888888888,
+        "total_points": 722.2222222222224
+      },
+      "no_flow_no_trend": {
+        "points_pnl": 444.4444444444444,
+        "points_volume": 500.0,
+        "points_orders": 347.2222222222223,
+        "total_points": 1291.6666666666665
+      }
+    },
+    "linear_eligible": {
+      "initial": {
+        "points_pnl": 500.0,
+        "points_volume": 416.6666666666667,
+        "points_orders": 500.0,
+        "total_points": 1416.6666666666667
+      },
+      "no_trend": {
+        "points_pnl": 166.66666666666666,
+        "points_volume": 250.0,
+        "points_orders": 250.0,
+        "total_points": 666.6666666666666
+      },
+      "low_risk_aversion": {
+        "points_pnl": 1000.0,
+        "points_volume": 166.66666666666666,
+        "points_orders": 166.66666666666666,
+        "total_points": 1333.3333333333335
+      },
+      "high_risk_aversion": {
+        "points_pnl": 333.3333333333333,
+        "points_volume": 333.3333333333333,
+        "points_orders": 333.3333333333333,
+        "total_points": 1000.0
+      },
+      "no_subsidy": {
+        "points_pnl": 833.3333333333334,
+        "points_volume": 83.33333333333333,
+        "points_orders": 83.33333333333333,
+        "total_points": 1000.0000000000001
+      },
+      "no_flow_no_trend": {
+        "points_pnl": 666.6666666666666,
+        "points_volume": 500.0,
+        "points_orders": 416.6666666666667,
+        "total_points": 1583.3333333333333
+      }
+    }
+  }
+}

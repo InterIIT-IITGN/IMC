@@ -1,0 +1,275 @@
+{
+  "provenance": [
+    {
+      "name": "initial",
+      "path": "round4/strategies/raj_r4_v1.py",
+      "sha256": "ac7bd0d30586773085982742bb838f901e25194e45dbaad6e618b78459c677a6"
+    },
+    {
+      "name": "no_trend",
+      "path": "round4/strategies/raj_r4_v1.py",
+      "params": {
+        "trend_weight": 0
+      },
+      "sha256": "ac7bd0d30586773085982742bb838f901e25194e45dbaad6e618b78459c677a6"
+    },
+    {
+      "name": "low_risk_aversion",
+      "path": "round4/strategies/raj_r4_v1.py",
+      "params": {
+        "trend_weight": 0,
+        "risk_aversion": 0.001
+      },
+      "sha256": "ac7bd0d30586773085982742bb838f901e25194e45dbaad6e618b78459c677a6"
+    },
+    {
+      "name": "high_risk_aversion",
+      "path": "round4/strategies/raj_r4_v1.py",
+      "params": {
+        "trend_weight": 0,
+        "risk_aversion": 0.01
+      },
+      "sha256": "ac7bd0d30586773085982742bb838f901e25194e45dbaad6e618b78459c677a6"
+    },
+    {
+      "name": "no_subsidy",
+      "path": "round4/strategies/raj_r4_v1.py",
+      "params": {
+        "trend_weight": 0,
+        "subsidy_order": 0,
+        "subsidy_volume": 0
+      },
+      "sha256": "ac7bd0d30586773085982742bb838f901e25194e45dbaad6e618b78459c677a6"
+    },
+    {
+      "name": "no_flow_no_trend",
+      "path": "round4/strategies/raj_r4_v1.py",
+      "params": {
+        "trend_weight": 0,
+        "flow_weight": 0,
+        "smart_charge": 0
+      },
+      "sha256": "ac7bd0d30586773085982742bb838f901e25194e45dbaad6e618b78459c677a6"
+    }
+  ],
+  "spec": {
+    "split": "dev",
+    "intervals": 10,
+    "starts": [
+      0,
+      120,
+      240,
+      360
+    ],
+    "repeats": 8,
+    "seed": 412000,
+    "teams": 6,
+    "bots": [
+      {
+        "name": "initial",
+        "path": "round4/strategies/raj_r4_v1.py"
+      },
+      {
+        "name": "no_trend",
+        "path": "round4/strategies/raj_r4_v1.py",
+        "params": {
+          "trend_weight": 0
+        }
+      },
+      {
+        "name": "low_risk_aversion",
+        "path": "round4/strategies/raj_r4_v1.py",
+        "params": {
+          "trend_weight": 0,
+          "risk_aversion": 0.001
+        }
+      },
+      {
+        "name": "high_risk_aversion",
+        "path": "round4/strategies/raj_r4_v1.py",
+        "params": {
+          "trend_weight": 0,
+          "risk_aversion": 0.01
+        }
+      },
+      {
+        "name": "no_subsidy",
+        "path": "round4/strategies/raj_r4_v1.py",
+        "params": {
+          "trend_weight": 0,
+          "subsidy_order": 0,
+          "subsidy_volume": 0
+        }
+      },
+      {
+        "name": "no_flow_no_trend",
+        "path": "round4/strategies/raj_r4_v1.py",
+        "params": {
+          "trend_weight": 0,
+          "flow_weight": 0,
+          "smart_charge": 0
+        }
+      }
+    ]
+  },
+  "summary": {
+    "sessions": 32,
+    "distinct_price_windows": 4,
+    "stats": {
+      "initial": {
+        "mean_pnl": -85.9896956930038,
+        "pnl_sd": 235.08807186264278,
+        "min_pnl": -795.1195570863638,
+        "loss_fraction": 0.4375,
+        "customer_trades": 2507,
+        "customer_notional": 21185397.8,
+        "fees_paid": 2721.3600000000347,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 7.549166999524459
+      },
+      "no_trend": {
+        "mean_pnl": 27.463898843222978,
+        "pnl_sd": 81.4049054963068,
+        "min_pnl": -113.76494071399793,
+        "loss_fraction": 0.4375,
+        "customer_trades": 2078,
+        "customer_notional": 11928208.459999999,
+        "fees_paid": 2585.7800000000334,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 6.701375008560717
+      },
+      "low_risk_aversion": {
+        "mean_pnl": -7.526466529214304,
+        "pnl_sd": 218.33453636640482,
+        "min_pnl": -728.0456913930539,
+        "loss_fraction": 0.28125,
+        "customer_trades": 2894,
+        "customer_notional": 17582711.08,
+        "fees_paid": 2456.900000000036,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 11.852875002659857
+      },
+      "high_risk_aversion": {
+        "mean_pnl": 190.36092820803879,
+        "pnl_sd": 274.3370270458786,
+        "min_pnl": -829.1641357475892,
+        "loss_fraction": 0.0625,
+        "customer_trades": 3452,
+        "customer_notional": 21643723.240000002,
+        "fees_paid": 3318.250000000022,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 8.97566600178834
+      },
+      "no_subsidy": {
+        "mean_pnl": 41.487245718268696,
+        "pnl_sd": 75.75104779693439,
+        "min_pnl": -66.25475229804579,
+        "loss_fraction": 0.40625,
+        "customer_trades": 137,
+        "customer_notional": 286273.22000000003,
+        "fees_paid": 2266.70000000003,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 6.138665994512849
+      },
+      "no_flow_no_trend": {
+        "mean_pnl": 105.74479546099428,
+        "pnl_sd": 309.1805947917991,
+        "min_pnl": -661.737327840674,
+        "loss_fraction": 0.5,
+        "customer_trades": 3562,
+        "customer_notional": 30687707.079999994,
+        "fees_paid": 2858.540000000035,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 7.080416995449923
+      }
+    },
+    "pdf_squared": {
+      "initial": {
+        "points_pnl": 0.0,
+        "points_volume": 0.0,
+        "points_orders": 0.0,
+        "total_points": 0.0
+      },
+      "no_trend": {
+        "points_pnl": 250.0,
+        "points_volume": 222.2222222222222,
+        "points_orders": 222.2222222222222,
+        "total_points": 694.4444444444443
+      },
+      "low_risk_aversion": {
+        "points_pnl": 0.0,
+        "points_volume": 0.0,
+        "points_orders": 0.0,
+        "total_points": 0.0
+      },
+      "high_risk_aversion": {
+        "points_pnl": 1000.0,
+        "points_volume": 347.2222222222223,
+        "points_orders": 347.2222222222223,
+        "total_points": 1694.4444444444443
+      },
+      "no_subsidy": {
+        "points_pnl": 444.4444444444444,
+        "points_volume": 125.0,
+        "points_orders": 125.0,
+        "total_points": 694.4444444444443
+      },
+      "no_flow_no_trend": {
+        "points_pnl": 694.4444444444446,
+        "points_volume": 500.0,
+        "points_orders": 500.0,
+        "total_points": 1694.4444444444446
+      }
+    },
+    "linear_eligible": {
+      "initial": {
+        "points_pnl": 0.0,
+        "points_volume": 0.0,
+        "points_orders": 0.0,
+        "total_points": 0.0
+      },
+      "no_trend": {
+        "points_pnl": 250.0,
+        "points_volume": 250.0,
+        "points_orders": 250.0,
+        "total_points": 750.0
+      },
+      "low_risk_aversion": {
+        "points_pnl": 0.0,
+        "points_volume": 0.0,
+        "points_orders": 0.0,
+        "total_points": 0.0
+      },
+      "high_risk_aversion": {
+        "points_pnl": 1000.0,
+        "points_volume": 375.0,
+        "points_orders": 375.0,
+        "total_points": 1750.0
+      },
+      "no_subsidy": {
+        "points_pnl": 500.0,
+        "points_volume": 125.0,
+        "points_orders": 125.0,
+        "total_points": 750.0
+      },
+      "no_flow_no_trend": {
+        "points_pnl": 750.0,
+        "points_volume": 500.0,
+        "points_orders": 500.0,
+        "total_points": 1750.0
+      }
+    }
+  }
+}

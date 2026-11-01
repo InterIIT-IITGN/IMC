@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-11-01T00:24:44.202055+05:30",
+  "source": "User-provided drive-download-20261031T165822Z-1-001.zip",
+  "note": "Hashes are provenance only. No holdout data statistics used.",
+  "files": {
+    "r4/r4_settlement_rules.csv": "28a1a7c6ee34a2983ca64a5e6785fa9331b70a4f559c5f4c87f56d793c03d801",
+    "r4/r4_exchange.py": "9c6cc7a18f52d462a18ade7513c92126f8ca7aaa22d97003ede0d6680564ff5d",
+    "r4/r4_data.csv": "1eb8a89f768a9ac300297f6f750a5fa2b9e2f8282b9d71ac7dffd85b61532088",
+    "r4/r4_participant.py": "de68cf7cb2e01388a1a97ab874559f408364f008d4d94a49d29ae92d8e0df44c",
+    "r4/r4_rfqs.csv": "540ccf744c09bd4187e935d1bfdb6f7d0460d38df0326c3a3f2128ac962b2add",
+    "r4/r4_demo.py": "ce6d8c8f62335cf6ea8dd0d4cec0c91c967f126673152e3337dbfd9cbc1db02c"
+  }
+}

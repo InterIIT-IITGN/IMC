@@ -1,0 +1,204 @@
+{
+  "provenance": [
+    {
+      "name": "balanced",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "risk_aversion": 0.003,
+        "trend_weight": 0.25,
+        "flow_weight": 0.5
+      },
+      "sha256": "c28848b8ba336b74bd521ddc2858615c69ba95b8cdfa8be27743492c0c59bcc3"
+    },
+    {
+      "name": "cautious",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "risk_aversion": 0.01,
+        "trend_weight": 0,
+        "flow_weight": 0.5
+      },
+      "sha256": "c28848b8ba336b74bd521ddc2858615c69ba95b8cdfa8be27743492c0c59bcc3"
+    },
+    {
+      "name": "flow_free",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "risk_aversion": 0.003,
+        "trend_weight": 0,
+        "flow_weight": 0
+      },
+      "sha256": "c28848b8ba336b74bd521ddc2858615c69ba95b8cdfa8be27743492c0c59bcc3"
+    },
+    {
+      "name": "aggressive",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "risk_aversion": 0.001,
+        "trend_weight": 0,
+        "flow_weight": 0.5
+      },
+      "sha256": "c28848b8ba336b74bd521ddc2858615c69ba95b8cdfa8be27743492c0c59bcc3"
+    }
+  ],
+  "spec": {
+    "source": "synth",
+    "scenario": "fit",
+    "intervals": 100,
+    "rfqs": 50,
+    "starts": [
+      0
+    ],
+    "repeats": 5,
+    "seed": 510000,
+    "teams": 4,
+    "bots": [
+      {
+        "name": "balanced",
+        "path": "round4/strategies/raj_r4_v2.py",
+        "params": {
+          "risk_aversion": 0.003,
+          "trend_weight": 0.25,
+          "flow_weight": 0.5
+        }
+      },
+      {
+        "name": "cautious",
+        "path": "round4/strategies/raj_r4_v2.py",
+        "params": {
+          "risk_aversion": 0.01,
+          "trend_weight": 0,
+          "flow_weight": 0.5
+        }
+      },
+      {
+        "name": "flow_free",
+        "path": "round4/strategies/raj_r4_v2.py",
+        "params": {
+          "risk_aversion": 0.003,
+          "trend_weight": 0,
+          "flow_weight": 0
+        }
+      },
+      {
+        "name": "aggressive",
+        "path": "round4/strategies/raj_r4_v2.py",
+        "params": {
+          "risk_aversion": 0.001,
+          "trend_weight": 0,
+          "flow_weight": 0.5
+        }
+      }
+    ]
+  },
+  "summary": {
+    "sessions": 5,
+    "distinct_price_windows": 5,
+    "stats": {
+      "balanced": {
+        "mean_pnl": 4107.0680066628465,
+        "pnl_sd": 1240.1567754012167,
+        "min_pnl": 2180.141367459699,
+        "loss_fraction": 0.0,
+        "customer_trades": 6322,
+        "customer_notional": 48274471.73999998,
+        "fees_paid": 12554.359999997823,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 11.007749999407679
+      },
+      "cautious": {
+        "mean_pnl": 3627.1503373938494,
+        "pnl_sd": 1077.527854452612,
+        "min_pnl": 2445.8332533848443,
+        "loss_fraction": 0.0,
+        "customer_trades": 6045,
+        "customer_notional": 40266276.39999997,
+        "fees_paid": 11017.709999997061,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 15.478000001166947
+      },
+      "flow_free": {
+        "mean_pnl": 2456.1452560583684,
+        "pnl_sd": 1379.1842909422817,
+        "min_pnl": 1276.333170895843,
+        "loss_fraction": 0.0,
+        "customer_trades": 5570,
+        "customer_notional": 47183594.319999956,
+        "fees_paid": 12413.659999997853,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 16.398791995015927
+      },
+      "aggressive": {
+        "mean_pnl": 2486.9012867268116,
+        "pnl_sd": 822.3822387212741,
+        "min_pnl": 1457.5469115566666,
+        "loss_fraction": 0.0,
+        "customer_trades": 5686,
+        "customer_notional": 39210220.36000001,
+        "fees_paid": 13334.779999998598,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 10.421415994642302
+      }
+    },
+    "pdf_squared": {
+      "balanced": {
+        "points_pnl": 1000.0,
+        "points_volume": 500.0,
+        "points_orders": 500.0,
+        "total_points": 2000.0
+      },
+      "cautious": {
+        "points_pnl": 562.5,
+        "points_volume": 125.0,
+        "points_orders": 281.25,
+        "total_points": 968.75
+      },
+      "flow_free": {
+        "points_pnl": 62.5,
+        "points_volume": 281.25,
+        "points_orders": 31.25,
+        "total_points": 375.0
+      },
+      "aggressive": {
+        "points_pnl": 250.0,
+        "points_volume": 31.25,
+        "points_orders": 125.0,
+        "total_points": 406.25
+      }
+    },
+    "linear_eligible": {
+      "balanced": {
+        "points_pnl": 1000.0,
+        "points_volume": 500.0,
+        "points_orders": 500.0,
+        "total_points": 2000.0
+      },
+      "cautious": {
+        "points_pnl": 750.0,
+        "points_volume": 250.0,
+        "points_orders": 375.0,
+        "total_points": 1375.0
+      },
+      "flow_free": {
+        "points_pnl": 250.0,
+        "points_volume": 375.0,
+        "points_orders": 125.0,
+        "total_points": 750.0
+      },
+      "aggressive": {
+        "points_pnl": 500.0,
+        "points_volume": 125.0,
+        "points_orders": 250.0,
+        "total_points": 875.0
+      }
+    }
+  }
+}

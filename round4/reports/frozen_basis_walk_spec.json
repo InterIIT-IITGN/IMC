@@ -1,0 +1,50 @@
+{
+  "source": "synth",
+  "scenario": "basis_walk",
+  "intervals": 100,
+  "rfqs": 50,
+  "starts": [
+    0
+  ],
+  "repeats": 10,
+  "seed": 640000,
+  "teams": 4,
+  "bots": [
+    {
+      "name": "raj_frozen",
+      "path": "round4/strategies/raj_r4_v3.py",
+      "sha256": "e60284d9a1a8a095a0f929761e8f31b61f9ae86931926d408bd93d61c75e9a74"
+    },
+    {
+      "name": "balanced_challenger",
+      "path": "round4/strategies/raj_r4_v3.py",
+      "sha256": "e60284d9a1a8a095a0f929761e8f31b61f9ae86931926d408bd93d61c75e9a74",
+      "params": {
+        "risk_aversion": 0.003,
+        "trend_weight": 0.25,
+        "flow_weight": 0.5
+      }
+    },
+    {
+      "name": "flow_free_challenger",
+      "path": "round4/strategies/raj_r4_v3.py",
+      "sha256": "e60284d9a1a8a095a0f929761e8f31b61f9ae86931926d408bd93d61c75e9a74",
+      "params": {
+        "risk_aversion": 0.003,
+        "trend_weight": 0,
+        "flow_weight": 0
+      }
+    },
+    {
+      "name": "aggressive_challenger",
+      "path": "round4/strategies/raj_r4_v3.py",
+      "sha256": "e60284d9a1a8a095a0f929761e8f31b61f9ae86931926d408bd93d61c75e9a74",
+      "params": {
+        "risk_aversion": 0.001,
+        "trend_weight": 0,
+        "flow_weight": 0.5
+      }
+    }
+  ],
+  "frozen_evaluation": true
+}

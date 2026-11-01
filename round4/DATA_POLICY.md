@@ -1,0 +1,58 @@
+# Round 4 data boundary, fixed before numerical inspection
+
+Created 2026-10-31. Supplied archive: `drive-download-20261031T165822Z-1-001.zip`.
+The archive contains the public Round 4 history and kit, not a separately named
+holdout. Header/row-count inspection found 3001 prices and 15000 RFQs.
+
+Zero-based price rows (CSV header excluded):
+
+| Use | Price rows inclusive | RFQ history intervals |
+| --- | --- | --- |
+| Parameter fitting | 0–1800 | 1–180 |
+| Embargo, not fitted/evaluated | 1801–1899 | 181–190 |
+| Development, model/parameter selection | 1900–2400 | 191–240 |
+| Reserved holdout, no statistics/results used | 2401–3000 | 241–300 |
+
+Development is not final out-of-sample evidence. Full sessions must fit inside
+their split including the final hedge ticks. A sample whose forecast label
+crosses a split endpoint is excluded. Fitting never opens the development or
+holdout suffix; the only loader modes are `train` and `dev`.
+
+Raj's Nov1 details specify 100 intervals per session. Neither the 50-interval
+development segment nor the 60-interval reserved holdout can supply a full
+session. Do not concatenate them, repeat them or pad them with frozen prices
+and call that independent full-session evidence. Full-length work uses an
+explicit fitted synthetic generator; a later holdout check must be labeled a
+short-window diagnostic unless a larger untouched history is supplied.
+
+Existing `demo/*holdout*`, `demo/example_test_data.csv`, R1 result sessions and
+previous synthetic validation seeds are excluded. The old untracked demo test
+file was moved unopened to `out/preserved_before_raj_20261031/demo/` to avoid a
+checkout collision. Old untracked arena outputs remain untouched.
+
+Only published formulas/specifications/customer labels may be compiled in full.
+Those are rules, not observed future price data. A simulator may draw hidden
+settlement shocks; no bot gets those draws, customer limits, or future prices.
+
+Before the later 23-seat evaluation: freeze source hashes, parameters, rival
+roster and scoring modes. Use new synthetic paths/fields and, if requested,
+the sealed suffix once. Do not retune after opening it and call it independent.
+
+## Access audit
+
+The first attempt to run the unmodified organiser `r4_demo.py --check-only`
+failed on rand(). Code review afterwards established that its inherited
+ReplayPrices.from_csv had internally parsed the full price file before parsing
+the rules and failing. No holdout values, statistics, plots, fit results or bot
+outcomes were displayed or consumed in development. This was a whole-file
+preflight access, so do not describe the suffix as literally never opened.
+All fitting and evaluation results use the bounded train/dev loaders. The
+local compatibility config now uses those loaders even when invoked by the
+organiser runner. A sentinel-stream unit test checks the training read boundary.
+
+During the user-authorized commit on 2026-11-01, `git diff --cached --check`
+scanned the staged CSVs and emitted data lines because their original CRLF
+endings were flagged as whitespace. This packaging check occurred after all
+model and strategy freezes and evaluations; no values from it were used for
+training, tuning or performance analysis. The original kit bytes are preserved;
+the subsequent whitespace check treats carriage returns as line endings.

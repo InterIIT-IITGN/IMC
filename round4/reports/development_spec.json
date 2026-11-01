@@ -1,0 +1,12 @@
+{
+  "split": "dev", "intervals": 10, "starts": [0, 120, 240, 360],
+  "repeats": 1, "seed": 410000, "teams": 6,
+  "bots": [
+    {"name": "raj_v1", "path": "round4/strategies/raj_r4_v1.py"},
+    {"name": "no_flow", "path": "round4/strategies/raj_r4_v1.py", "params": {"flow_weight": 0, "smart_charge": 0}},
+    {"name": "no_trend", "path": "round4/strategies/raj_r4_v1.py", "params": {"trend_weight": 0}},
+    {"name": "no_basis", "path": "round4/strategies/raj_r4_v1.py", "params": {"basis_weight": 0}},
+    {"name": "flat_reference", "path": "round4/strategies/reference.py"},
+    {"name": "organiser_starter", "path": "r4/r4_participant.py"}
+  ]
+}

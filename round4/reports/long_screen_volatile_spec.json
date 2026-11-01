@@ -1,0 +1,50 @@
+{
+  "source": "synth",
+  "scenario": "volatile",
+  "intervals": 100,
+  "rfqs": 50,
+  "starts": [
+    0
+  ],
+  "repeats": 5,
+  "seed": 530000,
+  "teams": 4,
+  "bots": [
+    {
+      "name": "balanced",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "risk_aversion": 0.003,
+        "trend_weight": 0.25,
+        "flow_weight": 0.5
+      }
+    },
+    {
+      "name": "cautious",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "risk_aversion": 0.01,
+        "trend_weight": 0,
+        "flow_weight": 0.5
+      }
+    },
+    {
+      "name": "flow_free",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "risk_aversion": 0.003,
+        "trend_weight": 0,
+        "flow_weight": 0
+      }
+    },
+    {
+      "name": "aggressive",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "risk_aversion": 0.001,
+        "trend_weight": 0,
+        "flow_weight": 0.5
+      }
+    }
+  ]
+}

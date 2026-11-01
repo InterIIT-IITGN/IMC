@@ -1,0 +1,67 @@
+{
+  "split": "dev",
+  "intervals": 10,
+  "starts": [
+    0,
+    120,
+    240,
+    360
+  ],
+  "repeats": 8,
+  "seed": 412000,
+  "teams": 6,
+  "bots": [
+    {
+      "name": "initial",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "risk_aversion": 0.003,
+        "trend_weight": 1
+      }
+    },
+    {
+      "name": "no_trend",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "trend_weight": 0,
+        "risk_aversion": 0.003
+      }
+    },
+    {
+      "name": "low_risk_aversion",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "trend_weight": 0,
+        "risk_aversion": 0.001
+      }
+    },
+    {
+      "name": "high_risk_aversion",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "trend_weight": 0,
+        "risk_aversion": 0.01
+      }
+    },
+    {
+      "name": "no_subsidy",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "trend_weight": 0,
+        "subsidy_order": 0,
+        "subsidy_volume": 0,
+        "risk_aversion": 0.003
+      }
+    },
+    {
+      "name": "no_flow_no_trend",
+      "path": "round4/strategies/raj_r4_v2.py",
+      "params": {
+        "trend_weight": 0,
+        "flow_weight": 0,
+        "smart_charge": 0,
+        "risk_aversion": 0.003
+      }
+    }
+  ]
+}

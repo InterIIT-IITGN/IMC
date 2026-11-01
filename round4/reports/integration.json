@@ -1,0 +1,25 @@
+{
+  "source": "synthetic fit via local R4 adapter and actual organiser WebSocket runner",
+  "seed": 650000,
+  "intervals": 100,
+  "rfqs_per_interval": 50,
+  "other_dealers": "two bundled basic example bots; not strong competitors",
+  "candidate_sha256": "e60284d9a1a8a095a0f929761e8f31b61f9ae86931926d408bd93d61c75e9a74",
+  "status": "completed",
+  "result": {
+    "pnl": 4755.581357933173,
+    "customer_trades": 3854,
+    "customer_notional": 27047221.099999942,
+    "exchange_trades": 30726,
+    "fees_paid": 2596.4999999994293,
+    "penalties_paid": 0.0,
+    "price_version": 1004
+  },
+  "rejected_items": 0,
+  "late_messages": 0,
+  "preflight_passed": true,
+  "runner_summary": true,
+  "slow_warnings": 0,
+  "strategy_stop_messages": 0,
+  "note": "No skipped-update message was present."
+}
