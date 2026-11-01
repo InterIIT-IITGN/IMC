@@ -1,7 +1,7 @@
 """Round 4 arena: every candidate bot in the SAME sessions (they compete for the RFQs), the rest of the 23 teams filled with rivals
 from a round4/sim/points.py population, points scored over all 23 teams with the competition formula (P = 1,000 per round).
 
-    python round4/arena/arena.py BOT [BOT ...] --pop competitive,volwar --source synth,replay --limits abs --rounds 2 --sessions 30
+    python round4/arena/arena.py BOT [BOT ...] --pop competitive,volwar --mode synthetic,holdout --limits abs --rounds 2 --sessions 30
     python round4/arena/arena.py 'round4/strategies/x.py:{"edge": 0.05}' round4/strategies/y.py --pop all --limits abs,vol
 
 Bot specs: a path, or path:{json params} (labels must be unique; a repeated file gets its params in the label). One "cell" is
@@ -9,7 +9,8 @@ population x source x limit mode; each cell plays rounds x sessions sessions, se
 and every round is scored once (average PnL over its sessions, customer notional and filled RFQs summed over its sessions).
 
     --pop        naive, competitive, volwar, sleepy, hogwar, or all           (rival field, see round4/sim/points.py)
-    --source     synth (random-walk legs + AR(1) gaps, typed customers push the price) and/or replay (windows of r4_data.csv + real RFQs)
+    --mode       synthetic (random-walk legs + AR(1) gaps fitted on TRAIN rows 0-1800 only; typed customers push the price) and/or
+                 holdout (windows of the reserved rows 2401-3000 of r4_data.csv + their real RFQs; max 59 intervals per session)
     --limits     abs: customers' hidden limit is 0.05-0.25 price units from the exchange price, as r4/r4_exchange.py;
                  vol: the same fractions of the product's per-interval vol (matters a lot for the expensive formula products)
     --customers  clean / default / strong: how far smart/dumb customers push the fair value after an RFQ (synth only)
@@ -31,13 +32,18 @@ sys.path.insert(0, str(ROOT))
 
 from round4.sim import points as pts  # noqa: E402
 from round4.sim import r4sim as S  # noqa: E402
+from round4.sim.splits import MAX_HOLDOUT_INTERVALS  # noqa: E402
+
+MODES = {"synthetic": "synth", "holdout": "replay"}
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("bots", nargs="+")
     ap.add_argument("--pop", default="competitive,volwar")
-    ap.add_argument("--source", default="synth,replay")
+    ap.add_argument("--mode", default="synthetic",
+                    help="synthetic (fitted on train rows 0-1800 only, any session length) and/or holdout (replay of the reserved "
+                         "rows 2401-3000 with their real RFQs; sessions capped at %d intervals). Comma-separate to run both." % MAX_HOLDOUT_INTERVALS)
     ap.add_argument("--limits", default="abs")
     ap.add_argument("--customers", default="default")
     ap.add_argument("--rounds", type=int, default=2)
@@ -59,15 +65,18 @@ def main():
         if d - last[0] >= max(1, t // 20):
             last[0] = d
             print(f"\r  {d}/{t} sessions", end="", flush=True, file=sys.stderr)
-    res = pts.evaluate(cands, pops, tuple(a.source.split(",")), tuple(a.limits.split(",")), a.customers, a.rounds, a.sessions,
+    res = pts.evaluate(cands, pops, tuple(MODES[m] for m in a.mode.split(",")), tuple(a.limits.split(",")), a.customers, a.rounds, a.sessions,
                        a.seed0, a.jobs, a.intervals, prog, a.income)
     print(file=sys.stderr)
+    if "holdout" in a.mode and a.intervals > MAX_HOLDOUT_INTERVALS:
+        print(f"note: holdout sessions are capped at {MAX_HOLDOUT_INTERVALS} intervals (the reserved rows hold 600 ticks); "
+              f"synthetic cells use {a.intervals}", file=sys.stderr)
     print(f"{len(cands)} candidate(s) + {pts.N_TEAMS - len(cands)} rivals in shared sessions; {a.rounds} rounds x {a.sessions} sessions x "
           f"{a.intervals} intervals; customers={a.customers}; points per round, max 2000")
     f = lambda x: f"{x:.0f}" if x is not None else "-"
     board = {}
     for cell, d in res.items():
-        print(f"\n[pop {cell[0]} | {cell[1]} | limits {cell[2]}]")
+        print(f"\n[pop {cell[0]} | {'holdout' if cell[1] == 'replay' else 'synthetic'} | limits {cell[2]}]")
         print(f"{'bot':<40}{'POINTS':>7}{'sd':>6}{'min':>6}{'pnl':>6}{'vol':>6}{'ord':>6}{'avgPnL':>9}{'orders':>8}{'notional':>10}"
               f"{'rkP':>5}{'rkV':>5}{'rkO':>5}{'elig%':>6}{'stop':>5}")
         for lab, rs in sorted(d.items(), key=lambda kv: -pts.summarise(kv[1])["total"]):

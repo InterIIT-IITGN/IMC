@@ -127,8 +127,17 @@ def test_prices():
     assert S.SynthPrices(5, 4)._row(20) == S.SynthPrices(5, 4)._row(20)
     # replay rows come from the data
     X = S.history()
-    rp = S.ReplayPrices(1, 250, 10)
+    rp = S.ReplayPrices(1, 250, 10, split="train")
     assert rp.start == 250 and rp._row(7)["P005"] == X[257, 4]
+    # holdout replay never leaves rows 2401-3000, whatever start is asked, and refuses sessions longer than the split
+    ho = S.ReplayPrices(1, 0, 10)
+    assert ho.start >= 2401 and ho.start + ho.n <= 3001
+    assert S._window_start(7, 50) >= 2401
+    try:
+        S.ReplayPrices(1, 0, 70)
+        raise AssertionError("expected ValueError")
+    except ValueError:
+        pass
     # all prices positive over many synth sessions
     for seed in range(30):
         pm = S.SynthPrices(seed)
@@ -205,7 +214,7 @@ def test_customers():
 
 
 def test_replay_customers():
-    sess = S.run_session([("q", Quiet, {})], seed=4, source="replay", start_row=120, intervals=3, detail=False)
+    sess = S.run_session([("q", Quiet, {})], seed=4, source="replay", split="train", start_row=120, intervals=3, detail=False)
     assert sess["dealers"]["q"]["pnl"] == 0
     c = S.HistoryCustomers(120)
     _, o = c.generate(1, {"prices": {p: 1.0 for p in S.PIDS}}, None, __import__("random").Random(1))
@@ -366,7 +375,7 @@ def test_vs_organiser_demo():
         m = re.search(r"FINAL PnL=(-?[\d.]+) customer_trades=(\d+)", out.stdout)
         assert m, out.stdout[-1500:] + out.stderr[-500:]
         demo_pnl, demo_trades = float(m.group(1)), int(m.group(2))
-        r = S.run_session([("t", TINY, params)], seed=42, source="replay", start_row=0, intervals=6, rand="mean")
+        r = S.run_session([("t", TINY, params)], seed=42, source="replay", split="train", start_row=0, intervals=6, rand="mean")
         d = r["dealers"]["t"]
         assert d["cust_trades"] == demo_trades and abs(d["pnl"] - demo_pnl) < 1e-3, (params, d["pnl"], demo_pnl)
         print(f"ok organiser demo vs simulator {params}: PnL {demo_pnl:.4f} = {d['pnl']:.4f}, {demo_trades} customer trades")

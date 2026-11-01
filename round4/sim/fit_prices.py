@@ -1,4 +1,5 @@
-"""Fit the Round 4 synthetic price model to r4/r4_data.csv and write round4/sim/synth_params.json.
+"""Fit the Round 4 synthetic price model to the TRAIN rows (0-1800, see splits.py) of r4/r4_data.csv and write
+round4/sim/synth_params.json. Dev and holdout rows are never read by the fit.
 
     python round4/sim/fit_prices.py
 
@@ -23,6 +24,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 
 from round4.sim import r4sim as S  # noqa: E402
+from round4.sim import splits  # noqa: E402
 
 
 def main():
@@ -30,6 +32,7 @@ def main():
         rd = csv.reader(fh)
         head = next(rd)
         X = np.array([[float(x) for x in row[3:]] for row in rd])
+    X = X[splits.TRAIN[0]:splits.TRAIN[1] + 1]                      # train rows only
     pids = head[3:]
     assert pids == S.PIDS
     B = X[:, :30]
@@ -40,10 +43,14 @@ def main():
     gap = X - fair
     g = gap[:, 30:]
     phi = float(np.median([np.corrcoef(g[1:, j], g[:-1, j])[0, 1] for j in range(g.shape[1])]))
-    inn = (g[1:] - phi * g[:-1]).std(0)
+    gap_mu = g.mean(0)
+    phi_j = np.array([np.clip(np.corrcoef(g[1:, j], g[:-1, j])[0, 1], 0.5, 0.995) for j in range(g.shape[1])])
+    phi_j = 0.5 * phi_j + 0.5 * phi                                # shrink toward the pooled value (170 short series)
+    inn = (g[1:] - phi_j * g[:-1]).std(0)
     s_leg = sig * B[0]
     scale = np.sqrt(10.0) * np.sqrt((W ** 2) @ (s_leg ** 2))
-    out = {"sig": sig.round(6).tolist(), "phi": round(phi, 4), "gap_inn": inn.round(5).tolist(),
+    out = {"sig": sig.round(6).tolist(), "phi": round(phi, 4), "phi_j": phi_j.round(4).tolist(), "gap_mu": gap_mu.round(5).tolist(), "gap_inn": inn.round(5).tolist(),
+           "fit_rows": list(splits.TRAIN),
            "scale": scale.round(4).tolist(), "starts": B[::10].round(4).tolist()}
     path = HERE / "synth_params.json"
     json.dump(out, open(path, "w"), separators=(",", ":"))
