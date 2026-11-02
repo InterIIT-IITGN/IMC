@@ -67,3 +67,14 @@ constants solely as an opponent; V4 embeds Raj's original training-only model.
 The V4 development screen and later frozen validation use distinct synthetic
 seeds. Previous V3 evidence motivated this new development cycle and is not
 independent validation of V4.
+
+## Access audit, V5 session (2 November 2026)
+
+Before this session had read the data policy, it ran the organiser's original `r4/r4_demo.py --check-only` twice on
+`main` (once with the kit rules, failing on rand(), and once with a copy of the rules where each rand() is replaced by
+its mean). The kit's `ReplayPrices.from_csv` parses the whole price file internally, as in the earlier audit
+entry. The only values displayed were the pre-flight's sample-quote warnings at start row 0 (training rows). Nothing
+from that run was used for fitting, tuning or evaluation. All V5 work afterwards reads data only through
+`round4.analysis.data` (`train` rows 0..1800 for every fitted number in `round4/v5/local_params.json` and the
+`raj_r4_v5.py` MODEL; no `dev` or holdout rows) and evaluates only on train-fitted synthetic generators
+(`round4/v5/scenarios.py`). The V5 pre-flight uses the bounded `round4.sim.exchange` adapter.
