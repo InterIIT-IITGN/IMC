@@ -58,3 +58,38 @@ Rank patterns (PnL / notional / orders) explain the gap to 2,000:
 - Harsh's flow engine buys orders about twice as cheaply as V5's priced flow in this field, so the next candidates keep
   Harsh's engine and add V5's book economics through Harsh's own parameters: `risk` (1e-6) and `flow_weight` (0.005,
   the customer-impact drift; 0.005 ~ 0.046 of an interval sd per RFQ, the training estimate at 30 ticks).
+
+### Batch B (same seeds)
+
+| Candidate | Mean pts | Sd | Min | Mean - sd | Mean PnL | Session PnL sd |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| V5.1, risk 1e-5 | 1,864 | 93 | 1,553 | 1,771 | 157k | 22.4k |
+| V5.1, impact 0.03 | 1,892 | 51 | 1,758 | 1,841 | 165k | 29.6k |
+| V5.1, risk 1e-5 + impact 0.03 | 1,852 | 77 | 1,629 | 1,776 | 152k | 19.6k |
+
+Lower risk aversion cuts the session sd but costs points: in this field the PnL rank is contested by a pure book, and
+the extra book is what wins it. Halving the impact prior costs nothing measurable (all within noise of V5.1).
+
+### Decision rule (written before batches C and D were read)
+
+1. Highest mean - sd over the 15 cells of the selection matrix.
+2. If another candidate is within 30 points (about one rank step in one ranking in one cell, i.e. noise), prefer
+   (a) less reliance on uncertain assumptions (smaller impact prior, no untested code), then (b) lower session PnL sd,
+   then (c) less code.
+3. Validate the pick against Harsh v1 and V5 frozen on unused seeds (6,000,000+), more sessions per cell; no tuning after.
+
+### Batches C and D (same seeds)
+
+| Candidate | Mean pts | Sd | Min | Mean - sd | Mean PnL | Session PnL sd |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| hx6: Harsh v1, exchange-ref quotes, risk 1e-6 | 1,847 | 109 | 1,632 | 1,738 | 134k | 22.1k |
+| hx6f: hx6 + impact drift (flow_weight .005) | 1,960 | 50 | 1,832 | 1,911 | 162k | 38.2k |
+| hx5f: Harsh v1, exchange-ref quotes, risk 1e-5, flow_weight .005 | 1,952 | 44 | 1,872 | 1,908 | 149k | 30.3k |
+| V6: V5.1 book + Harsh v1 flow engine (new code) | 1,966 | 42 | 1,915 | 1,924 | 157k | 32.8k |
+
+Pick by the pre-written rule: V6 has the highest mean - sd (1,924), but hx6f (1,911) and hx5f (1,908) are within 30
+points (noise). Tie-break (a) prefers Harsh's existing, tested code with three default changes over today's new hybrid
+code; (b) prefers hx5f's lower session sd (30.3k vs 38.2k). **Pick: hx5f = `round4/strategies/raj_r4_hx.py`**
+(`round4/v5/make_hx.py` writes it from `harsh_r4_v1.py`; the diff is exactly the three defaults and a docstring note).
+The pick is fixed now; V6 joins the validation for information only and cannot replace the pick on validation data.
+Acceptance for the pick: mean - sd above Harsh v1's and V5's, and no ineligible cell.

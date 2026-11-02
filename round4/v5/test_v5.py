@@ -210,3 +210,51 @@ class V6Tests(V5Tests):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HXTests(unittest.TestCase):
+    """Contract tests for the fresh-analysis pick, round4/strategies/raj_r4_hx.py (Harsh v1 + three defaults)."""
+    BOT = ROOT / "round4/strategies/raj_r4_hx.py"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.Dealer = load(cls.BOT)
+        cls.config = configuration("train", 0, 9)
+        cls.rows = cls.config.price_model.rows
+        cls.products = {p.product_id: asdict(p) for p in cls.config.products}
+        cls.ids = [f"P{i:03d}" for i in range(1, 201)]
+
+    market = V5Tests.market
+    orders = V5Tests.orders
+    portfolio = V5Tests.portfolio
+    test_imports_only_allowed_modules_and_no_io = V5Tests.test_imports_only_allowed_modules_and_no_io
+    test_quote_and_hedge_contract = V5Tests.test_quote_and_hedge_contract
+    test_targets_respect_live_limits_during_session_and_closing = V5Tests.test_targets_respect_live_limits_during_session_and_closing
+    test_breach_is_reduced_first = V5Tests.test_breach_is_reduced_first
+    test_malformed_inputs_never_raise = V5Tests.test_malformed_inputs_never_raise
+    test_calls_are_fast = V5Tests.test_calls_are_fast
+    test_short_session_end_to_end = V5Tests.test_short_session_end_to_end
+
+    def test_differs_from_harsh_v1_only_in_three_defaults_and_docstring(self):
+        import difflib
+        a = (ROOT / "round4/strategies/harsh_r4_v1.py").read_text().splitlines()
+        b = self.BOT.read_text().splitlines()
+        changed = [l for l in difflib.unified_diff(a, b, lineterm="", n=0)
+                   if l[:1] in "+-" and not l.startswith(("+++", "---"))]
+        removed = [l[1:] for l in changed if l.startswith("-")]
+        added = [l[1:] for l in changed if l.startswith("+")]
+        self.assertEqual(len(removed), 3)
+        self.assertTrue(any("risk=0.0001," in l for l in removed) and any("risk=0.00001," in l for l in added))
+        self.assertTrue(any("exchange_weight=.5," in l for l in removed) and any("exchange_weight=1.," in l for l in added))
+        self.assertTrue(any("flow_weight=0.," in l for l in removed) and any("flow_weight=.005," in l for l in added))
+        self.assertEqual(len(added), 3 + 4)          # the three defaults + four docstring lines
+
+    def test_missing_prices_withdraw_quotes(self):
+        d = self.Dealer()
+        m = self.market(30)
+        del m["prices"]["P050"]
+        out = d.quote(self.orders(), m, self.portfolio())
+        self.assertTrue(all(v is None for v in out.values()))
+        trades = d.hedge(m, self.portfolio({"P001": 7., "P040": -3.}))
+        self.assertIn(("P001", "SELL", 7.0), trades)
+        self.assertIn(("P040", "BUY", 3.0), trades)
