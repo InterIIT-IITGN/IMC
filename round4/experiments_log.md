@@ -146,3 +146,13 @@ Spend sweep on the Harsh engine (adversarial field, 16 sessions per cell, seed 7
 default 1917 / 2000 / 2000 / 2000, heavy 1832 / 1834 / 1834 / 1834. Chose 0.3 (mean 1877 vs 1831, worst 1640 vs 1319). Risk aversion 1e-4 -> 3e-6: +2-4% PnL, no gain in points. Short sessions (10, 30 intervals): 2000.
 Fresh-seed confirmation (76000+, 20 sessions): v2 (spend 0.3 + adaptive phi) mean 1879 / worst 1612 vs Harsh 1846 / 1371. Cash-clone field: 0.3 -> 1345 vs 0.4 -> 1325.
 Data (train rows): gaps independent AR(1) per product, no information about leg moves. One 6.8 s machine stall stopped six sessions of one cell (rerun). Write-up: `round4/explanations/bhavay_r4_v2.md`.
+
+## 2026-11-02 bhavay_r4_v3 vs Harsh, Raj hx and Raj V6 (quadratic rule)
+
+First six regimes (adversarial field, 12 sessions, seed 81000): v3 and hx 2000 everywhere, Harsh mean 1708 (worst 988), v2 1767,
+V6 1947 (worst 1682, slow gaps). v3 vs hx PnL: slow gaps 80.7k vs 67.5k, non-reverting 31.2k vs 10.6k (worst session -10k vs -43k).
+Candidate D (risk 3e-5) lost PnL in small gaps and heavy volatility; spend .4 matched .3.
+Harder run (10 sessions, seed 84000): zero gaps all four 0 points; 10-interval sessions Harsh 2000, V6 1874, hx/v3 1834;
+clones_cash Harsh 1283, hx 1382, v3 1266, V6 2000; selfplay 1342 / 1300 / 1318 / 2000; vol limits and elite 2000 for all.
+Twelve-cell means: v3 1702, hx 1710, V6 1796. Conclusion: v3 ~ hx; V6 is stronger in crowded rival fields, v3 in slow/non-reverting
+gaps. Details: `round4/explanations/bhavay_r4_v3.md`. Bot file unchanged.
