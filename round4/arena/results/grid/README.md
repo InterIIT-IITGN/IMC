@@ -13,4 +13,4 @@ Setup: 23-bot arena (candidate + `kalp_r4_v2` + 21 rivals), synthetic, 100 inter
   (subsidy_cash 31, subsidy_order 2.85, subsidy_volume 1.22, exchange_weight 0.3, rank_target 1.6, ...) gave +17% orders, +35% notional, -9% PnL
   vs the defaults; the next two tuning-set winners did not hold (+3% PnL with -4% orders; -29% orders).
 - Shared arena (defaults, A, Raj-style v5, kalp_r4_v2 in the same sessions): the defaults beat A on orders and PnL and tie on notional, so A's
-  solo gain disappears against a strong volume competitor. **Decision: keep the defaults** (`round4/final_submission_harsh/`).
+  solo gain disappears against a strong volume competitor. **Decision: keep the defaults** (`round4/final_submission/`).
