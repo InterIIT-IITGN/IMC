@@ -137,6 +137,6 @@ or candidate evaluation. Full results: `explanations/harsh_r4_results.md`.
 ## 2026-11-02: bhavay_r4_bot (Harsh's engine + online gap persistence), branch bhavay_r4
 Pulled `r4_harsh`, `raj_r4`, `kalp_r4` and compared them: every cross-evaluation ranks `harsh_r4_v1` first (about 2x the PnL of the Kalp and Raj bots; Raj's arena 2000 / 2000 / 2000 in all three populations).
 Measured: Harsh's book uses 95% of the formula products' interval limits on average, so more capacity is not available; PnL is bounded by limits and reversion speed.
-Added `adapt_phi` (pooled online AR(1) estimate of the gap persistence, shrunk to the training value, shift capped +-0.15): identical on training dynamics (128.6k vs 128.6k), better when gaps revert slowly
-(random walk: 1971 vs 1824 points, worst session +3.5k vs -1.4k in Raj's generator), slightly better when they revert fast (+2.8k PnL). Details and tables: `round4/explanations/bhavay_r4_bot.md`.
+Added `adapt_phi` (pooled online AR(1) estimate of the gap persistence, shrunk to the training value, shift capped +-0.15). Paired over 24 sessions: no difference on training dynamics (-51 +- 255);
+random walk: +299 orders (t 8.3) and 1971 vs 1824 points but PnL -1,193 +- 829 and a worse worst session (-1,053 vs -374); slow: +214 orders, PnL +961 +- 720 (n.s.); fast: PnL +2,810 +- 536 (t 5.2). Mixed, not uniformly better. Details and tables: `round4/explanations/bhavay_r4_bot.md`.
 `evaluate_harsh_r4.py` now reads the candidate from `R4_BOT` and has stresses `phi_walk`, `phi_slow`, `phi_fast`. The phi_slow cell (PnL rank 14 for both bots) is an open weakness.

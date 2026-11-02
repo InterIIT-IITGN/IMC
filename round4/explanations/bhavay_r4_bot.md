@@ -1,5 +1,7 @@
 # bhavay_r4_bot (Round 4)
 
+**Status: a small, regime-dependent variation of Harsh's bot, not a clear across-the-board improvement; see the paired table below.**
+
 File: `round4/strategies/bhavay_r4_bot.py`. It is **Harsh's `harsh_r4_v1` plus one addition: an online estimate of how fast the price/formula gaps revert.** Everything else
 (settlement rules compiled exactly, mean-variance book over executable lots, funded and rank-aware RFQ pricing, clearing-price learners, flatten fallback) is Harsh's code, unchanged.
 
@@ -44,9 +46,20 @@ Raj's independent generator (`round4/sim/arena.py` in `raj_r4`; Harsh, bhavay an
 Kalp's arena (`round4/arena/arena.py`, competitive / volwar / hogwar x synthetic / holdout x abs / vol limits, 30 intervals, 6 sessions): 2000 in all 12 cells for both bots, mean PnL 35,340 (bhavay) vs
 35,304 (harsh). The reserved holdout was used here only to run frozen bots, not to tune. Contract tests (11) and the organisers' pre-flight pass.
 
+## Paired comparison (bhavay minus harsh, same 24 seeds per cell; added after a challenge to the first summary)
+
+| gap dynamics | PnL diff (se) | orders diff | exchange fees diff | verdict |
+| --- | ---: | ---: | ---: | --- |
+| training (0.93) | -51 (255), t -0.2 | +4 | +58 | no difference |
+| random walk (1.0) | -1,193 (829), t -1.4 | +299, t 8.3 | -1,997 | more customer flow, PnL not better; worst session -1,053 vs -374 |
+| slow (0.985) | +961 (720), t 1.3 | +214, t 4.5 | -3,512 | orders clearly up, PnL not significant |
+| fast (0.8) | +2,810 (536), t 5.2 | -22 | +5,224 | small clear PnL gain (1.2%) |
+
 ## Read this before relying on it
-- **The gain is small.** On the training dynamics it is identical to Harsh's bot; it only helps (and never hurt in these runs) when the live gaps revert more slowly than in the history, which is
-  the realistic way for the live round to disappoint. It does not fix the slow-reversion PnL rank of 14 that both bots show (see below).
+- **It is not an improvement in everything.** On the training dynamics it is identical to Harsh's bot. Its points gain in the random-walk case comes from a better volume/orders rank (it trades the
+  exchange much less and wins about 70% more customer flow), not from PnL: PnL there is lower (not significantly) and the worst session is worse. Only the fast-reversion PnL gain is statistically clear.
+  The earlier statement "never hurt" was wrong; the 4-session numbers from Raj's generator are too few to support any claim about losing sessions.
+- Net: a small, regime-dependent change. Whether to prefer it over `harsh_r4_v1` depends on how much weight the team puts on live gaps reverting more slowly than in the history.
 - Both bots show intermittent "stops" (a call over the 1 s limit) when this machine is loaded: Harsh 8 stops in one of three 12-cell runs, bhavay 5 in one of three. Typical calls take 30-85 ms.
 - At phi = 0.985 both bots finish 14th on PnL (rivals with fixed entry thresholds earn more because gaps are twice as large); both spend on volume/orders and win those two rankings (1435 linear points).
   A spending rule that responds to the PnL rank would need the rivals' PnL, which a bot cannot see.
