@@ -36,3 +36,100 @@ Raj's review: a simulator fitter that uses the whole history includes the reserv
 
 ## Arena comparison with Raj's bots (train-only fits)
 See `round4/arena/results/RESULTS.md`. Head-to-head v4 beats kalp_r4_v2 (1,995 vs 1,835; PnL +37%, orders 1.3-2x); solo both 2,000 in all cells. v3/balanced: ~860/810 points.
+
+## 2026-11-02: Harsh R4 v1, branch r4_harsh
+
+User-confirmed format: 50 RFQs per interval, 100 intervals per session, 100
+sessions, 23 teams. New production candidate: `strategies/harsh_r4_v1.py`.
+No shared final-submission replacement. Train rows 0-1800 only; reserved test
+data excluded from fitting, selection and candidate evaluation.
+
+Scoring audit: the attached R3 results use the PARTICIPANTS.md linear rule,
+not the quadratic rule favored by the older repository notes. The scorer
+reproduces every R3 total to rounding, including 3089's 1,497.04. Both rules
+are retained in every new report; actual linear points are the primary target.
+
+Fresh train analysis: root volatility 0.0020-0.0046/tick, negligible average
+cross-correlation, weak aggregate momentum/customer markouts, median formula
+gap phi 0.933 and gap SD 0.423. Exact public rule compilation includes primitive
+shock sharing and unrounded coefficients. Integer portfolio optimization
+combines basis alpha, base-factor risk, hidden settlement risk and turnover fees.
+
+Training screens (separate candidate runs, paired seeds, 100 intervals each):
+
+| Screen | Variants | Sessions each / total | Finding |
+| --- | ---: | ---: | --- |
+| Inventory | 12 | 8 / 96 | h12, risk .0001 gave best mixed-field points with lower dispersion |
+| Quote reference / size | 12 | 6 / 72 | 50/50 reference improved the PnL/flow trade-off |
+| Real-book funding finalists | 12 | 4 / 48 | Aggressive funding fell to PnL ranks 4-9 and lost points; .2 funding scored 1,956.52 |
+| Cash per order | 10 | 4 / 40 | Cash 8/order, zero vol-scaled order bonus reached 2,000 in all components |
+| Cross-field confirmation | 8 | 3 x 2 fields / 48 | Selected candidate won both fields overall: 2,000 adversarial, 1,608.70 self-play |
+
+All tried settings and 23-team leaderboards are in
+`analysis/harsh_r4_evidence/*.json`. Source snapshots are hash-matched to all
+five training reports. Mixed-field side-income assumptions are explicitly
+disclosed and excluded from final evidence; adversarial/self-play rivals earn
+their PnL from actual trades. Confirmation alternatives include higher/lower
+risk, shorter horizon, raw/no learning, flow alpha and stronger shock protection.
+Flow increased synthetic PnL but not points and had weak historical support;
+the production default keeps it disabled. Normalized learning keeps more
+profit and notional buffer than raw/no learning when linear points tie.
+
+Frozen parameters and SHA are in `analysis/harsh_r4_evidence/freeze.json`.
+Seven contract tests pass; organiser preflight passes with zero warnings using
+temporary rand-mean rules and training prices, because the kit parser cannot
+read rand(). Stochastic evaluation retains actual shared random draws.
+Frozen verification uses seeds starting at 31000, disjoint from tuning.
+
+Early single-session smoke checks (not used as performance estimates): seed
+1101, initial defaults, 100 intervals, candidate/Raj v4/Kalp v2 plus 20 generic
+rivals gave PnL 144,796.99 / 78,848.01 / 59,510.57 and 2,786 / 1,477 / 326 fills.
+Seed 9901, normalized learner, h12/risk .0001/zero seed budget in the actual-book
+adversarial field gave candidate PnL 117,862.19 and 718 fills, exposing the need
+to buy cheaper orders rather than just subsidize volatility. These probes are
+training diagnostics; frozen verification uses neither seed.
+
+### Final refinement and independent verification
+
+The first frozen prototype scored 2,000 in the standard 100-session field, but
+only 1,369.57 against cash-subsidy copies. Kept the failed result and source in
+`analysis/harsh_r4_evidence/v0_frozen_verification.json` and
+`frozen_v0_candidate.py`; it became development evidence for redesign.
+
+Additional paired screens, always 100 intervals/session:
+
+| Screen | Variants | Total sessions | Outcome |
+| --- | ---: | ---: | --- |
+| Affine cash/volatility clearing model | 9 | 54 | Hard-field points improved to 1,565.22, still 3rd |
+| Complete-bid allocation / lower book risk | 6 | 24 | Allocation increased fills and notional; lower risk aversion added dispersion without better points |
+| Product/side/exact-size clearing cache | 4 | 16 | Hard-field second place, 1,586.96 |
+| Allocation notional priority | 3 | 12 | Priority 3 won both fields: standard 2,000; hard cash-copy 1,652.17 |
+
+Final frozen parameters: risk .0001, horizon 12, subsidy_cash 8, subsidy_volume
+.4, subsidy_order 0, funding fraction .4, auction_pad 1, 50/50 reference, affine
+and local learning, complete-bid allocation, notional priority 3, basis guard
+enabled, no flow/trend forecast. All source snapshots match their run hashes.
+
+Harness correction: the old `gap_mult=0` removes innovations but retains fitted
+mean gaps. Kept this as `static_gaps` and separately implemented `zero_basis`
+for the true zero-gap diagnostic. Normal generator parameters are unchanged.
+The source guard withdraws quotes and flattens when no formula gap covers three
+one-way fees. It abstains with PnL 0 in the true zero-basis cell.
+
+Fresh final verification: 188 sessions, seeds beginning 61000, all disjoint from
+calibration. Standard 100-session/500,000-RFQ round: **2,000 linear and quadratic
+points**, component ranks 1/1/1, mean PnL **129,441.84**, 1,985.98 fills/session.
+No penalties, rejects, crashes or timeouts across all 188 sessions; maximum
+callback 91.96 ms. Cash-copy diagnostic: **joint first on linear points** at
+1,608.70 (three-way tie), second on quadratic points. Strong-customer, vol-limit,
+double-volatility and development-replay cells finish first overall on linear
+points. Material weaknesses are retained: quarter-gap regime 6th at 1,347.83;
+static-gap regime mean PnL −212.63 (12 sessions, SE 463.62).
+
+Post-freeze activity-budget ablations: 24 paired runs. Linear points did not
+improve, and small-gap quadratic points fell despite higher PnL. Rejected the
+change and kept the frozen file unchanged. This is why the final budget does
+not automatically shrink with gap amplitude. All data fitting remained within
+rows 0-1800; independent audit exactly reproduces every generator parameter from
+that prefix. The provided reserved holdout was not used for fitting, selection
+or candidate evaluation. Full results: `explanations/harsh_r4_results.md`.

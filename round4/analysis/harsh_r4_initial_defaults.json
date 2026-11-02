@@ -1,0 +1,17 @@
+{
+  "risk": 1e-05,
+  "horizon": 8.0,
+  "shock_weight": 0.05,
+  "sweeps": 3,
+  "subsidy_order": 2.5,
+  "subsidy_volume": 0.4,
+  "spend_fraction": 0.45,
+  "seed_budget": 300.0,
+  "band": 1.0,
+  "learn": true,
+  "exchange_weight": 0.0,
+  "capacity": 1.0,
+  "flow_weight": 0.0,
+  "closing_risk": 10.0,
+  "rank_target": 1.1
+}
