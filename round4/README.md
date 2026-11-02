@@ -1,5 +1,14 @@
 # Round 4 (products P001-P200, customer types given)
 
+**2026-11-02, Harsh candidate:** `strategies/harsh_r4_v1.py` on `r4_harsh`.
+Confirmed competition format: **50 RFQs/interval, 100 intervals/session,
+100 sessions, 23 dealers**. Train-only analysis, strategy details and the
+linear-versus-quadratic scoring distinction are in
+[`explanations/harsh_r4_v1.md`](explanations/harsh_r4_v1.md); all trial tables
+are in [`explanations/harsh_r4_results.md`](explanations/harsh_r4_results.md).
+The older decisions below are retained as history. The shared final submission
+file is preserved.
+
 **Read this first if you work on Round 4.** Decision (user, 2026-11-01): **go in with the same strategy as Round 3 (`round3/final_submission/3089_round3.py`,
 `kalp_r3_v2`), aimed at customer volume and orders while keeping average PnL safely positive.** Volume + orders are 50% of the points and the easiest to
 win; positive PnL is the eligibility gate. Do not chase PnL rank at the cost of the gate or of volume/orders rank. Scoring: root `CLAUDE.md`

@@ -1,0 +1,20 @@
+{
+  "unit_tests": 11,
+  "unit_tests_passed": true,
+  "preflight_passed": true,
+  "preflight_warnings": 0,
+  "native_rand_parser_supported": false,
+  "adapter": "rand means only in temporary preflight rules; stochastic evaluation keeps shared random draws",
+  "python": "3.11.17",
+  "numpy": "2.3.5",
+  "test_command": ".venv_eval311/Scripts/python.exe round4/analysis/test_harsh_r4.py",
+  "preflight_command": ".venv_eval311/Scripts/python.exe round4/analysis/preflight_harsh_r4.py",
+  "unrestricted_numpy_threads_callback_ms": {
+    "min": 6.2,
+    "median": 11.41,
+    "max": 29.55,
+    "calls": 30,
+    "callback_limit_ms": 1000
+  },
+  "strategy_sha256": "379fa5cc1a4f7a58e7227bac08612cc696e4ea89ea11cb2e35a4454ae21e8a60"
+}

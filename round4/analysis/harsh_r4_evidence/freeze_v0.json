@@ -1,0 +1,22 @@
+{
+  "strategy_sha256": "f8181828ecba38ede5dab5c4686059196a191499f8c333d912f22313dd170af9",
+  "parameters": {
+    "horizon": 12.0,
+    "risk": 0.0001,
+    "seed_budget": 0.0,
+    "normalized": true,
+    "subsidy_order": 0.0,
+    "subsidy_volume": 0.4,
+    "exchange_weight": 0.5,
+    "spend_fraction": 0.2,
+    "subsidy_cash": 8.0
+  },
+  "selection_reason": "Maximum observed linear points in both strong fields; among tied outcomes prefer the trained, zero-flow-alpha setting and lower PnL variability. Normalized learning retains a larger profit and notional buffer than raw/no learning.",
+  "fit_rows": [
+    0,
+    1800
+  ],
+  "reserved_holdout_used": false,
+  "training_sessions": 304,
+  "verification_seed_start": 31000
+}

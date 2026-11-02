@@ -1,0 +1,29 @@
+{
+  "strategy_sha256": "379fa5cc1a4f7a58e7227bac08612cc696e4ea89ea11cb2e35a4454ae21e8a60",
+  "parameters": {
+    "horizon": 12.0,
+    "risk": 0.0001,
+    "seed_budget": 0.0,
+    "normalized": true,
+    "subsidy_order": 0.0,
+    "subsidy_volume": 0.4,
+    "exchange_weight": 0.5,
+    "spend_fraction": 0.4,
+    "subsidy_cash": 8.0,
+    "auction": true,
+    "auction_pad": 1.0,
+    "allocate": true,
+    "basis_guard": true,
+    "local": true,
+    "volume_priority": 3.0
+  },
+  "fit_rows": [
+    0,
+    1800
+  ],
+  "reserved_holdout_used": false,
+  "paired_training_sessions": 410,
+  "previous_prototype_diagnostics_used_for_redesign": 176,
+  "selection_reason": "Volume-priority 3 wins both actual-book fields on linear and quadratic points; retain risk .0001 and zero flow alpha. Fund complete bids using local clearing observations backed by affine cash/volatility learning.",
+  "verification_seed_start": 61000
+}
