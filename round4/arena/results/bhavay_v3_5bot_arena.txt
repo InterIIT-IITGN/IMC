@@ -1,0 +1,65 @@
+
+note: holdout sessions are capped at 59 intervals (the reserved rows hold 600 ticks); synthetic cells use 100
+5 candidate(s) + 18 rivals in shared sessions; 1 rounds x 8 sessions x 100 intervals; customers=default; points per round, max 2000
+
+[pop competitive | holdout | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+raj_r4_v6                                  1710     0  1710   915   417   378  63519.7   438.1   4567305    2    3    4   100    0
+bhavay_r4_v3                               1682     0  1682  1000   341   341  68480.5   355.2   3637451    1    5    5   100    0
+bhavay_r4_v2                               1682     0  1682   682   500   500  60505.3   645.9   5772806    5    1    1   100    0
+harsh_r4_v1                                1671     0  1671   756   457   457  61030.1   639.0   5165831    4    2    2   100    0
+iit_hybrid_v1                              1629     0  1629   834   378   417  61841.4   470.0   3942334    3    4    3   100    0
+  best eligible rival per session: 58 orders, notional 969605
+
+[pop competitive | synthetic | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+bhavay_r4_v3                               1758     0  1758  1000   417   341 146591.4   852.8   7554125    1    3    5   100    0
+harsh_r4_v1                                1682     0  1682   682   500   500 109152.0  1128.9   9672602    5    1    1   100    0
+raj_r4_v6                                  1671     0  1671   915   378   378 145641.3   891.8   7279466    2    4    4   100    0
+bhavay_r4_v2                               1671     0  1671   756   457   457 114390.0  1016.1   9145742    4    2    2   100    0
+iit_hybrid_v1                              1592     0  1592   834   341   417 142515.9   925.5   7159476    3    5    3   100    0
+  best eligible rival per session: 41 orders, notional 1315593
+
+[pop hogwar | holdout | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+raj_r4_v6                                  1710     0  1710   915   417   378  63995.8   445.2   4373041    2    3    4   100    0
+bhavay_r4_v3                               1682     0  1682  1000   341   341  68668.5   362.4   3395974    1    5    5   100    0
+bhavay_r4_v2                               1682     0  1682   682   500   500  59949.3   636.0   5882492    5    1    1   100    0
+harsh_r4_v1                                1671     0  1671   756   457   457  60979.8   635.2   5286453    4    2    2   100    0
+iit_hybrid_v1                              1629     0  1629   834   378   417  61596.0   454.0   4093871    3    4    3   100    0
+  best eligible rival per session: 83 orders, notional 1660728
+
+[pop hogwar | synthetic | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+raj_r4_v6                                  1710     0  1710   915   417   378 144808.5   901.4   7394350    2    3    4   100    0
+bhavay_r4_v3                               1682     0  1682  1000   341   341 146798.7   842.2   7174023    1    5    5   100    0
+harsh_r4_v1                                1682     0  1682   682   500   500 108557.0  1128.8   9823524    5    1    1   100    0
+bhavay_r4_v2                               1671     0  1671   756   457   457 114368.4  1008.0   8924462    4    2    2   100    0
+iit_hybrid_v1                              1629     0  1629   834   378   417 142028.9   927.4   7342605    3    4    3   100    0
+  best eligible rival per session: 38 orders, notional 1204241
+
+[pop volwar | holdout | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+harsh_r4_v1                                1714     0  1714   756   500   457  60478.9   635.6   5629903    4    1    2   100    0
+raj_r4_v6                                  1710     0  1710   915   417   378  63532.7   436.2   4365309    2    3    4   100    0
+bhavay_r4_v3                               1682     0  1682  1000   341   341  68525.4   356.4   3529056    1    5    5   100    0
+bhavay_r4_v2                               1640     0  1640   682   457   500  60353.4   638.5   5423179    5    2    1   100    0
+iit_hybrid_v1                              1629     0  1629   834   378   417  61647.3   461.8   4057204    3    4    3   100    0
+  best eligible rival per session: 216 orders, notional 2965694
+
+[pop volwar | synthetic | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+bhavay_r4_v3                               1719     0  1719  1000   378   341 146844.2   852.4   7288538    1    4    5   100    0
+harsh_r4_v1                                1682     0  1682   682   500   500 108946.3  1124.2   9583158    5    1    1   100    0
+bhavay_r4_v2                               1671     0  1671   756   457   457 114529.8  1004.8   9206882    4    2    2   100    0
+iit_hybrid_v1                              1667     0  1667   834   417   417 142396.4   911.8   7354555    3    3    3   100    0
+raj_r4_v6                                  1634     0  1634   915   341   378 145490.0   911.5   7198998    2    5    4   100    0
+  best eligible rival per session: 98 orders, notional 2179676
+
+[leaderboard over 6 cells]
+bot                                      MEAN PTS worst cell  mean PnL vol place ord place  elig%
+bhavay_r4_v3                                 1701       1682  107651.4         4         5    100
+raj_r4_v6                                    1691       1634  104498.0         4         4    100
+harsh_r4_v1                                  1684       1671   84857.3         1         2    100
+bhavay_r4_v2                                 1670       1640   87349.4         2         2    100
+iit_hybrid_v1                                1629       1592  102004.3         4         3    100
