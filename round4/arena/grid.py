@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT))
 
 from round4.sim import points as pts  # noqa: E402
 
+OBJ = {}
 REF = str(ROOT / "round4" / "strategies" / "kalp_r4_v2.py")
 MODES = {"synthetic": "synth", "holdout": "replay"}
 
@@ -53,6 +54,12 @@ def evaluate(bot, params, pops, modes, sessions, rounds, seed0, limits, interval
         cells.append({"cell": "|".join(cell), "pnl": o["avg_pnl"], "orders": o["orders"], "notional": o["notional"], "lead_o": lead_o,
                       "lead_v": lead_v, "J": j, "points": o["total"], "rk": (o["rk_pnl"], o["rk_vol"], o["rk_ord"]), "elig": o["elig"],
                       "stopped": o["stopped"], "pen": o["pen"]})
+    base = OBJ.get("base")
+    if base:   # volume objective: mean of orders and notional relative to the baseline variant, PnL floor at 90% of the baseline
+        for c in cells:
+            b = base[c["cell"]]
+            c["J"] = 0.5 * (c["orders"] / b["orders"] + c["notional"] / b["notional"]) * (1.0 if c["pnl"] >= 0.9 * b["pnl"] else
+                                                                                        max(0.0, c["pnl"] / (0.9 * b["pnl"])) ** 4)
     return {"J": st.mean(c["J"] for c in cells), "pnl": st.mean(c["pnl"] for c in cells), "orders": st.mean(c["orders"] for c in cells),
             "lead_o": min(c["lead_o"] for c in cells), "lead_v": min(c["lead_v"] for c in cells), "points": st.mean(c["points"] for c in cells),
             "elig": min(c["elig"] for c in cells), "stopped": sum(c["stopped"] for c in cells), "cells": cells}
@@ -74,6 +81,9 @@ def main():
     ap.add_argument("--rounds", type=int, default=2)
     ap.add_argument("--intervals", type=int, default=100)
     ap.add_argument("--out", default="")
+    ap.add_argument("--objective", choices=("pnl", "volume"), default="pnl",
+                    help="volume: J = mean(orders, notional relative to the first variant evaluated), x a PnL-floor penalty (90%% of baseline)")
+    ap.add_argument("--keys", default="", help="random stage: only vary these comma-separated parameters")
     a = ap.parse_args()
     pops = pts.POPULATIONS if a.pop == "all" else tuple(a.pop.split(","))
     modes, limits = a.mode.split(","), tuple(a.limits.split(","))
@@ -84,20 +94,25 @@ def main():
         variants = [dict(base)] + [{**base, k: v} for k, vs in OAT.items() for v in vs]
     else:
         r = random.Random(a.seed)
-        variants = []
+        variants = [dict(base)]          # baseline first (the volume objective is relative to it)
         for _ in range(a.n):
             p = dict(base)
             for k, (kind, lo, hi) in RANGES.items():
-                if r.random() < 0.5:
+                if a.keys and k not in a.keys.split(","):
+                    continue
+                if r.random() < (0.35 if a.keys else 0.5):
                     continue
                 import math
                 p[k] = (math.exp(r.uniform(math.log(lo), math.log(hi))) if kind == "log" else r.randint(lo, hi) if kind == "int"
                         else r.uniform(lo, hi))
             variants.append(p)
     out = open(a.out, "a") if a.out else None
-    for p in variants:
+    for n, p in enumerate(variants):
         t = time.time()
         res = evaluate(a.bot, p, pops, modes, a.sessions, a.rounds, a.seed0, limits, a.intervals)
+        if a.objective == "volume" and n == 0:
+            OBJ["base"] = {c["cell"]: c for c in res["cells"]}
+            res["J"] = 1.0
         rec = {"params": p, **{k: v for k, v in res.items() if k != "cells"}, "secs": round(time.time() - t), "cells": res["cells"]}
         line = json.dumps(rec, default=float)
         if out:
