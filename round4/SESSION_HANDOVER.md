@@ -1,5 +1,18 @@
 # Raj Round 4 session handover
 
+## V5 checkpoint (2 November 2026, afternoon; branch `raj_v4_final`)
+
+- New bot `round4/strategies/raj_r4_v5.py` (frozen, sha256 `ab381ccf...`), built by `round4/v5/build.py` from training
+  rows 0..1800 only. Strategy, data boundary and reproduction: `round4/v5/README.md`; plan `round4/v5/PLAN.md`;
+  frozen validation on fresh seeds: `round4/v5/RESULTS.md` (V5 beats Harsh v1 and V4 in the team, stress and strong
+  fields; fails Raj's non-reverting `basis_walk` cell: mean -0.9k, ineligible; per-session PnL sd 16-30k vs Harsh 2-6k).
+- Finding: `kalp_r4_latest.py` == `raj_r4_v4.py` except the docstring (Kalp's final submission adopted V4).
+- Tools: `round4/v5/run.py` (shared arena, both scores), `sweep.py` / `raj_sweep.py` (paired variants),
+  `scenarios.py` (local-residual and stress generators), `test_v5.py` (11 contract tests), `validate.sh`.
+- The official submission file `round4/submission/3089_round4.py` is unchanged (still V4).
+- Next (requested by Raj): fresh analysis targeting high mean points with low sd, using Harsh's best bot as the base
+  and adding V5's validated components; do not overfit (separate selection / validation seeds, broad generators).
+
 Updated 2 November 2026, Asia/Kolkata. This is a project/session summary and
 continuation guide, not a verbatim chat transcript. The full accumulated project
 checkpoint history is in the repository root `context.md`. Current user requests
