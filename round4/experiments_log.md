@@ -140,3 +140,9 @@ Measured: Harsh's book uses 95% of the formula products' interval limits on aver
 Added `adapt_phi` (pooled online AR(1) estimate of the gap persistence, shrunk to the training value, shift capped +-0.15). Paired over 24 sessions: no difference on training dynamics (-51 +- 255);
 random walk: +299 orders (t 8.3) and 1971 vs 1824 points but PnL -1,193 +- 829 and a worse worst session (-1,053 vs -374); slow: +214 orders, PnL +961 +- 720 (n.s.); fast: PnL +2,810 +- 536 (t 5.2). Mixed, not uniformly better. Details and tables: `round4/explanations/bhavay_r4_bot.md`.
 `evaluate_harsh_r4.py` now reads the candidate from `R4_BOT` and has stresses `phi_walk`, `phi_slow`, `phi_fast`. The phi_slow cell (PnL rank 14 for both bots) is an open weakness.
+
+## 2026-11-02: bhavay_r4_v2 (quadratic rule primary)
+Spend sweep on the Harsh engine (adversarial field, 16 sessions per cell, seed 73000): quadratic points by `spend_fraction` 0.1 / 0.2 / 0.3 / 0.4: slow gaps 1592 / 1640 / 1640 / 1319, small gaps 1673 / 1708 / 1791 / 1834,
+default 1917 / 2000 / 2000 / 2000, heavy 1832 / 1834 / 1834 / 1834. Chose 0.3 (mean 1877 vs 1831, worst 1640 vs 1319). Risk aversion 1e-4 -> 3e-6: +2-4% PnL, no gain in points. Short sessions (10, 30 intervals): 2000.
+Fresh-seed confirmation (76000+, 20 sessions): v2 (spend 0.3 + adaptive phi) mean 1879 / worst 1612 vs Harsh 1846 / 1371. Cash-clone field: 0.3 -> 1345 vs 0.4 -> 1325.
+Data (train rows): gaps independent AR(1) per product, no information about leg moves. One 6.8 s machine stall stopped six sessions of one cell (rerun). Write-up: `round4/explanations/bhavay_r4_v2.md`.
