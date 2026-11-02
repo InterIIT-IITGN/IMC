@@ -1,0 +1,58 @@
+
+note: holdout sessions are capped at 59 intervals (the reserved rows hold 600 ticks); synthetic cells use 100
+4 candidate(s) + 19 rivals in shared sessions; 1 rounds x 12 sessions x 100 intervals; customers=default; points per round, max 2000
+
+[pop competitive | holdout | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+harsh_r4_v1                                1957     0  1957  1000   457   500  55638.8  1295.8   9446692    1    2    1   100    0
+raj_r4_v5                                  1872     0  1872   915   500   457  54681.6   937.6  11760904    2    1    2   100    0
+raj_r4_v4                                  1667     0  1667   834   417   417  35631.2   433.8   2962188    3    3    3   100    0
+kalp_r4_v2                                 1512     0  1512   756   378   378  24495.9   227.8   1645793    4    4    4   100    0
+  best eligible rival per session: 16 orders, notional 611236
+
+[pop competitive | synthetic | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+raj_r4_v5                                  1957     0  1957  1000   500   457 125284.8  1188.1  22304599    1    1    2   100    0
+harsh_r4_v1                                1872     0  1872   915   457   500 108223.2  3081.0  17023864    2    2    1   100    0
+raj_r4_v4                                  1667     0  1667   834   417   417  73122.2   593.9   3132677    3    3    3   100    0
+kalp_r4_v2                                 1512     0  1512   756   378   378  59009.4    99.9   1208400    4    4    4   100    0
+  best eligible rival per session: 11 orders, notional 392158
+
+[pop hogwar | holdout | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+harsh_r4_v1                                1957     0  1957  1000   457   500  55624.4  1297.6   9133243    1    2    1   100    0
+raj_r4_v5                                  1872     0  1872   915   500   457  53101.3   897.8  12370854    2    1    2   100    0
+raj_r4_v4                                  1667     0  1667   834   417   417  35341.5   437.0   3194629    3    3    3   100    0
+kalp_r4_v2                                 1512     0  1512   756   378   378  26307.9   155.3   1091138    4    4    4   100    0
+  best eligible rival per session: 80 orders, notional 902113
+
+[pop hogwar | synthetic | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+raj_r4_v5                                  1957     0  1957  1000   500   457 123982.7  1196.8  22292012    1    1    2   100    0
+harsh_r4_v1                                1872     0  1872   915   457   500 108335.7  3056.2  16874018    2    2    1   100    0
+raj_r4_v4                                  1667     0  1667   834   417   417  73354.2   526.4   2972207    3    3    3   100    0
+kalp_r4_v2                                 1512     0  1512   756   378   378  59171.8    73.8   1129184    4    4    4   100    0
+  best eligible rival per session: 71 orders, notional 711061
+
+[pop volwar | holdout | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+harsh_r4_v1                                1957     0  1957  1000   457   500  55811.9  1305.3   9222714    1    2    1   100    0
+raj_r4_v5                                  1872     0  1872   915   500   457  54611.5   907.2  11979946    2    1    2   100    0
+raj_r4_v4                                  1667     0  1667   834   417   417  35862.4   451.3   3049742    3    3    3   100    0
+kalp_r4_v2                                 1512     0  1512   756   378   378  24925.3   212.5   1518493    4    4    4   100    0
+  best eligible rival per session: 25 orders, notional 745357
+
+[pop volwar | synthetic | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+raj_r4_v5                                  1957     0  1957  1000   500   457 124474.0  1210.8  22392159    1    1    2   100    0
+harsh_r4_v1                                1872     0  1872   915   457   500 108224.7  3049.4  16877380    2    2    1   100    0
+raj_r4_v4                                  1667     0  1667   834   417   417  73083.3   599.4   3131919    3    3    3   100    0
+kalp_r4_v2                                 1512     0  1512   756   378   378  58975.9    92.3   1207825    4    4    4   100    0
+  best eligible rival per session: 10 orders, notional 397891
+
+[leaderboard over 6 cells]
+bot                                      MEAN PTS worst cell  mean PnL vol place ord place  elig%
+harsh_r4_v1                                  1915       1872   81976.5         2         1    100
+raj_r4_v5                                    1915       1872   89356.0         1         2    100
+raj_r4_v4                                    1667       1667   54399.1         3         3    100
+kalp_r4_v2                                   1512       1512   42147.7         4         4    100
