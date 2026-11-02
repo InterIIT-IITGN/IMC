@@ -1,0 +1,17 @@
+{
+  "fit_rows": [
+    0,
+    1800
+  ],
+  "rows_consumed": 1801,
+  "all_generator_parameters_match_train_only_refit": true,
+  "max_absolute_differences": {
+    "sig": 0.0,
+    "phi": 0.0,
+    "phi_j": 0.0,
+    "gap_mu": 0.0,
+    "gap_inn": 0.0,
+    "starts": 0.0,
+    "scale": 0.0
+  }
+}
