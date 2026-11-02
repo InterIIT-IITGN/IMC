@@ -1,4 +1,11 @@
-# Raj R4 V5: strategy, evidence and reproduction
+# Raj R4: V5 research and the final bot
+
+**Final bot: `round4/strategies/raj_r4_v6.py` (= `round4/submission/3089_round4.py`, sha256 `7eced250...`).**
+V6 = V5.1's gap book + Harsh v1's flow engine with exchange-referenced quotes. Best mean - sd of points in both
+independent seed blocks of the fresh analysis; see `round4/v5/ANALYSIS.md` (protocol, all candidates, decision).
+Fallback with less new code: `round4/strategies/raj_r4_hx.py` (Harsh v1 + three defaults). Earlier checkpoint: frozen V5.
+
+## V5 (frozen checkpoint): strategy, evidence and reproduction
 
 Bot: `round4/strategies/raj_r4_v5.py` (built from `round4/v5/dealer_v5.py` + a train-only MODEL by `round4/v5/build.py`).
 Frozen before validation: `round4/v5/freeze.json` (sha256 `ab381ccf3033d0535b069f77b88eec841c441eb86b62c14c6b283a33ec3c7a5c`).

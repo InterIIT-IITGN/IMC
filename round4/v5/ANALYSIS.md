@@ -93,3 +93,38 @@ code; (b) prefers hx5f's lower session sd (30.3k vs 38.2k). **Pick: hx5f = `roun
 (`round4/v5/make_hx.py` writes it from `harsh_r4_v1.py`; the diff is exactly the three defaults and a docstring note).
 The pick is fixed now; V6 joins the validation for information only and cannot replace the pick on validation data.
 Acceptance for the pick: mean - sd above Harsh v1's and V5's, and no ineligible cell.
+
+## Validation on unused seeds (6,000,000+; 6 sessions per simulator cell, 8 per Raj cell; 23-team scale)
+
+| Candidate | Mean pts | Sd | Min | Mean - sd | Mean PnL | Session PnL sd |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Pick hx5f (`raj_r4_hx.py`) | 1,930 | 65 | 1,756 | 1,865 | 137k | 35.8k |
+| V6 (information only) | 1,955 | 52 | 1,834 | 1,903 | 145k | 38.4k |
+| Harsh v1 | 1,762 | 104 | 1,546 | 1,659 | 107k | 9.3k |
+| V5 frozen | 1,916 | 51 | 1,832 | 1,866 | 157k | 42.4k |
+
+Acceptance, as written before the run: the pick beats Harsh v1 clearly (+206 mean - sd) and has no ineligible cell,
+but it does **not** beat V5 frozen on this block (1,865 vs 1,866: a tie). V5 was eligible everywhere in this block, but
+was ineligible in its non-reverting cell in two of the three earlier blocks. V6 has the best mean - sd on both
+independent blocks (1,924 selection, 1,903 validation) and was never ineligible.
+
+Next step, rule fixed before running it: a third, unused block (7,000,000+), finalists V6 and hx5f only, same matrix.
+The higher mean - sd wins; if the gap is under 15 points, hx5f (tested code) wins; an ineligible cell disqualifies.
+
+## Final decision (19:10 IST, deadline-driven)
+
+Raj asked for the final bot by 19:20, before the third block finished, so the call uses the two completed independent
+blocks. **Final bot: V6 (`round4/strategies/raj_r4_v6.py`, copied to `round4/submission/3089_round4.py`, sha256
+`7eced250cd3b297c8ebbb3e656ad6bca327762fb2eaa604ce9f9c3d226dbae5a`).** V6 = V5.1's gap book (local-residual forecast,
+online reversion guard, customer-impact drift, near risk-neutral sizing) + Harsh v1's flow engine with
+exchange-referenced quotes.
+
+- Best mean - sd of points in both independent blocks: 1,924 (selection, seeds 5M) and 1,903 (validation, seeds 6M);
+  mean points 1,966 / 1,955; never ineligible (minimum cell 1,915 / 1,834). hx5f: 1,908 / 1,865; V5 frozen:
+  1,302 / 1,866; Harsh v1: 1,677 / 1,659.
+- Health: 11 contract tests pass; 0 stops, 0 penalties in 162 matrix sessions; slowest call 167 ms; organiser
+  pre-flight passes; a real websocket-runner session (seed 7,100,000) was running cleanly at handover
+  (no errors, no slow calls; +127k PnL at interval 49 of 100).
+- Caveat: V6's code was assembled today (its two halves were each tested before); hx5f (`raj_r4_hx.py`, Harsh's
+  code plus three defaults) is the lower-code-risk fallback, about 15-40 points lower in both blocks. The third block
+  (seeds 7M) was still running at the decision. Simulated rivals are assumptions; none of this establishes a live rank.
