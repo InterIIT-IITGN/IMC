@@ -1,0 +1,29 @@
+{
+  "population_means": {
+    "raj_v4": {
+      "mean_pnl": 69741.1874478497,
+      "notional_per_session": 10229455.393266669,
+      "orders_per_session": 837.5833333333334,
+      "squared_points": 1735.0346565847508,
+      "observed_linear_points": 1851.0064412238326
+    },
+    "harsh_v1": {
+      "mean_pnl": 133578.47640452842,
+      "notional_per_session": 13432623.509400006,
+      "orders_per_session": 2940.8233333333333,
+      "squared_points": 2000.0,
+      "observed_linear_points": 2000.0
+    },
+    "kalp_latest": {
+      "mean_pnl": 69831.53402978939,
+      "notional_per_session": 10063235.478333334,
+      "orders_per_session": 823.8100000000001,
+      "squared_points": 1762.1298046628858,
+      "observed_linear_points": 1857.4476650563606
+    }
+  },
+  "completed_main_session_runs": 300,
+  "independent_session_runs": 15,
+  "unchanged_hashes_verified": true,
+  "linear_scorer_checks": "negative PnL still receives PnL points; zero-customer positive team receives customer rank points; asserted against known expected values"
+}

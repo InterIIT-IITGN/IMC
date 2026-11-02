@@ -1,0 +1,824 @@
+{
+  "competitive": {
+    "sessions": 100,
+    "teams": 23,
+    "bots": {
+      "raj_v4": {
+        "mean_pnl": 69658.786446058,
+        "customer_notional": 1033147274.3200002,
+        "customer_trades": 88062,
+        "notional_per_session": 10331472.743200002,
+        "orders_per_session": 880.62,
+        "squared_points": 1748.5822306238183,
+        "observed_linear_points": 1857.487922705314,
+        "legacy_linear_points": 1826.3888888888887,
+        "loss_sessions": 0,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 272.6,
+        "pnl_sd": 7496.855807775006
+      },
+      "harsh_v1": {
+        "mean_pnl": 133711.63934572515,
+        "customer_notional": 1360946990.3000002,
+        "customer_trades": 293586,
+        "notional_per_session": 13609469.903000003,
+        "orders_per_session": 2935.86,
+        "squared_points": 2000.0,
+        "observed_linear_points": 2000.0,
+        "legacy_linear_points": 2000.0,
+        "loss_sessions": 0,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 165.08,
+        "pnl_sd": 4863.833315600461
+      },
+      "kalp_latest": {
+        "mean_pnl": 69723.19662843109,
+        "customer_notional": 1018553683.3599999,
+        "customer_trades": 86298,
+        "notional_per_session": 10185536.8336,
+        "orders_per_session": 862.98,
+        "squared_points": 1748.5822306238183,
+        "observed_linear_points": 1845.4106280193237,
+        "legacy_linear_points": 1819.4444444444443,
+        "loss_sessions": 0,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 280.88,
+        "pnl_sd": 7348.599506215212
+      }
+    },
+    "paired_pnl": {
+      "harsh_v1": {
+        "raj_minus_other_mean": -64052.852899667145,
+        "paired_bootstrap_95pct": [
+          -65326.25660950611,
+          -62741.605435149584
+        ]
+      },
+      "kalp_latest": {
+        "raj_minus_other_mean": -64.41018237307959,
+        "paired_bootstrap_95pct": [
+          -440.5928240076081,
+          277.52628486933327
+        ]
+      }
+    },
+    "round_table": {
+      "r03": {
+        "mean_pnl": 0.1160039999995206,
+        "customer_notional": 17233.36,
+        "customer_trades": 12
+      },
+      "r04": {
+        "mean_pnl": 126.81368050357881,
+        "customer_notional": 8552.900000000001,
+        "customer_trades": 2
+      },
+      "r05": {
+        "mean_pnl": 198.85600541891722,
+        "customer_notional": 1268924.58,
+        "customer_trades": 42
+      },
+      "r06": {
+        "mean_pnl": 105.75309048031649,
+        "customer_notional": 78479.19999999998,
+        "customer_trades": 36
+      },
+      "r07": {
+        "mean_pnl": 125.29453317361676,
+        "customer_notional": 41071.88,
+        "customer_trades": 14
+      },
+      "r08": {
+        "mean_pnl": 81.48691129040891,
+        "customer_notional": 10714.919999999998,
+        "customer_trades": 11
+      },
+      "r09": {
+        "mean_pnl": 66.97113031464683,
+        "customer_notional": 70593396.16000001,
+        "customer_trades": 2185
+      },
+      "r10": {
+        "mean_pnl": -1221.486116033877,
+        "customer_notional": 180222033.66,
+        "customer_trades": 5235
+      },
+      "r11": {
+        "mean_pnl": -192.86331467611862,
+        "customer_notional": 25966310.580000013,
+        "customer_trades": 812
+      },
+      "r12": {
+        "mean_pnl": -70.15766000000367,
+        "customer_notional": 96839239.41999997,
+        "customer_trades": 2910
+      },
+      "r13": {
+        "mean_pnl": -2392.126371218923,
+        "customer_notional": 362457530.59999985,
+        "customer_trades": 10510
+      },
+      "r14": {
+        "mean_pnl": -103.43577088447844,
+        "customer_notional": 330480040.99999994,
+        "customer_trades": 9845
+      },
+      "r15": {
+        "mean_pnl": 157.4690914844363,
+        "customer_notional": 48762.42,
+        "customer_trades": 9
+      },
+      "r16": {
+        "mean_pnl": 110.14686688833879,
+        "customer_notional": 1676.26,
+        "customer_trades": 1
+      },
+      "r17": {
+        "mean_pnl": 167.86249013841393,
+        "customer_notional": 495986.36,
+        "customer_trades": 18
+      },
+      "r18": {
+        "mean_pnl": 130.20216043852497,
+        "customer_notional": 23644.5,
+        "customer_trades": 3
+      },
+      "r19": {
+        "mean_pnl": 60.42910949482258,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "r20": {
+        "mean_pnl": 154.36782584206367,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "raj_v4": {
+        "mean_pnl": 69658.786446058,
+        "customer_notional": 1033147274.3200002,
+        "customer_trades": 88062
+      },
+      "harsh_v1": {
+        "mean_pnl": 133711.63934572515,
+        "customer_notional": 1360946990.3000002,
+        "customer_trades": 293586
+      },
+      "kalp_latest": {
+        "mean_pnl": 69723.19662843109,
+        "customer_notional": 1018553683.3599999,
+        "customer_trades": 86298
+      },
+      "r01": {
+        "mean_pnl": 198.7573386700482,
+        "customer_notional": 64245.46,
+        "customer_trades": 27
+      },
+      "r02": {
+        "mean_pnl": 172.1139874669039,
+        "customer_notional": 217.0,
+        "customer_trades": 1
+      }
+    }
+  },
+  "volwar": {
+    "sessions": 100,
+    "teams": 23,
+    "bots": {
+      "raj_v4": {
+        "mean_pnl": 69625.96502503811,
+        "customer_notional": 1046232619.9599999,
+        "customer_trades": 87070,
+        "notional_per_session": 10462326.1996,
+        "orders_per_session": 870.7,
+        "squared_points": 1748.5822306238183,
+        "observed_linear_points": 1857.487922705314,
+        "legacy_linear_points": 1788.8888888888887,
+        "loss_sessions": 0,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 310.06,
+        "pnl_sd": 7540.951272716982
+      },
+      "harsh_v1": {
+        "mean_pnl": 133743.06794666822,
+        "customer_notional": 1351157895.2800012,
+        "customer_trades": 293356,
+        "notional_per_session": 13511578.952800011,
+        "orders_per_session": 2933.56,
+        "squared_points": 2000.0,
+        "observed_linear_points": 2000.0,
+        "legacy_linear_points": 2000.0,
+        "loss_sessions": 0,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 285.49,
+        "pnl_sd": 4787.667333458969
+      },
+      "kalp_latest": {
+        "mean_pnl": 69826.72833523333,
+        "customer_notional": 1008981679.8000001,
+        "customer_trades": 84822,
+        "notional_per_session": 10089816.798,
+        "orders_per_session": 848.22,
+        "squared_points": 1748.5822306238183,
+        "observed_linear_points": 1845.4106280193237,
+        "legacy_linear_points": 1744.4444444444443,
+        "loss_sessions": 0,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 345.19,
+        "pnl_sd": 7463.66975315606
+      }
+    },
+    "paired_pnl": {
+      "harsh_v1": {
+        "raj_minus_other_mean": -64117.10292163012,
+        "paired_bootstrap_95pct": [
+          -65428.2885939696,
+          -62793.71661534341
+        ]
+      },
+      "kalp_latest": {
+        "raj_minus_other_mean": -200.76331019521342,
+        "paired_bootstrap_95pct": [
+          -541.4780916507063,
+          148.39223064697745
+        ]
+      }
+    },
+    "round_table": {
+      "r03": {
+        "mean_pnl": 515.1775307577313,
+        "customer_notional": 109706.5,
+        "customer_trades": 9
+      },
+      "r04": {
+        "mean_pnl": 297.40638029756985,
+        "customer_notional": 2637535.599999999,
+        "customer_trades": 1211
+      },
+      "r05": {
+        "mean_pnl": 538.4808216492002,
+        "customer_notional": 106271.0,
+        "customer_trades": 1
+      },
+      "r06": {
+        "mean_pnl": 363.2383368740779,
+        "customer_notional": 5204.400000000001,
+        "customer_trades": 11
+      },
+      "r07": {
+        "mean_pnl": 90.81366625044666,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "r08": {
+        "mean_pnl": 72.24831235355825,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "r09": {
+        "mean_pnl": 169.00649405713463,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "r10": {
+        "mean_pnl": 120.74079426409847,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "r11": {
+        "mean_pnl": 110.36755550321979,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "r12": {
+        "mean_pnl": 0.0,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "r13": {
+        "mean_pnl": 164.94207050964283,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "r14": {
+        "mean_pnl": 109.03971582017324,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "r15": {
+        "mean_pnl": -944.6558452831118,
+        "customer_notional": 240521611.31999987,
+        "customer_trades": 6750
+      },
+      "r16": {
+        "mean_pnl": -1508.3412403730317,
+        "customer_notional": 308986909.93999994,
+        "customer_trades": 8588
+      },
+      "r17": {
+        "mean_pnl": 73.34653270816328,
+        "customer_notional": 33130254.240000002,
+        "customer_trades": 826
+      },
+      "r18": {
+        "mean_pnl": -1831.9387604220753,
+        "customer_notional": 291289023.5,
+        "customer_trades": 7953
+      },
+      "r19": {
+        "mean_pnl": -9.439677060640646,
+        "customer_notional": 144833579.48000005,
+        "customer_trades": 3607
+      },
+      "r20": {
+        "mean_pnl": 146.34602429259104,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "raj_v4": {
+        "mean_pnl": 69625.96502503811,
+        "customer_notional": 1046232619.9599999,
+        "customer_trades": 87070
+      },
+      "harsh_v1": {
+        "mean_pnl": 133743.06794666822,
+        "customer_notional": 1351157895.2800012,
+        "customer_trades": 293356
+      },
+      "kalp_latest": {
+        "mean_pnl": 69826.72833523333,
+        "customer_notional": 1008981679.8000001,
+        "customer_trades": 84822
+      },
+      "r01": {
+        "mean_pnl": 391.55609208291884,
+        "customer_notional": 65298706.54,
+        "customer_trades": 5463
+      },
+      "r02": {
+        "mean_pnl": 428.459274428378,
+        "customer_notional": 373395.82000000007,
+        "customer_trades": 291
+      }
+    }
+  },
+  "hogwar": {
+    "sessions": 100,
+    "teams": 23,
+    "bots": {
+      "raj_v4": {
+        "mean_pnl": 69938.810872453,
+        "customer_notional": 989456723.7000003,
+        "customer_trades": 76143,
+        "notional_per_session": 9894567.237000003,
+        "orders_per_session": 761.43,
+        "squared_points": 1707.939508506616,
+        "observed_linear_points": 1838.0434782608695,
+        "legacy_linear_points": 1784.6153846153848,
+        "loss_sessions": 0,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 344.66,
+        "pnl_sd": 7348.389912929843
+      },
+      "harsh_v1": {
+        "mean_pnl": 133280.72192119187,
+        "customer_notional": 1317682167.2400007,
+        "customer_trades": 295305,
+        "notional_per_session": 13176821.672400007,
+        "orders_per_session": 2953.05,
+        "squared_points": 2000.0,
+        "observed_linear_points": 2000.0,
+        "legacy_linear_points": 2000.0,
+        "loss_sessions": 0,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 335.24,
+        "pnl_sd": 4863.499718570361
+      },
+      "kalp_latest": {
+        "mean_pnl": 69944.67712570375,
+        "customer_notional": 991435280.3399999,
+        "customer_trades": 76023,
+        "notional_per_session": 9914352.803399999,
+        "orders_per_session": 760.23,
+        "squared_points": 1789.2249527410208,
+        "observed_linear_points": 1881.5217391304348,
+        "legacy_linear_points": 1834.6153846153845,
+        "loss_sessions": 0,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 352.37,
+        "pnl_sd": 7539.29108923876
+      }
+    },
+    "paired_pnl": {
+      "harsh_v1": {
+        "raj_minus_other_mean": -63341.91104873885,
+        "paired_bootstrap_95pct": [
+          -64642.92487992559,
+          -61968.40089631621
+        ]
+      },
+      "kalp_latest": {
+        "raj_minus_other_mean": -5.866253250742156,
+        "paired_bootstrap_95pct": [
+          -385.5553983890052,
+          378.7239279513169
+        ]
+      }
+    },
+    "round_table": {
+      "r03": {
+        "mean_pnl": 424.14046673948167,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "r04": {
+        "mean_pnl": 325.5297493015782,
+        "customer_notional": 105189669.77999997,
+        "customer_trades": 3476
+      },
+      "r05": {
+        "mean_pnl": 293.24356872822295,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "r06": {
+        "mean_pnl": -95.23086954111245,
+        "customer_notional": 257029961.54000002,
+        "customer_trades": 9660
+      },
+      "r07": {
+        "mean_pnl": 467.2894387277434,
+        "customer_notional": 5470388.040000002,
+        "customer_trades": 215
+      },
+      "r08": {
+        "mean_pnl": 267.52088374899154,
+        "customer_notional": 5368690.199999997,
+        "customer_trades": 97
+      },
+      "r09": {
+        "mean_pnl": 364.656237690821,
+        "customer_notional": 754351.3999999999,
+        "customer_trades": 7
+      },
+      "r10": {
+        "mean_pnl": -339.48651099828044,
+        "customer_notional": 344730490.5399999,
+        "customer_trades": 15724
+      },
+      "r11": {
+        "mean_pnl": 171.710863777912,
+        "customer_notional": 42694.14,
+        "customer_trades": 22
+      },
+      "r12": {
+        "mean_pnl": 142.58697313373455,
+        "customer_notional": 1660646.0799999998,
+        "customer_trades": 54
+      },
+      "r13": {
+        "mean_pnl": 43.39372144524791,
+        "customer_notional": 1281.0,
+        "customer_trades": 2
+      },
+      "r14": {
+        "mean_pnl": 197.52083513556607,
+        "customer_notional": 294.14,
+        "customer_trades": 2
+      },
+      "r15": {
+        "mean_pnl": 155.6693939643766,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "r16": {
+        "mean_pnl": 155.12815101957142,
+        "customer_notional": 150120.42,
+        "customer_trades": 18
+      },
+      "r17": {
+        "mean_pnl": 42.728507826740774,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "r18": {
+        "mean_pnl": 199.0016774739972,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "r19": {
+        "mean_pnl": 143.9049686946993,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "r20": {
+        "mean_pnl": 90.18413644617077,
+        "customer_notional": 0.0,
+        "customer_trades": 0
+      },
+      "raj_v4": {
+        "mean_pnl": 69938.810872453,
+        "customer_notional": 989456723.7000003,
+        "customer_trades": 76143
+      },
+      "harsh_v1": {
+        "mean_pnl": 133280.72192119187,
+        "customer_notional": 1317682167.2400007,
+        "customer_trades": 295305
+      },
+      "kalp_latest": {
+        "mean_pnl": 69944.67712570375,
+        "customer_notional": 991435280.3399999,
+        "customer_trades": 76023
+      },
+      "r01": {
+        "mean_pnl": -2046.7354775497786,
+        "customer_notional": 405744198.00000006,
+        "customer_trades": 21184
+      },
+      "r02": {
+        "mean_pnl": 237.30625277427833,
+        "customer_notional": 70861774.44000003,
+        "customer_trades": 2068
+      }
+    }
+  },
+  "independent_fit": {
+    "sessions": 5,
+    "teams": 3,
+    "bots": {
+      "raj_v4": {
+        "mean_pnl": 58030.94580114719,
+        "customer_notional": 52926155.160000004,
+        "customer_trades": 5695,
+        "notional_per_session": 10585231.032000002,
+        "orders_per_session": 1139.0,
+        "squared_points": 555.5555555555555,
+        "observed_linear_points": 1000.0,
+        "legacy_linear_points": 1000.0,
+        "loss_sessions": 0,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 71.48054201388732,
+        "pnl_sd": 10677.700472084001
+      },
+      "harsh_v1": {
+        "mean_pnl": 112120.26883198829,
+        "customer_notional": 64897840.76000004,
+        "customer_trades": 11968,
+        "notional_per_session": 12979568.152000008,
+        "orders_per_session": 2393.6,
+        "squared_points": 2000.0,
+        "observed_linear_points": 2000.0,
+        "legacy_linear_points": 2000.0,
+        "loss_sessions": 0,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 53.297792008379474,
+        "pnl_sd": 4284.354424276348
+      },
+      "kalp_latest": {
+        "mean_pnl": 58760.832037226945,
+        "customer_notional": 50831084.919999994,
+        "customer_trades": 5424,
+        "notional_per_session": 10166216.984,
+        "orders_per_session": 1084.8,
+        "squared_points": 555.5555555555555,
+        "observed_linear_points": 999.9999999999999,
+        "legacy_linear_points": 999.9999999999999,
+        "loss_sessions": 0,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 72.47437501791865,
+        "pnl_sd": 11412.477600351478
+      }
+    },
+    "paired_pnl": {
+      "harsh_v1": {
+        "raj_minus_other_mean": -54089.32303084109,
+        "paired_bootstrap_95pct": [
+          -61694.294743555714,
+          -49248.003034900394
+        ]
+      },
+      "kalp_latest": {
+        "raj_minus_other_mean": -729.8862360797532,
+        "paired_bootstrap_95pct": [
+          -2107.4046596062894,
+          583.4021483877383
+        ]
+      }
+    },
+    "round_table": {
+      "raj_v4": {
+        "mean_pnl": 58030.94580114719,
+        "customer_notional": 52926155.160000004,
+        "customer_trades": 5695
+      },
+      "harsh_v1": {
+        "mean_pnl": 112120.26883198829,
+        "customer_notional": 64897840.76000004,
+        "customer_trades": 11968
+      },
+      "kalp_latest": {
+        "mean_pnl": 58760.832037226945,
+        "customer_notional": 50831084.919999994,
+        "customer_trades": 5424
+      }
+    }
+  },
+  "independent_basis_walk": {
+    "sessions": 5,
+    "teams": 3,
+    "bots": {
+      "raj_v4": {
+        "mean_pnl": -51107.898919201136,
+        "customer_notional": 64215805.53999996,
+        "customer_trades": 7053,
+        "notional_per_session": 12843161.107999992,
+        "orders_per_session": 1410.6,
+        "squared_points": 0.0,
+        "observed_linear_points": 333.3333333333333,
+        "legacy_linear_points": 0.0,
+        "loss_sessions": 5,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 168.1634170236066,
+        "pnl_sd": 53122.71058197604
+      },
+      "harsh_v1": {
+        "mean_pnl": 10511.036855897633,
+        "customer_notional": 13993211.540000007,
+        "customer_trades": 4119,
+        "notional_per_session": 2798642.308000001,
+        "orders_per_session": 823.8,
+        "squared_points": 2000.0,
+        "observed_linear_points": 2000.0,
+        "legacy_linear_points": 2000.0,
+        "loss_sessions": 2,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 82.31933298520744,
+        "pnl_sd": 14872.263194253183
+      },
+      "kalp_latest": {
+        "mean_pnl": -25365.484106960153,
+        "customer_notional": 45318480.77999998,
+        "customer_trades": 5210,
+        "notional_per_session": 9063696.155999996,
+        "orders_per_session": 1042.0,
+        "squared_points": 0.0,
+        "observed_linear_points": 666.6666666666666,
+        "legacy_linear_points": 0.0,
+        "loss_sessions": 5,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 141.86212499043904,
+        "pnl_sd": 7722.860632024001
+      }
+    },
+    "paired_pnl": {
+      "harsh_v1": {
+        "raj_minus_other_mean": -61618.93577509876,
+        "paired_bootstrap_95pct": [
+          -98085.91550676219,
+          -31349.882588389497
+        ]
+      },
+      "kalp_latest": {
+        "raj_minus_other_mean": -25742.414812240982,
+        "paired_bootstrap_95pct": [
+          -72304.31638189303,
+          14479.524615864537
+        ]
+      }
+    },
+    "round_table": {
+      "raj_v4": {
+        "mean_pnl": -51107.898919201136,
+        "customer_notional": 64215805.53999996,
+        "customer_trades": 7053
+      },
+      "harsh_v1": {
+        "mean_pnl": 10511.036855897633,
+        "customer_notional": 13993211.540000007,
+        "customer_trades": 4119
+      },
+      "kalp_latest": {
+        "mean_pnl": -25365.484106960153,
+        "customer_notional": 45318480.77999998,
+        "customer_trades": 5210
+      }
+    }
+  },
+  "independent_volatile": {
+    "sessions": 5,
+    "teams": 3,
+    "bots": {
+      "raj_v4": {
+        "mean_pnl": 133662.00642328477,
+        "customer_notional": 48432652.08000002,
+        "customer_trades": 4148,
+        "notional_per_session": 9686530.416000005,
+        "orders_per_session": 829.6,
+        "squared_points": 722.2222222222222,
+        "observed_linear_points": 1166.6666666666665,
+        "legacy_linear_points": 1166.6666666666665,
+        "loss_sessions": 0,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 277.47391699813306,
+        "pnl_sd": 27452.160114588158
+      },
+      "harsh_v1": {
+        "mean_pnl": 278604.9024394971,
+        "customer_notional": 66364554.700000055,
+        "customer_trades": 14260,
+        "notional_per_session": 13272910.94000001,
+        "orders_per_session": 2852.0,
+        "squared_points": 2000.0,
+        "observed_linear_points": 2000.0,
+        "legacy_linear_points": 2000.0,
+        "loss_sessions": 0,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 91.43533301539719,
+        "pnl_sd": 12610.362061323001
+      },
+      "kalp_latest": {
+        "mean_pnl": 133262.2046410934,
+        "customer_notional": 49024687.120000005,
+        "customer_trades": 4143,
+        "notional_per_session": 9804937.424,
+        "orders_per_session": 828.6,
+        "squared_points": 388.88888888888886,
+        "observed_linear_points": 833.3333333333333,
+        "legacy_linear_points": 833.3333333333333,
+        "loss_sessions": 0,
+        "stops": 0,
+        "rejects": 0,
+        "penalties": 0.0,
+        "max_call_ms": 127.44979199487716,
+        "pnl_sd": 28007.796302881532
+      }
+    },
+    "paired_pnl": {
+      "harsh_v1": {
+        "raj_minus_other_mean": -144942.89601621235,
+        "paired_bootstrap_95pct": [
+          -160337.57901829368,
+          -129944.78849427216
+        ]
+      },
+      "kalp_latest": {
+        "raj_minus_other_mean": 399.8017821913585,
+        "paired_bootstrap_95pct": [
+          -3436.6684658401764,
+          4398.158075323899
+        ]
+      }
+    },
+    "round_table": {
+      "raj_v4": {
+        "mean_pnl": 133662.00642328477,
+        "customer_notional": 48432652.08000002,
+        "customer_trades": 4148
+      },
+      "harsh_v1": {
+        "mean_pnl": 278604.9024394971,
+        "customer_notional": 66364554.700000055,
+        "customer_trades": 14260
+      },
+      "kalp_latest": {
+        "mean_pnl": 133262.2046410934,
+        "customer_notional": 49024687.120000005,
+        "customer_trades": 4143
+      }
+    }
+  }
+}

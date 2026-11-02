@@ -1,0 +1,30 @@
+{
+  "harsh_arena_100": {
+    "file": "raw_results/harsh_arena_100.json.gz",
+    "original_sha256": "563e650c37d010296ab75463212984b39abb4e1bd491532596216acb768c3428",
+    "gzip_sha256": "f369c00802a64a1bab36b9f7dd1dd5c18a345fea7eaebf5e7ed75b66674fc60f",
+    "original_bytes": 21775572,
+    "compressed_bytes": 1631350
+  },
+  "harsh_independent_fit": {
+    "file": "raw_results/harsh_independent_fit.json.gz",
+    "original_sha256": "7284c1ffe2129101137c51454f046296dc25ac5bff516e0bd1c73e826f1348c3",
+    "gzip_sha256": "76793833d774b1b8091d908692a2562b22b179a3bd7a1c4e6436d6dd579adc16",
+    "original_bytes": 10125,
+    "compressed_bytes": 1925
+  },
+  "harsh_independent_basis_walk": {
+    "file": "raw_results/harsh_independent_basis_walk.json.gz",
+    "original_sha256": "23b2e40c30842e59db66804bedc73b667aa540698c090d6cb308a43e41f0020b",
+    "gzip_sha256": "fcf946fdeb1255745a43e3beff575b61d67b72eb49c69b47b399ea2413ffdf67",
+    "original_bytes": 9952,
+    "compressed_bytes": 1879
+  },
+  "harsh_independent_volatile": {
+    "file": "raw_results/harsh_independent_volatile.json.gz",
+    "original_sha256": "18e3fc2b5d36d5e85aab365bccd3d64695c1cafc1b7f0e2892cc1baa43a02353",
+    "gzip_sha256": "8ae1240c3a5bc1896eb92d199bb30268c32b0e4193ebdf1ebedb353ee50ce307",
+    "original_bytes": 10156,
+    "compressed_bytes": 1957
+  }
+}

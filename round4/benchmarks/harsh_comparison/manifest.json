@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-02",
+  "branch": "raj_r4",
+  "refs": {
+    "HEAD": "3d7e4f12ab3ddec17dab9b20edb1ba2809712bba",
+    "origin/r4_harsh": "3075d13d2d3ff87f49f39ff180a119ca4028f534",
+    "origin/kalp_r4": "2c78e657118a5ff58cc705c2c71b31b182a9b3e0"
+  },
+  "hashes": {
+    "round4/strategies/raj_r4_v4.py": "e934ef2e52b2370cc34a6b562cf8ad83716c2d23d7c8d2827e7893357a3c6b9b",
+    "round4/strategies/harsh_r4_v1.py": "381cf99bfeb5883ad80925f95fb3f890003cf7f9dc72e2a36b04a2f5b0d37d2f",
+    "round4/strategies/kalp_r4_latest.py": "2b1658b33636d0a2be4c36b8be4a861460451cc60a6b9d8a61f7e0d95c19161f",
+    "round4/sim/r4sim.py": "2b7cacac9fc53bbe635c697d3ef127ba9f8851e08e712f40e1adf22af17ad55c",
+    "round4/sim/synth_params.json": "7cbdded3182ecdca01f5c639a162dd1c8eaa56b36ffa618b067221eb24fe7061",
+    "round4/benchmarks/compare.py": "6ca5dba45daf90b80ee120ef90f2e2d435a1be37f4e551b362ea44ed4a55b6c5"
+  },
+  "data": "existing training-only synthetic fits; no holdout; no retuning",
+  "settings": {
+    "sessions_per_population": 100,
+    "intervals": 100,
+    "rfqs": 50,
+    "seeds": [
+      910000,
+      910099
+    ],
+    "seats": 23,
+    "synthetic_rivals": 20,
+    "rival_income_scale": 200,
+    "populations": [
+      "competitive",
+      "volwar",
+      "hogwar"
+    ]
+  }
+}

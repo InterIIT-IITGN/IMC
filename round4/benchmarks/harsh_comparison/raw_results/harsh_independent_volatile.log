@@ -1,0 +1,90 @@
+session 1/5 (seed 920200): raj_v4=137136.6, harsh_v1=287087.8, kalp_latest=143151.9
+session 2/5 (seed 920201): harsh_v1=261408.1, kalp_latest=108496.8, raj_v4=106779.3
+session 3/5 (seed 920203): raj_v4=155149.3, harsh_v1=277080.0, kalp_latest=149019.9
+session 4/5 (seed 920202): kalp_latest=165820.6, raj_v4=164757.0, harsh_v1=294060.0
+session 5/5 (seed 920204): harsh_v1=273388.5, kalp_latest=99821.8, raj_v4=104487.9
+{
+  "sessions": 5,
+  "distinct_price_windows": 5,
+  "stats": {
+    "raj_v4": {
+      "mean_pnl": 133662.00642328477,
+      "pnl_sd": 27452.16011458816,
+      "min_pnl": 104487.9103067826,
+      "loss_fraction": 0.0,
+      "customer_trades": 4148,
+      "customer_notional": 48432652.08000002,
+      "fees_paid": 74228.63999999795,
+      "penalties_paid": 0.0,
+      "stops": 0,
+      "rejects": 0,
+      "max_call_ms": 277.47391699813306
+    },
+    "harsh_v1": {
+      "mean_pnl": 278604.90243949706,
+      "pnl_sd": 12610.362061323003,
+      "min_pnl": 261408.13251281052,
+      "loss_fraction": 0.0,
+      "customer_trades": 14260,
+      "customer_notional": 66364554.700000055,
+      "fees_paid": 112421.41999999902,
+      "penalties_paid": 0.0,
+      "stops": 0,
+      "rejects": 0,
+      "max_call_ms": 91.43533301539719
+    },
+    "kalp_latest": {
+      "mean_pnl": 133262.2046410934,
+      "pnl_sd": 28007.796302881532,
+      "min_pnl": 99821.79785017375,
+      "loss_fraction": 0.0,
+      "customer_trades": 4143,
+      "customer_notional": 49024687.120000005,
+      "fees_paid": 74354.17999999782,
+      "penalties_paid": 0.0,
+      "stops": 0,
+      "rejects": 0,
+      "max_call_ms": 127.44979199487716
+    }
+  },
+  "pdf_squared": {
+    "raj_v4": {
+      "points_pnl": 444.4444444444444,
+      "points_volume": 55.55555555555555,
+      "points_orders": 222.2222222222222,
+      "total_points": 722.2222222222222
+    },
+    "harsh_v1": {
+      "points_pnl": 1000.0,
+      "points_volume": 500.0,
+      "points_orders": 500.0,
+      "total_points": 2000.0
+    },
+    "kalp_latest": {
+      "points_pnl": 111.1111111111111,
+      "points_volume": 222.2222222222222,
+      "points_orders": 55.55555555555555,
+      "total_points": 388.88888888888886
+    }
+  },
+  "linear_eligible": {
+    "raj_v4": {
+      "points_pnl": 666.6666666666666,
+      "points_volume": 166.66666666666666,
+      "points_orders": 333.3333333333333,
+      "total_points": 1166.6666666666665
+    },
+    "harsh_v1": {
+      "points_pnl": 1000.0,
+      "points_volume": 500.0,
+      "points_orders": 500.0,
+      "total_points": 2000.0
+    },
+    "kalp_latest": {
+      "points_pnl": 333.3333333333333,
+      "points_volume": 333.3333333333333,
+      "points_orders": 166.66666666666666,
+      "total_points": 833.3333333333333
+    }
+  }
+}

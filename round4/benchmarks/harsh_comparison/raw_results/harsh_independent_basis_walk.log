@@ -1,0 +1,90 @@
+session 1/5 (seed 920101): harsh_v1=-2499.0, kalp_latest=-29012.4, raj_v4=-127993.7
+session 2/5 (seed 920100): raj_v4=-451.7, harsh_v1=15220.5, kalp_latest=-34726.7
+session 3/5 (seed 920102): kalp_latest=-28381.2, raj_v4=-27809.3, harsh_v1=10481.3
+session 4/5 (seed 920103): raj_v4=-16001.0, harsh_v1=32822.8, kalp_latest=-17638.8
+session 5/5 (seed 920104): harsh_v1=-3470.5, kalp_latest=-17068.3, raj_v4=-83283.9
+{
+  "sessions": 5,
+  "distinct_price_windows": 5,
+  "stats": {
+    "raj_v4": {
+      "mean_pnl": -51107.898919201136,
+      "pnl_sd": 53122.71058197604,
+      "min_pnl": -127993.68616801541,
+      "loss_fraction": 1.0,
+      "customer_trades": 7053,
+      "customer_notional": 64215805.53999996,
+      "fees_paid": 18528.91000000057,
+      "penalties_paid": 0.0,
+      "stops": 0,
+      "rejects": 0,
+      "max_call_ms": 168.1634170236066
+    },
+    "harsh_v1": {
+      "mean_pnl": 10511.036855897633,
+      "pnl_sd": 14872.263194253183,
+      "min_pnl": -3470.482826765161,
+      "loss_fraction": 0.4,
+      "customer_trades": 4119,
+      "customer_notional": 13993211.540000007,
+      "fees_paid": 15740.789999999888,
+      "penalties_paid": 0.0,
+      "stops": 0,
+      "rejects": 0,
+      "max_call_ms": 82.31933298520744
+    },
+    "kalp_latest": {
+      "mean_pnl": -25365.484106960153,
+      "pnl_sd": 7722.860632024001,
+      "min_pnl": -34726.68659849488,
+      "loss_fraction": 1.0,
+      "customer_trades": 5210,
+      "customer_notional": 45318480.77999998,
+      "fees_paid": 18182.070000000593,
+      "penalties_paid": 0.0,
+      "stops": 0,
+      "rejects": 0,
+      "max_call_ms": 141.86212499043904
+    }
+  },
+  "pdf_squared": {
+    "raj_v4": {
+      "points_pnl": 0.0,
+      "points_volume": 0.0,
+      "points_orders": 0.0,
+      "total_points": 0.0
+    },
+    "harsh_v1": {
+      "points_pnl": 1000.0,
+      "points_volume": 500.0,
+      "points_orders": 500.0,
+      "total_points": 2000.0
+    },
+    "kalp_latest": {
+      "points_pnl": 0.0,
+      "points_volume": 0.0,
+      "points_orders": 0.0,
+      "total_points": 0.0
+    }
+  },
+  "linear_eligible": {
+    "raj_v4": {
+      "points_pnl": 0.0,
+      "points_volume": 0.0,
+      "points_orders": 0.0,
+      "total_points": 0.0
+    },
+    "harsh_v1": {
+      "points_pnl": 1000.0,
+      "points_volume": 500.0,
+      "points_orders": 500.0,
+      "total_points": 2000.0
+    },
+    "kalp_latest": {
+      "points_pnl": 0.0,
+      "points_volume": 0.0,
+      "points_orders": 0.0,
+      "total_points": 0.0
+    }
+  }
+}

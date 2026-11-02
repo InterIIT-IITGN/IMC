@@ -1,0 +1,29 @@
+{
+  "source": "synth",
+  "scenario": "volatile",
+  "intervals": 100,
+  "rfqs": 50,
+  "starts": [
+    0
+  ],
+  "repeats": 5,
+  "seed": 920200,
+  "teams": 3,
+  "bots": [
+    {
+      "name": "raj_v4",
+      "path": "round4/strategies/raj_r4_v4.py",
+      "params": {}
+    },
+    {
+      "name": "harsh_v1",
+      "path": "round4/strategies/harsh_r4_v1.py",
+      "params": {}
+    },
+    {
+      "name": "kalp_latest",
+      "path": "round4/strategies/kalp_r4_latest.py",
+      "params": {}
+    }
+  ]
+}

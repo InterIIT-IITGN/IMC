@@ -1,0 +1,17 @@
+[
+  [
+    "raj_v4",
+    "round4/strategies/raj_r4_v4.py",
+    {}
+  ],
+  [
+    "harsh_v1",
+    "round4/strategies/harsh_r4_v1.py",
+    {}
+  ],
+  [
+    "kalp_latest",
+    "round4/strategies/kalp_r4_latest.py",
+    {}
+  ]
+]
