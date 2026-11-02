@@ -19,12 +19,17 @@ from round4.sim.arena import load
 from round4.sim.exchange import configuration
 
 BOT = ROOT / "round4/strategies/raj_r4_v5.py"
+TEMPLATE = ROOT / "round4/v5/dealer_v5.py"
 
 
 class V5Tests(unittest.TestCase):
+    """Run on V5 by default; V6Tests below re-runs every check on V6."""
+    BOT = BOT
+    TEMPLATE = TEMPLATE
+
     @classmethod
     def setUpClass(cls):
-        cls.Dealer = load(BOT)
+        cls.Dealer = load(cls.BOT)
         cls.config = configuration("train", 0, 9)
         rows = cls.config.price_model.rows
         cls.rows = rows
@@ -48,7 +53,7 @@ class V5Tests(unittest.TestCase):
         return {"positions": p, "pnl": 0., "fees_paid": 0., "penalties_paid": 0.}
 
     def test_imports_only_allowed_modules_and_no_io(self):
-        tree = ast.parse(BOT.read_text())
+        tree = ast.parse(self.BOT.read_text())
         mods = set()
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
@@ -68,9 +73,9 @@ class V5Tests(unittest.TestCase):
             seen.append(split)
             return real(split)
         with tempfile.TemporaryDirectory() as td, patch.object(build, "prices", spy), \
-                patch("sys.argv", ["build", "--out", str(Path(td) / "v5.py")]):
+                patch("sys.argv", ["build", "--out", str(Path(td) / "v5.py"), "--template", str(self.TEMPLATE)]):
             build.main()
-            self.assertEqual((Path(td) / "v5.py").read_bytes(), BOT.read_bytes())
+            self.assertEqual((Path(td) / "v5.py").read_bytes(), self.BOT.read_bytes())
         self.assertEqual(set(seen), {"train"})
 
     def test_model_matches_compiled_rules_and_local_structure(self):
@@ -190,12 +195,17 @@ class V5Tests(unittest.TestCase):
     def test_short_session_end_to_end(self):
         from round4.sim import points as P
         from round4.v5 import scenarios as SC
-        bots = [("v5", str(BOT), {})] + P.population("competitive", n=4, income=0.)
+        bots = [("v5", str(self.BOT), {})] + P.population("competitive", n=4, income=0.)
         r = SC.run_session(bots, seed=7, scenario="local", intervals=8)
         s = r["dealers"]["v5"]
         self.assertIsNone(s["stopped"])
         self.assertEqual(s["penalties"], 0.)
         self.assertFalse(s["rejects"])
+
+
+class V6Tests(V5Tests):
+    BOT = ROOT / "round4/strategies/raj_r4_v6.py"
+    TEMPLATE = ROOT / "round4/v5/dealer_v6.py"
 
 
 if __name__ == "__main__":

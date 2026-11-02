@@ -58,8 +58,9 @@ def model():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "round4/strategies/raj_r4_v5.py"))
+    ap.add_argument("--template", default=str(HERE / "dealer_v5.py"))
     a = ap.parse_args()
-    src = (HERE / "dealer_v5.py").read_text()
+    src = Path(a.template).read_text()
     head, _, body = src.partition("MODEL = None  # injected by round4/v5/build.py")
     if not body:
         raise SystemExit("template marker missing")
