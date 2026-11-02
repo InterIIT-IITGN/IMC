@@ -27,10 +27,11 @@ MODEL = None  # injected by round4/v5/build.py
 class Dealer:
     def __init__(self, risk=1e-6, horizon=12., shock_weight=.05, closing_risk=10., capacity=1., band=1.,
                  sweeps=3, online=True, prior_ticks=300., demean=True, demean_ticks=400., phi_floor=.3,
-                 base_edge=.01, smart_charge=.03, dumb_bonus=.01, spend_fraction=.4, seed_budget=50.,
-                 rank_target=1.15, beat_z=1., probe=.15,
-                 max_concession=4., closing_hold=1., max_fraction=.5,
-                 reg_decay=.995, giveup=.8, kappa_o=2., kappa_v=1.5, reserve_sd=1., earned_weight=.5, max_level_o=3., max_level_v=6., impact=.06, impact_tau=25., flow_derived=.5):
+                 impact=.06, impact_tau=25., flow_derived=.5,
+                 base_edge=.01, smart_charge=.03, dumb_bonus=.01,
+                 spend_fraction=.4, max_fraction=.5, seed_budget=50., reserve_sd=1., earned_weight=.5,
+                 kappa_o=2., kappa_v=1.5, rank_target=1.15, giveup=.6, max_level_o=6., max_level_v=6.,
+                 beat_z=1., probe=.15, max_concession=4., closing_hold=1., reg_decay=.995):
         m = MODEL
         self.ids = tuple(m["ids"]); self.n = len(self.ids)
         self.index = {k: i for i, k in enumerate(self.ids)}

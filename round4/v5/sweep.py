@@ -63,7 +63,7 @@ def main():
         for n in names:
             b = agg[n]
             line.append(f"{n}: sq {np.mean([x['sq'] for x in b]):5.0f} lin {np.mean([x['lin'] for x in b]):5.0f} "
-                        f"pnl {np.mean([x['pnl'] for x in b]):7.0f} ex {np.mean([x['exch_pnl'] for x in b]):7.0f} "
+                        f"pnl {np.mean([x['pnl'] for x in b]):7.0f} sd {np.mean([x['pnl_sd'] for x in b]):6.0f} ex {np.mean([x['exch_pnl'] for x in b]):7.0f} "
                         f"ord {np.mean([x['orders'] for x in b]):5.0f} not {np.mean([x['notional'] for x in b]) / 1e6:5.2f}m "
                         f"rk {[x['rk'] for x in b][0] if len(b) == 1 else ''}")
         print(f"{v:40s} | " + " | ".join(line))
