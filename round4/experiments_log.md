@@ -36,3 +36,7 @@ Raj's review: a simulator fitter that uses the whole history includes the reserv
 
 ## Arena comparison with Raj's bots (train-only fits)
 See `round4/arena/results/RESULTS.md`. Head-to-head v4 beats kalp_r4_v2 (1,995 vs 1,835; PnL +37%, orders 1.3-2x); solo both 2,000 in all cells. v3/balanced: ~860/810 points.
+
+## Parameter search on the Harsh-style bot (2026-11-02)
+Details and numbers: `round4/arena/results/grid/README.md`. Defaults sit on a plateau; the tuned volume variant (+17% orders, +35% notional, -9% PnL solo) loses to the defaults in a shared arena, so the defaults are kept. Final submission folder: `round4/final_submission_harsh/` (pre-flight passes).
+Shared arena, 4 candidates (defaults / tuned / v5 / kalp_r4_v2), 6 cells: v5 1,904, defaults 1,852, tuned 1,728, kalp_r4_v2 1,525 points; defaults first on orders, v5 first on volume and PnL.
