@@ -25,7 +25,7 @@ sys.path.insert(0,str(ROOT))
 from round4.sim import r4sim as S, points as P
 from eval.points.official_points import score_round
 
-BOT='round4/strategies/harsh_r4_v1.py'
+BOT=os.environ.get('R4_BOT','round4/strategies/harsh_r4_v1.py')
 RAJ='round4/rivals_team/raj_r4_v4.py'
 KALP='round4/strategies/kalp_r4_v2.py'
 
@@ -87,6 +87,7 @@ def task(t):
     settings=dict(kw)
     kw=dict(kw)
     zero_basis=kw.pop('zero_basis',False)
+    phi_override=kw.pop('phi_override',None)
     parameters=dict(params)
     activity=parameters.pop('_activity',0)
     candidate=BOT
@@ -109,6 +110,8 @@ def task(t):
         customers.scale=S.scale_table(kw['limit_mode']) if kw['limit_mode']=='vol' else None
         customers.cust_of={}
         kw=dict(kw,customers=customers)
+    if phi_override is not None:
+        q=S.params();q.pop('phi_j',None);q['phi']=float(phi_override)
     original=S.SynthPrices
     if zero_basis:
         assert kw.get('source','synth')=='synth'
@@ -223,6 +226,9 @@ def main():
                 elif args.stress=='vol':kw['limit_mode']='vol'
                 elif args.stress=='small_gaps':kw.update(gap_mult=.25,vol_mult=1.5,customers='strong')
                 elif args.stress=='zero_gaps':kw.update(gap_mult=0.,customers='clean')
+                elif args.stress=='phi_walk':kw.update(phi_override=1.0)
+                elif args.stress=='phi_slow':kw.update(phi_override=.985)
+                elif args.stress=='phi_fast':kw.update(phi_override=.8)
                 elif args.stress=='heavy':kw.update(vol_mult=2.,gap_mult=.5,customers='strong')
                 tasks.append((label+('@'+fname if len(fields)>1 else ''),prm,fname,args.seed+n,kw))
     rows=[];start=time.time();print(f'{len(tasks)} sessions, {args.jobs} workers; {args.mode}/{args.stage}',flush=True)
