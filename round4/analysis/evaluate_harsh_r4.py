@@ -226,6 +226,8 @@ def main():
                 elif args.stress=='vol':kw['limit_mode']='vol'
                 elif args.stress=='small_gaps':kw.update(gap_mult=.25,vol_mult=1.5,customers='strong')
                 elif args.stress=='zero_gaps':kw.update(gap_mult=0.,customers='clean')
+                elif args.stress=='short10':kw.update(intervals=10)
+                elif args.stress=='short30':kw.update(intervals=30)
                 elif args.stress=='phi_walk':kw.update(phi_override=1.0)
                 elif args.stress=='phi_slow':kw.update(phi_override=.985)
                 elif args.stress=='phi_fast':kw.update(phi_override=.8)
