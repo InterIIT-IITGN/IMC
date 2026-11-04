@@ -1,0 +1,71 @@
+  6/120 sessions  12/120 sessions  18/120 sessions  24/120 sessions  30/120 sessions  36/120 sessions  42/120 sessions  48/120 sessions  54/120 sessions  60/120 sessions  66/120 sessions  72/120 sessions  78/120 sessions  84/120 sessions  90/120 sessions  96/120 sessions  102/120 sessions  108/120 sessions  114/120 sessions  120/120 sessions
+10 candidate(s) + 13 rivals in shared sessions; 2 rounds x 15 sessions x 10 intervals; customers=default; points per round, max 2000
+
+[pop competitive | holdout | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+raj_r4_v5_r5                               1571    20  1551   756   437   378  66159.5    88.1   2854135    4    2    4   100    0
+raj_r4_v51_r5                              1524     0  1524   682   500   341  65685.3    84.6   3421128    5    1    5   100    0
+kalp_r4_v3_r5                              1430    32  1398   957   229   243  67677.7    43.3   1058392    2    8    8   100    0
+iit_hybrid_v1_r5                           1430    17  1413   834   306   290  67082.4    56.2   1270242    3    6    6   100    0
+raj_r4_v6_r5                               1413    71  1342   957   242   214  67658.5    41.8    924261    2    8    9   100    0
+harsh_r4_v1_r5                             1314    28  1285   398   437   479  39839.6   159.2   2999360   10    2    2   100    0
+bhavay_r4_bot_r5                           1273    31  1242   455   360   458  40105.6   161.0   2707281    8    4    2   100    0
+bhavay_r4_v2_r5                            1224    18  1206   427   360   437  40402.2   153.6   2507941    9    4    2   100    0
+raj_r4_hx_r5                               1036    92   944   579   229   227  61243.4    43.6    935536    6    8    8   100    0
+bhavay_r4_v3_r5                             973    39   934   579   148   246  61316.8    42.6    598714    6   12    8   100    0
+  best eligible rival per session: 17 orders, notional 819348
+
+[pop competitive | synthetic | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+raj_r4_v51_r5                              1486    75  1411   647   479   360  56491.2    82.4   3097242    6    2    4   100    0
+raj_r4_v5_r5                               1469    45  1424   651   458   360  56932.4    82.7   3189179    6    2    4   100    0
+bhavay_r4_v3_r5                            1339   241  1098   806   259   273  57658.3    62.1   1537187    4    8    7   100    0
+raj_r4_hx_r5                               1327   168  1159   731   290   306  57205.2    71.2   2037566    4    6    6   100    0
+kalp_r4_v3_r5                              1302    70  1232   917   186   199  58837.8    34.1    808971    2   10   10   100    0
+bhavay_r4_v2_r5                            1254    12  1242   455   341   458  49287.4   164.1   2580546    8    5    2   100    0
+iit_hybrid_v1_r5                           1242    76  1166   758   242   242  58511.9    41.9   1391814    4    8    8   100    0
+bhavay_r4_bot_r5                           1233    67  1165   398   397   437  48463.9   165.9   2962068   10    4    2   100    0
+harsh_r4_v1_r5                             1232    17  1215   427   326   479  48900.4   169.3   2557054    9    6    2   100    0
+raj_r4_v6_r5                               1220    66  1154   836   185   199  58709.7    34.1    865907    3   10   10   100    0
+  best eligible rival per session: 23 orders, notional 1901633
+
+[pop volwar | holdout | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+raj_r4_v51_r5                              1571    20  1551   756   437   378  66015.6    69.2   2785227    4    2    4   100    0
+raj_r4_v5_r5                               1482    42  1440   682   458   341  65680.7    68.2   3119846    5    2    5   100    0
+kalp_r4_v3_r5                              1416    14  1402   957   258   201  67534.4    44.1   1428096    2    8   10   100    0
+iit_hybrid_v1_r5                           1414    32  1382   834   306   274  67035.5    58.2   1577453    3    6    7   100    0
+raj_r4_v6_r5                               1369    56  1313   957   199   213  67610.7    46.1   1054086    2   10    9   100    0
+bhavay_r4_bot_r5                           1297    73  1224   398   421   479  39766.7   163.7   2696664   10    3    2   100    0
+bhavay_r4_v2_r5                            1285    43  1242   427   399   458  40358.5   154.5   2501881    9    4    2   100    0
+harsh_r4_v1_r5                             1270     9  1261   455   378   437  39952.5   153.6   2517498    8    4    2   100    0
+raj_r4_hx_r5                               1083   109   974   579   258   246  61097.1    48.8   1277851    6    8    8   100    0
+bhavay_r4_v3_r5                             995    37   957   579   199   216  61130.8    46.5   1065724    6   10    9   100    0
+  best eligible rival per session: 50 orders, notional 449535
+
+[pop volwar | synthetic | limits abs]
+bot                                      POINTS    sd   min   pnl   vol   ord   avgPnL  orders  notional  rkP  rkV  rkO elig% stop
+bhavay_r4_v3_r5                            1472   175  1297   806   306   360  57653.8    69.2   2025127    4    6    4   100    0
+raj_r4_v5_r5                               1445   110  1336   684   437   324  56878.1    66.1   3042820    5    2    6   100    0
+raj_r4_v51_r5                              1366    89  1277   614   479   273  56428.1    62.6   3099482    6    2    7   100    0
+raj_r4_hx_r5                               1346   220  1126   731   273   342  57263.3    71.0   1895695    4    7    5   100    0
+bhavay_r4_bot_r5                           1329    42  1287   371   458   500  48549.4   169.7   2882606   10    2    1   100    0
+bhavay_r4_v2_r5                            1299    20  1279   484   378   437  49280.0   161.2   2522326    8    4    2   100    0
+raj_r4_v6_r5                               1277    94  1183   878   214   185  58677.8    38.9   1109310    2    9   10   100    0
+iit_hybrid_v1_r5                           1275    43  1232   834   214   227  58547.8    43.7   1410002    3    9    8   100    0
+harsh_r4_v1_r5                             1204    20  1183   425   341   437  48946.6   161.0   2162934    9    5    2   100    0
+kalp_r4_v3_r5                              1171   116  1055   799   213   160  58415.1    35.0   1303268    4    9   11   100    0
+  best eligible rival per session: 43 orders, notional 331461
+
+[leaderboard over 4 cells]
+bot                                      MEAN PTS worst cell  mean PnL vol place ord place  elig%
+raj_r4_v5_r5                                 1492       1445   61412.7         2         5    100
+raj_r4_v51_r5                                1487       1366   61155.1         2         5    100
+iit_hybrid_v1_r5                             1340       1242   62794.4         7         8    100
+kalp_r4_v3_r5                                1330       1171   63116.2         9        10    100
+raj_r4_v6_r5                                 1320       1220   63164.2         9         9    100
+bhavay_r4_bot_r5                             1283       1233   44221.4         3         2    100
+bhavay_r4_v2_r5                              1266       1224   44832.0         4         2    100
+harsh_r4_v1_r5                               1255       1204   44409.8         4         2    100
+raj_r4_hx_r5                                 1198       1036   59202.2         7         7    100
+bhavay_r4_v3_r5                              1195        973   59439.9         9         7    100

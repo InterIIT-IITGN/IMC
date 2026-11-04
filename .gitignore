@@ -25,3 +25,8 @@ report/*.out
 
 # Final submission zip: never committed or pushed
 round2/final_submission/*.zip
+
+# official per-session results (large; kept locally only)
+r4/official/
+r*/official/
+r4/sessions-*.zip
