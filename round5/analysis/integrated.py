@@ -63,7 +63,11 @@ def points(pnl, notional, orders):
     return 1000 * a + 500 * f(o.customer_notional, notional) * e + 500 * f(o.customer_orders, orders) * e
 if __name__ == "__main__":
     ss = [int(x) for x in sys.argv[1].split(",")] if len(sys.argv) > 1 else [1, 6, 7, 8, 9, 10]
-    kw = json.loads(os.environ.get("PARAMS", "{}")); bm = build_module()
+    kw = json.loads(os.environ.get("PARAMS", "{}"))
+    if os.environ.get("BOT"):
+        sp = importlib.util.spec_from_file_location("extbot", os.environ["BOT"]); bm = importlib.util.module_from_spec(sp); sp.loader.exec_module(bm); kw = kw
+    else:
+        bm = build_module()
     r = np.array([session(bm, s, **kw) for s in ss]); m = r.mean(axis=0)
     print(kw, "PnL %.0f orders %.0f notional %.2fM give %.0f fees %.0f pen %.0f" % (m[0], m[1], m[2] / 1e6, m[3], m[4], m[5]),
           "| PnL sd %.0f | points vs R4 field: %.0f" % (r[:, 0].std(), points(m[0], m[2] * 100, m[1] * 100)), flush=True)

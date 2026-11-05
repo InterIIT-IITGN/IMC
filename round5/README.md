@@ -67,3 +67,27 @@ The real R4 field's top teams earned ~240k; this bot's formula book is ~145k bef
 - **Not the explanation of the leaders' extra ~70k:** fast-EMA gap centring (strictly worse), innovation-following, rand-draw leakage into early prices,
   direct-parent fair instead of resolved fair (resolved predicts better), per-session running-mean centring.
 - 30-session integrated baseline for the submitted settings: PnL 115.6k, 1,038 orders, 10.2M notional per session, giveaway 34.5k, 0 penalties.
+
+## Comparison with the earlier bots (same integrated R4-live backtest, 10 sessions, `BOT=<file> python round5/analysis/integrated.py`)
+
+| Bot | PnL/session | orders | notional | giveaway | fees | points vs R4 field |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **bhavay_r5_v1 (this)** | 115k | 1126 | 11.2M | 36k | 6.8k | **1068** |
+| bhavay_r4_v3 (Harsh engine + Raj hx settings) | 129k | 665 | 8.5M | 33k | 16.5k | 955 |
+| Raj hx | 121k | 741 | 9.1M | 40k | 16.6k | 926 |
+| Raj V6 | 106k | 860 | 10.2M | 48k | 17.0k | 942 |
+| Harsh v1 | 93k | 732 | 9.4M | 34k | 17.7k | 851 |
+| `3089_round4.py` as submitted (= `raj_r4_v4.py`, identical numbers) | 65k | 327 | 6.1M | 5k | 13.6k | 701 |
+| Kalp v2 | 55k | 236 | 4.7M | 0.6k | 6.1k | 628 |
+
+(Correction to earlier notes: the R4 submission was Raj's v4, not a Kalp-lineage bot. Caveat: the harness quotes at the first tick of each interval only, rivals
+do not react, so absolute numbers are optimistic and favour bots built for per-tick re-quoting less.)
+
+What the comparison says:
+- **Flow engine:** this bot buys the most orders and notional per giveaway dollar (31 orders per k$ vs 14-18 for the others). The old bots spend 33-48k for 660-860 orders.
+- **Gap book:** gross arb (PnL + giveaway + fees) is ~178k for bhavay_r4_v3 / Raj hx versus ~158k here: their optimiser book is ~12% better gross, but pays 2.5x the
+  fees (16.5k vs 6.8k) because it trades far more units. Net the difference is smaller, and on R4 live a lower threshold (0.2-0.3) recovers most of it here too (127k).
+  The R5 training history does not support a low threshold, so the default stays 0.6.
+- Their other ideas (flow-impact drift, online phi, regime guard, demeaning residuals): flow drift is the same signal as our flow tilt (not robust in the integrated test);
+  demeaning has no basis (per-product mean gap is not persistent across live sessions, only 5 of 170 products have |t| > 3); direct-parent residual propagation is
+  equivalent to the resolved gap (and predicts slightly worse in regression).
