@@ -50,7 +50,7 @@ def _parse(rules_text):
 class Dealer:
     def __init__(self, th=0.6, kfee=1.0, close_kfee=1.2, base_book=True, base_frac=1.0, flow_hl=8.0,
                  spend_frac=0.45, seed_budget=200.0, target_wr=0.3, order_ref=900.0, vol_ref=1.0e7,
-                 sel_start=0.35, type_hl=1.0, max_trades=600, th_hi=0.6, hi_q=0.75):
+                 sel_start=0.35, type_hl=1.0, max_trades=600, gcoef=0.873, fcoef=0.0004, flow_mult=0.7):
         self.ids = ["P%03d" % i for i in range(1, len(CONST["gsd"]) + 1)]
         self.n = len(self.ids)
         self.idx = {k: i for i, k in enumerate(self.ids)}
@@ -86,10 +86,10 @@ class Dealer:
                 self.W[i, a] = x
             self.C[i] = c
         self.gsd = np.array(CONST["gsd"], dtype=float)
+        self.psd = np.array(CONST["psd"], dtype=float)
+        self.gcoef, self.fcoef, self.flow_mult = gcoef, fcoef, flow_mult
+        self.n_ref = None
         self.th, self.kfee, self.close_kfee = th, kfee, close_kfee
-        fg = self.gsd[self.is_form]
-        cut = float(np.quantile(fg, hi_q)) if fg.size else 0.0
-        self.th_vec = np.where(self.gsd >= cut, th_hi, th)
         self.base_book, self.base_frac, self.flow_hl = base_book, base_frac, flow_hl
         self.spend_frac, self.seed_budget, self.target_wr = spend_frac, seed_budget, target_wr
         self.order_ref, self.vol_ref, self.max_trades = order_ref, vol_ref, max_trades
@@ -109,6 +109,7 @@ class Dealer:
         self.theta = np.array([0.507, 0.394, 0.341, 0.267])
         self.Pm = np.eye(4) * 2.0
         self.lm = 0.0              # log multiplier on predicted cost
+        self.flow_scale = 1.0
         self.info = {}             # order_id -> (idx, cs, ref0, qty, x(features), bid_cost or None)
         self.spent = 0.0
         self.sel = sel_start
@@ -196,6 +197,9 @@ class Dealer:
                 self.iv = iv
                 self.info = {k: v for k, v in self.info.items() if v[6] >= (iv - 2 if isinstance(iv, int) else 0)}
             self._resolve_pending()
+            if self.n_ref is None and len(orders) > 0:
+                self.n_ref = float(len(orders))
+            self.flow_scale = 50.0 / max(self.n_ref or 50.0, 1.0)
             # learn types / flow from new orders
             for o in orders:
                 oid = o.get("order_id")
@@ -211,7 +215,7 @@ class Dealer:
                 self.pending.append([self.nobs + 30, c, i, cs, float(self.fair[i])])
                 w = self._cweight(c)
                 if w != 0.0:
-                    self.flow += cs * w * self.W[i]
+                    self.flow += cs * w * self.W[i] * self.flow_scale
             if len(self.pend_seen) > 200000:
                 self.pend_seen = set(list(self.pend_seen)[-50000:])
             # budget
@@ -334,25 +338,25 @@ class Dealer:
             cur = np.clip(pos, lo, hi)
             tgt = cur.copy()
             f = self.is_form
-            thr = self.th_vec * self.gsd + self.kfee * fee
+            thr = self.th * self.gsd + self.kfee * fee
             if closing:
                 thr = self.close_kfee * fee
             g = self.gap
-            up = f & (g > thr)
-            dn = f & (g < -thr)
+            drift = self.fcoef * self.psd * (self.W @ self.flow)      # flow-implied expected move (price units)
+            al = g if closing else self.gcoef * g + self.flow_mult * drift
+            up = f & (al > thr)
+            dn = f & (al < -thr)
             tgt[up] = hi[up]
             tgt[dn] = lo[dn]
             if self.base_book:
                 b = self.base_idx
-                sc = self.flow
-                scale = float(np.abs(sc).mean()) + 1e-9
-                s = np.clip(sc / scale, -3.0, 3.0)
-                bt = np.where(s > 0.05, 1.0, np.where(s < -0.05, -1.0, 0.0))
-                bh = np.where(bt > 0, hi[b], np.where(bt < 0, lo[b], cur[b]))
-                if not closing:
-                    bh = np.where(bt > 0, np.minimum(hi[b], self.base_frac * hi[b]),
-                                  np.where(bt < 0, np.maximum(lo[b], self.base_frac * lo[b]), cur[b]))
-                tgt[b] = bh
+                ab = drift[b]
+                bt = np.where(ab > 0.02 * self.psd[b], 1.0, np.where(ab < -0.02 * self.psd[b], -1.0, 0.0))
+                if closing:
+                    bt = np.zeros(len(b))
+                tgt[b] = np.where(bt > 0, hi[b], np.where(bt < 0, lo[b], cur[b] if closing else 0.0))
+                if closing:
+                    tgt[b] = cur[b]
             else:
                 tgt[self.base_idx] = np.clip(pos[self.base_idx], lo[self.base_idx], hi[self.base_idx])
             tgt = np.where(ok, tgt, pos)
