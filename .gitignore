@@ -25,3 +25,6 @@ report/*.out
 
 # Final submission zip: never committed or pushed
 round2/final_submission/*.zip
+
+# Round 4 raw session logs (~4 GB); keep locally, too large for GitHub
+r4/sessions/
