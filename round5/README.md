@@ -9,7 +9,7 @@ Deadline 6 Nov 2026 23:59 IST, P = 1,000. Bot: `strategies/bhavay_r5_v1.py` (bui
 2. **PnL is the formula-gap arb.** Everybody sits at 100% of the during-session limit on every formula product. The top four teams made
    ~237-240k/session with 2-16 customer fills. We made 164k before subsidies and gave away 48k for flow (PnL rank 18, volume and orders rank 3).
 3. **Threshold arb replay** (R4 live prices): hold the limit in the direction of the gap beyond ~0.25-0.5 gap-sd + fees; ~150-160k/session, 2.5x fewer
-   units than our R4 bot. Proportional sizing and exit-at-zero were worse. On R5 train windows the optimum sits at ~0.6-1.2 sd, so `th = 0.8`.
+   units than our R4 bot. Proportional sizing and exit-at-zero were worse. On R5 train windows the optimum sits at ~0.6-1.2 sd, (R4 live replay peaks near 0.5), so the default is `th = 0.6`.
 4. **The leaders' base-product positions are a flow signal, not a hedge.** Their base positions (98% of the time at the limit) correlate ~0.3 with the
    decayed (smart - dumb) signed RFQ flow mapped through the formulas (not with gap pressure) and have positive forward returns (+5.6 bps/10 ticks).
    Replay of that rule alone: +7-8k/session, t ~ 7 over 30 R4 sessions. Customer types in R5 are not given; they are inferred from training markouts
@@ -37,3 +37,18 @@ PYTHONIOENCODING=utf-8 python r5/r5_demo.py --bot round5/strategies/bhavay_r5_v1
 python round5/analysis/tune_arb.py      # threshold sweep, train rows only
 python round5/analysis/offline_flow.py  # needs round5/analysis/tmp/bot_r4flavour.py (see file header)
 ```
+
+## Integrated backtest (`analysis/integrated.py`)
+
+Real bot code on the real R4 live sessions: real prices, real winning RFQ prices (win = strictly better than the field's winner; rivals do
+not react), positions, limits, fees, true settlement; points scored against the actual R4 table. Two disjoint session sets (10 and 8 sessions):
+
+| Setting | PnL/session | orders | notional | points vs R4 field |
+| --- | ---: | ---: | ---: | ---: |
+| first defaults (th .8, spend .3) | 116k / 108k | 899 / 638 | 8.9M / 6.2M | 985 / 824 |
+| base flow book off | 109k | 847 | 8.4M | 902 (vs 985: the flow book is worth ~+8k and ~80 pts) |
+| **final (th .6, spend .45)** | **115k / 109k** | **1126 / 865** | **11.2M / 8.4M** | **1068 / 902** |
+
+Other findings: th 1.2 clearly worse on R4 (842); target win rate 0.2 and 0.45 both worse than 0.3; flow half-life 4/16 equal to 8.
+Gap centring on a fast EMA (spans 3-100) was tested as an arb signal and is strictly worse than the plain gap.
+The real R4 field's top teams earned ~240k; this bot's formula book is ~145k before giveaway. That gap is the main open weakness.
