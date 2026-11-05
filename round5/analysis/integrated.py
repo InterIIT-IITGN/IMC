@@ -17,7 +17,7 @@ def build_module():
         else: gsd.append(0.0)
     ct = {c: 4.0 for c in "AU3P WX2F ZE1K".split()}; ct.update({c: -4.0 for c in "CJ4N DQ2W RT3B".split()})
     rt = ";".join(f"{r['product']}={r['settlement']}" for r in csv.DictReader(open("r4/r4_settlement_rules.csv")) if r['settlement'] != "LAST_PRICE")
-    s = open("round5/strategies/bhavay_r5_v1.template.py").read().replace("__CONST__", json.dumps({"gsd": gsd, "cust_t": ct, "rules": rt}, separators=(",", ":")))
+    s = open(os.environ.get("TEMPLATE", "round5/strategies/bhavay_r5_v1.template.py")).read().replace("__CONST__", json.dumps({"gsd": gsd, "psd": [round(float(np.diff(X[:, i]).std()), 5) for i in range(200)], "cust_t": ct, "rules": rt}, separators=(",", ":")))
     spec = importlib.util.spec_from_file_location("botr4", "round5/analysis/tmp/bot_r4flavour.py")
     open("round5/analysis/tmp/bot_r4flavour.py", "w").write(s)
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m

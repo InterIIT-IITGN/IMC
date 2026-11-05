@@ -39,7 +39,8 @@ for o in q.itertuples():
 m = pd.DataFrame(rows, columns=["c", "m"]); g = m.groupby("c").m.agg(["mean", "count", "std"])
 g["t"] = g["mean"] / (g["std"] / np.sqrt(g["count"]))
 print(g.round(3).sort_values("t"), file=sys.stderr)
-out = {"gsd": gsd, "cust_t": {k: round(float(v), 2) for k, v in g.t.items()}}
+psd = [round(float(np.diff(X[:, idx[p]]).std()), 5) for p in P]
+out = {"gsd": gsd, "psd": psd, "cust_t": {k: round(float(v), 2) for k, v in g.t.items()}}
 rules_text = ";".join(f"{r['product']}={r['settlement']}" for r in csv.DictReader(open("r5/r5_settlement_rules.csv")) if r['settlement'] != "LAST_PRICE")
 out["rules"] = rules_text
 json.dump(out, open("round5/analysis/constants.json", "w"))
