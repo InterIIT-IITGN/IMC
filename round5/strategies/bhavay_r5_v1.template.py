@@ -48,8 +48,8 @@ def _parse(rules_text):
 
 
 class Dealer:
-    def __init__(self, th=0.8, kfee=1.0, close_kfee=1.2, base_book=True, base_frac=1.0, flow_hl=8.0,
-                 spend_frac=0.3, seed_budget=200.0, target_wr=0.3, order_ref=900.0, vol_ref=1.0e7,
+    def __init__(self, th=0.6, kfee=1.0, close_kfee=1.2, base_book=True, base_frac=1.0, flow_hl=8.0,
+                 spend_frac=0.45, seed_budget=200.0, target_wr=0.3, order_ref=900.0, vol_ref=1.0e7,
                  sel_start=0.35, type_hl=1.0, max_trades=600):
         self.ids = ["P%03d" % i for i in range(1, len(CONST["gsd"]) + 1)]
         self.n = len(self.ids)
