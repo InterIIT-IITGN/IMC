@@ -52,3 +52,18 @@ not react), positions, limits, fees, true settlement; points scored against the 
 Other findings: th 1.2 clearly worse on R4 (842); target win rate 0.2 and 0.45 both worse than 0.3; flow half-life 4/16 equal to 8.
 Gap centring on a fast EMA (spans 3-100) was tested as an arb signal and is strictly worse than the plain gap.
 The real R4 field's top teams earned ~240k; this bot's formula book is ~145k before giveaway. That gap is the main open weakness.
+
+## Round-2 research (tested, not adopted unless stated)
+
+- **Where the formula-book PnL sits:** 116k of ~156k (per-product replay) comes from the top quarter of products by gap sd (big prices, limits 5-10).
+  A threshold of 0.3 sd there (0.6 elsewhere) gave +7-9k on 30 R4 live sessions (`th_hi` parameter), but R5's own training history prefers a *higher*
+  threshold in that bucket (0.9 > 0.6 > 0.3, -5% at 0.3). Conflicting evidence, so the default stays one threshold, `th_hi = th = 0.6`.
+- **Leaders' formula positions follow gap AND flow.** Their formula-product positions agree with the gap sign only 70% of the time and with the flow-implied
+  drift sign 62%. Regressing future formula-price moves on the gap and on the flow projection gives a large flow coefficient. A clean replay with true
+  customer types: gap + flow tilt = +14k (158k -> 172k), and normal customers deserve a *positive* weight (~0.2-0.6 of smart): +22k at weight 0.6.
+  But the integrated backtest, which has to learn customer weights online like the live bot must, was worse: 105.8k vs 115.6k PnL on 30 sessions (sd 33k vs 23k).
+  The experimental version is kept in `analysis/experimental_flow_alpha_template.py` (params `flow_mult`, `fcoef`, `gcoef`). Worth revisiting only if R5 customer
+  types become known (then flow_mult ~0.5 and normal weight ~0.3 are the settings to try).
+- **Not the explanation of the leaders' extra ~70k:** fast-EMA gap centring (strictly worse), innovation-following, rand-draw leakage into early prices,
+  direct-parent fair instead of resolved fair (resolved predicts better), per-session running-mean centring.
+- 30-session integrated baseline for the submitted settings: PnL 115.6k, 1,038 orders, 10.2M notional per session, giveaway 34.5k, 0 penalties.
