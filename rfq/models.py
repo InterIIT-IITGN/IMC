@@ -97,6 +97,9 @@ class HostConfig:
 
 LAST_PRICE = "LAST_PRICE"
 CONSTANT = "CONSTANT"
+# Key of a settlement formula's rand(lo, hi) term; its value is (lo, hi), not a weight.
+RANDOM = "RANDOM"
+RESERVED = (LAST_PRICE, CONSTANT, RANDOM)
 
 
 class ReplayPrices:
@@ -113,7 +116,7 @@ class ReplayPrices:
         if not 0 <= start_row < len(rows):
             raise ValueError(f"start row {start_row} is outside the price history (0-{len(rows) - 1})")
         products = list(rows[0])
-        reserved = [key for key in products if key.upper() in (LAST_PRICE, CONSTANT)]
+        reserved = [key for key in products if key.upper() in RESERVED]
         if reserved:
             raise ValueError(f"product names {reserved} are reserved; rename those columns")
         given = dict(settlements or {})
@@ -124,12 +127,14 @@ class ReplayPrices:
         check_formula_order(self.settlements, products)
         self.all_rows = rows
         self.rows = rows[start_row:]
-        # Settlement may happen at any row the session reaches: every one must give positive prices.
+        self.draws = {}
+        # Settlement may happen at any row the session reaches: every one must give positive prices,
+        # whatever the rand() terms draw.
         for index, row in enumerate(rows):
-            settled = settle_with(self.settlements, row)
+            settled = settle_with(self.settlements, row, bound="low")
             bad = next((k for k, v in settled.items() if not v > 0), None)
             if bad:
-                raise ValueError(f"{bad}: settlement formula gives {settled[bad]:.6g} at data row {index + 1}; "
+                raise ValueError(f"{bad}: settlement formula can give {settled[bad]:.6g} at data row {index + 1}; "
                                  f"settlement prices must be positive")
 
     @classmethod
@@ -176,6 +181,7 @@ class ReplayPrices:
     def initialise(self, products, rng):
         if set(products) != set(self.rows[0]):
             raise ValueError("price history columns must match the configured products exactly")
+        self.draws = draw_settlement(self.settlements, rng)
         return 0, dict(self.rows[0])
 
     def step(self, state, dt_seconds, rng):
@@ -183,7 +189,7 @@ class ReplayPrices:
         return index, dict(self.rows[index])
 
     def settle(self, state):
-        return settle_with(self.settlements, self.rows[state])
+        return settle_with(self.settlements, self.rows[state], self.draws)
 
 
 def check_formula_order(settlements, products):
@@ -193,7 +199,7 @@ def check_formula_order(settlements, products):
         if rule == LAST_PRICE:
             continue
         for ref in rule:
-            if ref == CONSTANT:
+            if ref in (CONSTANT, RANDOM):
                 continue
             if ref not in products:
                 raise ValueError(f"{key}: settlement formula uses unknown product {ref!r}")
@@ -205,13 +211,37 @@ def check_formula_order(settlements, products):
         available.add(key)
 
 
-def settle_with(settlements, last):
-    """Evaluate settlement rules (in order) against the last prices."""
+def draw_settlement(settlements, rng):
+    """One uniform draw per formula with a rand(lo, hi) term: {product: value}. No rand(), no draws."""
+    return {key: rng.uniform(*rule[RANDOM]) for key, rule in settlements.items()
+            if rule != LAST_PRICE and RANDOM in rule}
+
+
+def settle_with(settlements, last, draws=None, bound=None):
+    """Evaluate settlement rules (in order) against the last prices.
+
+    A rand(lo, hi) term takes its value from draws, else its mean (lo + hi) / 2. bound="low" gives
+    instead the lowest price each product can settle at, over every possible draw.
+    """
     result = {key: last[key] for key, rule in settlements.items() if rule == LAST_PRICE}
+    # (lowest, highest) settlement over every possible draw, for bound="low".
+    ranges = {key: (value, value) for key, value in result.items()}
     for key, rule in settlements.items():
-        if rule != LAST_PRICE:
-            result[key] = sum(weight if ref == CONSTANT else weight * result[ref] for ref, weight in rule.items())
-    return result
+        if rule == LAST_PRICE:
+            continue
+        value = low = high = 0.0
+        for ref, weight in rule.items():
+            if ref == RANDOM:
+                value += (draws or {}).get(key, (weight[0] + weight[1]) / 2)
+                low, high = low + weight[0], high + weight[1]
+            elif ref == CONSTANT:
+                value, low, high = value + weight, low + weight, high + weight
+            else:
+                value += weight * result[ref]
+                ends = (weight * ranges[ref][0], weight * ranges[ref][1])
+                low, high = low + min(ends), high + max(ends)
+        result[key], ranges[key] = value, (low, high)
+    return {key: low for key, (low, _) in ranges.items()} if bound == "low" else result
 
 
 class RandomCustomers:

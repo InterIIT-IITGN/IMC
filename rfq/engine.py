@@ -7,7 +7,7 @@ import random
 import time
 
 MAX_BATCH = 1000
-RESERVED_NAMES = {"CONSTANT", "LAST_PRICE"}
+RESERVED_NAMES = {"CONSTANT", "LAST_PRICE", "RANDOM"}
 
 
 class Reject(ValueError):
