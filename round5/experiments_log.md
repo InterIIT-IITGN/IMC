@@ -248,3 +248,49 @@ Harsh's impact model (per base leg: g(size) x leg tick sd x sign(weight), linear
 more PnL than ours on the real history; v3's 30% flow budget overspends at 150 RFQs/interval (giveaway 360k/session). **Recommendation: submit
 Harsh's bot (harsh_r5_v2 or strategy_r5_v2: equal on replay, strategy_r5_v2 slightly better on synthflow at parity and at 3.2x).** Its largest
 callback in the parallel sim was 480-680 ms (ours 170-240 ms): real-time check below.
+
+## 2026-11-06 evening: retune Kalp's bot at the live spec (100 intervals, 150 RFQs/interval)
+
+Only Kalp's bot was retuned (Harsh's bots were already tuned to the spec by Harsh; Bhavay's and Raj's are evaluated as committed). Grid
+(`round5/results/tune150/kalp.csv`): lam_o {15, 30, 60} x lam_v {1500, 3750} x budget {0.1, 0.2, 0.3}; replay TRAIN rows 0-1800 + synthflow at 150
+RFQs, tuning seeds 101+; mean points over rival arb 1.0 / 1.506 / 2.4 / 3.2. Best: budget **0.2** (0.3 overspends at 150 RFQs: giveaway ~365k);
+lam_o 15 / lam_v 3750: 1,608; **lam_o 30 / lam_v 1500: 1,605, chosen** (higher PnL 1.03M vs 0.99M, better at 2.4x: 1,431 vs 1,391, 2x the orders);
+v3 setting (30 / 3750 / 0.3): 1,549. **kalp_r5_v4** = v3 with lam_o 30, lam_v 1500, budget 0.2 (`round5/strategies/kalp_r5_v4.py`, pre-flight passed).
+
+## 2026-11-06 night: proper fine-tune of Kalp's bot at the live spec (coarse -> fine)
+
+Data: replay TRAIN rows 0-1800 + synthflow at 150 RFQs/interval (tuning seeds 301+ / 401+, disjoint from the evaluation seeds); field = R4 team
+models; objective = mean points over rival arb 1.0 / 1.506 / 2.4 / 3.2 and both sources.
+- **Coarse** (`round5/results/finetune/coarse.csv`): 80 random settings over a, b, flow_w, flow_k0, type_k, lam_o, lam_v, budget, smart_ticks,
+  clear_model; 10 sessions per source (502 s). Marginals: type_k 500 > 100-200 (+90); lam_v 2500 > 1500 > 750; lam_o 20-30 > 10; budget 0.15-0.25 >
+  0.1; smart_ticks 1 > 0 (+45); flow_k0 100 best; a, b, flow_w flat. Best 1,669.
+- **Fine** (`fine.csv`): 50 random settings around it (type_k 500-2000, lam_v 2000-3500, lam_o 15-30, budget 0.15-0.25, flow_w 1.0/1.3, clear model),
+  12 sessions per source (399 s). Plateau at **1,686**; lam_o 15 > 20 > 30; smooth > bucket (+16); the rest flat.
+- **kalp_r5_v5** = a 1, b 0.5, flow_w 1.0, flow_k0 100, type_k 1000, lam_o 15, lam_v 2500, budget 0.15, smart_ticks 1, smooth (the tied-best setting
+  with the highest PnL, 1.18M). v4 region: ~1,605. Pre-flight passed.
+- Pulled from GitHub (main / hem / r5_combined): Hem's hem_v1 (Harsh's R4 engine ported), hem_v2, hem_v3; Harsh, Bhavay and Raj bots unchanged
+  since the last arena. r5_harsh's final_submission is an older Kalp build (v1 settings), not a separate bot.
+
+## 2026-11-06 night: final comparison of every team candidate (solo vs field, live spec, eval seeds 11+; `round5/arena/results8/solo.json`)
+
+Mean points over rival arb 1.0 / 1.506 / 2.4 / 3.2: history holdout | synthflow 150 RFQs | both:
+harsh_r5_v2 1878 | 1579 | **1729**; harsh_strategy_r5_v2 1878 | 1579 | **1729**; hem_v3 1878 | 1579 | **1729**; kalp_r5_v5 1655 | 1597 | 1626;
+kalp_r5_v1 1617 | 1600 | 1609; hem_v2 1601 | 1579 | 1590; kalp_r5_v4 1552 | 1563 | 1558; hem_v1 1265 | 1161 | 1213; bhavay_r5_v1 1128 | 1056 | 1092;
+raj_r5_v1 854 | 826 | 840. 0 errors, 0 penalties; largest callback 164-520 ms. Decision left to the team (Kalp).
+
+## 2026-11-06 night: larger test (`round5/arena/results9/`)
+
+Solo (each bot alone vs the R4 team-model field; 3 x 16 sessions per source, live spec): mean points over rival arb 1.0-3.2, holdout | synthflow | both:
+harsh_r5_v2 1878 | 1636 | **1757**; harsh_strategy_r5_v2 1878 | 1622 | 1750; hem_v3 1878 | 1618 | 1748; kalp_r5_v1 1609 | 1610 | 1609; kalp_r5_v5
+1608 | 1605 | 1606; hem_v2 1592 | 1585 | 1589; kalp_r5_v4 1533 | 1557 | 1545; hem_v1 1245 | 1196 | 1221; bhavay 1145 | 1020 | 1082; raj 854 | 837 | 846.
+Arena (all 10 bots in the same sessions, 2 x 12 per source), points at rival arb 1.506, holdout | synthflow: **harsh_strategy_r5_v2 1853 | 1591**,
+hem_v3 1810 | 1483, harsh_r5_v2 1620 | 1531 (its shadow prices back off and B / hem_v3 take the notional: volume 242 / 273 points), hem_v2 978 | 1104,
+kalp v5 / v4 / v1 899 / 828 / 810 | 1282 / 1084 / 1159 (outbid on almost every RFQ), hem_v1 788 | 986, bhavay 802 | 672, raj 649 | 653.
+Conclusion: A leads by 7 points alone; B leads by 60-230 points when rivals also buy flow aggressively. With the customers guaranteed to be the
+demo's, the gate of hem_v3 is unnecessary. **Recommendation: harsh_strategy_r5_v2.**
+
+## 2026-11-06 ~22:00 IST: FINAL SUBMISSION = harsh_strategy_r5_v2
+
+`round5/final_submission/3089_round5.py` = `round5/strategies/strategy_r5_v2.py` (Harsh, byte-identical). Real-time 30-interval demo through the
+organisers' runner: no SLOW warnings, 0 rejects, 0 penalties, PnL +249k (rank 1 of 3); pre-flight passed; parses as Python 3.11; imports math, re,
+numpy only. The previous submission (kalp_r5_v3) is kept in `round5/final_submission/candidates/`.
