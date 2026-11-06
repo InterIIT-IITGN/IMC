@@ -179,3 +179,22 @@ their rules. Impact = 0.77 x per-RFQ impact (each RFQ moves its own product by m
 
 Arena on synthflow (24 sessions, R4 team-model field, rival arb x1.506): kalp_r5_final **1,874** (PnL 1.02M, ranks 1/2/3), bhavay_r5_v1 946,
 raj_r5_v1 891. Full table: `round5/arena/results/scoring_synthflow_arb*.csv`.
+
+## 2026-11-06 evening: phase 2 (PLAN_PHASE2.md), W1-W8
+
+- **W1 online customer types** (`type_learn`, 20-tick markout per id shrunk to the EDA prior with weight `type_k`): synthflow normal types: v1
+  1.006M vs 954k (k 200), same points (PnL rank 1 both); **types shuffled (perm 3): v1 482k / 1,490 pts vs 733k / 1,954 pts (k 200)**; UD5M also
+  smart: equal. Adopted, k = 200.
+- **W2 full-length real-time demo** (100 intervals, organisers' runner, v1, CPU shared with arena runs): no SLOW warnings, no rejects, no
+  penalties through interval 90+ (`round5/results/realtime/v1_100int.log`).
+- **W3 smooth clearing model** (online RLS of log winning giveaway on log price, log price^2, log size, phase): mean points over replay / synthflow /
+  synth x 3 rival-arb levels 1,537 vs 1,522 (bucket CDF); gain only where the flow edge is absent. Adopted (`clear_model` smooth).
+- **W4 per-interval allocator** (fund best EV per subsidy first, cap = share of budget room): +50k PnL but fewer orders: 1,491-1,506 points vs
+  1,537. Not adopted.
+- **W7 dumb-flow pricing** (`dumb_ticks` 0.5 / 1): no gain. **smart_ticks 0** (no charge on smart RFQs): volume rank 2 -> 1 on replay and synthflow
+  (2,000 points at rival arb 1.0 / 1.506), +47 at 2.4 on synthflow, −10 on replay at 2.4. Adopted.
+- **W8 ablation** (replay / synthflow / synth, points at rival arb 1.506): flow drift off 1,099 / 1,099 / 1,099 vs 1,954 / 1,954 / 1,035; flow base book
+  off 1,954 / 1,772 / 1,035; flat books instead of value bids 1,954 / 1,861 / 858; rand guard off: equal. Every module earns its place.
+- **W5 (rival-specific live models) and W6 (rank-aware values)**: not done; the naive rank controller lost points earlier and the research below
+  (sacrifice analysis) answers the same question at the strategy level.
+- Candidate **kalp_r5_v2** = v1 + type_learn + smooth clearing + smart_ticks 0 (`round5/strategies/kalp_r5_v2.py`; pre-flight passed).

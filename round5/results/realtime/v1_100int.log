@@ -1,0 +1,100 @@
+! You are running Python 3.12.4; submissions are run on Python 3.11. Pre-flight rejects syntax newer than 3.11.
+
+Pre-flight check of C:\Users\shahk\OneDrive\Documents\Competitions\InterIIT_2026\IMC\IMC\round5\final_submission\3089_round5.py
+  âœ“ quote() priced 100 of 100 sample orders
+  âœ“ hedge() with no positions: 74 trades
+  âœ“ hedge() after a customer fill: 74 trades
+  âœ“ hedge() beyond a position limit: 75 trades
+  âœ“ hedge() in the final window: 75 trades
+  âœ“ on_customer_result() ran
+  âœ“ pre-flight passed
+
+Starting demo exchange: 100 intervals (~502 s), seed 42, 100 RFQs per interval.
+Replaying rows 1-1004 of 3001 in r5_data.csv; settling with r5_settlement_rules.csv.
+Note: the same rows, RFQs (for this seed) and opponents replay every run. If your bot was fitted on this file, this is an in-sample test: also try other --seed values, and --start-row on rows you didn't fit on.
+Your bot is dealer_1; opponents: dealer_2, dealer_3. Interval 1 starts when all 3 have connected.
+
+  [dealer_1] PnL=-175.4000 customer_trades=0
+  [dealer_1] PnL=50951.8956 customer_trades=54
+  [dealer_1] PnL=67709.5558 customer_trades=108
+  [dealer_1] PnL=68539.2198 customer_trades=164
+  [dealer_1] PnL=48709.7074 customer_trades=244
+  [dealer_1] PnL=62419.9726 customer_trades=327
+  [dealer_1] PnL=67522.3110 customer_trades=417
+  [dealer_1] PnL=68579.4076 customer_trades=513
+  [dealer_1] PnL=74826.9146 customer_trades=607
+  [dealer_1] PnL=93861.0470 customer_trades=703
+  [dealer_1] PnL=94463.9298 customer_trades=801
+  [dealer_1] PnL=83337.6842 customer_trades=894
+  [dealer_1] PnL=90617.3060 customer_trades=992
+  [dealer_1] PnL=95829.1646 customer_trades=1090
+  [dealer_1] PnL=106401.0062 customer_trades=1188
+  [dealer_1] PnL=109101.2490 customer_trades=1284
+  [dealer_1] PnL=112450.6608 customer_trades=1381
+  [dealer_1] PnL=146917.3540 customer_trades=1478
+  [dealer_1] PnL=163800.5708 customer_trades=1573
+  [dealer_1] PnL=164216.6942 customer_trades=1670
+  [dealer_1] PnL=177244.2750 customer_trades=1768
+  [dealer_1] PnL=168619.0378 customer_trades=1863
+  [dealer_1] PnL=194593.6426 customer_trades=1958
+  [dealer_1] PnL=198130.1138 customer_trades=2056
+  [dealer_1] PnL=228424.7140 customer_trades=2155
+  [dealer_1] PnL=211224.8856 customer_trades=2254
+  [dealer_1] PnL=217657.2162 customer_trades=2354
+  [dealer_1] PnL=257494.9786 customer_trades=2454
+  [dealer_1] PnL=264138.3690 customer_trades=2554
+  [dealer_1] PnL=294604.8242 customer_trades=2651
+  [dealer_1] PnL=304658.0680 customer_trades=2746
+  [dealer_1] PnL=279709.3820 customer_trades=2843
+  [dealer_1] PnL=270215.7942 customer_trades=2940
+  [dealer_1] PnL=252805.2446 customer_trades=3034
+  [dealer_1] PnL=258172.0514 customer_trades=3132
+  [dealer_1] PnL=322688.5232 customer_trades=3232
+  [dealer_1] PnL=337191.2754 customer_trades=3330
+  [dealer_1] PnL=343942.3602 customer_trades=3426
+  [dealer_1] PnL=343320.2592 customer_trades=3526
+  [dealer_1] PnL=351218.2300 customer_trades=3625
+  [dealer_1] PnL=354577.3030 customer_trades=3724
+  [dealer_1] PnL=341978.0582 customer_trades=3820
+  [dealer_1] PnL=363817.6586 customer_trades=3918
+  [dealer_1] PnL=398738.8726 customer_trades=4016
+  [dealer_1] PnL=487009.1620 customer_trades=4115
+  [dealer_1] PnL=504479.0794 customer_trades=4214
+  [dealer_1] PnL=518732.3972 customer_trades=4314
+  [dealer_1] PnL=531751.0522 customer_trades=4412
+  [dealer_1] PnL=536526.7326 customer_trades=4509
+  [dealer_1] PnL=553775.5070 customer_trades=4608
+  [dealer_1] PnL=563220.4822 customer_trades=4707
+  [dealer_1] PnL=563262.7508 customer_trades=4806
+  [dealer_1] PnL=595002.4286 customer_trades=4906
+  [dealer_1] PnL=586229.2490 customer_trades=5002
+  [dealer_1] PnL=513238.0448 customer_trades=5100
+  [dealer_1] PnL=484819.5996 customer_trades=5199
+  [dealer_1] PnL=492100.5122 customer_trades=5291
+  [dealer_1] PnL=501347.2624 customer_trades=5390
+  [dealer_1] PnL=581363.8588 customer_trades=5488
+  [dealer_1] PnL=621262.4106 customer_trades=5588
+  [dealer_1] PnL=613602.1934 customer_trades=5688
+  [dealer_1] PnL=625523.8344 customer_trades=5788
+  [dealer_1] PnL=633944.2196 customer_trades=5885
+  [dealer_1] PnL=641809.3120 customer_trades=5984
+  [dealer_1] PnL=649944.2070 customer_trades=6084
+  [dealer_1] PnL=675532.7776 customer_trades=6180
+  [dealer_1] PnL=685949.3692 customer_trades=6278
+  [dealer_1] PnL=669895.8042 customer_trades=6378
+  [dealer_1] PnL=698445.0124 customer_trades=6477
+  [dealer_1] PnL=690215.8682 customer_trades=6576
+  [dealer_1] PnL=698245.9698 customer_trades=6674
+  [dealer_1] PnL=681850.7394 customer_trades=6772
+  [dealer_1] PnL=672297.1292 customer_trades=6870
+  [dealer_1] PnL=674955.2620 customer_trades=6969
+  [dealer_1] PnL=680558.6348 customer_trades=7065
+  [dealer_1] PnL=721176.9422 customer_trades=7165
+  [dealer_1] PnL=724741.8592 customer_trades=7265
+  [dealer_1] PnL=729524.9494 customer_trades=7363
+  [dealer_1] PnL=830366.8758 customer_trades=7461
+  [dealer_1] PnL=805456.2936 customer_trades=7561
+  [dealer_1] PnL=846638.2086 customer_trades=7660
+  [dealer_1] PnL=841450.0654 customer_trades=7759
+  [dealer_1] PnL=869655.4316 customer_trades=7858
+  [dealer_1] PnL=897087.6456 customer_trades=7957
