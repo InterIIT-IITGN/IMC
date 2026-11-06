@@ -73,7 +73,8 @@ class Dealer:
                  budget_frac=0.15, budget_seed=2000.0, learn=True, learn_q=0.7, learn_step=1.0, learn_cap=3.0,
                  pace_early=1.0, pace_late=1.0, n_int_guess=100, rank_ctrl=False, rank_margin=0.1,
                  dumb_mult=1.0, smart_mult=1.0, smart_decline10=False, giant_penalty=1e9, giant_qty_ok=True,
-                 quote_none_without_subsidy=False):
+                 quote_none_without_subsidy=False, bid_mode="book", lam_o=30.0, lam_v=0.0, min_samples=8,
+                 window=60, value_pace=True):
         self.p = dict(a=a, b=b, size_frac=size_frac, hedge_ratio=hedge_ratio, hedge_band=hedge_band,
                       rand_cap=rand_cap, close_rand_flat=close_rand_flat, sd_halflife=sd_halflife, min_edge=min_edge,
                       smart_ticks=smart_ticks, dumb_ticks=dumb_ticks, use_types=use_types, c_o=c_o, p_max=p_max,
@@ -82,7 +83,8 @@ class Dealer:
                       pace_early=pace_early, pace_late=pace_late, n_int_guess=n_int_guess, rank_ctrl=rank_ctrl,
                       rank_margin=rank_margin, dumb_mult=dumb_mult, smart_mult=smart_mult,
                       smart_decline10=smart_decline10, giant_penalty=giant_penalty, giant_qty_ok=giant_qty_ok,
-                      quote_none_without_subsidy=quote_none_without_subsidy)
+                      quote_none_without_subsidy=quote_none_without_subsidy, bid_mode=bid_mode, lam_o=lam_o,
+                      lam_v=lam_v, min_samples=min_samples, window=window, value_pace=value_pace)
         self.ready = False
         self.spent = 0.0
         self.wins = 0
@@ -275,27 +277,54 @@ class Dealer:
                 if ty == "smart":
                     if P["smart_decline10"] and q >= 10:
                         out[o["order_id"]] = None
+                        self.ref[o["order_id"]] = (ref, i, 1 if buy else -1, q, 0.0)
                         continue
                     adj += P["smart_ticks"] * self.tick_sd[i] * (q / 10.0)
                 elif ty == "dumb":
                     adj -= P["dumb_ticks"] * self.tick_sd[i] * (q / 10.0)
-                # subsidy per unit from the two books
-                sub = 0.0
-                if P["c_o"] > 0 and ref <= P["p_max"]:
-                    sub = max(sub, P["c_o"] / q)
-                if P["beta_bps"] > 0 and ref >= P["p_min"] and (q >= 10 or not P["size10_only_vol"]):
-                    sub = max(sub, P["beta_bps"] * ref / 1e4)
-                if self.pen[i] >= P["giant_penalty"] and not P["giant_qty_ok"]:
-                    sub = 0.0
+                sg = 1.0 if buy else -1.0
+                base_cost = sg * (nxt[i] - ref) + adj          # cost per unit of a quote at the exchange price (z = 0)
                 mult = P["dumb_mult"] if ty == "dumb" else (P["smart_mult"] if ty == "smart" else 1.0)
-                sub *= boost * mult
-                if sub > 0 and P["learn"]:
-                    est = self._clear_est(self._bucket(ref, q))
-                    if est is not None:
-                        need = est + P["learn_step"] * self.tick[i] + adj
-                        sub = min(sub, need) if need > 0 else 0.0
-                if sub * q > room:
-                    sub = max(0.0, room / q)
+                hist = self.clear.get(self._bucket(ref, q)) if P["bid_mode"] == "value" else None
+                if hist is not None and len(hist) >= P["min_samples"]:
+                    # value-based bid: maximise P(win | z) x (V - q x cost(z)); z = price given away vs the exchange price
+                    V = (P["lam_o"] + P["lam_v"] * ref * q / 1e6) * mult * (boost if P["value_pace"] else self.boost)
+                    zs = sorted(hist)
+                    n = len(zs)
+                    t = self.tick[i]
+                    best_z, best_ev = -base_cost, 0.0
+                    lo = -base_cost
+                    p0 = sum(1 for z in zs if z < lo) / n
+                    best_ev = p0 * V
+                    for k, z in enumerate(zs):
+                        zb = z + t
+                        if zb <= lo:
+                            continue
+                        c = q * (zb + base_cost)
+                        if c > room:
+                            break
+                        ev = (k + 1) / n * (V - c)
+                        if ev > best_ev:
+                            best_ev, best_z = ev, zb
+                    sub = best_z + base_cost        # subsidy per unit relative to the break-even quote
+                    sub = max(0.0, sub)
+                else:
+                    # subsidy per unit from the two books
+                    sub = 0.0
+                    if P["c_o"] > 0 and ref <= P["p_max"]:
+                        sub = max(sub, P["c_o"] / q)
+                    if P["beta_bps"] > 0 and ref >= P["p_min"] and (q >= 10 or not P["size10_only_vol"]):
+                        sub = max(sub, P["beta_bps"] * ref / 1e4)
+                    if self.pen[i] >= P["giant_penalty"] and not P["giant_qty_ok"]:
+                        sub = 0.0
+                    sub *= boost * mult
+                    if sub > 0 and P["learn"]:
+                        est = self._clear_est(self._bucket(ref, q))
+                        if est is not None:
+                            need = est + P["learn_step"] * self.tick[i] + base_cost
+                            sub = min(sub, need) if need > 0 else 0.0
+                    if sub * q > room:
+                        sub = max(0.0, room / q)
                 if sub <= 0 and P["quote_none_without_subsidy"]:
                     out[o["order_id"]] = None
                     continue
@@ -334,13 +363,13 @@ class Dealer:
                     sub = info[4]
                     if sub > 0:
                         self.spent += sub * info[3]
-            if info and pr is not None and self.p["learn"]:
+            if info and pr is not None and (self.p["learn"] or self.p["bid_mode"] == "value"):
                 ref, i, sg, q, _ = info
                 z = (ref - pr) if sg > 0 else (pr - ref)
                 b = self._bucket(ref, q)
                 h = self.clear.setdefault(b, [])
                 h.append(max(0.0, z))
-                if len(h) > 60:
+                if len(h) > self.p["window"]:
                     del h[0]
             if self.p["rank_ctrl"] and len(self.tally) > 1 and self.me:
                 mine = self.tally.get(self.me, [0, 0.0])
