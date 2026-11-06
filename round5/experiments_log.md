@@ -270,3 +270,10 @@ models; objective = mean points over rival arb 1.0 / 1.506 / 2.4 / 3.2 and both 
   with the highest PnL, 1.18M). v4 region: ~1,605. Pre-flight passed.
 - Pulled from GitHub (main / hem / r5_combined): Hem's hem_v1 (Harsh's R4 engine ported), hem_v2, hem_v3; Harsh, Bhavay and Raj bots unchanged
   since the last arena. r5_harsh's final_submission is an older Kalp build (v1 settings), not a separate bot.
+
+## 2026-11-06 night: final comparison of every team candidate (solo vs field, live spec, eval seeds 11+; `round5/arena/results8/solo.json`)
+
+Mean points over rival arb 1.0 / 1.506 / 2.4 / 3.2: history holdout | synthflow 150 RFQs | both:
+harsh_r5_v2 1878 | 1579 | **1729**; harsh_strategy_r5_v2 1878 | 1579 | **1729**; hem_v3 1878 | 1579 | **1729**; kalp_r5_v5 1655 | 1597 | 1626;
+kalp_r5_v1 1617 | 1600 | 1609; hem_v2 1601 | 1579 | 1590; kalp_r5_v4 1552 | 1563 | 1558; hem_v1 1265 | 1161 | 1213; bhavay_r5_v1 1128 | 1056 | 1092;
+raj_r5_v1 854 | 826 | 840. 0 errors, 0 penalties; largest callback 164-520 ms. Decision left to the team (Kalp).
