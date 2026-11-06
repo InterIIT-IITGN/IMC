@@ -58,6 +58,12 @@ ROSTER = [
     ("ARCH example dealer .02", BOTS + "example_dealer.py", {"edge": 0.02}),
     ("ARCH example dealer .20", BOTS + "example_dealer.py", {"edge": 0.20}),
 ]
+# Optional candidate (Hem, 2026-11-06): ARENA23_CAND="LABEL|path|{json}" replaces the duplicate starter slot ("ARCH starter edge .03"),
+# so the rest of the 23-team field is unchanged. An environment variable, because Pool workers re-import this module.
+if os.environ.get("ARENA23_CAND"):
+    _lab, _path, _js = (os.environ["ARENA23_CAND"].split("|", 2) + ["{}"])[:3]
+    _k = [j for j, r in enumerate(ROSTER) if r[0] == "ARCH starter edge .03"][0]
+    ROSTER[_k] = ("OURS " + _lab, _path, json.loads(_js or "{}"))
 assert len(ROSTER) == 23
 
 
