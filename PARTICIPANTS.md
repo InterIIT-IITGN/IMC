@@ -637,25 +637,26 @@ The results table also shows customer orders won, notional traded, fees and pena
 | Round 8 | 27 Nov 2026 | 2,500 |
 | Round 9 | 4 Dec 2026 | 2,500 |
 
-**Competition points** come from three rankings in each round. Rank `i` counts from 0 for the best team.
+**Competition points** come from three rankings in each round, scored with the **quadratic** rule of the problem statement PDF ("Scoring mechanism"). Rank `r` counts from 0 for the best team (dense ranking), and `N` is the number of teams in the round.
 
-| Ranking | Who is ranked | Points for rank `i` |
+| Ranking | Who is ranked | Points for rank `r` |
 | --- | --- | --- |
-| **Net PnL** | all `N_t` teams in the round, by net PnL over the round's sessions | `(N_t − i) / N_t × P` |
-| **Customer volume** | the `N_p` teams with net PnL > 0, by customer notional (Σ quantity × price × multiplier) summed over the round's sessions | `(N_p − i) / N_p × P / 2` |
-| **Customer orders** | the same `N_p` teams, by the number of customer RFQs filled, summed over the round's sessions | `(N_p − i) / N_p × P / 2` |
+| **Net PnL** | teams with a **positive average PnL** over the round's sessions, by that average | `((N − r) / N)² × P` |
+| **Customer volume** | the same teams that also had at least one customer trade, by customer notional (Σ quantity × price × multiplier) summed over the round's sessions | `((N − r) / N)² × P / 2` |
+| **Customer orders** | the same teams as for volume, by the number of customer RFQs filled, summed over the round's sessions | `((N − r) / N)² × P / 2` |
 
-- `N_t` is the number of teams in the round; `N_p` is the number of teams with net PnL > 0.
-- Every team gets PnL points, including teams with net PnL ≤ 0. Only teams with net PnL > 0 get volume and order points.
+- **A team with zero or negative average PnL gets no points from any of the three rankings.**
 - Volume and orders count only trades with customers. Exchange trades (hedges) don't count: use the `Cust orders` and `Cust notional` columns of the results table.
-- **Ties:** tied teams share the points of the places they occupy equally. For example, if the 4th and 5th teams (`i = 3` and `i = 4`) tie, each gets (points for `i = 3` + points for `i = 4`) / 2.
+- A session that ends in a crash counts at its actual PnL; a session in which the bot did not connect counts as 0.
+- **Ties:** dense ranking, so tied teams share the same rank `r` and get the same points.
 - The best possible score in a round is 2 × P: first in all three rankings.
+- Because the points are squared, the top places are worth much more: with N = 23, 1st gets 1.00 of the weight, 2nd 0.92, 3rd 0.83, 5th 0.68 and 10th 0.37.
 
-**Worked example (Round 3, P = 1,000; 40 teams, 25 of them with positive PnL).** Team X is 3rd on PnL (`i = 2`), 1st on customer volume (`i = 0`) and 5th on customer orders (`i = 4`):
-- PnL: (40 − 2) / 40 × 1,000 = 950
-- Customer volume: (25 − 0) / 25 × 500 = 500
-- Customer orders: (25 − 4) / 25 × 500 = 420
-- **Total: 1,870 points.**
+**Worked example (Round 3, P = 1,000; 40 teams).** Team X has positive average PnL and is 3rd on PnL (`r = 2`), 1st on customer volume (`r = 0`) and 5th on customer orders (`r = 4`):
+- PnL: ((40 − 2) / 40)² × 1,000 = 902.5
+- Customer volume: ((40 − 0) / 40)² × 500 = 500
+- Customer orders: ((40 − 4) / 40)² × 500 = 405
+- **Total: 1,807.5 points.**
 
 ---
 
