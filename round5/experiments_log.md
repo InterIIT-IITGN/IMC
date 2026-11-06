@@ -131,3 +131,31 @@ points 1,917 at rival arb 1.506 (ranks 1 / 3 / 1); quoting every tick gives iden
 row; exchange fills delayed one row with prob 0.3: PnL −4%; max call 40 ms; 0 errors, 0 penalties, 0 rejects. Organisers'
 `r5_demo.py --check-only` passed; an 8-interval live demo through the organisers' runner: no SLOW warnings, 0 rejects, 0 penalties,
 PnL +76.6k (rank 1 of 3).
+
+## 2026-11-06: team bots found on other branches, and a field of R4 team models
+
+Bots: `bhavay_r5_v1` (origin/bhavay_r5; also his `final_submission/3089_round5.py`, identical), `raj_r5_v1`, `raj_r5_v2` (origin/raj_r5),
+copied to `round5/arena/bots/`. **raj_r5_v2 has a bug**: `_formula_fair` omits `MODEL["constants"]`, so formula fairs are off by the rule
+constant (P165: 105.9k vs exchange 130.4k) and it sells giants ~20% under the price: −19M/session. A patched copy (`raj_r5_v2_fixed`, constant
+added at both call sites) quotes and trades almost nothing (−0.5k/session, 1 fill): v2 needs more than that fix.
+
+**New rival field `BotField` (`fit_rivals.py`, `rivals_r4.json`)**: every R4 team as a quoting model fitted by maximum likelihood on all 105k
+R4 RFQs (winner's giveaway beats every other team's): P(quote through the price) logistic, giveaway lognormal, both in log price, log size
+and session phase; constant bps above R4's price range. Replaying the R4 RFQs through it (`validate_rivals.py`): per-team fills / notional /
+giveaway correlate 0.997 / 0.991 / 0.998 with the real ones, cost per order matches (5709 69.8 vs 68.9, 2792 19.3 vs 18.5, 2259 92.7 vs
+96.6), and each team's price-bin mix is reproduced (2259: 56% / 57% in the top bin; 2792: 2% / 2%).
+
+Arena (all bots in the same sessions; holdout replay rows 1800-3000 and synth, 24 sessions each; points at rival arb 1.0 / 1.506 / 2.4):
+
+| Field | Bot | replay points | synth points | replay PnL | orders | notional |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| statistical (old) | kalp_r5_final | 1806 / 1806 / 1353 | 1386 / 927 / 853 | 1.26M | 1621 | 13.0M |
+| | bhavay_r5_v1 | 1371 / 974 / 947 | 1170 / 913 / 905 | 490k | 1275 | 33.2M |
+| | raj_r5_v1 | 864 / 834 / 834 | 883 / 853 / 853 | 289k | 1391 | 18.7M |
+| | raj_r5_v2 | 0 (−19M) | 0 (−20M) | | | |
+| **R4 team models (new)** | kalp_r5_final | **1957 / 1957 / 1504** | **1467 / 1008 / 902** | 1.17M | 2758 | 47.3M |
+| | bhavay_r5_v1 | 1421 / 967 / 905 | 1268 / 966 / 928 | 493k | 2520 | 33.5M |
+| | raj_r5_v1 | 863 / 812 / 802 | 942 / 891 / 882 | 287k | 1223 | 30.1M |
+
+Re-tune against the team-model field (`stage4_botfield.csv`, train replay + synth): lam_o 15 / lam_v 2500 / budget 0.15 is best (mean 1464, min
+930 vs 1443 / 888 for lam_o 25). **Submission updated to lam_o = 15.** Bhavay's bot is close to ours only where the flow edge is absent (synth).
