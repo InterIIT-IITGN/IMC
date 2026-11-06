@@ -1,0 +1,66 @@
+session 1/6 (seed 950001): starter=-1450.3, raj_r5_v1=32759.1
+session 2/6 (seed 950000): raj_r5_v1=39383.8, starter=17.1
+session 3/6 (seed 950002): raj_r5_v1=39200.0, starter=165.9
+session 4/6 (seed 950003): starter=-1543.0, raj_r5_v1=32987.2
+session 5/6 (seed 950005): starter=-3174.8, raj_r5_v1=32140.4
+session 6/6 (seed 950004): raj_r5_v1=40525.3, starter=786.8
+{
+  "sessions": 6,
+  "distinct_price_windows": 2,
+  "stats": {
+    "raj_r5_v1": {
+      "mean_pnl": 36165.96841145101,
+      "pnl_sd": 3910.994254192171,
+      "min_pnl": 32140.44129911647,
+      "loss_fraction": 0.0,
+      "customer_trades": 4969,
+      "customer_notional": 100326486.10000001,
+      "fees_paid": 20245.94999999991,
+      "penalties_paid": 0.0,
+      "stops": 0,
+      "rejects": 0,
+      "max_call_ms": 8.000374997209292
+    },
+    "starter": {
+      "mean_pnl": -866.3763333333894,
+      "pnl_sd": 1463.338678247355,
+      "min_pnl": -3174.7531999992207,
+      "loss_fraction": 0.5,
+      "customer_trades": 726,
+      "customer_notional": 40627668.2,
+      "fees_paid": 183.19999999999993,
+      "penalties_paid": 0.0,
+      "stops": 0,
+      "rejects": 0,
+      "max_call_ms": 4.079207996255718
+    }
+  },
+  "pdf_squared": {
+    "raj_r5_v1": {
+      "points_pnl": 1000.0,
+      "points_volume": 500.0,
+      "points_orders": 500.0,
+      "total_points": 2000.0
+    },
+    "starter": {
+      "points_pnl": 0.0,
+      "points_volume": 0.0,
+      "points_orders": 0.0,
+      "total_points": 0.0
+    }
+  },
+  "linear_eligible": {
+    "raj_r5_v1": {
+      "points_pnl": 1000.0,
+      "points_volume": 500.0,
+      "points_orders": 500.0,
+      "total_points": 2000.0
+    },
+    "starter": {
+      "points_pnl": 0.0,
+      "points_volume": 0.0,
+      "points_orders": 0.0,
+      "total_points": 0.0
+    }
+  }
+}

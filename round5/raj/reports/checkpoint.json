@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-05",
+  "timezone": "Asia/Kolkata",
+  "branch": "raj_r4",
+  "base_head": "36984db412101c21705a6aa1c98f48e72ba69258",
+  "status": "initial baseline plus training-only data study; user chose kit defaults while leaving official format for later",
+  "hashes": {
+    "round5/strategies/raj_r5_v1.py": "098f42582c918c7defe7fb77f77e0df4139ed070f2f1c83736bb8bec00f7e25c",
+    "round5/analysis/build.py": "4385285032c756979980764248ca16d54529b0bb6edf485a606a88093ccda7eb",
+    "round5/sim/exchange.py": "a194d8eb5d2d168447db5aedbdccee7912532fdf33f7ca0cfd918a4d29c176e9",
+    "round5/sim/arena.py": "6258a38a391d5ef704a1bb2f6620a72441c24bee6a432743e2637d61d2fd55c0",
+    "round5/analysis/inspect.py": "a4afcf3ca22cb5d18815501f94e618cccddc83ff54729ee6b7839db12f5e40e2"
+  },
+  "local_defaults": {
+    "intervals": 12,
+    "sessions": 1,
+    "rfqs_per_interval": 100,
+    "seed": 42
+  }
+}

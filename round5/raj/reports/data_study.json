@@ -1,0 +1,664 @@
+{
+  "split": "train only: price0..1800, RFQ1..180",
+  "counts": {
+    "products": 300,
+    "roots": 50,
+    "primitive_shocks": 50,
+    "rows": 1801,
+    "rfqs": 18000,
+    "customers": 12,
+    "qty_counts": {
+      "10": 5973,
+      "4": 6054,
+      "2": 5973
+    },
+    "customer_counts": {
+      "YK3S": 1548,
+      "BL2Y": 1491,
+      "VN9G": 1514,
+      "XF7A": 1496,
+      "PG1H": 1542,
+      "LR8E": 1490,
+      "MW1V": 1485,
+      "TC8R": 1513,
+      "JH4X": 1425,
+      "EK6B": 1496,
+      "QS3Z": 1517,
+      "UD5M": 1483
+    },
+    "product_rfq_count_min_max": [
+      39,
+      83
+    ]
+  },
+  "root_return_corr": {
+    "off_diagonal_mean": 3.9573754931551946e-05,
+    "sd": 0.023881621054649246,
+    "maximum_absolute": 0.08509773999130796
+  },
+  "root_sigma_quantiles": [
+    0.0018906890356357952,
+    0.0026564232161638297,
+    0.0033534859979436026,
+    0.003979553506360641,
+    0.004836912831498966
+  ],
+  "root_drift_per_tick_mean": 1.330923173189699e-05,
+  "momentum_10tick_regression": {
+    "half_life": 15,
+    "median_beta_blocks": [
+      0.005123008853150406,
+      0.011995973496650329
+    ],
+    "same_positive_sign_count": 17,
+    "warning": "Descriptive overlapping labels, not causal/predictive evidence"
+  },
+  "derived_gap": {
+    "phi_quantiles": [
+      0.8982446199310392,
+      0.9253641082888524,
+      0.9313947353566392,
+      0.9368094307883819,
+      0.9520449345562395
+    ],
+    "median_half_life_ticks": 9.75273953639702,
+    "stationary_sd_quantiles": [
+      0.04516617896658406,
+      0.19244372708415364,
+      0.6165638742402632,
+      1.958131812732516,
+      113.55121411870171
+    ],
+    "mean_gap_quantiles": [
+      -11.121019543371421,
+      -0.06144538082145942,
+      -0.005636112966774525,
+      0.024982638117712615,
+      8.519984081773707
+    ]
+  },
+  "graph": {
+    "max_depth": 12,
+    "max_root_legs": 39,
+    "max_primitive_shocks_in_product": 7
+  },
+  "largest_settlement_random_sd": [
+    {
+      "product": "P154",
+      "value": 2149.866610445479
+    },
+    {
+      "product": "P264",
+      "value": 2149.866610445479
+    },
+    {
+      "product": "P151",
+      "value": 952.2441585538869
+    },
+    {
+      "product": "P136",
+      "value": 634.7966209739935
+    },
+    {
+      "product": "P235",
+      "value": 451.49021768657036
+    },
+    {
+      "product": "P238",
+      "value": 449.6644640266044
+    },
+    {
+      "product": "P176",
+      "value": 337.33336545607324
+    },
+    {
+      "product": "P201",
+      "value": 337.24834801995326
+    }
+  ],
+  "highest_penalties_per_unit": [
+    {
+      "product": "P264",
+      "value": 1835.08
+    },
+    {
+      "product": "P165",
+      "value": 1242.16
+    },
+    {
+      "product": "P192",
+      "value": 618.28
+    },
+    {
+      "product": "P273",
+      "value": 578.3
+    },
+    {
+      "product": "P154",
+      "value": 556.58
+    },
+    {
+      "product": "P133",
+      "value": 537.82
+    },
+    {
+      "product": "P151",
+      "value": 350.79
+    },
+    {
+      "product": "P131",
+      "value": 319.65
+    }
+  ],
+  "customer_markouts": {
+    "YK3S": {
+      "rfqs": 1548,
+      "buy_fraction": 0.49612403100775193,
+      "markouts": {
+        "1": {
+          "n": 1522,
+          "fair_mean_tick_sd": -0.04741126593781688,
+          "exchange_mean_tick_sd": -0.04645838913946117,
+          "fair_block_means": [
+            -0.10939472874868536,
+            -0.04357711814849748,
+            0.028651562361042025,
+            -0.06994477100467832
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "10": {
+          "n": 1516,
+          "fair_mean_tick_sd": -0.14739824681374142,
+          "exchange_mean_tick_sd": -0.14518288152966793,
+          "fair_block_means": [
+            -0.4044334678803373,
+            -0.16622458451489225,
+            0.053827547586656324,
+            -0.09549358884229066
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "30": {
+          "n": 1446,
+          "fair_mean_tick_sd": -0.1810589894210993,
+          "exchange_mean_tick_sd": -0.18878834959059393,
+          "fair_block_means": [
+            -0.44121039686273145,
+            -0.15509636349904315,
+            0.052806092323164924,
+            -0.2109311624190896
+          ],
+          "consistent_nonzero_sign": false
+        }
+      }
+    },
+    "BL2Y": {
+      "rfqs": 1491,
+      "buy_fraction": 0.5083836351441985,
+      "markouts": {
+        "1": {
+          "n": 1465,
+          "fair_mean_tick_sd": 0.03439524967359271,
+          "exchange_mean_tick_sd": 0.02684530034250691,
+          "fair_block_means": [
+            0.01388649724082708,
+            -0.019306593404139736,
+            0.08485652021418304,
+            0.056015627155350745
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "10": {
+          "n": 1458,
+          "fair_mean_tick_sd": 0.2547733889407654,
+          "exchange_mean_tick_sd": 0.2760751912048331,
+          "fair_block_means": [
+            -0.0058174599318132365,
+            0.38241842887503474,
+            0.34965141066008265,
+            0.29707089414836635
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "30": {
+          "n": 1399,
+          "fair_mean_tick_sd": 0.20461622125578263,
+          "exchange_mean_tick_sd": 0.2403273160544615,
+          "fair_block_means": [
+            -0.24151307005871595,
+            0.4229738779336824,
+            0.3871663655061124,
+            0.2535702669209359
+          ],
+          "consistent_nonzero_sign": false
+        }
+      }
+    },
+    "VN9G": {
+      "rfqs": 1514,
+      "buy_fraction": 0.5105680317040951,
+      "markouts": {
+        "1": {
+          "n": 1493,
+          "fair_mean_tick_sd": -0.03560229680771572,
+          "exchange_mean_tick_sd": -0.04438699665575594,
+          "fair_block_means": [
+            -0.05447800281122136,
+            -0.09473464979149,
+            -0.007991228453230472,
+            0.024406069580626556
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "10": {
+          "n": 1487,
+          "fair_mean_tick_sd": -0.2996990633260085,
+          "exchange_mean_tick_sd": -0.35169918174764886,
+          "fair_block_means": [
+            -0.2856198746621369,
+            -0.42675039788375374,
+            -0.21127724952653082,
+            -0.2596020816996492
+          ],
+          "consistent_nonzero_sign": true
+        },
+        "30": {
+          "n": 1432,
+          "fair_mean_tick_sd": -0.11224427583115211,
+          "exchange_mean_tick_sd": -0.13204429345120478,
+          "fair_block_means": [
+            0.04614560645452595,
+            0.005956814835219831,
+            -0.5155874144439843,
+            -0.00850039781015204
+          ],
+          "consistent_nonzero_sign": false
+        }
+      }
+    },
+    "XF7A": {
+      "rfqs": 1496,
+      "buy_fraction": 0.5,
+      "markouts": {
+        "1": {
+          "n": 1489,
+          "fair_mean_tick_sd": -0.07781140156344504,
+          "exchange_mean_tick_sd": -0.07814653844734872,
+          "fair_block_means": [
+            -0.08686802326625202,
+            -0.09064020394559281,
+            -0.11019534541243922,
+            -0.032591672183964575
+          ],
+          "consistent_nonzero_sign": true
+        },
+        "10": {
+          "n": 1483,
+          "fair_mean_tick_sd": -0.06447511806624885,
+          "exchange_mean_tick_sd": -0.06451895585422363,
+          "fair_block_means": [
+            -0.16419880010663845,
+            0.044135450540864644,
+            -0.22381041890516137,
+            0.06839674637027306
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "30": {
+          "n": 1412,
+          "fair_mean_tick_sd": -0.36000471653632693,
+          "exchange_mean_tick_sd": -0.36140547434742976,
+          "fair_block_means": [
+            -0.3081124326985816,
+            -0.35402024632520235,
+            -0.5175865895645804,
+            -0.2779061949508213
+          ],
+          "consistent_nonzero_sign": true
+        }
+      }
+    },
+    "PG1H": {
+      "rfqs": 1542,
+      "buy_fraction": 0.5246433203631647,
+      "markouts": {
+        "1": {
+          "n": 1522,
+          "fair_mean_tick_sd": 0.0568222951120282,
+          "exchange_mean_tick_sd": 0.054404146707020026,
+          "fair_block_means": [
+            0.07624644281625144,
+            0.040176543984110864,
+            0.02602004089649823,
+            0.08839973370264693
+          ],
+          "consistent_nonzero_sign": true
+        },
+        "10": {
+          "n": 1515,
+          "fair_mean_tick_sd": 0.21194617425661402,
+          "exchange_mean_tick_sd": 0.19327665663938168,
+          "fair_block_means": [
+            0.4564087105526953,
+            0.01932485003814812,
+            0.35112756160735165,
+            0.055641656279915984
+          ],
+          "consistent_nonzero_sign": true
+        },
+        "30": {
+          "n": 1441,
+          "fair_mean_tick_sd": 0.39037829288965975,
+          "exchange_mean_tick_sd": 0.37922882456320345,
+          "fair_block_means": [
+            0.6089258420470465,
+            0.19706420511241962,
+            0.8087604250474735,
+            -0.02644878285354467
+          ],
+          "consistent_nonzero_sign": false
+        }
+      }
+    },
+    "LR8E": {
+      "rfqs": 1490,
+      "buy_fraction": 0.49463087248322146,
+      "markouts": {
+        "1": {
+          "n": 1468,
+          "fair_mean_tick_sd": -0.04961204741269891,
+          "exchange_mean_tick_sd": -0.0452483703288457,
+          "fair_block_means": [
+            -0.08132920771320963,
+            -0.04942899901230512,
+            0.05844567972960699,
+            -0.11427606464194316
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "10": {
+          "n": 1453,
+          "fair_mean_tick_sd": -0.011376450289438046,
+          "exchange_mean_tick_sd": 0.012495880369434468,
+          "fair_block_means": [
+            0.10230633674770809,
+            0.03754762106277594,
+            0.1065317145577842,
+            -0.27689221479727794
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "30": {
+          "n": 1393,
+          "fair_mean_tick_sd": 0.04036052109401224,
+          "exchange_mean_tick_sd": 0.055655229380050374,
+          "fair_block_means": [
+            -0.3009538062831919,
+            0.3804813693575536,
+            0.22534295952018632,
+            -0.12771916058150284
+          ],
+          "consistent_nonzero_sign": false
+        }
+      }
+    },
+    "MW1V": {
+      "rfqs": 1485,
+      "buy_fraction": 0.4962962962962963,
+      "markouts": {
+        "1": {
+          "n": 1452,
+          "fair_mean_tick_sd": -0.007213329937748265,
+          "exchange_mean_tick_sd": -0.010637094755611582,
+          "fair_block_means": [
+            0.026568965635815223,
+            0.007960955613052875,
+            0.00918413845053593,
+            -0.07446616130310081
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "10": {
+          "n": 1442,
+          "fair_mean_tick_sd": -0.27816781821469555,
+          "exchange_mean_tick_sd": -0.3002671830448398,
+          "fair_block_means": [
+            -0.38572864461672957,
+            -0.20789468617297627,
+            -0.43321427402049295,
+            -0.06986710957428226
+          ],
+          "consistent_nonzero_sign": true
+        },
+        "30": {
+          "n": 1372,
+          "fair_mean_tick_sd": -0.37183368383929344,
+          "exchange_mean_tick_sd": -0.3773176213837961,
+          "fair_block_means": [
+            -0.6542313381665161,
+            -0.5272822139769665,
+            -0.43739557208081115,
+            0.14924303163223623
+          ],
+          "consistent_nonzero_sign": false
+        }
+      }
+    },
+    "TC8R": {
+      "rfqs": 1513,
+      "buy_fraction": 0.4904163912756114,
+      "markouts": {
+        "1": {
+          "n": 1496,
+          "fair_mean_tick_sd": 0.0619102077192457,
+          "exchange_mean_tick_sd": 0.07077852336670598,
+          "fair_block_means": [
+            0.026614256006818,
+            0.08802301398964436,
+            0.035764480188677505,
+            0.10248052837180248
+          ],
+          "consistent_nonzero_sign": true
+        },
+        "10": {
+          "n": 1489,
+          "fair_mean_tick_sd": 0.414800313634369,
+          "exchange_mean_tick_sd": 0.43573688358497087,
+          "fair_block_means": [
+            0.5786918666694979,
+            0.38283351926405607,
+            0.23256940243006052,
+            0.44620355197210737
+          ],
+          "consistent_nonzero_sign": true
+        },
+        "30": {
+          "n": 1412,
+          "fair_mean_tick_sd": 0.2192592887416706,
+          "exchange_mean_tick_sd": 0.26965428016168175,
+          "fair_block_means": [
+            0.5245670143502686,
+            0.20966888575637674,
+            0.17712456937240031,
+            -0.06933337299267078
+          ],
+          "consistent_nonzero_sign": false
+        }
+      }
+    },
+    "JH4X": {
+      "rfqs": 1425,
+      "buy_fraction": 0.519298245614035,
+      "markouts": {
+        "1": {
+          "n": 1400,
+          "fair_mean_tick_sd": -0.02237141136936496,
+          "exchange_mean_tick_sd": -0.025236799506013975,
+          "fair_block_means": [
+            -0.08545553393348256,
+            0.047843065812379994,
+            0.0539113222539042,
+            -0.11458692525240047
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "10": {
+          "n": 1392,
+          "fair_mean_tick_sd": 0.10682283284119876,
+          "exchange_mean_tick_sd": 0.09457603541514238,
+          "fair_block_means": [
+            0.12407253037315115,
+            0.36535456962047497,
+            0.1667149527794943,
+            -0.23609146853110732
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "30": {
+          "n": 1319,
+          "fair_mean_tick_sd": -0.0010049530801338924,
+          "exchange_mean_tick_sd": -0.02476549534546202,
+          "fair_block_means": [
+            0.11417431852183099,
+            0.1992966423137597,
+            0.2424674317253658,
+            -0.5959354488305357
+          ],
+          "consistent_nonzero_sign": false
+        }
+      }
+    },
+    "EK6B": {
+      "rfqs": 1496,
+      "buy_fraction": 0.5106951871657754,
+      "markouts": {
+        "1": {
+          "n": 1463,
+          "fair_mean_tick_sd": 0.007619258579738174,
+          "exchange_mean_tick_sd": 0.009691284297854064,
+          "fair_block_means": [
+            0.09028454053575816,
+            -0.07619716080855944,
+            -0.02335227437836205,
+            0.03605705962889155
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "10": {
+          "n": 1452,
+          "fair_mean_tick_sd": -0.13542316882049107,
+          "exchange_mean_tick_sd": -0.1257187478575239,
+          "fair_block_means": [
+            0.020604962191216564,
+            -0.08694759360277562,
+            -0.2791235367684732,
+            -0.20336377223622623
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "30": {
+          "n": 1391,
+          "fair_mean_tick_sd": -0.1867569147311546,
+          "exchange_mean_tick_sd": -0.19696392013918654,
+          "fair_block_means": [
+            0.28274842948431367,
+            -0.3512172439431506,
+            0.032366768586366675,
+            -0.7671292008793696
+          ],
+          "consistent_nonzero_sign": false
+        }
+      }
+    },
+    "QS3Z": {
+      "rfqs": 1517,
+      "buy_fraction": 0.5095583388266315,
+      "markouts": {
+        "1": {
+          "n": 1480,
+          "fair_mean_tick_sd": -0.007622522011497583,
+          "exchange_mean_tick_sd": -0.007772093345771569,
+          "fair_block_means": [
+            0.04529994513959649,
+            -0.08771525197941724,
+            0.013645242608787859,
+            0.000935580046231461
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "10": {
+          "n": 1470,
+          "fair_mean_tick_sd": -0.00869454609887911,
+          "exchange_mean_tick_sd": -0.005033150661986514,
+          "fair_block_means": [
+            -0.03721724550957036,
+            -0.1329312213131379,
+            0.08812666642219015,
+            0.04751062623298493
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "30": {
+          "n": 1408,
+          "fair_mean_tick_sd": -0.05708438087726637,
+          "exchange_mean_tick_sd": -0.06018163246485479,
+          "fair_block_means": [
+            -0.18787501512940433,
+            -0.2441240790423252,
+            0.390206547193439,
+            -0.16951840973494162
+          ],
+          "consistent_nonzero_sign": false
+        }
+      }
+    },
+    "UD5M": {
+      "rfqs": 1483,
+      "buy_fraction": 0.5293324342548887,
+      "markouts": {
+        "1": {
+          "n": 1450,
+          "fair_mean_tick_sd": 0.036062987452635746,
+          "exchange_mean_tick_sd": 0.028441276195058363,
+          "fair_block_means": [
+            0.07103045420659462,
+            0.08441497527093413,
+            -0.004608811298734833,
+            -0.008061810145978288
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "10": {
+          "n": 1443,
+          "fair_mean_tick_sd": 0.13628359004374174,
+          "exchange_mean_tick_sd": 0.15046955206274854,
+          "fair_block_means": [
+            0.245055470894634,
+            -0.010215148268280887,
+            0.17242523062319082,
+            0.1274875637982582
+          ],
+          "consistent_nonzero_sign": false
+        },
+        "30": {
+          "n": 1375,
+          "fair_mean_tick_sd": 0.2462487516070121,
+          "exchange_mean_tick_sd": 0.26941122888173313,
+          "fair_block_means": [
+            0.4082620639834744,
+            -0.24560960020278297,
+            0.6809118508080678,
+            0.114990874987286
+          ],
+          "consistent_nonzero_sign": false
+        }
+      }
+    }
+  },
+  "warnings": [
+    "No customer type is enabled from this exploratory study.",
+    "Overlapping RFQs, shared roots and multiple comparisons prevent treating block signs or naive standard errors as proof of informed trading.",
+    "Settlement-shock variance is shared across descendants and is not exchange return volatility."
+  ]
+}
