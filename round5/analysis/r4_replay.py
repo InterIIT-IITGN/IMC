@@ -14,6 +14,7 @@ notional, orders, and the points the bot would have scored in our seat against t
 PnL kept; their orders/notional reduced by the RFQs the bot takes from them).
 """
 import argparse
+import math
 from concurrent.futures import ProcessPoolExecutor
 import csv
 from dataclasses import asdict
@@ -77,6 +78,9 @@ class Customers:
                        for r in self.by_iv.get(interval_id, [])]
 
 
+BOOST = float(os.environ.get("R4_FIELD_BOOST", "0") or 0)
+
+
 def run_session(args):
     s, bot = args
     label, path, params = bot
@@ -98,6 +102,7 @@ def run_session(args):
     eng.register("dealer_1"); eng.register("field")
     me = load_dealer_class(path)(**params)
     stopped = [None]
+    field_px = {}; field_x = {}
 
     def market():
         m = eng.market(); m["products"] = prods
@@ -118,7 +123,20 @@ def run_session(args):
         if name == "dealer_1":
             q = call("quote", mkt["active_orders"], mkt, pf or eng.portfolio(name))
         else:
-            q = {o["order_id"]: price.get(o["order_id"]) for o in mkt["active_orders"]}
+            q = {}
+            for o in mkt["active_orders"]:
+                pf_ = price.get(o["order_id"])
+                if pf_ is not None and BOOST:
+                    # stronger field: every real concession (winning price inside the exchange price) scaled by 1 + BOOST
+                    x = mkt["prices"][o["product_id"]]; c = (1 if o["side"] == "BUY" else -1) * (x - pf_)
+                    if c > 0:
+                        pf_ = x - (1 if o["side"] == "BUY" else -1) * c * (1 + BOOST)
+                        tk = PRODUCT_SPECS[o["product_id"]]["tick_size"]  # on the tick grid, rounded the customer's way
+                        pf_ = round((math.floor(pf_ / tk + 1e-9) if o["side"] == "BUY" else math.ceil(pf_ / tk - 1e-9)) * tk, 10)
+                q[o["order_id"]] = pf_
+                if pf_ is not None and o["order_id"] not in field_px:
+                    field_px[o["order_id"]] = pf_
+                    field_x[o["order_id"]] = mkt["prices"][o["product_id"]]
         for oid, p in (q or {}).items():
             try:
                 eng.set_quote(name, oid, None if p is None else float(p))
@@ -173,6 +191,7 @@ def run_session(args):
         eng.tick(); hedge(market())
     eng.finish()
     pf = eng.portfolio("dealer_1")
+    fp = field_px
     mine = [t for t in eng.trades if t["dealer_id"] == "dealer_1"]
     cust = [t for t in mine if t["counterparty"] == "customer"]
     sgn = lambda t: 1 if t["side"] == "BUY" else -1
@@ -180,6 +199,9 @@ def run_session(args):
     cpnl = sum(sgn(t) * t["quantity"] * (settle[t["product_id"]] - t["price"]) for t in cust)
     return {"pnl": pf["pnl"], "book": book, "cust": cpnl, "fees": pf["fees_paid"], "pen": pf["penalties_paid"],
             "orders": len(cust), "notional": sum(t["quantity"] * t["price"] for t in cust), "stopped": stopped[0],
+            "overpay": sum(sgn(t) * (t["price"] - fp[t["order_id"]]) * t["quantity"] for t in cust if t["order_id"] in fp),
+            "op_rows": [(t["product_id"], t["price"], t["quantity"], sgn(t) * (t["price"] - fp[t["order_id"]]), t.get("customer_id"), field_x[t["order_id"]], sgn(t)) for t in cust if t["order_id"] in fp],
+            "alone": sum(1 for t in cust if t["order_id"] not in fp),
             "taken": [(winner[t["order_id"]], t["quantity"] * price[t["order_id"]]) for t in cust if winner.get(t["order_id"]) != OURS],
             "session": int(s.split("_")[-1])}
 
@@ -228,6 +250,7 @@ def main():
     ap.add_argument("--sessions", type=int, default=0, help="first N usable sessions (0 = all)")
     ap.add_argument("--jobs", type=int, default=0)
     ap.add_argument("--dump", default="")
+    ap.add_argument("--field-boost", type=float, default=0., help="scale every real winning concession by 1 + X (a stronger field)")
     a = ap.parse_args()
     ss = session_dirs()[: a.sessions or None]
     base = field_table(ss)
@@ -238,6 +261,9 @@ def main():
         print(f"real: {OURS} PnL {base[OURS][0]:,.0f}, notional {base[OURS][1]:,.0f}, orders {base[OURS][2]:.0f} -> {p[OURS]:.0f} pts, rank {r[OURS]}\n")
     print(f"{'bot':<52}{'PnL':>9}{'book':>9}{'cust':>9}{'fees':>7}{'pen':>6}{'orders':>7}{'notional':>12}{'PTS':>6}{'rank':>5}{'P/V/O pts':>16}{'stop':>5}")
     dump = {}
+    if a.field_boost:
+        os.environ["R4_FIELD_BOOST"] = str(a.field_boost)
+        print(f"field boost {a.field_boost}: rivals concede {1 + a.field_boost:.2f}x their real winning concession\n")
     with ProcessPoolExecutor(max_workers=a.jobs or max(1, (os.cpu_count() or 2) - 2)) as ex:
         for bot in (parse(b) for b in a.bots):
             res = list(ex.map(run_session, [(s, bot) for s in ss]))
@@ -251,9 +277,9 @@ def main():
             pts, rank, pa, pb, pc = points(table, n)
             print(f"{bot[0][:52]:<52}{m('pnl'):>9,.0f}{m('book'):>9,.0f}{m('cust'):>9,.0f}{m('fees'):>7,.0f}{m('pen'):>6,.0f}{m('orders'):>7.0f}"
                   f"{m('notional'):>12,.0f}{pts[OURS]:>6.0f}{rank[OURS]:>5}{pa.get(OURS, 0):>6.0f}/{pb.get(OURS, 0):.0f}/{pc.get(OURS, 0):.0f}"
-                  f"{sum(1 for r in res if r['stopped']):>5}", flush=True)
+                  f"{sum(1 for r in res if r['stopped']):>5}   overpay {m('overpay'):,.0f} alone {m('alone'):.0f}", flush=True)
             dump[bot[0]] = {"points": pts[OURS], "rank": rank[OURS], **{k: m(k) for k in ("pnl", "book", "cust", "fees", "pen", "orders", "notional")},
-                            "per_session": {r["session"]: r["pnl"] for r in res}}
+                            "per_session": {r["session"]: r["pnl"] for r in res}, "op_rows": [x for r in res for x in r["op_rows"]]}
     if a.dump:
         json.dump(dump, open(a.dump, "w"), indent=1)
 

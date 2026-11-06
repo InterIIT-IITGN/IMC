@@ -3,7 +3,8 @@
 MODEL = published settlement rules (compiled) + statistics of the TRAINING rows 0..1800 of the round's history only.
 The book holds formula products against their settlement-formula value (gaps that revert) and adds an EWMA trend of the
 base prices to every product's expected move (base prices trend within live sessions). RFQs are priced off the exchange
-price with a subsidy paid from earned profit, aimed at the orders and notional rankings. Runtime imports: math, numpy, rfq.sdk.
+price with a subsidy paid from earned profit, aimed at the orders and notional rankings; each win trims that product's
+subsidy and each loss restores it, so the bot does not keep paying more than the winning price. Runtime imports: math, numpy, rfq.sdk.
 No file, network or persistent state.
 """
 import math
@@ -20,9 +21,9 @@ class Dealer:
                  sweeps=3, online=True, prior_ticks=300., demean=True, demean_ticks=400., phi_floor=.3,
                  impact=.06, impact_tau=25., flow_derived=.5, break_lo=.96, break_hi=.99, break_ticks=100.,
                  closing_hold=1., earned_weight=.5, reserve_sd=1.,
-                 subsidy_order=2.85, subsidy_volume=1.22, spend_fraction=.4, seed_budget=75., learn=True,
-                 exchange_weight=1., rank_target=1.6, normalized=True, subsidy_cash=31., auction=True,
-                 auction_pad=1., allocate=True, local=True, volume_priority=2.9):
+                 subsidy_order=2.85, subsidy_volume=1.22, spend_fraction=.55, seed_budget=75., learn=True,
+                 exchange_weight=1., rank_target=.9, normalized=True, subsidy_cash=31., auction=True,
+                 auction_pad=1., allocate=True, local=True, volume_priority=2.9, shade_win=.3, shade_loss=.3, shade_min=.2):
         m = MODEL
         self.mom_hl, self.mom_beta, self.mom_hmax = max(1., float(mom_hl)), float(mom_beta), max(1., float(mom_hmax))
         self.mom_lam = .5 ** (1. / self.mom_hl); self.mom = None; self.mom_p = None
@@ -67,6 +68,10 @@ class Dealer:
         self.subsidy_cash = max(0., float(subsidy_cash)); self.auction = bool(auction)
         self.auction_pad = max(0., float(auction_pad)); self.allocate = bool(allocate); self.local = bool(local)
         self.volume_priority = max(0., float(volume_priority))
+        # learning from wins: a win means the quote beat the field, possibly by more than needed. Each win cuts that
+        # product's subsidy by shade_win (floor shade_min); each loss restores it by shade_loss (cap 1).
+        self.shade_win = min(.9, max(0., float(shade_win))); self.shade_loss = max(0., float(shade_loss))
+        self.shade_min = min(1., max(0., float(shade_min))); self.shade = {}
         self.impact = max(0., float(impact)); self.tau = max(1., float(impact_tau)); self.flow_derived = min(1., max(0., float(flow_derived)))
         self.pend = np.zeros(NB); self.seen = set(); self.seen_prev = set()
         self.break_lo = float(break_lo); self.break_hi = max(self.break_lo + 1e-6, float(break_hi))
@@ -425,7 +430,7 @@ class Dealer:
                         funded.add(v[0]); remaining -= need
             for oid, i, side, q, sign, ref, edge, desired, bucket in records:
                 fraction = scale if funded is None else (1. if oid in funded else 0.)
-                price = ref + sign * (edge - fraction * desired)
+                price = ref + sign * (edge - fraction * desired * self.shade.get(i, 1.))
                 if price > 0 and math.isfinite(price):
                     out[oid] = float(round_quote(price, self.ticks[i], side))
                     self.info[oid] = (sign, ref, bucket, float(self.mult[i]), float(self.vol[i]), i, iv)
@@ -447,7 +452,11 @@ class Dealer:
             self.notionals[winner] = self.notionals.get(winner, 0.) + q * float(price) * mult
             if winner == "us":
                 self.spent += max(0., -edge) * q * mult
+                if self.shade_win:
+                    self.shade[i] = max(self.shade_min, self.shade.get(i, 1.) * (1. - self.shade_win))
             else:
+                if self.shade_win:
+                    self.shade[i] = min(1., self.shade.get(i, 1.) * (1. + self.shade_loss))
                 key = (i, sign, q); old = self.local_quotes.get(key, (edge, vol, 0))
                 self.local_quotes[key] = (edge, vol, old[2] + 1)
                 x = vol * q; y = edge * q

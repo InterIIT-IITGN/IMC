@@ -14,7 +14,7 @@ and every round is scored once (average PnL over its sessions, customer notional
     --limits     abs: customers' hidden limit is 0.05-0.25 price units from the exchange price, as r4/r4_exchange.py;
                  vol: the same fractions of the product's per-interval vol (matters a lot for the expensive formula products)
     --customers  clean / default / strong: how far smart/dumb customers push the fair value after an RFQ (synth only)
-    --intervals  intervals per session (default 10; the real round may differ)
+    --intervals  intervals per session (default 100 = the live R4 length; 10 understates PnL ~10x)
 
 Output per cell: POINTS (mean over rounds, max 2000), sd and min over rounds, pnl/vol/ord point components, mean per-session PnL
 (rivals' side income excluded for candidates, they have none), orders and notional per session, places (1 = best of 23) in the

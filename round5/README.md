@@ -88,3 +88,98 @@ flow term off: R5 customer types are not published). Best candidate on the repla
 229M notional, 0 penalties, 0 rejects, 0 late messages; pre-flight passes (3 warnings: deliberate through-market quotes).
 Not achieved: the R4 leaders' book (~240k vs ~170k for ours): ~120k/session of their PnL is exposure to slow base-price
 drifts that momentum and informed flow explain only in part.
+
+## Update (2026-11-05): quoting budget spend_fraction 0.4 -> 0.55
+
+Why the leaders' book could not be copied (scripts in `round5/analysis/`):
+- The 5 top R4 PnL teams hold the same positions 94-99% of the time; ours match them 72-76%.
+- Their extra PnL is exposure on bases and depth 1-4 products. They are at the limit 96% of the time (we are at 30%).
+- No observable input reproduces their rule beyond 77% (`leader_wide.py`). Ruled out, all on the real sessions:
+  - a static or history-based drift bet;
+  - customers who know settlement;
+  - rand() being priced into exchange prices;
+  - per-product reversion speeds;
+  - latency trading;
+  - hysteresis;
+  - richer gap predictors.
+- Rules that lose money or add only noise:
+  - a strong typed-flow term (`flow_book.py`);
+  - an aggregate-demand term;
+  - base amplification.
+
+Points, not the book: the R4 field has 23 teams. Order and notional points are rank steps:
+- first in orders is worth +83;
+- first in notional is worth +79;
+- our customer fills cost about -48k per session vs the exchange (`cust_cost.py`, spread evenly over customers: price, not
+  adverse selection).
+
+R4 replay of iit_hybrid_v1 + momentum (the R5 submission's quoting config):
+
+| spend_fraction | PnL | orders | notional | points |
+|---|---:|---:|---:|---:|
+| 0.4 | 126.0k | 779 | 7.31M | 967 |
+| 0.5 | 116.1k | 922 | 8.35M | 1068 |
+| **0.55** | 111.5k | 980 | 8.79M | 1068 |
+| 0.6 | 107.1k | 1046 | 9.27M | 1047 |
+
+0.55 is first in orders and notional with margin: at about 8.0M notional, first place is lost. It costs no PnL points vs
+0.5, since 109-117k is one PnL band. The submission now uses 0.55.
+
+## Why official PnL is far above local tests (2026-11-05, `round5/analysis/local_vs_official.py`)
+
+Official sessions are freshly generated price paths, not windows of the published history. In R1 their statistics match the
+history: A tick sd 0.31 vs 0.34, B-2A gap sd 0.085 vs 0.091, phi 0.92 in both.
+
+**The main cause is session length.** Live R4 sessions were 100 intervals. Our sims, arenas and replays defaulted to 10, and
+the kit demo defaults to 12.
+
+R4 ladder (the real R4 submission, 22 sim rivals, 16 seeds, PnL per session):
+
+| setup | PnL | fills | notional |
+|---|---:|---:|---:|
+| synthetic, 10 intervals | 15.6k | 198 | 1.37M |
+| synthetic, 100 intervals | 157.9k | 3,189 | 22.5M |
+| history replay, 10 intervals | 12.5k | 96 | 0.61M |
+| history replay, 100 intervals | 130.0k | 3,121 | 21.3M |
+| official R4 | 116.6k | 792 | 7.85M |
+
+- **Fills grow 16x for 10x the length.** The quote budget is a share of profit already earned, so quoting behaviour also changes
+  with length. A 10-interval test mis-ranks quoting settings, not only PnL.
+- **R3** fits the same pattern: the sim gave 250-380 per 10-interval session against an official 3,947. No session files exist
+  for R3, so this is inference only.
+
+**Second cause: the sim field is too weak.** At 100 intervals the sim gives us 4x the real fills (3,189 vs 792) and 3x the
+real notional. Synthetic prices also overstate the book (158k vs 130k on the history).
+
+**Calibration standard:** use the real-R4 replay (`round5/analysis/r4_replay.py`). It is within 0.3% of the official result.
+
+**Changed:** the R5 sim default is now `INTERVALS = 100`, and the arena inherits it. Holdout replays stay capped at 59
+intervals, so compare PnL per interval across lengths.
+
+## Update (2026-11-07): learning from wins (shade) + rank_target 1.6 -> 0.9
+
+On the real-R4 replay we paid **18.6k per session more than the field's winning price** (median 21 bps past it, every price
+band; the field conceded 48k on the same RFQs, we conceded 65k). The bot learned only from losses. Added:
+- `shade_win` 0.3 / `shade_loss` 0.3: each win cuts that product's subsidy by 30% (floor 0.2), each loss restores it by 30%;
+- `rank_target` 0.9 (was 1.6): the subsidy stays fully on only while we trail 0.9x the best rival's orders or notional.
+  Against the real field our ratio ends at ~1.0, so 1.6 was never reached and the bot always paid the full cap.
+
+Replay tools added to `round5/analysis/r4_replay.py`: an overpay meter (per session, vs the field's winning price) and
+`--field-boost X` (every real winning concession scaled by 1 + X: a stand-in for a stronger R5 field; rivals' totals stay real).
+
+| R4 replay points | real field | field 1.5x | 2x | 3x | PnL (real) |
+|---|---:|---:|---:|---:|---:|
+| previous (spend 0.55) | 1047 | 842 | 767 | 732 | 107.3k |
+| **shade + rank_target 0.9, spend 0.55 (submitted)** | **1068** | **904** | **787** | **732** | 112.5k |
+| same, spend 0.50 | 1068 | 863 | 787 | 716 | 115.3k |
+| low spend 0.05 (robust, PnL-first) | 954 | 889 | 856 | 798 | 166.4k |
+
+PnL is higher than the previous bot in all 8 sessions on both the real and the 2x field. Tuned on the same 8 sessions it is
+scored on, so the size of the gain may be partly overfit. Not adopted:
+- **in-session fallback** to low spend when far behind (`round5/r4test/hybrid_v1_mom_shade.py`, `fb_*`): our lead ratio
+  starts at zero and only separates real from strong fields near interval 50, too late; it loses 96 points at 1.5x;
+- **customer types** (`round5/strategies/iit_r5_shade_types.py`, the 7 ids with |t| >= 2.3, see `R5_THESIS.md`): on the R4
+  replay realistic inferred labels add +1.6k PnL and no points; wrong signs cost -5.8k and 17 points.
+
+R5 checks (100 intervals): demo +484,294 (prev +473,488), 9,700 orders, 0 penalties / rejects / late; arena all 2000 points
+(rivals too weak to separate bots), PnL 510k vs 448k.

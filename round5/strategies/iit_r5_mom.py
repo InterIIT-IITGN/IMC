@@ -17,7 +17,7 @@ class Dealer:
                  sweeps=3, online=True, prior_ticks=300., demean=True, demean_ticks=400., phi_floor=.3,
                  impact=.06, impact_tau=25., flow_derived=.5, break_lo=.96, break_hi=.99, break_ticks=100.,
                  closing_hold=1., earned_weight=.5, reserve_sd=1.,
-                 subsidy_order=2.85, subsidy_volume=1.22, spend_fraction=.4, seed_budget=75., learn=True,
+                 subsidy_order=2.85, subsidy_volume=1.22, spend_fraction=.55, seed_budget=75., learn=True,
                  exchange_weight=1., rank_target=1.6, normalized=True, subsidy_cash=31., auction=True,
                  auction_pad=1., allocate=True, local=True, volume_priority=2.9):
         m = MODEL
