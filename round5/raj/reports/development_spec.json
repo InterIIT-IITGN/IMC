@@ -1,0 +1,23 @@
+{
+  "source": "replay",
+  "split": "dev",
+  "intervals": 10,
+  "rfqs": 100,
+  "starts": [
+    0,
+    200
+  ],
+  "repeats": 3,
+  "seed": 950000,
+  "teams": 2,
+  "bots": [
+    {
+      "name": "raj_r5_v1",
+      "path": "round5/strategies/raj_r5_v1.py"
+    },
+    {
+      "name": "starter",
+      "path": "r5/r5_participant.py"
+    }
+  ]
+}
