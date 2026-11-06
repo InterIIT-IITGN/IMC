@@ -97,6 +97,8 @@ def one(job):
         _CACHE["r4live"] = r4
     K, X, R, real, name = make_session(source, seed, n_int, rows, synth, r4, opts.get("gap_mult", 1.0),
                                        opts.get("cust_strength", 1.0))
+    if opts.get("no_rfq"):
+        R = {}
     if source == "r4live":
         n_int = 100
     fld = real or Fd.Field(K, scale=opts.get("field_scale", 1.0), n_int=n_int)
@@ -139,7 +141,14 @@ def evaluate(specs, sources=("replay", "synth"), sessions=24, n_int=100, rounds=
     for (lab, src, r), ses in by.items():
         K = load_kit("r4" if src == "r4live" else "r5")
         fld = Fd.Field(K, n_int=n_int)
-        pts = PT.round_points(ses, lab, fld, cost_scale=opts.get("cost_scale", 1.0)) if src != "r4live" else {}
+        pts = {}
+        if src != "r4live":
+            for am in opts.get("arb_mults", [PT.ARB_MULT]):
+                p = PT.round_points(ses, lab, fld, arb_mult=am, cost_scale=opts.get("cost_scale", 1.0))
+                if not pts:
+                    pts = dict(p)
+                pts[f"points@{am}"] = p["points"]
+                pts[f"rank_pnl@{am}"] = p["rank_pnl"]
         d = [s["dealers"][lab] for s in ses]
         row = {"pnl": np.mean([x["pnl"] for x in d]), "pnl_sd": np.std([x["pnl"] for x in d]),
                "fees": np.mean([x["fees"] for x in d]), "pen": np.mean([x["penalties"] for x in d]),
