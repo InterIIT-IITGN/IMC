@@ -1,0 +1,64 @@
+##### variant 1: {}
+=== replay: 16 sessions x 5 bots in the same sessions (rounds of 8; field scale 1.0)
+bot                          pts@1     pts@1.506 pts@2.4     pnl/vol/ord pts @1.506   ranks p/v/o @1.506   PnL/session      sd  orders  notional   giveaway    fees  pen  maxcall
+kalp_r5_final                    1517     1517     1086     915/ 242/ 360         2.0/ 8.0/ 4.5       1243287   115195     748     11.8M      39691   12650    0   67.7ms
+bhavay_r5_v1                     1232      907      867      47/ 360/ 500        19.0/ 4.5/ 1.0        495567    25682    2260     26.2M     183158    9996    0   85.9ms
+raj_r5_v1                         747      725      725       2/ 306/ 417        23.0/ 6.0/ 3.0        287311     2659    1048     22.7M     113219   29754    0  114.8ms
+hem_v1                           1749     1494     1008     579/ 457/ 457         6.5/ 2.0/ 2.0        919781    38963    1825     40.8M     261401   22404    0  115.4ms
+hem_v2                           1486     1486     1032    1000/ 213/ 273         1.0/ 9.0/ 7.0       1261675   116444     670      8.0M      30330   12898    0   87.9ms
+=== synth: 16 sessions x 5 bots in the same sessions (rounds of 8; field scale 1.0)
+bot                          pts@1     pts@1.506 pts@2.4     pnl/vol/ord pts @1.506   ranks p/v/o @1.506   PnL/session      sd  orders  notional   giveaway    fees  pen  maxcall
+kalp_r5_final                    1119      679      603     107/ 213/ 360        16.5/ 9.0/ 4.5        540189   146566     934     12.2M      44638   12742    0   56.8ms
+bhavay_r5_v1                     1088      903      891      24/ 379/ 500        20.5/ 4.0/ 1.0        423734    86625    2156     24.6M     169677   10332    0   48.8ms
+raj_r5_v1                         866      837      837       2/ 378/ 457        23.0/ 4.0/ 2.0        311903    15628    1172     25.7M     123416   30088    0   87.8ms
+hem_v1                            860      704      678      38/ 306/ 360        20.0/ 6.0/ 4.5        415614   144273     922     19.8M     114202   22248    0   80.3ms
+hem_v2                           1287      811      722     137/ 258/ 417        15.5/ 7.5/ 3.0        557590   137879    1011     12.6M      47012   12398    0   63.1ms
+32 sessions in 329s
+##### variant 2: {"budget_frac":0.3,"lam_o":50,"lam_v":5000}
+=== replay: 16 sessions x 5 bots in the same sessions (rounds of 8; field scale 1.0)
+bot                          pts@1     pts@1.506 pts@2.4     pnl/vol/ord pts @1.506   ranks p/v/o @1.506   PnL/session      sd  orders  notional   giveaway    fees  pen  maxcall
+kalp_r5_final                    1202     1202      748    1000/  77/ 125         1.0/15.0/12.5       1280150   117686      54      0.7M       2443   12571    0   51.3ms
+bhavay_r5_v1                     1130      805      766      47/ 341/ 417        19.0/ 5.0/ 3.0        500366    24218    1453     21.4M     179552    9891    0   47.1ms
+raj_r5_v1                         701      686      686       2/ 306/ 378        23.0/ 6.0/ 4.0        287661     3310     754     20.1M     113189   29731    0   76.2ms
+hem_v1                           1789     1461     1022     546/ 457/ 457         7.0/ 2.0/ 2.0        919522    38907    1602     36.6M     260949   22384    0   96.8ms
+hem_v2                           1874     1583     1095     583/ 500/ 500         6.5/ 1.0/ 1.0        903737    85503    3798     67.5M     387584   13293    0   51.7ms
+=== synth: 16 sessions x 5 bots in the same sessions (rounds of 8; field scale 1.0)
+bot                          pts@1     pts@1.506 pts@2.4     pnl/vol/ord pts @1.506   ranks p/v/o @1.506   PnL/session      sd  orders  notional   giveaway    fees  pen  maxcall
+kalp_r5_final                    1233      741      667     121/ 242/ 378        16.0/ 8.0/ 4.0        538301   151808     926     14.4M      46840   12744    0   36.7ms
+bhavay_r5_v1                     1050      838      823      39/ 342/ 457        19.5/ 5.0/ 2.0        422617    89957    1767     22.0M     170862   10278    0   34.0ms
+raj_r5_v1                         782      760      760       2/ 341/ 417        23.0/ 5.0/ 3.0        312067    15220    1051     23.6M     123124   30078    0   64.3ms
+hem_v1                            834      652      633      38/ 273/ 341        20.0/ 7.0/ 5.0        415555   144973     824     18.5M     114069   22238    0   54.3ms
+hem_v2                           1088      940      929      24/ 417/ 500        20.5/ 3.0/ 1.0        415019    97528    2246     31.6M     187776   12578    0   34.8ms
+32 sessions in 317s
+##### variant 3: {"budget_frac":0.45,"lam_o":80,"lam_v":8000}
+=== replay: 16 sessions x 5 bots in the same sessions (rounds of 8; field scale 1.0)
+bot                          pts@1     pts@1.506 pts@2.4     pnl/vol/ord pts @1.506   ranks p/v/o @1.506   PnL/session      sd  orders  notional   giveaway    fees  pen  maxcall
+kalp_r5_final                    1486     1486     1032    1000/ 213/ 273         1.0/ 9.0/ 7.0       1263543   117585     388      5.9M      18744   12607    0   39.6ms
+bhavay_r5_v1                     1138      788      748      47/ 324/ 417        19.0/ 5.5/ 3.0        504384    22449    1235     19.1M     174422    9853    0   28.1ms
+raj_r5_v1                         685      670      670       2/ 290/ 378        23.0/ 6.5/ 4.0        288027     2473     703     17.8M     112646   29715    0   62.6ms
+hem_v1                           1830     1494     1036     579/ 457/ 457         6.5/ 2.0/ 2.0        919997    39797    1418     31.9M     260624   22361    0   58.0ms
+hem_v2                           1834     1319     1017     319/ 500/ 500        11.0/ 1.0/ 1.0        702459    65373    4054     76.6M     590426   13364    0   39.3ms
+=== synth: 16 sessions x 5 bots in the same sessions (rounds of 8; field scale 1.0)
+bot                          pts@1     pts@1.506 pts@2.4     pnl/vol/ord pts @1.506   ranks p/v/o @1.506   PnL/session      sd  orders  notional   giveaway    fees  pen  maxcall
+kalp_r5_final                    1287      795      722     121/ 258/ 417        16.0/ 7.5/ 3.0        530535   149867    1189     15.6M      54232   12772    0   38.0ms
+bhavay_r5_v1                     1050      838      823      39/ 342/ 457        19.5/ 5.0/ 2.0        423139    88776    1591     21.8M     171026   10251    0   29.9ms
+raj_r5_v1                         734      707      707       5/ 324/ 378        22.5/ 5.5/ 4.0        312371    14580    1049     22.1M     122978   30068    0   71.1ms
+hem_v1                            830      641      622      43/ 258/ 341        19.5/ 7.5/ 5.0        415138   145424     774     17.5M     114245   22229    0   72.8ms
+hem_v2                            996      962      962       5/ 457/ 500        22.5/ 2.0/ 1.0        321828    80277    2337     36.4M     281470   12609    0   35.7ms
+32 sessions in 304s
+##### variant 4: {"budget_frac":0.3,"lam_o":80,"lam_v":2500}
+=== replay: 16 sessions x 5 bots in the same sessions (rounds of 8; field scale 1.0)
+bot                          pts@1     pts@1.506 pts@2.4     pnl/vol/ord pts @1.506   ranks p/v/o @1.506   PnL/session      sd  orders  notional   giveaway    fees  pen  maxcall
+kalp_r5_final                    1349     1349      895    1000/ 213/ 136         1.0/ 9.0/12.0       1269777   117566      56      6.2M      13476   12574    0   42.9ms
+bhavay_r5_v1                     1167      842      802      47/ 378/ 417        19.0/ 4.0/ 3.0        498741    25910    1172     27.6M     181452    9891    0   23.9ms
+raj_r5_v1                         685      670      670       2/ 290/ 378        23.0/ 6.5/ 4.0        287825     2434     608     23.3M     113425   29739    0   75.3ms
+hem_v1                           1770     1451     1029     515/ 479/ 457         7.5/ 1.5/ 2.0        919162    39130    1445     38.9M     260858   22378    0   56.5ms
+hem_v2                           1756     1716      978     874/ 341/ 500         2.5/ 5.0/ 1.0        963433    99200    4528     25.7M     326803   13271    0   35.4ms
+=== synth: 16 sessions x 5 bots in the same sessions (rounds of 8; field scale 1.0)
+bot                          pts@1     pts@1.506 pts@2.4     pnl/vol/ord pts @1.506   ranks p/v/o @1.506   PnL/session      sd  orders  notional   giveaway    fees  pen  maxcall
+kalp_r5_final                    1233      741      667     121/ 242/ 378        16.0/ 8.0/ 4.0        538492   153645     847     15.2M      46522   12738    0   67.8ms
+bhavay_r5_v1                     1068      856      841      39/ 360/ 457        19.5/ 4.5/ 2.0        427067    87156    1501     23.6M     167375   10258    0   54.5ms
+raj_r5_v1                         845      816      816       2/ 397/ 417        23.0/ 3.5/ 3.0        311894    14913     911     25.3M     122870   30069    0  105.5ms
+hem_v1                            849      668      649      38/ 306/ 324        20.0/ 6.0/ 5.5        415354   144679     736     19.5M     114388   22233    0  104.7ms
+hem_v2                            944      797      785      24/ 273/ 500        20.5/ 7.0/ 1.0        417207    98506    2958     16.8M     186698   12603    0   61.9ms
+32 sessions in 298s
