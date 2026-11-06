@@ -61,7 +61,7 @@ class RealWinners:
         return price, t[:len(ref)], np.nan_to_num(sub)
 
 
-def make_session(source, seed, n_int, rows, synth, r4=None, gap_mult=1.0, cust_strength=1.0):
+def make_session(source, seed, n_int, rows, synth, r4=None, gap_mult=1.0, cust_strength=1.0, type_perm=None):
     rng = np.random.default_rng(seed)
     T = n_int * 10 + 4
     if source == "replay":
@@ -78,7 +78,16 @@ def make_session(source, seed, n_int, rows, synth, r4=None, gap_mult=1.0, cust_s
         return K, X, R, None, f"synth#{seed}"
     if source == "synthflow":
         K = load_kit("r5")
-        F = M.FlowSynth(K, synth, synth["flow"], strength=cust_strength)
+        flow = synth["flow"]
+        if type_perm is not None:
+            # give the smart / dumb / normal roles to other customer ids (fixed per type_perm value)
+            ids = sorted(flow["types"]); roles = [flow["types"][c] for c in ids]
+            if type_perm == "ud5m_smart":
+                roles = [("smart" if c == "UD5M" else r) for c, r in zip(ids, roles)]
+            else:
+                roles = list(np.random.default_rng(int(type_perm)).permutation(roles))
+            flow = {**flow, "types": dict(zip(ids, roles))}
+        F = M.FlowSynth(K, synth, flow, strength=cust_strength)
         X, R = F.path_and_rfqs(T, n_int, rng, gap_mult=gap_mult)
         return K, X, R, None, f"synthflow#{seed}"
     if source == "r4live":
@@ -102,7 +111,7 @@ def one(job):
         r4 = [s for s in load_r4live(opts["r4"], load_kit("r4")) if "rfq_table" in s]
         _CACHE["r4live"] = r4
     K, X, R, real, name = make_session(source, seed, n_int, rows, synth, r4, opts.get("gap_mult", 1.0),
-                                       opts.get("cust_strength", 1.0))
+                                       opts.get("cust_strength", 1.0), opts.get("type_perm"))
     if opts.get("no_rfq"):
         R = {}
     if source == "r4live":
