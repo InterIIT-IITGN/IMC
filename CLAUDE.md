@@ -104,8 +104,11 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   flow. The R4 official points already use the quadratic rule. The top cluster's extra edge is still unexplained.
 - **Fast simulator `round5/sim/`**: numpy engine with the organisers' call order, verified identical to `rfq/engine.py`; R4-calibrated rival
   field; PS-rule points; `run.py` / `grid.py` (~4.5 sessions/s on 12 cores).
-- **Submission `round5/final_submission/3089_round5.py`** (built from `round5/strategies/r5_core.py` by `build_bot.py`): bang-bang gap
-  arb + smart/dumb flow drift on the base factors (online-learnt) + value-based RFQ bids. Holdout: ~1.17M/session, ranks 1/3/1.
+- Live spec (organisers, via Harsh): **100 intervals, 150 RFQs per interval, 1,000 sessions**; customers as in the demo data.
+- **Final submission (2026-11-06, ~22:00 IST): `round5/final_submission/3089_round5.py` = Harsh's `strategy_r5_v2`** (alpha book on the
+  customer-impact drift + formula gap, alpha-priced customer flow with aligned fills held until just before the next check). Chosen over
+  harsh_r5_v2 (A), hem_v3 (B + self-calibration gate) and Kalp's v1-v5 in a 10-bot test (`round5/arena/results9/`): alone it ties A (1,750 vs 1,757),
+  in a shared arena it leads by 60-230 points. Real-time 30-interval demo clean; pre-flight passed. Previous file kept in `final_submission/candidates/`.
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 
