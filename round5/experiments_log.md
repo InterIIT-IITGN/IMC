@@ -216,3 +216,35 @@ R4 impact is small per interval but persistent, so the accumulated flow carries 
 R5 history: no slow component beyond the 2 intervals the bot already uses (corr of flow older than 2 intervals with the next move, given the current
 and previous interval's demand: |t| <= 1.2 at every half-life 1-32, train and holdout): R5's impact is faster and larger, and v1-v3 already capture it.
 Implication: the R4 leaders already trade informed flow, so expect them to exploit R5's too. This supports the robust budget of v3 (rival arb 2.4-3.2x cells).
+
+## 2026-11-06 evening: arena with Harsh's R5 bots (main, PR #23), live spec 150 RFQs/interval
+
+Harsh's README gives the organisers' live spec: 100 intervals, **150 RFQs per interval**, 1,000 sessions. Synthetic sessions now use `synthflow`
+(history-like customers and price impact) with `"rfqs": 150`; the history replay keeps its real 100 RFQs/interval. Field: R4 team models.
+
+Arena (6 team bots in the same sessions; `round5/arena/results6/`), points at rival arb 1.0 / 1.506 / 2.4:
+
+| Bot | holdout replay | synthflow 150 RFQs | PnL replay / synthflow |
+| --- | --- | --- | --- |
+| harsh_r5_v2 | 1957 / 1957 / 1957 | 1832 / 1832 / 1371 | 1.56M / 978k |
+| harsh_strategy_r5_v2 | 1872 / 1872 / 1872 | 1752 / 1752 / 1253 | 1.55M / 923k |
+| kalp_r5_v3 | 1479 / 1479 / 997 | 1669 / 1669 / 1196 | 1.09M / 928k |
+| kalp_r5_v1 | 1179 / 1179 / 770 | 1413 / 1413 / 1025 | 1.31M / 1.20M |
+| bhavay_r5_v1 | 1140 / 825 / 802 | 922 / 680 / 657 | 491k / 385k |
+| raj_r5_v1 | 727 / 721 / 721 | 695 / 649 / 649 | 287k / 303k |
+
+Each bot ALONE vs the field (what a submission faces), points at rival arb 1.0 / 1.506 / 2.4 / 3.2:
+
+| Bot | holdout replay | synthflow 150 RFQs |
+| --- | --- | --- |
+| harsh_r5_v2 | **2000 / 2000 / 2000 / 1510** (PnL 1.62M) | 1977 / 1977 / **1489** / 1124 (1.14M) |
+| harsh_strategy_r5_v2 | **2000 / 2000 / 2000 / 1510** (1.60M) | **2000 / 2000** / 1482 / **1147** (1.09M) |
+| kalp_r5_v1 | 1954 / 1954 / 1464 / 1082 (1.16M) | 1954 / 1954 / 1407 / 1086 (1.09M) |
+| kalp_r5_v3 | 2000 / 1580 / 1111 / 1020 (842k) | 1977 / 1767 / 1181 / 1028 (833k) |
+| bhavay_r5_v1 | 1512 / 1096 / 952 / 952 | 1374 / 954 / 863 / 852 |
+| raj_r5_v1 | 930 / 839 / 828 / 821 | 945 / 813 / 786 / 782 |
+
+Harsh's impact model (per base leg: g(size) x leg tick sd x sign(weight), linear build-up over ~20-30 ticks, plus a learnt slow kernel) earns ~40%
+more PnL than ours on the real history; v3's 30% flow budget overspends at 150 RFQs/interval (giveaway 360k/session). **Recommendation: submit
+Harsh's bot (harsh_r5_v2 or strategy_r5_v2: equal on replay, strategy_r5_v2 slightly better on synthflow at parity and at 3.2x).** Its largest
+callback in the parallel sim was 480-680 ms (ours 170-240 ms): real-time check below.
