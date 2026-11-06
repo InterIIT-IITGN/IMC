@@ -1,0 +1,301 @@
+{
+  "provenance": [
+    {
+      "name": "raj_r5_v1",
+      "path": "round5/strategies/raj_r5_v1.py",
+      "sha256": "098f42582c918c7defe7fb77f77e0df4139ed070f2f1c83736bb8bec00f7e25c"
+    },
+    {
+      "name": "starter",
+      "path": "r5/r5_participant.py",
+      "sha256": "b8b6cea9b848197bfcfb5ac6b3afcc40f1a1453f28a7d944ac45474ffe1864fa"
+    }
+  ],
+  "spec": {
+    "source": "replay",
+    "split": "dev",
+    "intervals": 10,
+    "rfqs": 100,
+    "starts": [
+      0,
+      200
+    ],
+    "repeats": 3,
+    "seed": 950000,
+    "teams": 2,
+    "bots": [
+      {
+        "name": "raj_r5_v1",
+        "path": "round5/strategies/raj_r5_v1.py"
+      },
+      {
+        "name": "starter",
+        "path": "r5/r5_participant.py"
+      }
+    ]
+  },
+  "summary": {
+    "sessions": 6,
+    "distinct_price_windows": 2,
+    "stats": {
+      "raj_r5_v1": {
+        "mean_pnl": 36165.96841145101,
+        "pnl_sd": 3910.994254192171,
+        "min_pnl": 32140.44129911647,
+        "loss_fraction": 0.0,
+        "customer_trades": 4969,
+        "customer_notional": 100326486.10000001,
+        "fees_paid": 20245.94999999991,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 8.000374997209292
+      },
+      "starter": {
+        "mean_pnl": -866.3763333333894,
+        "pnl_sd": 1463.338678247355,
+        "min_pnl": -3174.7531999992207,
+        "loss_fraction": 0.5,
+        "customer_trades": 726,
+        "customer_notional": 40627668.2,
+        "fees_paid": 183.19999999999993,
+        "penalties_paid": 0.0,
+        "stops": 0,
+        "rejects": 0,
+        "max_call_ms": 4.079207996255718
+      }
+    },
+    "pdf_squared": {
+      "raj_r5_v1": {
+        "points_pnl": 1000.0,
+        "points_volume": 500.0,
+        "points_orders": 500.0,
+        "total_points": 2000.0
+      },
+      "starter": {
+        "points_pnl": 0.0,
+        "points_volume": 0.0,
+        "points_orders": 0.0,
+        "total_points": 0.0
+      }
+    },
+    "linear_eligible": {
+      "raj_r5_v1": {
+        "points_pnl": 1000.0,
+        "points_volume": 500.0,
+        "points_orders": 500.0,
+        "total_points": 2000.0
+      },
+      "starter": {
+        "points_pnl": 0.0,
+        "points_volume": 0.0,
+        "points_orders": 0.0,
+        "total_points": 0.0
+      }
+    },
+    "observed_linear": {
+      "raj_r5_v1": 2000.0,
+      "starter": 500.0
+    }
+  },
+  "sessions": [
+    {
+      "seed": 950000,
+      "start": 0,
+      "split": "dev",
+      "source": "replay",
+      "scenario": "fit",
+      "intervals": 10,
+      "noise_scale": 1,
+      "dealers": {
+        "raj_r5_v1": {
+          "pnl": 39383.761570384726,
+          "customer_trades": 837,
+          "customer_notional": 16228995.499999989,
+          "fees_paid": 3605.8199999999824,
+          "penalties_paid": 0.0,
+          "exchange_trades": 6573,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 4.987499996786937
+        },
+        "starter": {
+          "pnl": 17.128199999875505,
+          "customer_trades": 107,
+          "customer_notional": 3667204.420000001,
+          "fees_paid": 24.47999999999998,
+          "penalties_paid": 0.0,
+          "exchange_trades": 107,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 1.7039580052369274
+        }
+      }
+    },
+    {
+      "seed": 950001,
+      "start": 200,
+      "split": "dev",
+      "source": "replay",
+      "scenario": "fit",
+      "intervals": 10,
+      "noise_scale": 1,
+      "dealers": {
+        "starter": {
+          "pnl": -1450.341400000034,
+          "customer_trades": 126,
+          "customer_notional": 9540367.62,
+          "fees_paid": 33.51999999999999,
+          "penalties_paid": 0.0,
+          "exchange_trades": 122,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 1.6420829997514375
+        },
+        "raj_r5_v1": {
+          "pnl": 32759.10718669393,
+          "customer_trades": 819,
+          "customer_notional": 17184606.300000004,
+          "fees_paid": 3133.7099999999873,
+          "penalties_paid": 0.0,
+          "exchange_trades": 5924,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 4.110750000108965
+        }
+      }
+    },
+    {
+      "seed": 950002,
+      "start": 0,
+      "split": "dev",
+      "source": "replay",
+      "scenario": "fit",
+      "intervals": 10,
+      "noise_scale": 1,
+      "dealers": {
+        "raj_r5_v1": {
+          "pnl": 39199.95534454379,
+          "customer_trades": 848,
+          "customer_notional": 16443075.76,
+          "fees_paid": 3615.6499999999864,
+          "penalties_paid": 0.0,
+          "exchange_trades": 6575,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 8.000374997209292
+        },
+        "starter": {
+          "pnl": 165.90399999954388,
+          "customer_trades": 104,
+          "customer_notional": 3867119.9000000013,
+          "fees_paid": 23.359999999999985,
+          "penalties_paid": 0.0,
+          "exchange_trades": 102,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 3.793083000346087
+        }
+      }
+    },
+    {
+      "seed": 950003,
+      "start": 200,
+      "split": "dev",
+      "source": "replay",
+      "scenario": "fit",
+      "intervals": 10,
+      "noise_scale": 1,
+      "dealers": {
+        "starter": {
+          "pnl": -1543.0370000004768,
+          "customer_trades": 139,
+          "customer_notional": 9612549.18,
+          "fees_paid": 37.19999999999999,
+          "penalties_paid": 0.0,
+          "exchange_trades": 132,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 4.079207996255718
+        },
+        "raj_r5_v1": {
+          "pnl": 32987.21290944121,
+          "customer_trades": 813,
+          "customer_notional": 17133804.68000001,
+          "fees_paid": 3141.8199999999806,
+          "penalties_paid": 0.0,
+          "exchange_trades": 5978,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 7.636041002115235
+        }
+      }
+    },
+    {
+      "seed": 950004,
+      "start": 0,
+      "split": "dev",
+      "source": "replay",
+      "scenario": "fit",
+      "intervals": 10,
+      "noise_scale": 1,
+      "dealers": {
+        "raj_r5_v1": {
+          "pnl": 40525.33215852594,
+          "customer_trades": 831,
+          "customer_notional": 16227435.799999999,
+          "fees_paid": 3607.619999999988,
+          "penalties_paid": 0.0,
+          "exchange_trades": 6567,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 4.0345839952351525
+        },
+        "starter": {
+          "pnl": 786.8413999999757,
+          "customer_trades": 117,
+          "customer_notional": 4886700.000000001,
+          "fees_paid": 29.919999999999984,
+          "penalties_paid": 0.0,
+          "exchange_trades": 115,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 1.5877079931669869
+        }
+      }
+    },
+    {
+      "seed": 950005,
+      "start": 200,
+      "split": "dev",
+      "source": "replay",
+      "scenario": "fit",
+      "intervals": 10,
+      "noise_scale": 1,
+      "dealers": {
+        "starter": {
+          "pnl": -3174.7531999992207,
+          "customer_trades": 133,
+          "customer_notional": 9053727.08,
+          "fees_paid": 34.71999999999999,
+          "penalties_paid": 0.0,
+          "exchange_trades": 127,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 1.5262909946613945
+        },
+        "raj_r5_v1": {
+          "pnl": 32140.44129911647,
+          "customer_trades": 821,
+          "customer_notional": 17108568.060000006,
+          "fees_paid": 3141.329999999984,
+          "penalties_paid": 0.0,
+          "exchange_trades": 5937,
+          "stopped": null,
+          "rejects": {},
+          "max_call_ms": 3.8502500028698705
+        }
+      }
+    }
+  ]
+}

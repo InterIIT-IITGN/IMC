@@ -1,5 +1,69 @@
 # IMC local handover for Raj
 
+## Publication checkpoint — 6 November 2026, Asia/Kolkata
+
+Raj explicitly requested publishing everything on `raj_r5`. Created `raj_r5`
+from36984db, preserving all local R5work. This publication includes the original
+kit, initial V1, additional V2draft, analysis scripts/reports, validation evidence
+and full project/session handover. No merge or official submission replacement.
+GitHub account `rajmodi8905` verified; configured author/committer RAJMODI
+<24110282@iitgn.ac.in>. Find the publication SHA using `git log -1`; parent36984db.
+The older sections below are historical and describe pre-publication local state.
+
+Validation for this publication: all6current Round5V1 tests passed; originalkit
+byte hashes, recorded source hashes and Python3.11syntax for every R5Python
+file verified. The saved replay source hash matches currentV1. No fitting,
+strategy tuning, new replay/WebSocket run or holdout inspection was performed.
+The V2draft passed syntax parsing only; no V2arena/preflight performance claim.
+
+Additional local files were present when this session began and are preserved:
+customer_research.py, gap_research.py, risk_analysis.py, raj_r5_v2.py and their
+research reports. These were not covered by the earlier initial handover.
+Their conclusions are provisional. Specific source-review findings to resolve:
+- gap_research.py computes fair=B@W.T without the constant vector f['c']; its
+  near-unit-root conclusions must not override the constant-aware initial fit.
+- risk_analysis.py looks for breach penalties in RFQs, where that column is
+  absent; its computed zero-penalty tables are invalid. Read live/public specs.
+- Its graph depth is an approximation, distinct from exact recursive depth12.
+- Naive customer Zscores ignore correlated/overlapping observations and do not
+  establish informed identities. Reconcile normalization/block differences.
+- Random settlement shocks are hidden until settlement; do not describe them
+  as observed intraday price shocks requiring immediate repairs.
+
+No draft research was corrected or discarded as part of publication. Next:
+reconcile these issues before selecting V2 or changing customer behaviour. The
+initial baseline remains V1; holdout and official settings remain deferred.
+After publication, Git-tracked files are available by cloning/checking out
+origin/raj_r5. Ignored local environments, out/ traces/databases and the older
+Downloads overlay ZIP are not automatically synced. The earlier ZIP is an
+initial snapshot; use the published branch for the complete latest checkpoint.
+
+
+## Current Round 5 checkpoint — 5 November 2026, Asia/Kolkata
+
+User supplied R5ZIP, authorized extracting/reading/starting local work and
+handover documentation. Follow-up: focus on understanding training data,
+leave official announcements for later, assume kitdefaults, do not inspectholdout.
+Read round5/SESSION_HANDOVER.md, README.md, PLAN.md and DATA_POLICY.md first.
+Branchraj_r4/HEAD36984db; no newcommit/push. New r5/ and round5/ local; rootcontext
+and AGENTS updated. Existing R4work preserved. Local docs do not auto-sync;
+portable overlay ZIP in Downloads explicitly transfers the checkpoint.
+
+Kit300products/50roots/50primitive shocks/100RFQs; customer types unpublished.
+Defaults12intervals/1session/seed42. Safe fixedtrain/dev/holdout boundaries.
+Training-only descriptive study reports/DATA_STUDY.md: rootVR100~.985,
+median gap phi.9314/half-life9.75ticks; max shared shock SD2149.87(P154),
+max penalty1835.08(P264). Customer blocks unstable except some directional
+patterns; no labels enabled. Ported Harsh R4architecture with R5constants,
+300product dimensions and penalty-prioritized200action cap. Six tests pass.
+Six shortdev replays(2pricewindows x3draws) mean36165.97,0stops/rejects/penalties;
+4interval actualWebSocket smoke PnL16680.314/307fills,0penalties/rejects/late.
+No holdout values/statistics or full-round/strong-opponent evidence consumed.
+Commands, hashes, files, validation and concrete nextsteps in Round5handover.
+No live services remain needed; no question pending. Next: blocked customer-flow
+study and residual/shock-risk research before R5stress arena/strategy selection.
+
+
 ## Publication and handover checkpoint, 2 November 2026
 
 Raj explicitly requested committing/pushing all pending work and the whole
