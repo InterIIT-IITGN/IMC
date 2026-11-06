@@ -1,0 +1,12 @@
+[synth ] b0   pts   839.0 (min  839.0; pnl    20 vol  409 ord  409; ranks 19.0/3.0/3.0) PnL    277584 sd  160917 cust   1566 notl    34.0M edge   -150828 fees  16351 pen     0 exu  6650
+[synth ] b1   pts  1010.2 (min 1010.2; pnl    57 vol  454 ord  500; ranks 17.0/2.0/1.0) PnL    430247 sd  128284 cust   1974 notl    45.7M edge   -195677 fees  15693 pen     0 exu  5529
+[synth ] b2   pts  1010.2 (min 1010.2; pnl    57 vol  454 ord  500; ranks 17.0/2.0/1.0) PnL    430656 sd  113092 cust   1970 notl    44.8M edge   -195292 fees  15665 pen     0 exu  5470
+[synth ] b3   pts   989.8 (min  989.8; pnl    36 vol  454 ord  500; ranks 18.0/2.0/1.0) PnL    419498 sd  132109 cust   1901 notl    44.7M edge   -190698 fees  15785 pen     0 exu  5641
+[synthflow] b0   pts  2000.0 (min 2000.0; pnl  1000 vol  500 ord  500; ranks 1.0/1.0/1.0) PnL   1084999 sd  176675 cust   3499 notl   108.7M edge   -409875 fees  16370 pen     0 exu  70
+[synthflow] b1   pts  2000.0 (min 2000.0; pnl  1000 vol  500 ord  500; ranks 1.0/1.0/1.0) PnL   1082106 sd  192268 cust   3335 notl   104.0M edge   -393677 fees  16256 pen     0 exu  67
+[synthflow] b2   pts  2000.0 (min 2000.0; pnl  1000 vol  500 ord  500; ranks 1.0/1.0/1.0) PnL   1078221 sd  183390 cust   3434 notl   104.6M edge   -398352 fees  16259 pen     0 exu  67
+[synthflow] b3   pts  2000.0 (min 2000.0; pnl  1000 vol  500 ord  500; ranks 1.0/1.0/1.0) PnL   1089159 sd  192088 cust   3267 notl   104.9M edge   -392615 fees  16256 pen     0 exu  68
+[replay] b0   pts  2000.0 (min 2000.0; pnl  1000 vol  500 ord  500; ranks 1.0/1.0/1.0) PnL    898451 sd   40002 cust   1300 notl    38.2M edge   -143154 fees   6961 pen     0 exu  30154
+[replay] b1   pts  2000.0 (min 2000.0; pnl  1000 vol  500 ord  500; ranks 1.0/1.0/1.0) PnL    889824 sd   40008 cust   1286 notl    39.7M edge   -146520 fees   7002 pen     0 exu  30104
+[replay] b2   pts  2000.0 (min 2000.0; pnl  1000 vol  500 ord  500; ranks 1.0/1.0/1.0) PnL    891030 sd   39164 cust   1320 notl    39.6M edge   -147453 fees   7013 pen     0 exu  30111
+[replay] b3   pts  2000.0 (min 2000.0; pnl  1000 vol  500 ord  500; ranks 1.0/1.0/1.0) PnL    890585 sd   40766 cust   1306 notl    39.7M edge   -147098 fees   7007 pen     0 exu  30161

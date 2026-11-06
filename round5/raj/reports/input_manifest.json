@@ -1,0 +1,12 @@
+{
+  "archive": "r5-20261104T182916Z-1-001.zip",
+  "archive_sha256": "dee8b4c1204aa9598df338c8b033de3b2dd7835eb86af4e86f59b2f97f978c6d",
+  "files": {
+    "r5/r5_data.csv": "56477233eb9d085ad034e1833bdb97f713d9fde5c87df84259550e011f60596c",
+    "r5/r5_demo.py": "35525e6530c868fdc879f98cca248923d45df6cfc18bd61d7dd5b8619215f786",
+    "r5/r5_exchange.py": "38d4a0eb43880cfa82844962b383115498c9e144bd69b749c5db6653b3e5a4de",
+    "r5/r5_participant.py": "b8b6cea9b848197bfcfb5ac6b3afcc40f1a1453f28a7d944ac45474ffe1864fa",
+    "r5/r5_rfqs.csv": "7b06abb2597fd95b6a8e9da4603708cf240cbe0ab8cab60d81ba4025bd673f1d",
+    "r5/r5_settlement_rules.csv": "b1ab9fb87b3dcd0891ca795cbbd7f42a49de6a8b94e8e3c17ab5c429a321b7fa"
+  }
+}

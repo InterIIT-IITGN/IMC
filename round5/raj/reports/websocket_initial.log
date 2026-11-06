@@ -1,0 +1,38 @@
+Pre-flight check of /Users/rajmodi/Developer/All project /IMC/round5/strategies/raj_r5_v1.py
+  ✓ quote() priced 100 of 100 sample orders
+  ✓ hedge() with no positions: 200 trades
+  ✓ hedge() after a customer fill: 200 trades
+  ✓ hedge() beyond a position limit: 200 trades
+  ✓ hedge() in the final window: 200 trades
+  ✓ on_customer_result() ran
+  ✓ pre-flight passed
+
+Starting demo exchange: 4 intervals (~22 s), seed 950100, 100 RFQs per interval.
+Replaying rows 1-44 of 1801 in r5_data.csv; settling with r5_settlement_rules.csv.
+Note: the same rows, RFQs (for this seed) and opponents replay every run. If your bot was fitted on this file, this is an in-sample test: also try other --seed values, and --start-row on rows you didn't fit on.
+Your bot is dealer_1; opponents: dealer_2, dealer_3. Interval 1 starts when all 3 have connected.
+
+  [dealer_1] PnL=-108.4200 customer_trades=0
+  [dealer_1] PnL=2866.4044 customer_trades=64
+  [dealer_1] PnL=8219.4618 customer_trades=158
+  [dealer_1] PnL=10207.6602 customer_trades=221
+  [dealer_1] FINAL PnL=16680.3140 customer_trades=307
+
+Dealer                 PnL  Cust orders   Cust notional   Exch notional  Total notional      Fees  Penalties
+------------------------------------------------------------------------------------------------------------
+dealer_1        16680.3140          307    4,812,392.22  132,984,440.51  137,796,832.73 1674.2100     0.0000
+dealer_3           62.8350           43    2,426,424.18    2,426,528.12    4,852,952.30   10.6600     0.0000
+dealer_2         -970.8570           28    1,526,948.74    1,527,967.22    3,054,915.96    8.0000     0.0000
+Total notional includes exchange trades (hedges); customer volume is Cust notional.
+
+Your bot (dealer_1)
+  final PnL        +16680.3140   (rank 1 of 3)
+  customer orders  307 won   (quote updates sent: 3979; markup earned -2367.9474)
+  exchange trades  3051
+  fees / penalties 1674.2100 / 0.0000
+  settlement       positions {'P001': -50.0, 'P002': 50.0, 'P004': -50.0, 'P005': -50.0, 'P006': -50.0, 'P007': -50.0, 'P009': -50.0, 'P010': 2.0, 'P011': -25.0, 'P012': -45.0, 'P013': 4.0, 'P014': -16.0} ... and 280 more at settlement prices {'P001': 180.9548, 'P002': 93.9434, 'P004': 164.1956, 'P005': 164.2548, 'P006': 184.2285, 'P007': 102.4781, 'P009': 106.2413, 'P010': 49.2841, 'P011': 172.3035, 'P012': 140.978, 'P013': 58.4663, 'P014': 192.6639}
+  rejected items   0
+  late messages    0  (quotes or trades that arrived after their interval closed or prices moved on)
+  outputs          /Users/rajmodi/Developer/All project /IMC/out/round5_research/websocket_initial/trades.csv (every trade), /Users/rajmodi/Developer/All project /IMC/out/round5_research/websocket_initial/audit.sqlite (every message)
+
+✓ Your bot connected, quoted, traded, stayed up for the whole session, and made money.
