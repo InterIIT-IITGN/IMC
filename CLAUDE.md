@@ -96,6 +96,17 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
 - `r2/sessions/total_pnl.csv` and `timeouts.csv` were added (organisers' R2 results). The zip's `r3/sessions/` is a byte copy of R2's sessions (A-E, 100
   sessions), not R3 data, so it was not imported; the only R3 results are the aggregates in `r3/organiser_scoring_linear.csv`.
 
+## Round 5 (kit 2026-11-06, `r5/`, deadline 6 Nov 23:59 IST, P = 1,000; branch `r5_kalp`)
+
+- 300 products (50 base P001-P050 + 250 formula, depth up to 12), 100 RFQs per interval, 12 new customer ids (types not given; EDA: smart
+  TC8R/BL2Y/PG1H, dumb YK3S/VN9G/MW1V). Kit analysis: `round5/EDA.md`. Plan and status: `round5/PLAN.md`. Log: `round5/experiments_log.md`.
+- R4 lesson (organisers' live logs, `round5/analysis/r4_live/`): we lost on the exchange arb (~153k vs ~210-223k for the top cluster), not on
+  flow. The R4 official points already use the quadratic rule. The top cluster's extra edge is still unexplained.
+- **Fast simulator `round5/sim/`**: numpy engine with the organisers' call order, verified identical to `rfq/engine.py`; R4-calibrated rival
+  field; PS-rule points; `run.py` / `grid.py` (~4.5 sessions/s on 12 cores).
+- **Submission `round5/final_submission/3089_round5.py`** (built from `round5/strategies/r5_core.py` by `build_bot.py`): bang-bang gap
+  arb + smart/dumb flow drift on the base factors (online-learnt) + value-based RFQ bids. Holdout: ~1.17M/session, ranks 1/3/1.
+
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 
 1. R1 had 3 RFQs per interval x 12 intervals = 36 per session. Customer flow was tiny. Almost the whole
