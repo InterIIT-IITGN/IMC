@@ -206,3 +206,13 @@ flow aggression x1/x2: sacrificing PnL = ~1,000-point floor; specialising in one
 lam_v 3,750 (v3): 24-cell confirmation mean 1,330 / worst 963 vs v2 1,260 / 603. Live rank controller: 1,265-1,279, not adopted.
 **Submission = kalp_r5_v3** (`round5/final_submission/3089_round5.py`; pre-flight passed; 10-interval real-time demo clean). v1 full 100-interval
 real-time demo: PnL +1.06M, 0 penalties, 0 rejects, no SLOW.
+
+## 2026-11-06 evening: the R4 top cluster's extra edge, found (largely): slowly decaying informed-flow signal
+
+Bhavay's construction confirmed on R4 live (`round5/analysis/r4_live/decayed_flow.py`, 13 sessions): F = exponentially decayed smart − dumb demand
+on each base factor (R4 given types). corr(F, next-10-tick base move): half-life 1 interval +0.019 (t 3.6), 4: +0.041 (t 8.0), **8-16: +0.049 (t 9.5)**;
+**corr(F, 7669's total base exposure) +0.30 / +0.48 / +0.54 / +0.54**. My earlier R4 test (per-interval demand, corr 0.014) missed it because the
+R4 impact is small per interval but persistent, so the accumulated flow carries the signal. The top cluster traded informed flow in R4.
+R5 history: no slow component beyond the 2 intervals the bot already uses (corr of flow older than 2 intervals with the next move, given the current
+and previous interval's demand: |t| <= 1.2 at every half-life 1-32, train and holdout): R5's impact is faster and larger, and v1-v3 already capture it.
+Implication: the R4 leaders already trade informed flow, so expect them to exploit R5's too. This supports the robust budget of v3 (rival arb 2.4-3.2x cells).
