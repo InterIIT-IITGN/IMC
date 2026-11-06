@@ -159,3 +159,23 @@ Arena (all bots in the same sessions; holdout replay rows 1800-3000 and synth, 2
 
 Re-tune against the team-model field (`stage4_botfield.csv`, train replay + synth): lam_o 15 / lam_v 2500 / budget 0.15 is best (mean 1464, min
 930 vs 1443 / 888 for lam_o 25). **Submission updated to lam_o = 15.** Bhavay's bot is close to ours only where the flow edge is absent (synth).
+
+## 2026-11-06: synthetic sessions with history-like customer flow (`synthflow`)
+
+`market.FlowSynth` (fit: `market.fit_flow`, train rows 0-1800; check: `python round5/sim/validate_flow.py`). RFQs are drawn as in the
+history (12 ids, uniform products, sizes 2/4/10, sides 50/50); their impact moves the base prices, and the formula products follow through
+their rules. Impact = 0.77 x per-RFQ impact (each RFQ moves its own product by m(type, size, window) x its tick sd, carried by its base legs)
++ 0.54 x factor impact (type demand on each base factor, beta(type, window)): neither part alone reproduces both statistics of the history.
+
+| Statistic (train history vs synthflow, 8 sessions) | history | synthetic |
+| --- | ---: | ---: |
+| smart RFQ, own product, rows 0-9 (tick sd), all sizes / size 10 | +0.249 / +0.477 | +0.250 / +0.434 |
+| dumb RFQ, rows 0-9 | −0.173 / −0.381 | −0.200 / −0.353 |
+| smart RFQ, next interval | +0.228 / +0.409 | +0.190 / +0.376 |
+| dumb RFQ, next interval | −0.256 / −0.466 | −0.252 / −0.461 |
+| factor beta smart (same interval / match / next) | 0.179 / 0.035 / 0.180 | 0.180 / 0.029 / 0.147 |
+| factor beta dumb | −0.135 / −0.024 / −0.180 | −0.122 / −0.026 / −0.166 |
+| base tick sd ratio; formula gap sd ratio | 1 | 0.999; 0.984 |
+
+Arena on synthflow (24 sessions, R4 team-model field, rival arb x1.506): kalp_r5_final **1,874** (PnL 1.02M, ranks 1/2/3), bhavay_r5_v1 946,
+raj_r5_v1 891. Full table: `round5/arena/results/scoring_synthflow_arb*.csv`.

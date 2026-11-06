@@ -8,7 +8,8 @@ prices, RFQs, hidden limits, rival draws and rand draws for every bot. Output: p
 (PS rule, 23 teams) per round of `--sessions` / `--rounds` sessions. --json writes every session result.
 
 Sources: replay  = windows of r5_data.csv + r5_rfqs.csv (rows --rows, default train 0-1800)
-         synth   = SynthPrices + SynthRFQs fitted on the train rows (synth_r5.json)
+         synth   = SynthPrices + SynthRFQs fitted on the train rows (synth_r5.json); customers informed, no base-leg impact
+         synthflow = SynthPrices + history-like customer flow that moves prices (market.FlowSynth; validate_flow.py)
          r4live  = R4 kit on the organisers' live R4 paths with the real RFQs; the best rival price is the real winning price
 """
 import argparse
@@ -75,6 +76,11 @@ def make_session(source, seed, n_int, rows, synth, r4=None, gap_mult=1.0, cust_s
         X = P.path(T, rng, gap_mult=gap_mult)
         R = M.SynthRFQs(K, synth, strength=cust_strength).draw(X, n_int, rng)
         return K, X, R, None, f"synth#{seed}"
+    if source == "synthflow":
+        K = load_kit("r5")
+        F = M.FlowSynth(K, synth, synth["flow"], strength=cust_strength)
+        X, R = F.path_and_rfqs(T, n_int, rng, gap_mult=gap_mult)
+        return K, X, R, None, f"synthflow#{seed}"
     if source == "r4live":
         K = load_kit("r4")
         s = r4[seed % len(r4)]
@@ -89,7 +95,7 @@ def make_session(source, seed, n_int, rows, synth, r4=None, gap_mult=1.0, cust_s
 
 def one(job):
     (spec, label, source, seed, n_int, rows, opts) = job
-    synth = M.load(M.HERE / "synth_r5.json") if source == "synth" else None
+    synth = M.load(M.HERE / "synth_r5.json") if source in ("synth", "synthflow") else None
     r4 = _CACHE.get("r4live")
     if source == "r4live" and r4 is None:
         from round5.sim.r4live import load_r4live
@@ -130,7 +136,7 @@ def evaluate(specs, sources=("replay", "synth"), sessions=24, n_int=100, rounds=
     for src in sources:
         for r in range(rounds):
             for s in range(sessions):
-                seed = seed0 + 1000 * r + s + (0 if src != "synth" else 500000)
+                seed = seed0 + 1000 * r + s + {"synth": 500000, "synthflow": 700000}.get(src, 0)
                 for spec, lab in zip(specs, labels):
                     jobsl.append((spec, lab, src, seed, n_int, tuple(rows), {**opts, "round": r}))
     with Pool(jobs or os.cpu_count()) as pool:
