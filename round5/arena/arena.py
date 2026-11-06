@@ -27,7 +27,7 @@ def one(job):
     specs, labels, source, seed, n_int, rows, opts = job
     synth = M.load(M.HERE / "synth_r5.json") if source in ("synth", "synthflow") else None
     K, X, R, _, name = make_session(source, seed, n_int, rows, synth, None, opts.get("gap_mult", 1.0),
-                                    opts.get("cust_strength", 1.0))
+                                    opts.get("cust_strength", 1.0), opts.get("type_perm"))
     fld = (Fd.BotField(K, scale=opts.get("field_scale", 1.0), n_int=n_int) if opts.get("field") == "bots"
            else Fd.Field(K, scale=opts.get("field_scale", 1.0), n_int=n_int))
     bots = [(lab, load_bot(sp)) for sp, lab in zip(specs, labels)]

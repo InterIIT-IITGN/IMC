@@ -179,3 +179,40 @@ their rules. Impact = 0.77 x per-RFQ impact (each RFQ moves its own product by m
 
 Arena on synthflow (24 sessions, R4 team-model field, rival arb x1.506): kalp_r5_final **1,874** (PnL 1.02M, ranks 1/2/3), bhavay_r5_v1 946,
 raj_r5_v1 891. Full table: `round5/arena/results/scoring_synthflow_arb*.csv`.
+
+## 2026-11-06 evening: phase 2 (PLAN_PHASE2.md), W1-W8
+
+- **W1 online customer types** (`type_learn`, 20-tick markout per id shrunk to the EDA prior with weight `type_k`): synthflow normal types: v1
+  1.006M vs 954k (k 200), same points (PnL rank 1 both); **types shuffled (perm 3): v1 482k / 1,490 pts vs 733k / 1,954 pts (k 200)**; UD5M also
+  smart: equal. Adopted, k = 200.
+- **W2 full-length real-time demo** (100 intervals, organisers' runner, v1, CPU shared with arena runs): no SLOW warnings, no rejects, no
+  penalties through interval 90+ (`round5/results/realtime/v1_100int.log`).
+- **W3 smooth clearing model** (online RLS of log winning giveaway on log price, log price^2, log size, phase): mean points over replay / synthflow /
+  synth x 3 rival-arb levels 1,537 vs 1,522 (bucket CDF); gain only where the flow edge is absent. Adopted (`clear_model` smooth).
+- **W4 per-interval allocator** (fund best EV per subsidy first, cap = share of budget room): +50k PnL but fewer orders: 1,491-1,506 points vs
+  1,537. Not adopted.
+- **W7 dumb-flow pricing** (`dumb_ticks` 0.5 / 1): no gain. **smart_ticks 0** (no charge on smart RFQs): volume rank 2 -> 1 on replay and synthflow
+  (2,000 points at rival arb 1.0 / 1.506), +47 at 2.4 on synthflow, −10 on replay at 2.4. Adopted.
+- **W8 ablation** (replay / synthflow / synth, points at rival arb 1.506): flow drift off 1,099 / 1,099 / 1,099 vs 1,954 / 1,954 / 1,035; flow base book
+  off 1,954 / 1,772 / 1,035; flat books instead of value bids 1,954 / 1,861 / 858; rand guard off: equal. Every module earns its place.
+- **W5 (rival-specific live models) and W6 (rank-aware values)**: not done; the naive rank controller lost points earlier and the research below
+  (sacrifice analysis) answers the same question at the strategy level.
+- Candidate **kalp_r5_v2** = v1 + type_learn + smooth clearing + smart_ticks 0 (`round5/strategies/kalp_r5_v2.py`; pre-flight passed).
+
+## 2026-11-06 evening: points-maximisation research (`round5/STRATEGY_RESEARCH.md`)
+
+R4 table: balanced teams mean 1,099 (best 1,362), arb-only 574 (1,289), flow-heavy 724 (1,036). Frontier on synthflow x rival arb 1.0-3.2 x rival
+flow aggression x1/x2: sacrificing PnL = ~1,000-point floor; specialising in one flow ranking never wins; robust optimum budget 30%, lam_o 30,
+lam_v 3,750 (v3): 24-cell confirmation mean 1,330 / worst 963 vs v2 1,260 / 603. Live rank controller: 1,265-1,279, not adopted.
+**Submission = kalp_r5_v3** (`round5/final_submission/3089_round5.py`; pre-flight passed; 10-interval real-time demo clean). v1 full 100-interval
+real-time demo: PnL +1.06M, 0 penalties, 0 rejects, no SLOW.
+
+## 2026-11-06 evening: the R4 top cluster's extra edge, found (largely): slowly decaying informed-flow signal
+
+Bhavay's construction confirmed on R4 live (`round5/analysis/r4_live/decayed_flow.py`, 13 sessions): F = exponentially decayed smart − dumb demand
+on each base factor (R4 given types). corr(F, next-10-tick base move): half-life 1 interval +0.019 (t 3.6), 4: +0.041 (t 8.0), **8-16: +0.049 (t 9.5)**;
+**corr(F, 7669's total base exposure) +0.30 / +0.48 / +0.54 / +0.54**. My earlier R4 test (per-interval demand, corr 0.014) missed it because the
+R4 impact is small per interval but persistent, so the accumulated flow carries the signal. The top cluster traded informed flow in R4.
+R5 history: no slow component beyond the 2 intervals the bot already uses (corr of flow older than 2 intervals with the next move, given the current
+and previous interval's demand: |t| <= 1.2 at every half-life 1-32, train and holdout): R5's impact is faster and larger, and v1-v3 already capture it.
+Implication: the R4 leaders already trade informed flow, so expect them to exploit R5's too. This supports the robust budget of v3 (rival arb 2.4-3.2x cells).
