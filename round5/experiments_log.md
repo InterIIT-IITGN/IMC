@@ -256,3 +256,17 @@ Only Kalp's bot was retuned (Harsh's bots were already tuned to the spec by Hars
 RFQs, tuning seeds 101+; mean points over rival arb 1.0 / 1.506 / 2.4 / 3.2. Best: budget **0.2** (0.3 overspends at 150 RFQs: giveaway ~365k);
 lam_o 15 / lam_v 3750: 1,608; **lam_o 30 / lam_v 1500: 1,605, chosen** (higher PnL 1.03M vs 0.99M, better at 2.4x: 1,431 vs 1,391, 2x the orders);
 v3 setting (30 / 3750 / 0.3): 1,549. **kalp_r5_v4** = v3 with lam_o 30, lam_v 1500, budget 0.2 (`round5/strategies/kalp_r5_v4.py`, pre-flight passed).
+
+## 2026-11-06 night: proper fine-tune of Kalp's bot at the live spec (coarse -> fine)
+
+Data: replay TRAIN rows 0-1800 + synthflow at 150 RFQs/interval (tuning seeds 301+ / 401+, disjoint from the evaluation seeds); field = R4 team
+models; objective = mean points over rival arb 1.0 / 1.506 / 2.4 / 3.2 and both sources.
+- **Coarse** (`round5/results/finetune/coarse.csv`): 80 random settings over a, b, flow_w, flow_k0, type_k, lam_o, lam_v, budget, smart_ticks,
+  clear_model; 10 sessions per source (502 s). Marginals: type_k 500 > 100-200 (+90); lam_v 2500 > 1500 > 750; lam_o 20-30 > 10; budget 0.15-0.25 >
+  0.1; smart_ticks 1 > 0 (+45); flow_k0 100 best; a, b, flow_w flat. Best 1,669.
+- **Fine** (`fine.csv`): 50 random settings around it (type_k 500-2000, lam_v 2000-3500, lam_o 15-30, budget 0.15-0.25, flow_w 1.0/1.3, clear model),
+  12 sessions per source (399 s). Plateau at **1,686**; lam_o 15 > 20 > 30; smooth > bucket (+16); the rest flat.
+- **kalp_r5_v5** = a 1, b 0.5, flow_w 1.0, flow_k0 100, type_k 1000, lam_o 15, lam_v 2500, budget 0.15, smart_ticks 1, smooth (the tied-best setting
+  with the highest PnL, 1.18M). v4 region: ~1,605. Pre-flight passed.
+- Pulled from GitHub (main / hem / r5_combined): Hem's hem_v1 (Harsh's R4 engine ported), hem_v2, hem_v3; Harsh, Bhavay and Raj bots unchanged
+  since the last arena. r5_harsh's final_submission is an older Kalp build (v1 settings), not a separate bot.
