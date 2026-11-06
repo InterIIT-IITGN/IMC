@@ -288,3 +288,9 @@ hem_v3 1810 | 1483, harsh_r5_v2 1620 | 1531 (its shadow prices back off and B / 
 kalp v5 / v4 / v1 899 / 828 / 810 | 1282 / 1084 / 1159 (outbid on almost every RFQ), hem_v1 788 | 986, bhavay 802 | 672, raj 649 | 653.
 Conclusion: A leads by 7 points alone; B leads by 60-230 points when rivals also buy flow aggressively. With the customers guaranteed to be the
 demo's, the gate of hem_v3 is unnecessary. **Recommendation: harsh_strategy_r5_v2.**
+
+## 2026-11-06 ~22:00 IST: FINAL SUBMISSION = harsh_strategy_r5_v2
+
+`round5/final_submission/3089_round5.py` = `round5/strategies/strategy_r5_v2.py` (Harsh, byte-identical). Real-time 30-interval demo through the
+organisers' runner: no SLOW warnings, 0 rejects, 0 penalties, PnL +249k (rank 1 of 3); pre-flight passed; parses as Python 3.11; imports math, re,
+numpy only. The previous submission (kalp_r5_v3) is kept in `round5/final_submission/candidates/`.
