@@ -74,7 +74,8 @@ class Dealer:
                  pace_early=1.0, pace_late=1.0, n_int_guess=100, rank_ctrl=False, rank_margin=0.1,
                  dumb_mult=1.0, smart_mult=1.0, smart_decline10=False, giant_penalty=1e9, giant_qty_ok=True,
                  quote_none_without_subsidy=False, bid_mode="book", lam_o=30.0, lam_v=0.0, min_samples=8,
-                 window=60, value_pace=True):
+                 window=60, value_pace=True, flow_w=0.0, flow_cur=0.025, flow_prev=0.025, flow_base_th=1.0,
+                 flow_base_size=1.0, flow_k0=1e9, flow_learn=True):
         self.p = dict(a=a, b=b, size_frac=size_frac, hedge_ratio=hedge_ratio, hedge_band=hedge_band,
                       rand_cap=rand_cap, close_rand_flat=close_rand_flat, sd_halflife=sd_halflife, min_edge=min_edge,
                       smart_ticks=smart_ticks, dumb_ticks=dumb_ticks, use_types=use_types, c_o=c_o, p_max=p_max,
@@ -84,7 +85,9 @@ class Dealer:
                       rank_margin=rank_margin, dumb_mult=dumb_mult, smart_mult=smart_mult,
                       smart_decline10=smart_decline10, giant_penalty=giant_penalty, giant_qty_ok=giant_qty_ok,
                       quote_none_without_subsidy=quote_none_without_subsidy, bid_mode=bid_mode, lam_o=lam_o,
-                      lam_v=lam_v, min_samples=min_samples, window=window, value_pace=value_pace)
+                      lam_v=lam_v, min_samples=min_samples, window=window, value_pace=value_pace, flow_w=flow_w,
+                      flow_cur=flow_cur, flow_prev=flow_prev, flow_base_th=flow_base_th, flow_base_size=flow_base_size,
+                      flow_k0=flow_k0, flow_learn=flow_learn)
         self.ready = False
         self.spent = 0.0
         self.wins = 0
@@ -169,6 +172,13 @@ class Dealer:
         self.state = np.zeros(self.n)
         self.types = m.get("types", {}) if m else {}
         self.is_form = np.zeros(self.n, bool); self.is_form[self.form] = True
+        self.sdD = np.ones(len(self.base))
+        if m and m.get("sdD"):
+            self.sdD = np.array([m["sdD"].get(p, 1.0) for p in base], float)
+        self.D_cur = np.zeros(len(self.base)); self.D_prev = np.zeros(len(self.base)); self.D_iv = None
+        # online regression of the base move over an interval (row 0 to the next row 0, in tick sd) on (D_cur, D_prev)
+        self.fS = np.zeros((2, 2)); self.fb = np.zeros(2); self.f_x0 = None; self.f_last = None
+        self.fbeta = np.array([self.p["flow_cur"], self.p["flow_prev"]]) * 10.0
         self.alpha_sd = 1.0 - 0.5 ** (1.0 / max(1.0, self.p["sd_halflife"]))
         self.ready = True
 
@@ -180,11 +190,50 @@ class Dealer:
         ps = portfolio.get("positions", {})
         return np.array([ps.get(p, 0.0) for p in self.ids], float)
 
+    def _flow(self, market):
+        """Expected base drift per tick (price units) from smart (+) / dumb (-) RFQs of this and the previous interval."""
+        iv = market.get("interval_id")
+        if iv != self.D_iv:
+            px = market["prices"]
+            xb = np.array([px[self.ids[b]] for b in self.base], float)
+            tsd = np.maximum(self.tick_sd[self.base], 1e-9)
+            if self.p["flow_learn"] and self.f_x0 is not None and self.f_last is not None:
+                y = (xb - self.f_x0) / tsd
+                A = np.stack([self.f_last[0], self.f_last[1]], 1)      # nb x 2
+                self.fS += A.T @ A; self.fb += A.T @ y
+                k0 = self.p["flow_k0"]
+                prior = np.array([self.p["flow_cur"], self.p["flow_prev"]]) * 10.0
+                M = self.fS + k0 * np.eye(2)
+                try:
+                    self.fbeta = np.maximum(0.0, np.linalg.solve(M, self.fb + k0 * prior))
+                except Exception:
+                    pass
+            D = np.zeros(len(self.base))
+            for o in market.get("active_orders") or ():
+                ty = self.types.get(o.get("customer_id"), "normal")
+                if ty == "normal":
+                    continue
+                i = self.idx.get(o["product_id"])
+                if i is None:
+                    continue
+                w = (1.0 if ty == "smart" else -1.0) * (1.0 if o["side"] == "BUY" else -1.0) * float(o["quantity"])
+                D += w * self.W[i]
+            self.D_prev = self.D_cur if self.D_iv is not None else np.zeros(len(self.base))
+            self.D_cur = D / self.sdD
+            self.D_iv = iv
+            self.f_x0 = xb
+            self.f_last = (self.D_cur.copy(), self.D_prev.copy())
+        tsd = self.tick_sd[self.base]
+        return (self.fbeta[0] * self.D_cur + self.fbeta[1] * self.D_prev) / 10.0 * tsd * self.p["flow_w"]
+
     # ------------------------------------------------------------------ arb targets
-    def _targets(self, px, pos, closing):
+    def _targets(self, px, pos, closing, drift=None):
         P = self.p
         fair = self.W @ px[self.base] + self.c
         gap = px - fair
+        if drift is not None and P["flow_w"]:
+            # effective gap: the gap net of the move the flow drift implies over the gap's life (1 / (1 - phi) ticks)
+            gap = gap - (self.W @ drift) / max(1e-6, 1.0 - self.phi) * self.is_form
         F = self.form
         g = gap[F]
         self.gvar[F] += self.alpha_sd * (g * g - self.gvar[F])
@@ -208,6 +257,10 @@ class Dealer:
         if len(B):
             expo = T[F] @ self.W[F]
             tb = -P["hedge_ratio"] * expo
+            if drift is not None and P["flow_w"] and not closing:
+                strong = np.abs(drift) * 10.0 > P["flow_base_th"] * 2.0 * self.fee[B]
+                lim = np.minimum(Ll[B], Ls[B]) * P["flow_base_size"]
+                tb = tb + np.where(strong, np.sign(drift) * lim, 0.0)
             tb = np.clip(tb, -Ls[B], Ll[B])
             tb = np.round(tb / self.lot[B]) * self.lot[B]
             cur = pos[B]
@@ -223,7 +276,8 @@ class Dealer:
             px = self._prices(market)
             pos = self._pos(portfolio)
             closing = bool(market.get("closing"))
-            T = self._targets(px, pos, closing)
+            drift = self._flow(market) if self.p["flow_w"] else None
+            T = self._targets(px, pos, closing, drift)
             self.last_px = px
             self.last_pnl = float(portfolio.get("pnl", 0.0))
             d = T - pos

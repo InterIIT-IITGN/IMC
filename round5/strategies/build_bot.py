@@ -25,7 +25,17 @@ def model(name, rows=(0, 1800)):
     Y = X[rows[0]:rows[1]]
     gap = Y - K.fair(Y)
     d = np.diff(Y, axis=0)
-    return {"ids": K.ids, "rules": {p: K.rules_text[p] for p in K.ids if p in K.rules_text},
+    # flow model: sd of the per-interval smart-minus-dumb demand (size-weighted) on each base factor, train rows only
+    _, q = load_history(name)
+    types = TYPES.get(name, {})
+    w = np.array([1.0 if types.get(c) == "smart" else (-1.0 if types.get(c) == "dumb" else 0.0) for c in q["customer"]])
+    n_iv = q["interval"].max()
+    D = np.zeros((n_iv + 2, len(K.base)))
+    np.add.at(D, q["interval"], (w * q["side"] * q["qty"])[:, None] * K.W[q["product"]])
+    last_iv = rows[1] // 10
+    sdD = D[1:last_iv].std(0)
+    sdD[sdD <= 0] = 1.0
+    return {"ids": K.ids, "sdD": {K.ids[b]: round(float(v), 4) for b, v in zip(K.base, sdD)}, "rules": {p: K.rules_text[p] for p in K.ids if p in K.rules_text},
             "order": [K.ids[i] for i in K.order],
             "gap_sd": {K.ids[i]: round(float(gap[:, i].std()), 5) for i in K.formula},
             "tick_sd": {K.ids[i]: round(float(d[:, i].std()), 5) for i in range(K.n)},
