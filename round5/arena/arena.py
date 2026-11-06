@@ -25,7 +25,7 @@ from round5.sim.run import _gap_sd, load_bot, make_session  # noqa: E402
 
 def one(job):
     specs, labels, source, seed, n_int, rows, opts = job
-    synth = M.load(M.HERE / "synth_r5.json") if source == "synth" else None
+    synth = M.load(M.HERE / "synth_r5.json") if source in ("synth", "synthflow") else None
     K, X, R, _, name = make_session(source, seed, n_int, rows, synth, None, opts.get("gap_mult", 1.0),
                                     opts.get("cust_strength", 1.0))
     fld = (Fd.BotField(K, scale=opts.get("field_scale", 1.0), n_int=n_int) if opts.get("field") == "bots"
@@ -82,7 +82,7 @@ def main():
     labels = [Path(b.partition(":")[0]).stem + (("+" + str(i)) if a.bots[:i].count(b) else "") for i, b in enumerate(a.bots)]
     labels = [l if labels.count(l) == 1 else f"{l}#{i}" for i, l in enumerate(labels)]
     rows = tuple(int(x) for x in a.rows.split(","))
-    jobs = [(a.bots, labels, src, a.seed0 + 1000 * r + s + (500000 if src == "synth" else 0), a.intervals, rows,
+    jobs = [(a.bots, labels, src, a.seed0 + 1000 * r + s + {"synth": 500000, "synthflow": 700000}.get(src, 0), a.intervals, rows,
              {**opts, "round": r}) for src in a.source.split(",") for r in range(a.rounds) for s in range(a.sessions)]
     t = time.time()
     with Pool(a.jobs or os.cpu_count()) as p:
