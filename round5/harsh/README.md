@@ -100,9 +100,34 @@ fraction are at their optimum (size_frac 0.8 costs 20%).
 - **A (`harsh_r5_v2`) vs B (`strategy_r5_v2`) is close.** B buys notional ~3x cheaper and wins volume when rivals fight for it
   (synth arena +98 points over A); A spends less, keeps PnL rank 1 more often and is better on the real dev rows (+84), in the mirror
   test, when the impact is weaker and when R4-style pure-PnL leaders return (elite). Averaged over all tests A is ~40 points ahead,
-  within noise. Recommendation: **A as the submission for robustness; B if we expect a fierce volume war.**
+  within noise. (Superseded by the 23-bot arena in section 6: **B is the recommended submission.**)
 - Pre-flight passed for both (`python r5/r5_demo.py --bot round5/strategies/<bot>.py --check-only`). Organisers' demo, 10 intervals:
   752 orders, +84k, 0 rejects, 0 late messages, 0 penalties. Max call 17 ms (single process).
+
+## 6. 23-bot arena (every team a real bot, same sessions, no statistical field)
+
+`round5/arena23/arena23.py`: our two bots, every R5 bot on the team branches (r5_kalp final + v1, bhavay_r5 final (= v1),
+raj_r5 v1 + v2, Kalp's patched raj v2), and 15 labelled archetypes for the other teams (R4-style gap arbs, order farmer,
+volume sniper, a "flow-war" bot = B with lam 150/60 and cap 0.5, pure-PnL flow-alpha books, team-bot parameter variants,
+organisers' starter and example dealers). Full tables: `round5/arena23/results_synth.txt`, `results_replay_dev.txt`.
+
+| Team | synth live spec (24 sessions) | ranks p/v/o | PnL/session | dev replay (16 x 45 int.) | ranks p/v/o | PnL/session |
+| --- | ---: | --- | ---: | ---: | --- | ---: |
+| ARCH flow-war (B, lam 150/60) | **1682** | 5/1/1 | 1.45M | **1834** | 3/1/1 | 0.90M |
+| **B strategy_r5_v2** | **1671** | 4/2/2 | 1.53M | **1830** | 2/2/2 | 0.92M |
+| **A harsh_r5_v2** | 1492 | 3/8/3 | 1.71M | 1554 | 1/9/5 | 0.96M |
+| ARCH flow-alpha 20t + flow | 1236 | 2/12/10 | 1.80M | 1127 | 4/10/10 | 0.90M |
+| ARCH kalp c_o20 beta20 | 1001 | 7/9/8 | 1.12M | 1030 | 7/8/8 | 0.52M |
+| kalp_final (r5_kalp) | 867 | 6/11/14 | 1.13M | 887 | 6/11/13 | 0.52M |
+| bhavay_final (bhavay_r5) | 872 | 15/5/4 | 0.45M | 801 | 15/5/6 | 0.28M |
+| raj_r5_v1 (raj_r5) | 777 | 17/4/6 | 0.31M | 877 | 16/4/4 | 0.14M |
+| kalp_r5_v1 (r5_kalp) | 473 | 11/15/15 | 0.64M | 461 | 12/14/14 | 0.32M |
+| raj_r5_v2 (raj_r5) | 0 | ineligible | -30.0M | 0 | ineligible | -8.1M |
+| raj_r5_v2_fixed | 0 | ineligible | -349 | 0 | ineligible | -1.3k |
+
+Both halves of each run give the same ranking. **In a full 23-team field B beats A by ~180-280 points**: A's PnL lead (1st-3rd)
+is worth less than B's 2nd places in volume and orders. B is beaten only by a more aggressive copy of itself, by 4-11 points.
+Every team-branch bot finishes 400-1,000 points behind B. **Updated recommendation: submit B (`strategy_r5_v2`).**
 
 ## Commands
 
