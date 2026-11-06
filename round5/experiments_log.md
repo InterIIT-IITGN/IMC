@@ -131,3 +131,120 @@ points 1,917 at rival arb 1.506 (ranks 1 / 3 / 1); quoting every tick gives iden
 row; exchange fills delayed one row with prob 0.3: PnL −4%; max call 40 ms; 0 errors, 0 penalties, 0 rejects. Organisers'
 `r5_demo.py --check-only` passed; an 8-interval live demo through the organisers' runner: no SLOW warnings, 0 rejects, 0 penalties,
 PnL +76.6k (rank 1 of 3).
+
+## 2026-11-06: team bots found on other branches, and a field of R4 team models
+
+Bots: `bhavay_r5_v1` (origin/bhavay_r5; also his `final_submission/3089_round5.py`, identical), `raj_r5_v1`, `raj_r5_v2` (origin/raj_r5),
+copied to `round5/arena/bots/`. **raj_r5_v2 has a bug**: `_formula_fair` omits `MODEL["constants"]`, so formula fairs are off by the rule
+constant (P165: 105.9k vs exchange 130.4k) and it sells giants ~20% under the price: −19M/session. A patched copy (`raj_r5_v2_fixed`, constant
+added at both call sites) quotes and trades almost nothing (−0.5k/session, 1 fill): v2 needs more than that fix.
+
+**New rival field `BotField` (`fit_rivals.py`, `rivals_r4.json`)**: every R4 team as a quoting model fitted by maximum likelihood on all 105k
+R4 RFQs (winner's giveaway beats every other team's): P(quote through the price) logistic, giveaway lognormal, both in log price, log size
+and session phase; constant bps above R4's price range. Replaying the R4 RFQs through it (`validate_rivals.py`): per-team fills / notional /
+giveaway correlate 0.997 / 0.991 / 0.998 with the real ones, cost per order matches (5709 69.8 vs 68.9, 2792 19.3 vs 18.5, 2259 92.7 vs
+96.6), and each team's price-bin mix is reproduced (2259: 56% / 57% in the top bin; 2792: 2% / 2%).
+
+Arena (all bots in the same sessions; holdout replay rows 1800-3000 and synth, 24 sessions each; points at rival arb 1.0 / 1.506 / 2.4):
+
+| Field | Bot | replay points | synth points | replay PnL | orders | notional |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| statistical (old) | kalp_r5_final | 1806 / 1806 / 1353 | 1386 / 927 / 853 | 1.26M | 1621 | 13.0M |
+| | bhavay_r5_v1 | 1371 / 974 / 947 | 1170 / 913 / 905 | 490k | 1275 | 33.2M |
+| | raj_r5_v1 | 864 / 834 / 834 | 883 / 853 / 853 | 289k | 1391 | 18.7M |
+| | raj_r5_v2 | 0 (−19M) | 0 (−20M) | | | |
+| **R4 team models (new)** | kalp_r5_final | **1957 / 1957 / 1504** | **1467 / 1008 / 902** | 1.17M | 2758 | 47.3M |
+| | bhavay_r5_v1 | 1421 / 967 / 905 | 1268 / 966 / 928 | 493k | 2520 | 33.5M |
+| | raj_r5_v1 | 863 / 812 / 802 | 942 / 891 / 882 | 287k | 1223 | 30.1M |
+
+Re-tune against the team-model field (`stage4_botfield.csv`, train replay + synth): lam_o 15 / lam_v 2500 / budget 0.15 is best (mean 1464, min
+930 vs 1443 / 888 for lam_o 25). **Submission updated to lam_o = 15.** Bhavay's bot is close to ours only where the flow edge is absent (synth).
+
+## 2026-11-06: synthetic sessions with history-like customer flow (`synthflow`)
+
+`market.FlowSynth` (fit: `market.fit_flow`, train rows 0-1800; check: `python round5/sim/validate_flow.py`). RFQs are drawn as in the
+history (12 ids, uniform products, sizes 2/4/10, sides 50/50); their impact moves the base prices, and the formula products follow through
+their rules. Impact = 0.77 x per-RFQ impact (each RFQ moves its own product by m(type, size, window) x its tick sd, carried by its base legs)
++ 0.54 x factor impact (type demand on each base factor, beta(type, window)): neither part alone reproduces both statistics of the history.
+
+| Statistic (train history vs synthflow, 8 sessions) | history | synthetic |
+| --- | ---: | ---: |
+| smart RFQ, own product, rows 0-9 (tick sd), all sizes / size 10 | +0.249 / +0.477 | +0.250 / +0.434 |
+| dumb RFQ, rows 0-9 | −0.173 / −0.381 | −0.200 / −0.353 |
+| smart RFQ, next interval | +0.228 / +0.409 | +0.190 / +0.376 |
+| dumb RFQ, next interval | −0.256 / −0.466 | −0.252 / −0.461 |
+| factor beta smart (same interval / match / next) | 0.179 / 0.035 / 0.180 | 0.180 / 0.029 / 0.147 |
+| factor beta dumb | −0.135 / −0.024 / −0.180 | −0.122 / −0.026 / −0.166 |
+| base tick sd ratio; formula gap sd ratio | 1 | 0.999; 0.984 |
+
+Arena on synthflow (24 sessions, R4 team-model field, rival arb x1.506): kalp_r5_final **1,874** (PnL 1.02M, ranks 1/2/3), bhavay_r5_v1 946,
+raj_r5_v1 891. Full table: `round5/arena/results/scoring_synthflow_arb*.csv`.
+
+## 2026-11-06 evening: phase 2 (PLAN_PHASE2.md), W1-W8
+
+- **W1 online customer types** (`type_learn`, 20-tick markout per id shrunk to the EDA prior with weight `type_k`): synthflow normal types: v1
+  1.006M vs 954k (k 200), same points (PnL rank 1 both); **types shuffled (perm 3): v1 482k / 1,490 pts vs 733k / 1,954 pts (k 200)**; UD5M also
+  smart: equal. Adopted, k = 200.
+- **W2 full-length real-time demo** (100 intervals, organisers' runner, v1, CPU shared with arena runs): no SLOW warnings, no rejects, no
+  penalties through interval 90+ (`round5/results/realtime/v1_100int.log`).
+- **W3 smooth clearing model** (online RLS of log winning giveaway on log price, log price^2, log size, phase): mean points over replay / synthflow /
+  synth x 3 rival-arb levels 1,537 vs 1,522 (bucket CDF); gain only where the flow edge is absent. Adopted (`clear_model` smooth).
+- **W4 per-interval allocator** (fund best EV per subsidy first, cap = share of budget room): +50k PnL but fewer orders: 1,491-1,506 points vs
+  1,537. Not adopted.
+- **W7 dumb-flow pricing** (`dumb_ticks` 0.5 / 1): no gain. **smart_ticks 0** (no charge on smart RFQs): volume rank 2 -> 1 on replay and synthflow
+  (2,000 points at rival arb 1.0 / 1.506), +47 at 2.4 on synthflow, −10 on replay at 2.4. Adopted.
+- **W8 ablation** (replay / synthflow / synth, points at rival arb 1.506): flow drift off 1,099 / 1,099 / 1,099 vs 1,954 / 1,954 / 1,035; flow base book
+  off 1,954 / 1,772 / 1,035; flat books instead of value bids 1,954 / 1,861 / 858; rand guard off: equal. Every module earns its place.
+- **W5 (rival-specific live models) and W6 (rank-aware values)**: not done; the naive rank controller lost points earlier and the research below
+  (sacrifice analysis) answers the same question at the strategy level.
+- Candidate **kalp_r5_v2** = v1 + type_learn + smooth clearing + smart_ticks 0 (`round5/strategies/kalp_r5_v2.py`; pre-flight passed).
+
+## 2026-11-06 evening: points-maximisation research (`round5/STRATEGY_RESEARCH.md`)
+
+R4 table: balanced teams mean 1,099 (best 1,362), arb-only 574 (1,289), flow-heavy 724 (1,036). Frontier on synthflow x rival arb 1.0-3.2 x rival
+flow aggression x1/x2: sacrificing PnL = ~1,000-point floor; specialising in one flow ranking never wins; robust optimum budget 30%, lam_o 30,
+lam_v 3,750 (v3): 24-cell confirmation mean 1,330 / worst 963 vs v2 1,260 / 603. Live rank controller: 1,265-1,279, not adopted.
+**Submission = kalp_r5_v3** (`round5/final_submission/3089_round5.py`; pre-flight passed; 10-interval real-time demo clean). v1 full 100-interval
+real-time demo: PnL +1.06M, 0 penalties, 0 rejects, no SLOW.
+
+## 2026-11-06 evening: the R4 top cluster's extra edge, found (largely): slowly decaying informed-flow signal
+
+Bhavay's construction confirmed on R4 live (`round5/analysis/r4_live/decayed_flow.py`, 13 sessions): F = exponentially decayed smart − dumb demand
+on each base factor (R4 given types). corr(F, next-10-tick base move): half-life 1 interval +0.019 (t 3.6), 4: +0.041 (t 8.0), **8-16: +0.049 (t 9.5)**;
+**corr(F, 7669's total base exposure) +0.30 / +0.48 / +0.54 / +0.54**. My earlier R4 test (per-interval demand, corr 0.014) missed it because the
+R4 impact is small per interval but persistent, so the accumulated flow carries the signal. The top cluster traded informed flow in R4.
+R5 history: no slow component beyond the 2 intervals the bot already uses (corr of flow older than 2 intervals with the next move, given the current
+and previous interval's demand: |t| <= 1.2 at every half-life 1-32, train and holdout): R5's impact is faster and larger, and v1-v3 already capture it.
+Implication: the R4 leaders already trade informed flow, so expect them to exploit R5's too. This supports the robust budget of v3 (rival arb 2.4-3.2x cells).
+
+## 2026-11-06 evening: arena with Harsh's R5 bots (main, PR #23), live spec 150 RFQs/interval
+
+Harsh's README gives the organisers' live spec: 100 intervals, **150 RFQs per interval**, 1,000 sessions. Synthetic sessions now use `synthflow`
+(history-like customers and price impact) with `"rfqs": 150`; the history replay keeps its real 100 RFQs/interval. Field: R4 team models.
+
+Arena (6 team bots in the same sessions; `round5/arena/results6/`), points at rival arb 1.0 / 1.506 / 2.4:
+
+| Bot | holdout replay | synthflow 150 RFQs | PnL replay / synthflow |
+| --- | --- | --- | --- |
+| harsh_r5_v2 | 1957 / 1957 / 1957 | 1832 / 1832 / 1371 | 1.56M / 978k |
+| harsh_strategy_r5_v2 | 1872 / 1872 / 1872 | 1752 / 1752 / 1253 | 1.55M / 923k |
+| kalp_r5_v3 | 1479 / 1479 / 997 | 1669 / 1669 / 1196 | 1.09M / 928k |
+| kalp_r5_v1 | 1179 / 1179 / 770 | 1413 / 1413 / 1025 | 1.31M / 1.20M |
+| bhavay_r5_v1 | 1140 / 825 / 802 | 922 / 680 / 657 | 491k / 385k |
+| raj_r5_v1 | 727 / 721 / 721 | 695 / 649 / 649 | 287k / 303k |
+
+Each bot ALONE vs the field (what a submission faces), points at rival arb 1.0 / 1.506 / 2.4 / 3.2:
+
+| Bot | holdout replay | synthflow 150 RFQs |
+| --- | --- | --- |
+| harsh_r5_v2 | **2000 / 2000 / 2000 / 1510** (PnL 1.62M) | 1977 / 1977 / **1489** / 1124 (1.14M) |
+| harsh_strategy_r5_v2 | **2000 / 2000 / 2000 / 1510** (1.60M) | **2000 / 2000** / 1482 / **1147** (1.09M) |
+| kalp_r5_v1 | 1954 / 1954 / 1464 / 1082 (1.16M) | 1954 / 1954 / 1407 / 1086 (1.09M) |
+| kalp_r5_v3 | 2000 / 1580 / 1111 / 1020 (842k) | 1977 / 1767 / 1181 / 1028 (833k) |
+| bhavay_r5_v1 | 1512 / 1096 / 952 / 952 | 1374 / 954 / 863 / 852 |
+| raj_r5_v1 | 930 / 839 / 828 / 821 | 945 / 813 / 786 / 782 |
+
+Harsh's impact model (per base leg: g(size) x leg tick sd x sign(weight), linear build-up over ~20-30 ticks, plus a learnt slow kernel) earns ~40%
+more PnL than ours on the real history; v3's 30% flow budget overspends at 150 RFQs/interval (giveaway 360k/session). **Recommendation: submit
+Harsh's bot (harsh_r5_v2 or strategy_r5_v2: equal on replay, strategy_r5_v2 slightly better on synthflow at parity and at 3.2x).** Its largest
+callback in the parallel sim was 480-680 ms (ours 170-240 ms): real-time check below.
