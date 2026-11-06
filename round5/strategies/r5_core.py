@@ -77,7 +77,8 @@ class Dealer:
                  window=60, value_pace=True, flow_w=0.0, flow_cur=0.025, flow_prev=0.025, flow_base_th=1.0,
                  flow_base_size=1.0, flow_k0=1e9, flow_learn=True, type_learn=False, type_k=200.0,
                  type_prior=0.45, type_lag=2, clear_model="bucket", auto_n=30, rls_forget=0.999,
-                 alloc=False, alloc_share=0.1):
+                 alloc=False, alloc_share=0.1, ctrl=False, ctrl_lead=0.15, ctrl_up=1.06, ctrl_down=0.97,
+                 ctrl_max=3.0, ctrl_min=0.5):
         self.p = dict(a=a, b=b, size_frac=size_frac, hedge_ratio=hedge_ratio, hedge_band=hedge_band,
                       rand_cap=rand_cap, close_rand_flat=close_rand_flat, sd_halflife=sd_halflife, min_edge=min_edge,
                       smart_ticks=smart_ticks, dumb_ticks=dumb_ticks, use_types=use_types, c_o=c_o, p_max=p_max,
@@ -91,7 +92,8 @@ class Dealer:
                       flow_cur=flow_cur, flow_prev=flow_prev, flow_base_th=flow_base_th, flow_base_size=flow_base_size,
                       flow_k0=flow_k0, flow_learn=flow_learn, type_learn=type_learn, type_k=type_k,
                       type_prior=type_prior, type_lag=type_lag, clear_model=clear_model, auto_n=auto_n,
-                      rls_forget=rls_forget, alloc=alloc, alloc_share=alloc_share)
+                      rls_forget=rls_forget, alloc=alloc, alloc_share=alloc_share, ctrl=ctrl, ctrl_lead=ctrl_lead,
+                      ctrl_up=ctrl_up, ctrl_down=ctrl_down, ctrl_max=ctrl_max, ctrl_min=ctrl_min)
         self.ready = False
         self.spent = 0.0
         self.wins = 0
@@ -103,6 +105,7 @@ class Dealer:
         self.boost = 1.0
         self.last_pnl = 0.0
         self.err = 0
+        self.m_o = 1.0; self.m_v = 1.0; self.ctrl_iv = None
         self.rls_P = np.eye(5) * 100.0; self.rls_w = np.array([2.0, 0.4, 0.0, 0.3, 0.0]); self.rls_n = 0; self.rls_s2 = 1.0
 
     # ------------------------------------------------------------------ model
@@ -340,6 +343,26 @@ class Dealer:
         v = sorted(h)
         return v[min(len(v) - 1, int(self.p["learn_q"] * len(v)))]
 
+    def _ctrl_step(self, iv):
+        """Once per interval: raise the orders / notional value when the best rival is within ctrl_lead of us (or ahead),
+        lower it when we lead by more than 2 x ctrl_lead. Uses the live tallies of every winner (on_customer_result)."""
+        if iv == self.ctrl_iv or not self.tally:
+            return
+        self.ctrl_iv = iv
+        P = self.p
+        mine = self.tally.get(self.me, [0, 0.0]) if self.me else [0, 0.0]
+        others = [v for k, v in self.tally.items() if k != self.me]
+        if not others:
+            return
+        bo = max(v[0] for v in others); bv = max(v[1] for v in others)
+        for attr, me_v, best in (("m_o", mine[0], bo), ("m_v", mine[1], bv)):
+            m = getattr(self, attr)
+            if me_v < best * (1 + P["ctrl_lead"]):
+                m *= P["ctrl_up"]
+            elif me_v > best * (1 + 2 * P["ctrl_lead"]):
+                m *= P["ctrl_down"]
+            setattr(self, attr, min(P["ctrl_max"], max(P["ctrl_min"], m)))
+
     @staticmethod
     def _xfeat(ref, q, k):
         lp = math.log(max(ref, 1e-6)) - 6.5
@@ -386,7 +409,10 @@ class Dealer:
             gap = px - fair
             nxt = px - (1.0 - self.phi) * gap * self.is_form          # expected price when we hedge
             pnl = float(portfolio.get("pnl", 0.0))
-            budget = P["budget_seed"] + P["budget_frac"] * max(0.0, pnl + self.spent)
+            if P["ctrl"]:
+                self._ctrl_step(market.get("interval_id"))
+            bmult = max(self.m_o, self.m_v) if P["ctrl"] else 1.0
+            budget = P["budget_seed"] + min(0.9, P["budget_frac"] * bmult) * max(0.0, pnl + self.spent)
             room = budget - self.spent
             k = int(market.get("interval_id", 1))
             frac = min(1.0, k / max(1.0, P["n_int_guess"]))
@@ -419,12 +445,12 @@ class Dealer:
                               and (P["clear_model"] == "smooth" or nh < P["auto_n"]))
                 ev_rec = 0.0
                 if use_smooth:
-                    V = (P["lam_o"] + P["lam_v"] * ref * q / 1e6) * mult * (boost if P["value_pace"] else self.boost)
+                    V = (P["lam_o"] * self.m_o + P["lam_v"] * self.m_v * ref * q / 1e6) * mult * (boost if P["value_pace"] else self.boost)
                     best_z, ev_rec = self._smooth_bid(ref, q, k, base_cost, V, self.tick[i], room)
                     sub = max(0.0, best_z + base_cost)
                 elif hist is not None and len(hist) >= P["min_samples"]:
                     # value-based bid: maximise P(win | z) x (V - q x cost(z)); z = price given away vs the exchange price
-                    V = (P["lam_o"] + P["lam_v"] * ref * q / 1e6) * mult * (boost if P["value_pace"] else self.boost)
+                    V = (P["lam_o"] * self.m_o + P["lam_v"] * self.m_v * ref * q / 1e6) * mult * (boost if P["value_pace"] else self.boost)
                     zs = sorted(hist)
                     n = len(zs)
                     t = self.tick[i]

@@ -198,3 +198,11 @@ raj_r5_v1 891. Full table: `round5/arena/results/scoring_synthflow_arb*.csv`.
 - **W5 (rival-specific live models) and W6 (rank-aware values)**: not done; the naive rank controller lost points earlier and the research below
   (sacrifice analysis) answers the same question at the strategy level.
 - Candidate **kalp_r5_v2** = v1 + type_learn + smooth clearing + smart_ticks 0 (`round5/strategies/kalp_r5_v2.py`; pre-flight passed).
+
+## 2026-11-06 evening: points-maximisation research (`round5/STRATEGY_RESEARCH.md`)
+
+R4 table: balanced teams mean 1,099 (best 1,362), arb-only 574 (1,289), flow-heavy 724 (1,036). Frontier on synthflow x rival arb 1.0-3.2 x rival
+flow aggression x1/x2: sacrificing PnL = ~1,000-point floor; specialising in one flow ranking never wins; robust optimum budget 30%, lam_o 30,
+lam_v 3,750 (v3): 24-cell confirmation mean 1,330 / worst 963 vs v2 1,260 / 603. Live rank controller: 1,265-1,279, not adopted.
+**Submission = kalp_r5_v3** (`round5/final_submission/3089_round5.py`; pre-flight passed; 10-interval real-time demo clean). v1 full 100-interval
+real-time demo: PnL +1.06M, 0 penalties, 0 rejects, no SLOW.

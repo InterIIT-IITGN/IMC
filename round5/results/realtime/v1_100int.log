@@ -98,3 +98,39 @@ Your bot is dealer_1; opponents: dealer_2, dealer_3. Interval 1 starts when all 
   [dealer_1] PnL=841450.0654 customer_trades=7759
   [dealer_1] PnL=869655.4316 customer_trades=7858
   [dealer_1] PnL=897087.6456 customer_trades=7957
+  [dealer_1] PnL=924093.8338 customer_trades=8057
+  [dealer_1] PnL=919339.6228 customer_trades=8157
+  [dealer_1] PnL=888861.3520 customer_trades=8255
+  [dealer_1] PnL=847631.6416 customer_trades=8355
+  [dealer_1] PnL=866589.6250 customer_trades=8454
+  [dealer_1] PnL=848234.1538 customer_trades=8554
+  [dealer_1] PnL=836572.9728 customer_trades=8654
+  [dealer_1] PnL=891777.9406 customer_trades=8752
+  [dealer_1] PnL=929656.2278 customer_trades=8848
+  [dealer_1] PnL=972244.0762 customer_trades=8947
+  [dealer_1] PnL=1004457.6022 customer_trades=9044
+  [dealer_1] PnL=1010658.3606 customer_trades=9142
+  [dealer_1] PnL=1021619.8312 customer_trades=9239
+  [dealer_1] PnL=991737.0278 customer_trades=9339
+  [dealer_1] PnL=1033155.5384 customer_trades=9438
+  [dealer_1] PnL=1051734.7506 customer_trades=9537
+  [dealer_1] FINAL PnL=1061774.7989 customer_trades=9635
+
+Dealer                 PnL  Cust orders   Cust notional   Exch notional  Total notional      Fees  Penalties
+------------------------------------------------------------------------------------------------------------
+dealer_1      1061774.7989         9635  187,647,872.80  970,483,253.071,158,131,125.8712944.8100     0.0000
+dealer_2         -731.1920          164   20,942,260.66   20,327,469.15   41,269,729.81   45.6800     0.0000
+dealer_3        -2716.7418          124   19,314,904.78   19,312,773.15   38,627,677.93   35.1600     0.0000
+Total notional includes exchange trades (hedges); customer volume is Cust notional.
+
+Your bot (dealer_1)
+  final PnL        +1061774.7989   (rank 1 of 3)
+  customer orders  9635 won   (quote updates sent: 99426; markup earned -32601.1782)
+  exchange trades  15076
+  fees / penalties 12944.8100 / 0.0000
+  settlement       positions {'P051': 25.0, 'P052': 15.0, 'P053': 5.0, 'P054': 5.0, 'P055': 5.0, 'P056': 10.0, 'P057': 5.0, 'P058': 5.0, 'P059': 5.0, 'P060': 5.0, 'P061': 5.0, 'P062': 20.0} ... and 228 more at settlement prices {'P051': 348.3136, 'P052': 499.4436, 'P053': 1490.9335, 'P054': 1018.9706, 'P055': 1304.1453, 'P056': 928.209, 'P057': 4497.0998, 'P058': 1778.8674, 'P059': 2763.6062, 'P060': 1058.4474, 'P061': 5450.8089, 'P062': 1111.9163}
+  rejected items   0
+  late messages    0  (quotes or trades that arrived after their interval closed or prices moved on)
+  outputs          C:\Users\shahk\OneDrive\Documents\Competitions\InterIIT_2026\IMC\IMC\run_demo\trades.csv (every trade), C:\Users\shahk\OneDrive\Documents\Competitions\InterIIT_2026\IMC\IMC\run_demo\audit.sqlite (every message)
+
+✓ Your bot connected, quoted, traded, stayed up for the whole session, and made money.
