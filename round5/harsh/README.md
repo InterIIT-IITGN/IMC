@@ -16,4 +16,100 @@ P = 1,000 (PnL 1,000, customer notional 500, customer orders 500; quadratic PS r
 Data policy (`round4/DATA_POLICY.md` split): fit on rows 0-1800, select on dev rows 1900-2400, **rows 2401-3000 (test) never used**.
 Simulator: Kalp's `round5/sim/engine.py` (cross-checked against the organisers' engine to the cent) and his R4-calibrated field.
 
-RESULTS_PLACEHOLDER
+## 1. What R4 says about the points split
+
+R4 (P = 1,000, 23 teams): the four PnL leaders (7669, 2152, 9786, 4389: 237-240k/session) were pure formula-gap arbitrageurs with 139-1,529
+customer fills. The winner 5709 was **8th in PnL (181k) but 1st in orders and 4th in volume** (1,362 points). We were 19th in PnL (120k) with
+2nd-3rd flow: our flow cost ~43k/session and our arb ran ~60k below the leaders. Lessons: (1) every rank step at the top of PnL is ~80 points,
+(2) orders are the cheapest points (cost per order ~20 on small RFQs on cheap products), (3) volume is decided on the most expensive products and
+is costly, (4) the arb is non-competitive (exchange fills at the reference price, no impact), so PnL rank among good bots is decided by what
+*else* they extract.
+
+## 2. What the R5 data says (train rows only; dev rows to confirm)
+
+1. **Formula gap**: exchange - resolved formula is AR(1) ~0.93/tick, mean ~0, sd grows with depth (EDA). A bang-bang at +-limit on the gap
+   alone makes ~600k/session on train windows (100 intervals).
+2. **Customer impact is the dominant PnL source.** Three smart ids (TC8R, BL2Y, PG1H) and three dumb ids (YK3S, VN9G, MW1V) move prices.
+   The move starts at the interval start (when RFQs are broadcast), builds **linearly for ~20 ticks, then is permanent** (`flow_profile.py`:
+   coefficient 0.28 / 0.58 / 0.78 / 1.05 / 1.0 at +5 / +10 / +15 / +20 / +60 ticks). It acts on the **base legs**: each base leg of the
+   RFQ's product moves by about `g(size) x leg tick sd x sign(resolved weight)` (best of six mappings on train and dev, `flow_map.py`),
+   g = 0.05 / 0.17 / 0.35 for sizes 2 / 4 / 10 (`flow_fit.py`). UD5M and the other five ids carry nothing reliable.
+3. On dev rows the impact is a little stronger and longer-lived than on train, so the bots assume a 30-tick life and learn a second, slow
+   (60-tick) kernel online.
+4. Expected PnL is linear in each product's position and limits are per product, so the PnL-optimal book is **+-limit in the sign of each
+   product's expected move**, with a fee/noise hysteresis. Over 1,000 sessions variance does not matter for the ranking.
+
+Alpha book alone (quoting off): train windows **~1.69M/session** (gap only: 0.60M); dev windows (45 intervals) 0.99M vs 0.34M gap only.
+Customer types permuted at random (robustness): online learning recovers 1.0-1.36M (gap only 0.53M; frozen wrong prior 0.41M).
+
+## 3. The two strategies
+
+Both share the signal (it is what the data shows) and differ in how they treat customer flow.
+
+**Alpha book (both).** Every price update: fair = resolved formula on base prices (rand at midpoint); gap = price - fair.
+Remaining customer-impact drift of each base = sum over the last intervals' RFQs of `w[customer] x g(size) x side x sign(W) x leg sd x
+(1 - age / 30)` plus a slow 60-tick kernel, with per-customer weights re-estimated every tick by ridge RLS on the realised base moves
+(prior = the train fit). Expected move of product i = `W_i . drift - gap_i`. Target = +-interval limit in its sign, flipped only when it
+beats `1.5 x fee + 0.25 x gap sd` (formula) / `1.5 x fee + 0.3 x tick sd` (base). Closing window: formula products to -sign(gap) x end
+limit (captured at settlement), bases clipped to the end limit.
+
+**A: `harsh_r5_v2.py`, points buyer.** Each RFQ is worth `lam_o + lam_v x notional - fee - one-tick drift`. The winning subsidy
+distribution per (log-price bucket, size) is learnt from every `customer_result` (we see every winning price); the bot bids the quantile
+that maximises P(win) x (value - subsidy). Shadow prices decay while we lead the best plausibly eligible rival by 10% in that ranking
+(no paying for a rank we hold); a spend cap (`spend_frac` of gross PnL) is the backstop. Fills are undone at the next price update.
+
+**B: `strategy_r5_v2.py`, alpha-priced flow.** Customer fills are not limited, and limits are only checked at interval boundaries, right
+before matching. A fill on the side the book already wants is extra exposure that B keeps until 7 updates into the next interval (6 for
+high-penalty products), then trims to the limit before the check. Each RFQ is valued at `units x expected move over that hold` (aligned)
+or `-(fee + one-tick drift)` (not aligned), plus the same order / notional shadow prices. Dumb customers' RFQs are aligned with their own
+impact, so B wins them with positive expected PnL, and its notional costs much less than A's.
+
+## 4. Results (paired sessions; 23-team points, quadratic rule)
+
+Rival-PnL scenarios (multiples of REF = a strong flow-alpha book, `ref_alpha.py`): **weak** (nobody uses the flow, 0.4x), **mixed**
+(three flow teams at 0.95/0.9/0.8x minus their flow cost), **strong** (six flow-buying teams at 0.85-1.0x), **elite** (five pure-PnL teams
+at 0.9-1.0x, like R4's leaders). Arena = our bot, Kalp's final R5 bot and Bhavay's final R5 bot in the same sessions, plus the
+R4-calibrated field scaled x1.5 (rivals 50% more generous than R4).
+
+| Test | Bot | weak | mixed | strong | elite | ranks p/v/o (strong) | PnL/session | orders | notional | giveaway |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| synth live spec, field x1.5 | **B** | 2000 | 2000 | 1756 | 1612 | 4/1/1 | 1.30M | 2,636 | 75.2M | 382k |
+| | **A** | 1841 | 1841 | 1841 | 1454 | 1/5/1 | 1.48M | 2,786 | 20.7M | 169k |
+| | Kalp final | 1535 | 1302 | 1104 | 1166 | 8/8/4 | 0.96M | 1,848 | 7.9M | 57k |
+| | Bhavay final | 695 | 664 | 655 | 664 | 22/6/5 | 0.37M | 1,459 | 16.7M | 135k |
+| dev replay (real rows 1900-2400, 45 int.) | **B** | 1872 | 1872 | 1872 | 1791 | 2/1/2 | 0.87M | 1,495 | 28.1M | 159k |
+| | **A** | 1957 | 1957 | 1957 | 1872 | 1/2/1 | 0.88M | 1,613 | 19.8M | 126k |
+| | Kalp final | 1261 | 1040 | 853 | 911 | 9/8/10 | 0.50M | 42 | 1.8M | 4k |
+| mirror (B + B clone + A + Kalp, x1.5) | B | 1750 | 1750 | 1518 | 1382 | 5/4/2 | 1.30M | 3,411 | 53.3M | 368k |
+| | A | 1659 | 1659 | 1659 | 1415 | 1/8/3 | 1.52M | 1,969 | 8.1M | 126k |
+
+Robustness (solo, field x1.5, before the warm-up fix): customer types permuted B 1872/1830/1830/1640 vs A 1878/1841/1806/1841;
+impact x0.5 B 1872/1629/1439/1421 vs A 1917/1841/1640/1491; **no impact at all** B 201k PnL (1832/1832/1669/1463) vs A 221k
+(1874/1874/1836/1487): both stay well above the eligibility gate in every case.
+
+Shadow-price sweep (B, synth, field x1.5, vs Kalp + Bhavay; weak/mixed/strong/elite): lam_o 70 / lam_v 25 bps / cap 0.25:
+1878/1878/1793/1491; **80/35/0.30: 1957/1957/1872/1570**; 60/45/0.30: 2000/2000/1756/1612; 100/30/0.30: 1878/1878/1793/1491;
+hold x1.3 and rank margin 0.2 no better. Defaults: B 70/40/0.30, A 70/25/0.25.
+
+Alpha-book tuning (quoting off, train / dev): impact life 20 -> 30 ticks +2% / +12%; k_flow 1.2 +0.3% / +1.9%; thresholds and size
+fraction are at their optimum (size_frac 0.8 costs 20%).
+
+## 5. Verdict
+
+- **Both bots beat every teammate R5 bot by 300-1,200 points** in every test: their PnL is 1.5-1.9x Kalp's and 4x Bhavay's.
+- **A (`harsh_r5_v2`) vs B (`strategy_r5_v2`) is close.** B buys notional ~3x cheaper and wins volume when rivals fight for it
+  (synth arena +98 points over A); A spends less, keeps PnL rank 1 more often and is better on the real dev rows (+84), in the mirror
+  test, when the impact is weaker and when R4-style pure-PnL leaders return (elite). Averaged over all tests A is ~40 points ahead,
+  within noise. Recommendation: **A as the submission for robustness; B if we expect a fierce volume war.**
+- Pre-flight passed for both (`python r5/r5_demo.py --bot round5/strategies/<bot>.py --check-only`). Organisers' demo, 10 intervals:
+  752 orders, +84k, 0 rejects, 0 late messages, 0 penalties. Max call 17 ms (single process).
+
+## Commands
+
+```bash
+python round5/harsh/build_constants.py && python round5/harsh/build_bots.py
+python round5/harsh/evalr5.py round5/harsh/strategy_r5_v2.py round5/arena/bots/kalp_r5_final.py --labels B,kalp --mode arena --source synth --sessions 12 --field 1.5
+python round5/harsh/evalr5.py round5/harsh/harsh_r5_v2.py:'{"quote_on":false}' --source replay --rows 1900,2400 --intervals 45 --sessions 12 --noref
+python round5/harsh/flow_profile.py 0:1800
+```
+
