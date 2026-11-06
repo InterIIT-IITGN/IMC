@@ -375,11 +375,11 @@ def _parse_rules(text):
 
 
 class Dealer:
-    def __init__(self, k_flow=1.0, k_gap=1.0, impact_ticks=30, slow_ticks=60, prior_slow=40.0, th_fee=1.5, th_gap=0.25, th_base=0.3,
-                 size_frac=1.0, learn=True, prior_n=6.0, quote_on=True, lam_o=20.0, lam_v_bps=20.0,
+    def __init__(self, k_flow=1.2, k_gap=1.0, impact_ticks=30, slow_ticks=60, prior_slow=40.0, th_fee=1.5, th_gap=0.25, th_base=0.3,
+                 size_frac=1.0, learn=True, prior_n=6.0, quote_on=True, lam_o=70.0, lam_v_bps=25.0,
                  lam_min=0.0, lam_max_o=200.0, lam_max_bps=200.0, rank_margin=0.10, lam_step=0.15,
-                 spend_frac=0.15, spend_floor=0.0, warmup_intervals=1, ignore_spender=1.5, quote_edge=0.0,
-                 min_samples=30, close_gap_only=True):
+                 spend_frac=0.25, spend_floor=0.0, warmup_intervals=1, ignore_spender=1.5, quote_edge=0.0,
+                 min_samples=15, close_gap_only=True):
         self.k_flow, self.k_gap, self.T = float(k_flow), float(k_gap), float(impact_ticks)
         self.T2, self.prior_slow = float(slow_ticks), float(prior_slow)
         self.th_fee, self.th_gap, self.th_base, self.size_frac = th_fee, th_gap, th_base, size_frac
@@ -629,10 +629,15 @@ class Dealer:
         # rebalancing cost (fee) + the one-tick expected move against the inventory we take on
         cost = q * (self.fee[i] + max(0.0, (step1[i] if buy else -step1[i])))
         V = self.lam_o + self.lam_v * q * P - cost
-        hist = self.sub.get(self._bucket(P, q))
-        if V <= 0 or not hist or len(hist) < self.min_samples:
+        if V <= 0:
             return None
-        arr = np.sort(np.asarray(hist[-400:])) * P / 1e4            # winning subsidy per unit (price units)
+        b, sz = self._bucket(P, q)
+        hist = list(self.sub.get((b, sz), ())[-400:])
+        if len(hist) < self.min_samples:                              # thin cell: pool the neighbouring price buckets
+            hist = hist + list(self.sub.get((b - 1, sz), ())[-200:]) + list(self.sub.get((b + 1, sz), ())[-200:])
+        if len(hist) < self.min_samples:
+            return None
+        arr = np.sort(np.asarray(hist)) * P / 1e4                     # winning subsidy per unit (price units)
         best, best_s = 0.0, None
         n = len(arr)
         for pq in (0.15, 0.3, 0.45, 0.6, 0.75, 0.85, 0.93):
@@ -701,7 +706,7 @@ class Dealer:
 
     def on_customer_result(self, result):
         try:
-            if not self.ok or not result.get("winner"):
+            if not self.ok:
                 return
             pid = result.get("product_id"); i = self.idx.get(pid)
             if i is None:
@@ -712,7 +717,16 @@ class Dealer:
                 ref = self.last_px
             if ref is None:
                 return
-            P = float(ref[i]); pr = float(result.get("price") or 0.0); q = float(result.get("quantity") or 0.0)
+            P = float(ref[i]); q = float(result.get("quantity") or 0.0)
+            if not result.get("winner"):
+                # nobody quoted inside the customer's limit (>= 0.05 from the reference): a quote 0.04 inside wins
+                if P > 0 and q > 0:
+                    h = self.sub.setdefault(self._bucket(P, q), [])
+                    h.append(-0.04 / P * 1e4)
+                    if len(h) > 800:
+                        del h[:400]
+                return
+            pr = float(result.get("price") or 0.0)
             if not (P > 0 and pr > 0 and q > 0):
                 return
             # customer side is not in the result: the winner gave a price through the reference in the customer's

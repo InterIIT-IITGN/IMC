@@ -35,7 +35,8 @@ from round5.harsh import synth as SY  # noqa: E402
 REFBOT = "round5/harsh/ref_alpha.py" + ':{"quote_on":false}'
 SCEN = {"weak": [0.40] * 22,
         "mixed": [0.95, 0.9, 0.8] + [0.4] * 19,
-        "strong": [1.0, 0.98, 0.96, 0.93, 0.9, 0.85] + [0.45] * 16}
+        "strong": [1.0, 0.98, 0.96, 0.93, 0.9, 0.85] + [0.45] * 16,
+        "elite": [1.0, 0.97, 0.95, 0.92, 0.9] + [0.45] * 17}
 TYPES = {c: ("smart" if v > 0 else "dumb") for c, v in SY.TYPES.items()}
 
 
@@ -83,6 +84,8 @@ def points(sessions, labels, scen, fld):
     ref = float(np.mean([s["__refpnl__"] for s in sessions]))
     rivals = sorted(fld.teams)[:max(0, 23 - len(labels))]
     act = sorted(rivals, key=lambda t: -sum(s["__rivals__"].get(t, [0, 0, 0])[0] for s in sessions))
+    if scen == "elite":      # R4-style leaders: pure PnL teams (the least active flow teams) at the top multiples
+        act = act[::-1]
     for t, m in zip(act, SCEN[scen]):
         sub = float(np.mean([s["__rivals__"].get(t, [0, 0, 0])[2] for s in sessions]))
         teams[t] = (m * ref - sub, float(sum(s["__rivals__"].get(t, [0, 0, 0])[0] for s in sessions)),
@@ -126,13 +129,13 @@ def main():
         print(f"\n== {src} {a.mode} field x{a.field} per {a.per} strength {a.strength} perm {a.perm} "
               f"int {a.intervals}: {len(S)} sessions, REF {np.mean([s['__refpnl__'] for s in S]):,.0f}")
         P = {sc: points(S, labels, sc, fld) for sc in SCEN}
-        print(f"{'bot':6s} {'weak':>6s} {'mixed':>6s} {'strong':>6s} | p/v/o ranks (strong pts)  |        PnL       sd  "
+        print(f"{'bot':6s} {'weak':>6s} {'mixed':>6s} {'strong':>6s} {'elite':>6s} | p/v/o ranks (strong pts)  |        PnL       sd  "
               f"orders  notional  giveaway    fees  pen maxms")
         for lab, spec in zip(labels, a.bots):
             d = [s[lab] for s in S]
             st = P["strong"][lab]
             path, _, js = spec.partition(":")
-            print(f"{lab:6s} {P['weak'][lab][0]:6.0f} {P['mixed'][lab][0]:6.0f} {P['strong'][lab][0]:6.0f} | "
+            print(f"{lab:6s} {P['weak'][lab][0]:6.0f} {P['mixed'][lab][0]:6.0f} {P['strong'][lab][0]:6.0f} {P['elite'][lab][0]:6.0f} | "
                   f"{st[4]:2d}/{st[5]:2d}/{st[6]:2d} ({st[1]:4.0f}/{st[2]:3.0f}/{st[3]:3.0f}) | "
                   f"{np.mean([x['pnl'] for x in d]):10,.0f} {np.std([x['pnl'] for x in d]):8,.0f} "
                   f"{np.mean([x['cust_trades'] for x in d]):7.0f} {np.mean([x['cust_notional'] for x in d]) / 1e6:8.1f}M "
