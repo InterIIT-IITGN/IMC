@@ -70,7 +70,7 @@ Data policy: as R4 (`round4/DATA_POLICY.md`, `sim/splits.py`): fits on rows 0-18
 
 Customer impact situations (`--customers`): `clean` 0, `weak` 0.08 (R4 level), `default` 0.15 (R5 fit), `strong` 0.40.
 
-## Bot: `strategies/r5_v1.py`
+## Bot: `strategies/hem_v1.py`
 
 `bhavay_r4_v3` (Harsh's transaction-cost aware basis book + funded, rank-aware RFQ pricing + online gap persistence), generalised
 to read the product count and bases from MODEL, rebuilt with the R5 MODEL and the inferred types, plus a 0.3 s time budget on the

@@ -1,6 +1,6 @@
 """Compile the R5 MODEL block of a bot from the public rules and TRAIN rows only (0..1800 of r5/r5_data.csv).
 
-    python round5/hem/analysis/build_r5.py round5/hem/strategies/r5_v1.py
+    python round5/hem/analysis/build_r5.py round5/hem/strategies/hem_v1.py
 
 Writes, between '# BEGIN MODEL' and '# END MODEL': ids, nbase, weights (resolved to the 50 bases), constants (rand at its mean),
 noise (exposure of each product to each primitive rand() draw, in sd units), sigma (base tick log-sd), phi and gap_var

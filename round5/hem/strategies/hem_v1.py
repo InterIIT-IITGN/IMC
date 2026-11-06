@@ -1,4 +1,4 @@
-"""Round 5 v1 (team 3089): Harsh's basis book + funded RFQ pricing (round4/strategies/bhavay_r4_v3.py), generalised to any
+"""Round 5 hem_v1 (team 3089): Harsh's basis book + funded RFQ pricing (round4/strategies/bhavay_r4_v3.py), generalised to any
 number of products / bases and rebuilt for R5 (300 products, 50 bases, 100 RFQs per interval).
 
 Changes from bhavay_r4_v3:
