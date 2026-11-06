@@ -19,3 +19,51 @@ Your bot is dealer_1; opponents: dealer_2, dealer_3. Interval 1 starts when all 
 
   [dealer_1] PnL=-192.6000 customer_trades=0
   [dealer_1] PnL=52179.6050 customer_trades=0
+  [dealer_1] PnL=68061.8980 customer_trades=0
+  [dealer_1] PnL=55133.4922 customer_trades=65
+  [dealer_1] PnL=35674.6052 customer_trades=157
+  [dealer_1] PnL=51257.1390 customer_trades=255
+  [dealer_1] PnL=51502.9294 customer_trades=352
+  [dealer_1] PnL=59318.2372 customer_trades=452
+  [dealer_1] PnL=66871.2224 customer_trades=552
+  [dealer_1] PnL=96268.7136 customer_trades=651
+  [dealer_1] PnL=74269.6662 customer_trades=751
+  [dealer_1] PnL=76536.9170 customer_trades=849
+  [dealer_1] PnL=48289.9256 customer_trades=949
+  [dealer_1] PnL=41878.0508 customer_trades=1047
+  [dealer_1] PnL=44615.2190 customer_trades=1146
+  [dealer_1] PnL=30629.3620 customer_trades=1245
+  [dealer_1] PnL=63444.3374 customer_trades=1345
+  [dealer_1] PnL=107297.0896 customer_trades=1445
+  [dealer_1] PnL=132010.7542 customer_trades=1545
+  [dealer_1] PnL=128290.2738 customer_trades=1645
+  [dealer_1] PnL=141837.4638 customer_trades=1745
+  [dealer_1] PnL=132864.5868 customer_trades=1845
+  [dealer_1] PnL=142837.9470 customer_trades=1945
+  [dealer_1] PnL=148666.3880 customer_trades=2045
+  [dealer_1] PnL=129206.7114 customer_trades=2145
+  [dealer_1] PnL=148541.2998 customer_trades=2245
+  [dealer_1] PnL=148662.8116 customer_trades=2345
+  [dealer_1] PnL=194868.5324 customer_trades=2445
+  [dealer_1] PnL=200465.8350 customer_trades=2545
+  [dealer_1] PnL=233060.1142 customer_trades=2644
+  [dealer_1] FINAL PnL=242960.6266 customer_trades=2744
+
+Dealer                 PnL  Cust orders   Cust notional   Exch notional  Total notional      Fees  Penalties
+------------------------------------------------------------------------------------------------------------
+dealer_1       242960.6266         2744   57,796,066.30  374,890,043.55  432,686,109.85 4815.7500     0.0000
+dealer_2         1069.5562          109    5,665,818.88    5,640,369.49   11,306,188.37   20.7800     0.0000
+dealer_3         -160.0734           90    6,876,255.64    6,838,297.07   13,714,552.71   15.7800     0.0000
+Total notional includes exchange trades (hedges); customer volume is Cust notional.
+
+Your bot (dealer_1)
+  final PnL        +242960.6266   (rank 1 of 3)
+  customer orders  2744 won   (quote updates sent: 27196; markup earned -560.4384)
+  exchange trades  5396
+  fees / penalties 4815.7500 / 0.0000
+  settlement       positions {'P001': 50.0, 'P002': -50.0, 'P003': 50.0, 'P004': -50.0, 'P005': -50.0, 'P006': 50.0, 'P007': -50.0, 'P008': 50.0, 'P009': 50.0, 'P010': -50.0, 'P011': -50.0, 'P012': 50.0} ... and 288 more at settlement prices {'P001': 179.6664, 'P002': 89.6628, 'P003': 82.9899, 'P004': 163.4378, 'P005': 176.1494, 'P006': 197.5832, 'P007': 112.6791, 'P008': 79.9747, 'P009': 120.9712, 'P010': 47.9588, 'P011': 172.8163, 'P012': 136.7574}
+  rejected items   0
+  late messages    0  (quotes or trades that arrived after their interval closed or prices moved on)
+  outputs          C:\Users\shahk\OneDrive\Documents\Competitions\InterIIT_2026\IMC\IMC\run_demo\trades.csv (every trade), C:\Users\shahk\OneDrive\Documents\Competitions\InterIIT_2026\IMC\IMC\run_demo\audit.sqlite (every message)
+
+✓ Your bot connected, quoted, traded, stayed up for the whole session, and made money.
