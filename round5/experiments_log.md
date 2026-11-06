@@ -248,3 +248,11 @@ Harsh's impact model (per base leg: g(size) x leg tick sd x sign(weight), linear
 more PnL than ours on the real history; v3's 30% flow budget overspends at 150 RFQs/interval (giveaway 360k/session). **Recommendation: submit
 Harsh's bot (harsh_r5_v2 or strategy_r5_v2: equal on replay, strategy_r5_v2 slightly better on synthflow at parity and at 3.2x).** Its largest
 callback in the parallel sim was 480-680 ms (ours 170-240 ms): real-time check below.
+
+## 2026-11-06 evening: retune Kalp's bot at the live spec (100 intervals, 150 RFQs/interval)
+
+Only Kalp's bot was retuned (Harsh's bots were already tuned to the spec by Harsh; Bhavay's and Raj's are evaluated as committed). Grid
+(`round5/results/tune150/kalp.csv`): lam_o {15, 30, 60} x lam_v {1500, 3750} x budget {0.1, 0.2, 0.3}; replay TRAIN rows 0-1800 + synthflow at 150
+RFQs, tuning seeds 101+; mean points over rival arb 1.0 / 1.506 / 2.4 / 3.2. Best: budget **0.2** (0.3 overspends at 150 RFQs: giveaway ~365k);
+lam_o 15 / lam_v 3750: 1,608; **lam_o 30 / lam_v 1500: 1,605, chosen** (higher PnL 1.03M vs 0.99M, better at 2.4x: 1,431 vs 1,391, 2x the orders);
+v3 setting (30 / 3750 / 0.3): 1,549. **kalp_r5_v4** = v3 with lam_o 30, lam_v 1500, budget 0.2 (`round5/strategies/kalp_r5_v4.py`, pre-flight passed).
