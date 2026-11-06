@@ -8,7 +8,8 @@ prices, RFQs, hidden limits, rival draws and rand draws for every bot. Output: p
 (PS rule, 23 teams) per round of `--sessions` / `--rounds` sessions. --json writes every session result.
 
 Sources: replay  = windows of r5_data.csv + r5_rfqs.csv (rows --rows, default train 0-1800)
-         synth   = SynthPrices + SynthRFQs fitted on the train rows (synth_r5.json)
+         synth   = SynthPrices + SynthRFQs fitted on the train rows (synth_r5.json); customers informed, no base-leg impact
+         synthflow = SynthPrices + history-like customer flow that moves prices (market.FlowSynth; validate_flow.py)
          r4live  = R4 kit on the organisers' live R4 paths with the real RFQs; the best rival price is the real winning price
 """
 import argparse
@@ -60,7 +61,7 @@ class RealWinners:
         return price, t[:len(ref)], np.nan_to_num(sub)
 
 
-def make_session(source, seed, n_int, rows, synth, r4=None, gap_mult=1.0, cust_strength=1.0):
+def make_session(source, seed, n_int, rows, synth, r4=None, gap_mult=1.0, cust_strength=1.0, type_perm=None, per_interval=None):
     rng = np.random.default_rng(seed)
     T = n_int * 10 + 4
     if source == "replay":
@@ -75,6 +76,20 @@ def make_session(source, seed, n_int, rows, synth, r4=None, gap_mult=1.0, cust_s
         X = P.path(T, rng, gap_mult=gap_mult)
         R = M.SynthRFQs(K, synth, strength=cust_strength).draw(X, n_int, rng)
         return K, X, R, None, f"synth#{seed}"
+    if source == "synthflow":
+        K = load_kit("r5")
+        flow = synth["flow"]
+        if type_perm is not None:
+            # give the smart / dumb / normal roles to other customer ids (fixed per type_perm value)
+            ids = sorted(flow["types"]); roles = [flow["types"][c] for c in ids]
+            if type_perm == "ud5m_smart":
+                roles = [("smart" if c == "UD5M" else r) for c, r in zip(ids, roles)]
+            else:
+                roles = list(np.random.default_rng(int(type_perm)).permutation(roles))
+            flow = {**flow, "types": dict(zip(ids, roles))}
+        F = M.FlowSynth(K, synth, flow, strength=cust_strength, per_interval=per_interval)
+        X, R = F.path_and_rfqs(T, n_int, rng, gap_mult=gap_mult)
+        return K, X, R, None, f"synthflow#{seed}"
     if source == "r4live":
         K = load_kit("r4")
         s = r4[seed % len(r4)]
@@ -89,19 +104,20 @@ def make_session(source, seed, n_int, rows, synth, r4=None, gap_mult=1.0, cust_s
 
 def one(job):
     (spec, label, source, seed, n_int, rows, opts) = job
-    synth = M.load(M.HERE / "synth_r5.json") if source == "synth" else None
+    synth = M.load(M.HERE / "synth_r5.json") if source in ("synth", "synthflow") else None
     r4 = _CACHE.get("r4live")
     if source == "r4live" and r4 is None:
         from round5.sim.r4live import load_r4live
         r4 = [s for s in load_r4live(opts["r4"], load_kit("r4")) if "rfq_table" in s]
         _CACHE["r4live"] = r4
     K, X, R, real, name = make_session(source, seed, n_int, rows, synth, r4, opts.get("gap_mult", 1.0),
-                                       opts.get("cust_strength", 1.0))
+                                       opts.get("cust_strength", 1.0), opts.get("type_perm"), opts.get("rfqs"))
     if opts.get("no_rfq"):
         R = {}
     if source == "r4live":
         n_int = 100
-    fld = real or Fd.Field(K, scale=opts.get("field_scale", 1.0), n_int=n_int)
+    fld = real or (Fd.BotField(K, scale=opts.get("field_scale", 1.0), n_int=n_int) if opts.get("field") == "bots"
+                   else Fd.Field(K, scale=opts.get("field_scale", 1.0), n_int=n_int))
     t0 = time.perf_counter()
     res = E.run_session(K, X, R, [(label, load_bot(spec))], field=fld, n_int=n_int, seed=seed,
                         quote_every=opts.get("quote_every", "last"), lag_prob=opts.get("lag_prob", 0.0),
@@ -129,7 +145,7 @@ def evaluate(specs, sources=("replay", "synth"), sessions=24, n_int=100, rounds=
     for src in sources:
         for r in range(rounds):
             for s in range(sessions):
-                seed = seed0 + 1000 * r + s + (0 if src != "synth" else 500000)
+                seed = seed0 + 1000 * r + s + {"synth": 500000, "synthflow": 700000}.get(src, 0)
                 for spec, lab in zip(specs, labels):
                     jobsl.append((spec, lab, src, seed, n_int, tuple(rows), {**opts, "round": r}))
     with Pool(jobs or os.cpu_count()) as pool:
@@ -140,7 +156,7 @@ def evaluate(specs, sources=("replay", "synth"), sessions=24, n_int=100, rounds=
     summary = {}
     for (lab, src, r), ses in by.items():
         K = load_kit("r4" if src == "r4live" else "r5")
-        fld = Fd.Field(K, n_int=n_int)
+        fld = Fd.BotField(K, n_int=n_int) if opts.get("field") == "bots" else Fd.Field(K, n_int=n_int)
         pts = {}
         if src != "r4live":
             for am in opts.get("arb_mults", [PT.ARB_MULT]):

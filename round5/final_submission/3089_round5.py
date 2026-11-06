@@ -68,14 +68,17 @@ def _parse_rule(text):
 class Dealer:
     def __init__(self, a=1.0, b=0.5, size_frac=1.0, hedge_ratio=0.0, hedge_band=10.0,
                  rand_cap=1000.0, close_rand_flat=True, sd_halflife=200.0,
-                 min_edge=0.0, smart_ticks=2.0, dumb_ticks=0.0, use_types=True,
+                 min_edge=0.0, smart_ticks=0.0, dumb_ticks=0.0, use_types=True,
                  c_o=0.0, p_max=400.0, beta_bps=0.0, p_min=5000.0, size10_only_vol=False,
-                 budget_frac=0.15, budget_seed=2000.0, learn=True, learn_q=0.7, learn_step=1.0, learn_cap=3.0,
+                 budget_frac=0.3, budget_seed=2000.0, learn=True, learn_q=0.7, learn_step=1.0, learn_cap=3.0,
                  pace_early=1.0, pace_late=1.0, n_int_guess=100, rank_ctrl=False, rank_margin=0.1,
                  dumb_mult=1.0, smart_mult=1.0, smart_decline10=False, giant_penalty=1e9, giant_qty_ok=True,
-                 quote_none_without_subsidy=False, bid_mode='value', lam_o=25.0, lam_v=2500.0, min_samples=8,
+                 quote_none_without_subsidy=False, bid_mode='value', lam_o=30.0, lam_v=3750.0, min_samples=8,
                  window=60, value_pace=True, flow_w=1.0, flow_cur=0.025, flow_prev=0.025, flow_base_th=1.0,
-                 flow_base_size=1.0, flow_k0=100.0, flow_learn=True):
+                 flow_base_size=1.0, flow_k0=100.0, flow_learn=True, type_learn=True, type_k=200.0,
+                 type_prior=0.45, type_lag=2, clear_model='smooth', auto_n=30, rls_forget=0.999,
+                 alloc=False, alloc_share=0.1, ctrl=False, ctrl_lead=0.15, ctrl_up=1.06, ctrl_down=0.97,
+                 ctrl_max=3.0, ctrl_min=0.5):
         self.p = dict(a=a, b=b, size_frac=size_frac, hedge_ratio=hedge_ratio, hedge_band=hedge_band,
                       rand_cap=rand_cap, close_rand_flat=close_rand_flat, sd_halflife=sd_halflife, min_edge=min_edge,
                       smart_ticks=smart_ticks, dumb_ticks=dumb_ticks, use_types=use_types, c_o=c_o, p_max=p_max,
@@ -87,7 +90,10 @@ class Dealer:
                       quote_none_without_subsidy=quote_none_without_subsidy, bid_mode=bid_mode, lam_o=lam_o,
                       lam_v=lam_v, min_samples=min_samples, window=window, value_pace=value_pace, flow_w=flow_w,
                       flow_cur=flow_cur, flow_prev=flow_prev, flow_base_th=flow_base_th, flow_base_size=flow_base_size,
-                      flow_k0=flow_k0, flow_learn=flow_learn)
+                      flow_k0=flow_k0, flow_learn=flow_learn, type_learn=type_learn, type_k=type_k,
+                      type_prior=type_prior, type_lag=type_lag, clear_model=clear_model, auto_n=auto_n,
+                      rls_forget=rls_forget, alloc=alloc, alloc_share=alloc_share, ctrl=ctrl, ctrl_lead=ctrl_lead,
+                      ctrl_up=ctrl_up, ctrl_down=ctrl_down, ctrl_max=ctrl_max, ctrl_min=ctrl_min)
         self.ready = False
         self.spent = 0.0
         self.wins = 0
@@ -99,6 +105,8 @@ class Dealer:
         self.boost = 1.0
         self.last_pnl = 0.0
         self.err = 0
+        self.m_o = 1.0; self.m_v = 1.0; self.ctrl_iv = None
+        self.rls_P = np.eye(5) * 100.0; self.rls_w = np.array([2.0, 0.4, 0.0, 0.3, 0.0]); self.rls_n = 0; self.rls_s2 = 1.0
 
     # ------------------------------------------------------------------ model
     def _init(self, market):
@@ -179,6 +187,8 @@ class Dealer:
         # online regression of the base move over an interval (row 0 to the next row 0, in tick sd) on (D_cur, D_prev)
         self.fS = np.zeros((2, 2)); self.fb = np.zeros(2); self.f_x0 = None; self.f_last = None
         self.fbeta = np.array([self.p["flow_cur"], self.p["flow_prev"]]) * 10.0
+        # online customer markouts: id -> [n, sum of side x move / tick sd over type_lag intervals]; pending RFQs
+        self.cmark = {}; self.cpend = []
         self.alpha_sd = 1.0 - 0.5 ** (1.0 / max(1.0, self.p["sd_halflife"]))
         self.ready = True
 
@@ -189,6 +199,14 @@ class Dealer:
     def _pos(self, portfolio):
         ps = portfolio.get("positions", {})
         return np.array([ps.get(p, 0.0) for p in self.ids], float)
+
+    def _cust_weight(self, c):
+        """Customer weight in the flow demand: shrunk online markout / prior size (smart prior +1, dumb -1, normal 0)."""
+        ty = self.types.get(c, "normal")
+        pm = self.p["type_prior"] * (1.0 if ty == "smart" else (-1.0 if ty == "dumb" else 0.0))
+        n, sm = self.cmark.get(c, (0.0, 0.0))
+        k = self.p["type_k"]
+        return ((sm + k * pm) / (n + k)) / self.p["type_prior"]
 
     def _flow(self, market):
         """Expected base drift per tick (price units) from smart (+) / dumb (-) RFQs of this and the previous interval."""
@@ -208,16 +226,38 @@ class Dealer:
                     self.fbeta = np.maximum(0.0, np.linalg.solve(M, self.fb + k0 * prior))
                 except Exception:
                     pass
+            pxa = None
+            if self.p["type_learn"]:
+                pxa = np.array([px[p] for p in self.ids], float)
+                lag = int(self.p["type_lag"])
+                keep = []
+                for rec in self.cpend:
+                    if iv - rec[0] >= lag:
+                        c, i, sg, p0 = rec[1], rec[2], rec[3], rec[4]
+                        mv = sg * (pxa[i] - p0) / max(self.tick_sd[i], 1e-9)
+                        st = self.cmark.setdefault(c, [0.0, 0.0])
+                        st[0] += 1.0; st[1] += mv
+                    else:
+                        keep.append(rec)
+                self.cpend = keep
             D = np.zeros(len(self.base))
             for o in market.get("active_orders") or ():
-                ty = self.types.get(o.get("customer_id"), "normal")
-                if ty == "normal":
-                    continue
+                c = o.get("customer_id")
                 i = self.idx.get(o["product_id"])
                 if i is None:
                     continue
-                w = (1.0 if ty == "smart" else -1.0) * (1.0 if o["side"] == "BUY" else -1.0) * float(o["quantity"])
-                D += w * self.W[i]
+                sg = 1.0 if o["side"] == "BUY" else -1.0
+                if self.p["type_learn"]:
+                    self.cpend.append((iv, c, i, sg, pxa[i]))
+                    w_c = self._cust_weight(c)
+                    if w_c == 0.0:
+                        continue
+                else:
+                    ty = self.types.get(c, "normal")
+                    if ty == "normal":
+                        continue
+                    w_c = 1.0 if ty == "smart" else -1.0
+                D += w_c * sg * float(o["quantity"]) * self.W[i]
             self.D_prev = self.D_cur if self.D_iv is not None else np.zeros(len(self.base))
             self.D_cur = D / self.sdD
             self.D_iv = iv
@@ -303,6 +343,62 @@ class Dealer:
         v = sorted(h)
         return v[min(len(v) - 1, int(self.p["learn_q"] * len(v)))]
 
+    def _ctrl_step(self, iv):
+        """Once per interval: raise the orders / notional value when the best rival is within ctrl_lead of us (or ahead),
+        lower it when we lead by more than 2 x ctrl_lead. Uses the live tallies of every winner (on_customer_result)."""
+        if iv == self.ctrl_iv or not self.tally:
+            return
+        self.ctrl_iv = iv
+        P = self.p
+        mine = self.tally.get(self.me, [0, 0.0]) if self.me else [0, 0.0]
+        others = [v for k, v in self.tally.items() if k != self.me]
+        if not others:
+            return
+        bo = max(v[0] for v in others); bv = max(v[1] for v in others)
+        for attr, me_v, best in (("m_o", mine[0], bo), ("m_v", mine[1], bv)):
+            m = getattr(self, attr)
+            if me_v < best * (1 + P["ctrl_lead"]):
+                m *= P["ctrl_up"]
+            elif me_v > best * (1 + 2 * P["ctrl_lead"]):
+                m *= P["ctrl_down"]
+            setattr(self, attr, min(P["ctrl_max"], max(P["ctrl_min"], m)))
+
+    @staticmethod
+    def _xfeat(ref, q, k):
+        lp = math.log(max(ref, 1e-6)) - 6.5
+        return np.array([1.0, lp, lp * lp, math.log(q / 4.0), k / 100.0])
+
+    def _rls_update(self, x, y):
+        lam = self.p["rls_forget"]
+        Px = self.rls_P @ x
+        g = Px / (lam + x @ Px)
+        e = y - x @ self.rls_w
+        self.rls_w = self.rls_w + g * e
+        self.rls_P = (self.rls_P - np.outer(g, Px)) / lam
+        self.rls_n += 1
+        self.rls_s2 = 0.995 * self.rls_s2 + 0.005 * e * e
+
+    def _smooth_bid(self, ref, q, k, base_cost, V, t, room):
+        """Best (z, EV) with P(win | z) from the lognormal clearing model."""
+        x = self._xfeat(ref, q, k)
+        mu = float(x @ self.rls_w); sd = math.sqrt(max(self.rls_s2, 0.05))
+        lo = -base_cost
+        best_z, best_ev = lo, 0.0
+        if lo > 0:
+            best_ev = 0.5 * (1 + math.erf((math.log(lo) - mu) / sd / math.sqrt(2))) * V
+        for u in (-1.5, -1.0, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5):
+            zb = math.exp(mu + u * sd) + t
+            if zb <= lo:
+                continue
+            c = q * (zb + base_cost)
+            if c > room:
+                break
+            pw = 0.5 * (1 + math.erf(u / math.sqrt(2)))
+            ev = pw * (V - c)
+            if ev > best_ev:
+                best_ev, best_z = ev, zb
+        return best_z, best_ev
+
     def quote(self, orders, market, portfolio):
         try:
             if not self.ready:
@@ -313,13 +409,17 @@ class Dealer:
             gap = px - fair
             nxt = px - (1.0 - self.phi) * gap * self.is_form          # expected price when we hedge
             pnl = float(portfolio.get("pnl", 0.0))
-            budget = P["budget_seed"] + P["budget_frac"] * max(0.0, pnl + self.spent)
+            if P["ctrl"]:
+                self._ctrl_step(market.get("interval_id"))
+            bmult = max(self.m_o, self.m_v) if P["ctrl"] else 1.0
+            budget = P["budget_seed"] + min(0.9, P["budget_frac"] * bmult) * max(0.0, pnl + self.spent)
             room = budget - self.spent
             k = int(market.get("interval_id", 1))
             frac = min(1.0, k / max(1.0, P["n_int_guess"]))
             pace = P["pace_early"] + (P["pace_late"] - P["pace_early"]) * frac
             boost = self.boost * pace
             out = {}
+            cands = []
             for o in orders:
                 i = self.idx.get(o["product_id"])
                 if i is None:
@@ -331,7 +431,7 @@ class Dealer:
                 if ty == "smart":
                     if P["smart_decline10"] and q >= 10:
                         out[o["order_id"]] = None
-                        self.ref[o["order_id"]] = (ref, i, 1 if buy else -1, q, 0.0)
+                        self.ref[o["order_id"]] = (ref, i, 1 if buy else -1, q, 0.0, k)
                         continue
                     adj += P["smart_ticks"] * self.tick_sd[i] * (q / 10.0)
                 elif ty == "dumb":
@@ -340,9 +440,17 @@ class Dealer:
                 base_cost = sg * (nxt[i] - ref) + adj          # cost per unit of a quote at the exchange price (z = 0)
                 mult = P["dumb_mult"] if ty == "dumb" else (P["smart_mult"] if ty == "smart" else 1.0)
                 hist = self.clear.get(self._bucket(ref, q)) if P["bid_mode"] == "value" else None
-                if hist is not None and len(hist) >= P["min_samples"]:
+                nh = len(hist) if hist else 0
+                use_smooth = (P["bid_mode"] == "value" and P["clear_model"] in ("smooth", "auto") and self.rls_n >= 50
+                              and (P["clear_model"] == "smooth" or nh < P["auto_n"]))
+                ev_rec = 0.0
+                if use_smooth:
+                    V = (P["lam_o"] * self.m_o + P["lam_v"] * self.m_v * ref * q / 1e6) * mult * (boost if P["value_pace"] else self.boost)
+                    best_z, ev_rec = self._smooth_bid(ref, q, k, base_cost, V, self.tick[i], room)
+                    sub = max(0.0, best_z + base_cost)
+                elif hist is not None and len(hist) >= P["min_samples"]:
                     # value-based bid: maximise P(win | z) x (V - q x cost(z)); z = price given away vs the exchange price
-                    V = (P["lam_o"] + P["lam_v"] * ref * q / 1e6) * mult * (boost if P["value_pace"] else self.boost)
+                    V = (P["lam_o"] * self.m_o + P["lam_v"] * self.m_v * ref * q / 1e6) * mult * (boost if P["value_pace"] else self.boost)
                     zs = sorted(hist)
                     n = len(zs)
                     t = self.tick[i]
@@ -350,18 +458,19 @@ class Dealer:
                     lo = -base_cost
                     p0 = sum(1 for z in zs if z < lo) / n
                     best_ev = p0 * V
-                    for k, z in enumerate(zs):
+                    for kk, z in enumerate(zs):
                         zb = z + t
                         if zb <= lo:
                             continue
                         c = q * (zb + base_cost)
                         if c > room:
                             break
-                        ev = (k + 1) / n * (V - c)
+                        ev = (kk + 1) / n * (V - c)
                         if ev > best_ev:
                             best_ev, best_z = ev, zb
                     sub = best_z + base_cost        # subsidy per unit relative to the break-even quote
                     sub = max(0.0, sub)
+                    ev_rec = best_ev
                 else:
                     # subsidy per unit from the two books
                     sub = 0.0
@@ -382,20 +491,33 @@ class Dealer:
                 if sub <= 0 and P["quote_none_without_subsidy"]:
                     out[o["order_id"]] = None
                     continue
-                if buy:
-                    price = nxt[i] + adj - sub
-                else:
-                    price = nxt[i] - adj + sub
                 t = self.tick[i]
-                if round_quote is not None:
-                    price = round_quote(price, t, o["side"])
-                else:
-                    price = (math.ceil(price / t - 1e-9) if buy else math.floor(price / t + 1e-9)) * t
+
+                def _px(sb):
+                    pr = (nxt[i] + adj - sb) if buy else (nxt[i] - adj + sb)
+                    if round_quote is not None:
+                        return round_quote(pr, t, o["side"])
+                    return (math.ceil(pr / t - 1e-9) if buy else math.floor(pr / t + 1e-9)) * t
+                price = _px(sub)
                 if price <= 0:
                     out[o["order_id"]] = None
                     continue
+                cands.append((o["order_id"], price, _px(0.0) if sub > 0 else price, ev_rec, sub * q))
                 out[o["order_id"]] = price
-                self.ref[o["order_id"]] = (ref, i, 1 if buy else -1, q, ref - price if buy else price - ref)
+                self.ref[o["order_id"]] = (ref, i, 1 if buy else -1, q, ref - price if buy else price - ref, k)
+            if P["alloc"] and cands:
+                cap = P["alloc_share"] * max(0.0, room)
+                used = 0.0
+                for oid, p_sub, p0, ev, cost in sorted(cands, key=lambda c: -(c[3] / c[4]) if c[4] > 0 else 0.0):
+                    if cost <= 0:
+                        continue
+                    if used + cost <= cap:
+                        used += cost
+                    else:
+                        out[oid] = p0 if p0 > 0 else None
+                        r = self.ref.get(oid)
+                        if r and p0 > 0:
+                            self.ref[oid] = (r[0], r[1], r[2], r[3], (r[0] - p0) if r[2] > 0 else (p0 - r[0]), r[5])
             return out
         except Exception:
             self.err += 1
@@ -418,7 +540,10 @@ class Dealer:
                     if sub > 0:
                         self.spent += sub * info[3]
             if info and pr is not None and (self.p["learn"] or self.p["bid_mode"] == "value"):
-                ref, i, sg, q, _ = info
+                ref, i, sg, q = info[0], info[1], info[2], info[3]
+                zz = (ref - pr) if sg > 0 else (pr - ref)
+                if zz > 0 and self.p["clear_model"] != "bucket":
+                    self._rls_update(self._xfeat(ref, q, info[5] if len(info) > 5 else 50), math.log(zz))
                 z = (ref - pr) if sg > 0 else (pr - ref)
                 b = self._bucket(ref, q)
                 h = self.clear.setdefault(b, [])
