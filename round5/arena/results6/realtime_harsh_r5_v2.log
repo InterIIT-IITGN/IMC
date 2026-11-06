@@ -1,0 +1,21 @@
+! You are running Python 3.12.4; submissions are run on Python 3.11. Pre-flight rejects syntax newer than 3.11.
+
+Pre-flight check of C:\Users\shahk\OneDrive\Documents\Competitions\InterIIT_2026\IMC\IMC\round5\arena\bots\harsh_r5_v2.py
+  âœ“ quote() priced 0 of 100 sample orders (it declined all of them; a bot that never quotes earns no customer points)
+  âœ“ hedge() with no positions: 125 trades
+  âœ“ hedge() after a customer fill: 126 trades
+  âœ“ hedge() beyond a position limit: 126 trades
+  âœ“ hedge() in the final window: 225 trades
+  âœ“ on_market() ran
+  âœ“ on_fill() ran
+  âœ“ on_fill() (exchange fill) ran
+  âœ“ on_customer_result() ran
+  âœ“ pre-flight passed
+
+Starting demo exchange: 30 intervals (~152 s), seed 42, 100 RFQs per interval.
+Replaying rows 1-304 of 3001 in r5_data.csv; settling with r5_settlement_rules.csv.
+Note: the same rows, RFQs (for this seed) and opponents replay every run. If your bot was fitted on this file, this is an in-sample test: also try other --seed values, and --start-row on rows you didn't fit on.
+Your bot is dealer_1; opponents: dealer_2, dealer_3. Interval 1 starts when all 3 have connected.
+
+  [dealer_1] PnL=-192.6000 customer_trades=0
+  [dealer_1] PnL=52179.6050 customer_trades=0
