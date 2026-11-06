@@ -83,3 +83,47 @@ def refarb(K, X, n_int, close_ticks=4, draws=None, a=1.0, b=0.0, sd=None, size=1
     cash = -(d * px).sum() - (np.abs(d) * K.fee[F]).sum()
     S = K.settle(X[-1], draws if draws is not None else K.rand_mid)
     return float(cash + pos[-1] @ S[F]), float(np.abs(d).sum())
+
+
+class BotField:
+    """Field of per-team quoting models fitted on R4 (fit_rivals.py -> rivals_r4.json). Every rival team quotes every RFQ:
+    through the exchange price with prob pi_j(x), giving away z_j = exp(mu_j(x) + sigma_j e) per unit; the best rival is the
+    largest z. Same interface as Field (best(), teams, arb_ratio). `scale` multiplies every z; `pi_scale` the odds of quoting
+    through; `exclude` drops teams (3089 = us). Features extrapolate in log price for R5's giant products, clipped at `lp_clip`."""
+    def __init__(self, K, path=HERE / "rivals_r4.json", arb_path=HERE / "field_r4.json", scale=1.0, n_int=100,
+                 exclude=("3089",), pi_scale=1.0, lp_range=(-1.6, 3.46)):
+        d = json.loads(Path(path).read_text())
+        keep = [i for i, t in enumerate(d["teams"]) if t not in exclude]
+        self.teams = [d["teams"][i] for i in keep]
+        self.th = np.array(d["theta"])[keep]; self.et = np.array(d["eta"])[keep]; self.sig = np.exp(np.array(d["log_sigma"])[keep])
+        self.K, self.scale, self.n_int, self.pi_scale, self.lp_range = K, scale, n_int, pi_scale, lp_range
+        a = json.loads(Path(arb_path).read_text())
+        self.arb_ratio = {t: a["arb_ratio"].get(t, 0.5) for t in self.teams}
+
+    def quotes(self, ref, qty, k, rng):
+        lp_raw = np.log(ref) - 6.5
+        lp = np.clip(lp_raw, *self.lp_range)          # R4 price range (21 to 21k); outside it: constant bps
+        ls = np.log(qty / 4.0); ph = np.full_like(lp, k / float(self.n_int))
+        X = np.stack([np.ones_like(lp), lp, lp * lp, ls, ph, ph * ph], 1)
+        mu = X @ self.th.T
+        logit = X @ self.et.T + np.log(self.pi_scale)
+        pi = 1 / (1 + np.exp(-logit))
+        z = np.exp(mu + self.sig * rng.standard_normal(mu.shape) + (lp_raw - lp)[:, None]) * self.scale
+        z = np.where(rng.random(mu.shape) < pi, z, -np.inf)
+        return z
+
+    def best(self, ref, prod, qty, side, k, rng):
+        z = self.quotes(ref, qty, k, rng)
+        j = np.argmax(z, 1)
+        zb = z[np.arange(len(ref)), j]
+        ok = np.isfinite(zb)
+        zb = np.where(ok, zb, 0.0)
+        tick = self.K.tick[prod]
+        raw = np.where(side > 0, ref - zb, ref + zb)
+        price = np.where(side > 0, np.ceil(raw / tick - 1e-9) * tick, np.floor(raw / tick + 1e-9) * tick)
+        price = np.maximum(price, tick)
+        # nobody quoted through: the best rival sits at the exchange price + one tick behind
+        price = np.where(ok, price, np.where(side > 0, ref + tick, np.maximum(tick, ref - tick)))
+        sub = np.where(side > 0, ref - price, price - ref)
+        teams = np.array(self.teams, dtype=object)[j]
+        return price, teams, sub

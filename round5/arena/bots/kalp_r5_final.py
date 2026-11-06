@@ -73,7 +73,7 @@ class Dealer:
                  budget_frac=0.15, budget_seed=2000.0, learn=True, learn_q=0.7, learn_step=1.0, learn_cap=3.0,
                  pace_early=1.0, pace_late=1.0, n_int_guess=100, rank_ctrl=False, rank_margin=0.1,
                  dumb_mult=1.0, smart_mult=1.0, smart_decline10=False, giant_penalty=1e9, giant_qty_ok=True,
-                 quote_none_without_subsidy=False, bid_mode='value', lam_o=25.0, lam_v=2500.0, min_samples=8,
+                 quote_none_without_subsidy=False, bid_mode='value', lam_o=15.0, lam_v=2500.0, min_samples=8,
                  window=60, value_pace=True, flow_w=1.0, flow_cur=0.025, flow_prev=0.025, flow_base_th=1.0,
                  flow_base_size=1.0, flow_k0=100.0, flow_learn=True):
         self.p = dict(a=a, b=b, size_frac=size_frac, hedge_ratio=hedge_ratio, hedge_band=hedge_band,

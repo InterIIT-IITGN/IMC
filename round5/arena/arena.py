@@ -28,7 +28,8 @@ def one(job):
     synth = M.load(M.HERE / "synth_r5.json") if source == "synth" else None
     K, X, R, _, name = make_session(source, seed, n_int, rows, synth, None, opts.get("gap_mult", 1.0),
                                     opts.get("cust_strength", 1.0))
-    fld = Fd.Field(K, scale=opts.get("field_scale", 1.0), n_int=n_int)
+    fld = (Fd.BotField(K, scale=opts.get("field_scale", 1.0), n_int=n_int) if opts.get("field") == "bots"
+           else Fd.Field(K, scale=opts.get("field_scale", 1.0), n_int=n_int))
     bots = [(lab, load_bot(sp)) for sp, lab in zip(specs, labels)]
     t0 = time.perf_counter()
     res = E.run_session(K, X, R, bots, field=fld, n_int=n_int, seed=seed, quote_every=opts.get("quote_every", "tick"),
@@ -87,7 +88,8 @@ def main():
     by = {}
     for src, seed, r, res in out:
         by.setdefault((src, r), []).append(res)
-    fld = Fd.Field(load_kit("r5"), scale=opts.get("field_scale", 1.0), n_int=a.intervals)
+    fld = (Fd.BotField(load_kit("r5"), n_int=a.intervals) if opts.get("field") == "bots"
+           else Fd.Field(load_kit("r5"), scale=opts.get("field_scale", 1.0), n_int=a.intervals))
     arbs = [float(x) for x in a.arb.split(",")]
     report = {}
     for src in a.source.split(","):

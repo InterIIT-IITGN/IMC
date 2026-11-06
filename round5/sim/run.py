@@ -101,7 +101,8 @@ def one(job):
         R = {}
     if source == "r4live":
         n_int = 100
-    fld = real or Fd.Field(K, scale=opts.get("field_scale", 1.0), n_int=n_int)
+    fld = real or (Fd.BotField(K, scale=opts.get("field_scale", 1.0), n_int=n_int) if opts.get("field") == "bots"
+                   else Fd.Field(K, scale=opts.get("field_scale", 1.0), n_int=n_int))
     t0 = time.perf_counter()
     res = E.run_session(K, X, R, [(label, load_bot(spec))], field=fld, n_int=n_int, seed=seed,
                         quote_every=opts.get("quote_every", "last"), lag_prob=opts.get("lag_prob", 0.0),
@@ -140,7 +141,7 @@ def evaluate(specs, sources=("replay", "synth"), sessions=24, n_int=100, rounds=
     summary = {}
     for (lab, src, r), ses in by.items():
         K = load_kit("r4" if src == "r4live" else "r5")
-        fld = Fd.Field(K, n_int=n_int)
+        fld = Fd.BotField(K, n_int=n_int) if opts.get("field") == "bots" else Fd.Field(K, n_int=n_int)
         pts = {}
         if src != "r4live":
             for am in opts.get("arb_mults", [PT.ARB_MULT]):
