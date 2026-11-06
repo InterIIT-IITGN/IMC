@@ -1,5 +1,21 @@
 # Round 5 plan: the bot that maximises points (2026-11-06)
 
+## Status (2026-11-06, 16:30 IST, branch `r5_kalp`)
+
+| Item | State | Where |
+| --- | --- | --- |
+| E0 fast simulator for R5 (and R4) | done; **matches the organisers' engine exactly** | `round5/sim/` (README), `test_engine.py` |
+| E1 rival field calibrated on R4 live logs | done (statistical field, not bots) | `field.py`, `field_r4.json` |
+| E2 replay validation on R4 live paths | done: our bot 145k vs our real R4 ~153k; top cluster 205-223k **unexplained** (10+ hypotheses ruled out) | `experiments_log.md` |
+| E3 Stage 1 arb grid | done: a = 1, b = 0.5, no hedge | `results/stage1*.csv` |
+| E4 Stage 2 pricing (P0-P9) | done: flat books, **value-based bids (P4+)**, customer types, pacing, rank controller | `results/stage2*.csv` |
+| New: smart/dumb flow drift | done: **+0.6-0.9M/session on the history, holdout-confirmed**, online-learnt so it switches off if absent | `experiments_log.md` |
+| E6 Stage 3 robustness | done: holdout + synth x field scale 0.6/1/1.5 x rival arb 1.0/1.506/2.4 | `results/stage3_*.csv` |
+| E7 failure injection | partial: delayed fills (−4%), tick quoting identical, 0 errors; not done: missing products, changed specs | |
+| E8 organisers' check + live demo | done: pre-flight passed; 8-interval demo clean (no SLOW, 0 rejects, 0 penalties) | |
+| Submission | `round5/final_submission/3089_round5.py` + `3089.md` | |
+| Not done | ablation table (E5), r4fit rival bots, joint random search (Stage 3a), decoding the R4 top cluster | |
+
 **Objective: points, not PnL.** P = 1,000. Each ranking is scored `((N − r)/N)² × weight` (N ≈ 23, r = 0 for 1st, dense ranking). The weights
 are PnL 1,000, customer notional 500 and customer orders 500. Only teams with a positive average PnL are ranked at all. The R4 official
 `points_*` columns already follow this quadratic rule (5709: 484 / 378 / 500).
