@@ -42,7 +42,7 @@ def one(job):
     return source, seed, opts["round"], res
 
 
-def table(sessions, labels, fld, arb_mult, cost_scale=1.0):
+def table(sessions, labels, fld, arb_mult, cost_scale=1.0, full=False):
     k = len(labels)
     rivals = sorted(fld.teams, key=lambda t: -fld.arb_ratio[t])[:23 - k]
     teams = {}
@@ -56,6 +56,8 @@ def table(sessions, labels, fld, arb_mult, cost_scale=1.0):
         teams[t] = (float(pnl), float(sum(s["rivals"].get(t, [0, 0, 0])[0] for s in sessions)),
                     float(sum(s["rivals"].get(t, [0, 0, 0])[1] for s in sessions)))
     sc = PT.score(teams)
+    if full:
+        return teams, sc
     names = list(teams)
     rk = {c: dict(zip(names, PT.ranks([teams[t][c] for t in names]))) for c in range(3)}
     return {lab: {"points": sc[lab][0], "pnl_pts": sc[lab][1], "vol_pts": sc[lab][2], "ord_pts": sc[lab][3],
@@ -117,6 +119,39 @@ def main():
                     + (f"  ERR {sum(len(x['errors']) for x in d)}" if any(x['errors'] for x in d) else ""))
             print(line)
             report[(src, lab)] = {str(am): float(np.mean([x["points"] for x in pts[am]])) for am in arbs}
+    # full scoring tables (r4/scoring.csv columns + extras), averaged over rounds; sums are per round of --sessions sessions
+    import pandas as pd
+    outdir = Path(a.dump).parent if a.dump else ROOT / "round5" / "arena" / "results"
+    outdir.mkdir(parents=True, exist_ok=True)
+    for src in a.source.split(","):
+        for am in arbs:
+            rows = []
+            for (sr, r), v in by.items():
+                if sr != src:
+                    continue
+                teams, sc = table(v, labels, fld, am, full=True)
+                for tm, (pnl, orders, notl) in teams.items():
+                    if tm in labels:
+                        d = [s["dealers"][tm] for s in v]
+                        giv = np.mean([-x["edge_ref"] for x in d]); fees = np.mean([x["fees"] for x in d])
+                        pen = np.mean([x["penalties"] for x in d]); sd = np.std([x["pnl"] for x in d])
+                    else:
+                        giv = np.mean([s["rivals"].get(tm, [0, 0, 0])[2] for s in v]); fees = pen = sd = np.nan
+                    rows.append({"round": r, "team": tm, "mean_pnl": pnl, "pnl_sd": sd, "customer_notional": notl,
+                                 "customer_orders": orders, "orders_per_session": orders / len(v),
+                                 "notional_per_session": notl / len(v), "giveaway_per_session": giv, "fees": fees,
+                                 "penalties": pen, "points_pnl": sc[tm][1], "points_volume": sc[tm][2],
+                                 "points_orders": sc[tm][3], "total_points": sc[tm][0]})
+            T = pd.DataFrame(rows).groupby("team").mean(numeric_only=True).drop(columns="round")
+            T = T.sort_values("total_points", ascending=False)
+            T.insert(0, "rank", np.arange(1, len(T) + 1))
+            f = outdir / f"scoring_{src}_arb{am:g}.csv"
+            T.round(2).to_csv(f)
+            if am == 1.506 or len(arbs) == 1:
+                with pd.option_context("display.width", 300, "display.max_columns", 30):
+                    print(f"\n--- scoring table: {src}, rival arb x{am:g} (mean of {a.rounds} rounds; orders and notional summed over "
+                          f"{a.sessions} sessions per round) -> {f}")
+                    print(T.round(1).to_string())
     print(f"\n{len(out)} sessions in {time.time() - t:.0f}s")
     if a.dump:
         Path(a.dump).write_text(json.dumps({f"{k[0]}|{k[1]}": v for k, v in report.items()}))
