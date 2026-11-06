@@ -1,0 +1,14 @@
+== synth arena field x1.5 per 150 strength 1.0 perm False int 100: 12 sessions, REF 1,652,681
+me       2000   2000   1756   1612 |  4/ 1/ 1 ( 756/500/500) |  1,298,180  416,493    2636     75.2M   381,938  16,279    0   158  <- strategy_r5_v2
+kalp     1535   1302   1104   1166 |  8/ 8/ 4 ( 484/242/378) |    964,395  300,804    1848      7.9M    56,543  13,196    0   395  <- kalp_r5_final
+bhav      695    664    655    664 | 22/ 6/ 5 (   8/306/341) |    366,831  118,467    1459     16.7M   135,229  10,321    0   264  <- bhavay_final_3089_round5
+== synth arena field x1.5 per 150 strength 1.0 perm False int 100: 12 sessions, REF 1,652,681
+me       1841   1841   1841   1454 |  1/ 5/ 1 (1000/341/500) |  1,475,980  460,726    2786     20.7M   169,489  16,179    0   165  <- harsh_r5_v2
+kalp     1566   1334   1135   1198 |  8/ 7/ 4 ( 484/273/378) |    960,238  295,862    1655     12.1M    61,549  13,198    0   177  <- kalp_r5_final
+bhav      695    664    655    678 | 22/ 6/ 5 (   8/306/341) |    368,913  114,592    1330     20.1M   133,819  10,317    0   148  <- bhavay_final_3089_round5
+== replay arena field x1.0 per 150 strength 1.0 perm False int 45: 12 sessions, REF 887,321
+bot      weak  mixed strong  elite | p/v/o ranks (strong pts)  |        PnL       sd  orders  notional  giveaway    fees  pen maxms
+B        1872   1872   1872   1791 |  2/ 1/ 2 ( 915/500/457) |    870,746   48,329    1495     28.1M   158,715   7,009    0    62  <- strategy_r5_v2
+A        1957   1957   1957   1872 |  1/ 2/ 1 (1000/457/500) |    875,540   40,649    1613     19.8M   125,880   6,990    0    82  <- harsh_r5_v2
+kalp     1261   1040    853    911 |  9/ 8/10 ( 425/242/185) |    501,824   32,827      42      1.8M     4,493   5,745    0    58  <- kalp_r5_final
+field: top orders/session 322, top notional/session 18.9M
