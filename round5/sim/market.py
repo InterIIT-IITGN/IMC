@@ -81,11 +81,13 @@ class SynthPrices:
         self.start = np.array(params["start"])
         self.mid = K.own_rand @ K.rand_mid
 
-    def path(self, T, rng, gap_mult=1.0, vol_mult=1.0, start=None):
+    def path(self, T, rng, gap_mult=1.0, vol_mult=1.0, start=None, base_drift=None):
         K = self.K
         X = np.zeros((T, K.n))
         s = self.start if start is None else start
         steps = rng.standard_normal((T - 1, len(K.base))) * self.base_sd * vol_mult
+        if base_drift is not None:
+            steps = steps + base_drift[1:]
         X[0, K.base] = s[K.base]
         X[1:, K.base] = s[K.base] + np.cumsum(steps, axis=0)
         # keep base prices positive (reflect at 20% of start, never reached in practice)
@@ -156,3 +158,110 @@ if __name__ == "__main__":
         print("   resolved gap sd synth/history median ratio %.2f (by depth: %s)" % (
             np.median(g_s / g_h), {int(d): round(float(np.median((g_s / g_h)[K.depth[K.formula] == d])), 2)
                                     for d in np.unique(K.depth[K.formula])}))
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Synthetic sessions WITH customer flow that moves prices, as in the R5 history (fit_flow on the train rows):
+# RFQs are drawn first (ids, uniform products, sizes 2/4/10, sides 50/50, as in r5_rfqs.csv); the size-weighted demand of each
+# customer type on each base factor, D_type = sum(side x qty x W[product]) / sd, moves the base prices over three windows
+# (the RFQ's own interval rows 0-9, the match step 9-10, the next interval 10-20) by beta[type][window] tick-sd per sd of D;
+# formula products follow through their rules (one-level recursion + own AR(1) noise), so the impact reaches every product.
+FLOW_WINDOWS = [(0, 9), (9, 10), (10, 20)]
+GROUPS = ("smart", "dumb", "normal")
+
+
+def fit_flow(K, X, rfq, rows=(0, 1800), types=None):
+    types = types or TYPES.get(K.name, {})
+    B = K.base; nb = len(B)
+    ty = np.array([types.get(c, "normal") for c in rfq["customer"]])
+    n = int(rfq["interval"].max())
+    lo_iv, hi_iv = rows[0] // TICKS + 1, rows[1] // TICKS - 3
+    tsd = np.diff(X[rows[0]:rows[1]], axis=0).std(0)[B]
+    Ds, sd = {}, {}
+    for g in GROUPS:
+        D = np.zeros((n + 2, nb)); m = ty == g
+        np.add.at(D, rfq["interval"][m], (rfq["side"][m] * rfq["qty"][m])[:, None] * K.W[rfq["product"][m]])
+        Ds[g] = D; s = D[lo_iv:hi_iv].std(0); s[s <= 0] = 1.0; sd[g] = s
+    beta = {g: [] for g in GROUPS}
+    ks = np.arange(lo_iv, hi_iv)
+    for a, b in FLOW_WINDOWS:
+        y = np.array([(X[(k - 1) * TICKS + b, B] - X[(k - 1) * TICKS + a, B]) / tsd for k in ks]).ravel()
+        A = np.stack([(Ds[g][ks] / sd[g]).ravel() for g in GROUPS], 1)
+        bb = np.linalg.lstsq(A, y, rcond=None)[0]
+        for g, v in zip(GROUPS, bb):
+            beta[g].append(float(v))
+    # per-RFQ markout of the RFQ's own product (its tick sd, customer's direction) by type x size x window
+    sdp = np.diff(X[rows[0]:rows[1]], axis=0).std(0)
+    iv = rfq["interval"]; r0 = (iv - 1) * TICKS
+    okr = (r0 >= rows[0]) & (r0 + 20 < rows[1])
+    mark = {g: {} for g in GROUPS}
+    for g in GROUPS:
+        for qv in (2, 4, 10):
+            m = okr & (ty == g) & (rfq["qty"] == qv)
+            mark[g][str(qv)] = [float(np.mean((X[r0[m] + b, rfq["product"][m]] - X[r0[m] + a, rfq["product"][m]])
+                                              / sdp[rfq["product"][m]] * rfq["side"][m])) for a, b in FLOW_WINDOWS]
+    return {"windows": FLOW_WINDOWS, "beta": beta, "mark": mark, "sdD": {g: sd[g].tolist() for g in GROUPS},
+            "types": {c: types.get(c, "normal") for c in np.unique(rfq["customer"])}, "rows": list(rows)}
+
+
+class FlowSynth:
+    """Synthetic session with history-like customer flow and its price impact. path_and_rfqs(T, n_int, rng) -> (X, rfqs)."""
+    def __init__(self, K, params, flow, strength=1.0, per_interval=None, normal_impact=True, mode="blend", w_rfq=0.77, w_factor=0.54):
+        self.K = K
+        self.mode = mode
+        self.w_rfq, self.w_factor = (w_rfq, w_factor) if mode == "blend" else ((1.0, 0.0) if mode == "rfq" else (0.0, 1.0))
+        self.mark = {g: {int(k): np.array(v) * strength * (1.0 if (g != "normal" or normal_impact) else 0.0)
+                         for k, v in flow["mark"][g].items()} for g in GROUPS} if "mark" in flow else None
+        # product tick sd (history) and the min-norm map from a product move to its base legs (weighted by leg variance)
+        bsd = np.array(params["base_sd"])
+        Wv = K.W * (bsd ** 2)[None, :]
+        den = np.maximum((K.W * Wv).sum(1), 1e-12)
+        self.leg_map = Wv / den[:, None]                       # n x nb: base move per unit move of product i
+        self.prod_sd = np.sqrt((K.W ** 2) @ (bsd ** 2))         # tick sd of the fair of every product
+        self.P = SynthPrices(K, params)
+        self.ids = np.array(sorted(flow["types"]))
+        self.group = np.array([flow["types"][c] for c in self.ids])
+        self.beta = {g: np.array(flow["beta"][g]) * strength * (1.0 if (g != "normal" or normal_impact) else 0.0)
+                     for g in GROUPS}
+        self.sdD = {g: np.array(flow["sdD"][g]) for g in GROUPS}
+        self.per = int(per_interval or params["rfqs_per_interval"])
+
+    def path_and_rfqs(self, T, n_int, rng, gap_mult=1.0, vol_mult=1.0):
+        K = self.K; B = K.base; nb = len(B)
+        rfqs, D = {}, {g: np.zeros((n_int + 2, nb)) for g in GROUPS}
+        for i in range(1, n_int + 1):
+            k = self.per
+            ci = rng.integers(0, len(self.ids), k)
+            prod = rng.integers(0, K.n, k)
+            qty = np.array([2.0, 4.0, 10.0])[rng.integers(0, 3, k)]
+            side = np.where(rng.random(k) < 0.5, 1, -1)
+            rfqs[i] = (self.ids[ci], prod, side, qty)
+            for g in GROUPS:
+                m = self.group[ci] == g
+                if m.any():
+                    D[g][i] = (side[m] * qty[m]) @ K.W[prod[m]]
+        drift_r = np.zeros((T, nb))
+        if self.w_rfq and self.mark is not None:
+            drift = drift_r
+            for i in range(1, n_int + 1):
+                cust, prod, side, qty = rfqs[i]
+                g = self.group[np.searchsorted(self.ids, cust)]
+                r0 = (i - 1) * TICKS
+                for w, (a, b) in enumerate(FLOW_WINDOWS):
+                    mv = np.array([self.mark[gg][int(qq)][w] for gg, qq in zip(g, qty)]) * side * self.prod_sd[prod]
+                    imp = mv @ self.leg_map[prod]                 # base move over the window (price units)
+                    lo, hi = r0 + a, min(T - 1, r0 + b)
+                    if hi > lo:
+                        drift[lo + 1:hi + 1] += imp / (b - a)
+        # factor mode: per-tick base drift (tick-sd units) from the three windows of every interval's demand
+        drift = np.zeros((T, nb))
+        for i in range(1, n_int + 1):
+            r0 = (i - 1) * TICKS
+            for w, (a, b) in enumerate(FLOW_WINDOWS):
+                imp = sum(self.beta[g][w] * D[g][i] / self.sdD[g] for g in GROUPS)
+                lo, hi = r0 + a, min(T - 1, r0 + b)
+                if hi > lo:
+                    drift[lo + 1:hi + 1] += imp / (b - a)
+        total = self.w_rfq * drift_r + self.w_factor * drift * self.P.base_sd
+        X = self.P.path(T, rng, gap_mult=gap_mult, vol_mult=vol_mult, base_drift=total)
+        return X, rfqs

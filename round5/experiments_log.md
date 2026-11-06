@@ -1,0 +1,181 @@
+# Round 5 experiments log
+
+Every idea tried, with numbers. Simulator: `round5/sim/` (README there). Paired seeds for every comparison. Tuning rows 0-1800 of the
+R5 history (replay windows and the synthetic generator fitted on them); rows 1800-3000 are kept for confirmation.
+
+## 2026-11-06: simulator validation
+
+| Check | Result |
+| --- | --- |
+| Settlement and rule resolution vs the organisers' `settle_with` (all 300 products, random rand draws) | max relative error 4e-16 |
+| Idle bot | PnL 0 |
+| Full 6-interval session vs the organisers' `rfq/engine.py` (same window, RFQs, bot, rand draws; no hidden limits, no rivals) | PnL 4,056.6050 in both; 600 customer and 1,304 exchange trades in both; positions identical (`python round5/sim/test_engine.py`) |
+| Synthetic prices vs history: resolved-gap sd by depth | ratio 0.97-1.07 at every depth 1-12 (R5), 0.92-1.02 (R4) |
+| Speed | ~0.65 s per 100-interval session (10,000 RFQs, 1,004 price rows) single-threaded; 12 cores: ~4.5 sessions/s |
+| Our bot on the organisers' R4 live paths (16 sessions, real RFQs, real winning prices) | arb PnL 145k/session; reference bang-bang 148k; our actual R4 formula arb was ~153k: **the sim reproduces our real R4 result** |
+
+## 2026-11-06: the top-cluster arb gap (open)
+
+The R4 top cluster (7669, 4389, 2152, 9786, 5624, and 5709) earned ~205-223k/session from exchange trading, against ~148k for the
+best gap-sign bang-bang we can build. Their positions agree 96-99% with each other (same algorithm), 87% with ours. Measured on
+the organisers' logs (`round5/analysis/r4_live/`, scratch scripts b1-b20):
+
+- 7669 is at its limit 98.5% of the time; its sign agrees with −sign(resolved gap) only 72%.
+- Its hold PnL (no fees) is 239k/session vs 164k for −sign(gap) (11 sessions), **uniformly across the 10 ticks of the interval**
+  (+5k to +15k in every tick slot).
+- Its excess comes from the shallow products (depth 0-3, i.e. base direction): base +20k, depth 1-3 +11k each, while the gap sign
+  wins on depth 10-12. Base exchange PnL is positive in every session (10-25k) for all top teams.
+- **Ruled out** (none predicts out of sample or reaches their PnL): gap thresholds / hysteresis (b = 0-2), EWMA or lagged gaps, a
+  pooled or per-product linear predictor on 6 gap lags, cross-product ridge on all gaps, one-level noise, least-squares base implied
+  by all products (any base weight), formula-implies-base lead-lag, per-session gap offsets, trend (10-200 tick lookbacks), reversion
+  to the session start, net customer demand per base factor (all / by type), dealer exchange-flow impact, tick-of-interval
+  structure, a data leak from the history (max increment correlation 0.10 at any offset = noise), a gradient-boosted classifier of
+  7669's sign on 15 public price features (72.4% vs 71.2% for the gap sign).
+- **Consequence for the simulator**: rivals' arb = `arb_mult` × R4 ratio × reference bang-bang, with `arb_mult` = 1.506 (R4 truth),
+  and 1.0 / 1.25 as scenarios in which their edge does not carry over to R5.
+- **Next**: (1) their decision timing (are they on later price versions than they appear?); (2) the R5 history for the same
+  shallow-product excess; (3) ask other teams / organisers' forum for public strategy hints.
+
+## 2026-11-06: Stage 1 (arb only, no RFQs), 2 sources × 12-16 sessions
+
+R5 arb potential is ~615-630k/session (100 intervals), ~4x R4 (more products, deeper chains, larger gaps).
+
+| a (x fee) | b (x gap sd) | hedge | rand_cap | PnL | sd | fees | exchange units |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.5 | 0 | ∞ | **630.9k** | 90.9k | 10.5k | 360k |
+| 3 | 0.5 | 0 | ∞ | 627.2k | 91.5k | 8.3k | 269k |
+| 1 | 0.5 | 0 | 300 | 626.3k | 83.2k | 10.5k | 360k |
+| 1 | 0.5 | 1 | ∞ | 622.2k | 87.5k | 15.8k | 890k |
+| 1 | 0.25 | 0 | ∞ | 609k | 91.6k | 16.1k | 548k |
+| 0 | 0 | 0 | ∞ | 590.7k | 93.4k | 39.2k | 1.39M |
+| 1 | 1.0 | 0 | ∞ | 557.4k | 75.1k | 5.4k | 186k |
+
+- b = 0.5 is best at every a; a = 1-4 flat. **Chosen: a = 1, b = 0.5.**
+- Base hedging (hedge_ratio 1) costs ~8k/session and cuts the sd by only ~4%: off (Sharpe ~7-8 already; eligibility is never at risk).
+- Rand guard (flat products whose settlement sd x position > 300 at the close) costs ~4.5k for −8% sd: off by default, kept as a flag.
+
+## 2026-11-06: Stage 2 (customer pricing), arb fixed at a = 1, b = 0.5; points at rival arb_mult 1.0 / 1.25 / 1.506
+
+**Flat books** (`stage2a`, c_o per order on products <= 400, beta bps on products >= 5,000, budget = share of realised PnL):
+
+| c_o | beta | budget | points (1.0 / 1.25 / 1.506) | PnL | orders | notional | subsidy |
+| ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 0 | 0 | - | 917 / 579 / 300 | 627k | 0 | 0 | 0 |
+| 30 | 20 | 0.05 | 1413 / 1133 / 805 | 593k | 829 | 7.5M | 34k |
+| 30 | 20 | 0.15 | 1469 / 1156 / 994 | 533k | 1910 | 24.7M | 96k |
+| 30 | 20 | 0.30 | 1465 / 1092 / 1024 | 473k | 2789 | 44.5M | 158k |
+
+Flow is worth ~+500 points for the first ~35k/session of subsidy; returns fall fast after that. Flat books pay ~50 per order.
+
+**Value-based bidding** (`stage2b`, new): per RFQ, choose the giveaway z maximising P(win | z) x (lam_o + lam_v x notional/1M − q x cost(z)),
+with P(win | z) from the bot's own record of clearing prices of ALL RFQs in the same (log-price, size) bucket (last 60).
+
+| lam_o | lam_v | budget | points (1.0 / 1.25 / 1.506) | mean | PnL | orders | notional | subsidy |
+| ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 20 | 1000 | 0.10 | 1537 / 1259 / 964 | **1253** | 574k | 2322 | 5.5M | 43k |
+| 20 | 2500 | 0.10 | 1489 / 1268 / 978 | 1245 | 552k | 1932 | 18.9M | 65k |
+| 20 | 1000 | 0.05 | 1556 / 1234 / 906 | 1232 | 584k | 1789 | 4.3M | 33k |
+
+Value bidding: ~19-24 per order (vs ~50 for flat books), orders rank 1. Chosen as the pricing engine.
+
+## 2026-11-06: smart/dumb flow drift (the big one)
+
+R5 history: an RFQ visible from the start of an interval predicts the move of its product by the end of the interval: smart +0.26
+tick-sd (size 10: +0.50), dumb −0.20 (−0.32), normal +0.04; and again over the next interval (smart +0.23, dumb −0.27). The move is
+in the base legs: the size-weighted smart-minus-dumb demand on each base factor (D = Σ type x side x qty x W[product]) predicts the
+base move (tick-sd per sd of D): train +0.22 (same interval) / +0.25 (next interval); **holdout +0.24 / +0.30** (stable).
+R4 history and R4 live: corr 0.01 (absent): this is new in R5 and does not explain the R4 top cluster.
+
+Bot: expected per-tick base drift from D of this and the previous interval; formula products trade the gap net of the drift-implied
+move over the gap's life (1 / (1 − phi)); base products hold ±limit in the drift direction when 10 ticks of drift > 2 fees.
+
+| flow | replay train (24) | replay HOLDOUT rows 1800-3000 (20) | synth (16) | R4 live (13) |
+| --- | ---: | ---: | ---: | ---: |
+| off | 582k | 584k | 578k | 128.6k |
+| fixed coefficient, flow_w 2 | 1,479k | **1,350k** | **215k** | 88k |
+| online-learnt (k0 = 100), flow_w 1 | 1,479k | - | 523k | 128.4k |
+
+The fixed coefficient is a disaster where the structure differs (the synthetic customers look ahead on their own product, not the base
+legs). **Learning the coefficient online** (regression of each interval's base move on D_cur, D_prev; prior = the history fit with
+k0 pseudo-observations, floored at 0) keeps the whole gain where the signal exists and costs ~0-9% where it does not.
+**Chosen: flow_w = 1, flow_k0 = 100, base positions on.**
+
+## 2026-11-06: Stage 2 again with flow on (prices of flow re-tuned; PnL is ~2.4x larger so the budget scales)
+
+`stage2c` / `stage2d` (replay train + synth, 12 sessions each; points worst over rival arb_mult 1.0 / 1.25 / 1.506):
+
+| lam_o | lam_v | budget | worst | replay @1.506 | synth @1.506 | orders | notional | subsidy |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 25 | 2500 | 0.10 | 1425 | 1917 | 934 | 2821 | 26.6M | 105k |
+| 25 | 5000 | 0.25 | 1463 | 2000 | 925 | 3420 | 61.5M | 261k |
+| 25 | 1000 | 0.10 | 1354 | 1841 | 866 | 2829 | 7.3M | 63k |
+
+`stage2e` customer types (smart_ticks, dumb/smart multipliers, decline smart size 10): all within ±1%; smart_ticks = 2 kept.
+`stage2f` pacing (back-loaded / front-loaded) and the live rank controller: both worse (−20 to −150 points); off.
+
+## 2026-11-06: Stage 3 robustness (HOLDOUT rows 1800-3000 + synth; rival subsidies x 0.6 / 1 / 1.5; rival arb x 1.0 / 1.506 / 2.4)
+
+Worst over rival arb strength (2.4 = rivals also find the flow edge):
+
+| lam_v | budget | replay fs 0.6 / 1 / 1.5 | synth fs 0.6 / 1 / 1.5 | mean of all 18 cells | min |
+| ---: | ---: | --- | --- | ---: | ---: |
+| 2500 | 0.15 | 1425 / 1401 / 1454 | 895 / 858 / 858 | **1403** | 858 |
+| 2500 | 0.10 | 1463 / 1424 / 1454 | 858 / 858 / 816 | 1394 | 816 |
+| 2500 | 0.25 | 1371 / 1401 / 1454 | 934 / 895 / 858 | 1386 | 858 |
+| 5000 | 0.25 | 1189 / 1229 / 1319 | 934 / 895 / 895 | 1371 | 895 |
+
+**Final: a = 1, b = 0.5, flow (w 1, k0 100, base on), value bids lam_o 25 / lam_v 2500, budget 0.15, smart_ticks 2.**
+
+Final checks (`round5/final_submission/3089_round5.py`, holdout replay, 12 sessions): PnL 1.17M (sd 0.10M), 4,016 orders, 42.3M notional,
+points 1,917 at rival arb 1.506 (ranks 1 / 3 / 1); quoting every tick gives identical results to quoting on the interval's first and last
+row; exchange fills delayed one row with prob 0.3: PnL −4%; max call 40 ms; 0 errors, 0 penalties, 0 rejects. Organisers'
+`r5_demo.py --check-only` passed; an 8-interval live demo through the organisers' runner: no SLOW warnings, 0 rejects, 0 penalties,
+PnL +76.6k (rank 1 of 3).
+
+## 2026-11-06: team bots found on other branches, and a field of R4 team models
+
+Bots: `bhavay_r5_v1` (origin/bhavay_r5; also his `final_submission/3089_round5.py`, identical), `raj_r5_v1`, `raj_r5_v2` (origin/raj_r5),
+copied to `round5/arena/bots/`. **raj_r5_v2 has a bug**: `_formula_fair` omits `MODEL["constants"]`, so formula fairs are off by the rule
+constant (P165: 105.9k vs exchange 130.4k) and it sells giants ~20% under the price: −19M/session. A patched copy (`raj_r5_v2_fixed`, constant
+added at both call sites) quotes and trades almost nothing (−0.5k/session, 1 fill): v2 needs more than that fix.
+
+**New rival field `BotField` (`fit_rivals.py`, `rivals_r4.json`)**: every R4 team as a quoting model fitted by maximum likelihood on all 105k
+R4 RFQs (winner's giveaway beats every other team's): P(quote through the price) logistic, giveaway lognormal, both in log price, log size
+and session phase; constant bps above R4's price range. Replaying the R4 RFQs through it (`validate_rivals.py`): per-team fills / notional /
+giveaway correlate 0.997 / 0.991 / 0.998 with the real ones, cost per order matches (5709 69.8 vs 68.9, 2792 19.3 vs 18.5, 2259 92.7 vs
+96.6), and each team's price-bin mix is reproduced (2259: 56% / 57% in the top bin; 2792: 2% / 2%).
+
+Arena (all bots in the same sessions; holdout replay rows 1800-3000 and synth, 24 sessions each; points at rival arb 1.0 / 1.506 / 2.4):
+
+| Field | Bot | replay points | synth points | replay PnL | orders | notional |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| statistical (old) | kalp_r5_final | 1806 / 1806 / 1353 | 1386 / 927 / 853 | 1.26M | 1621 | 13.0M |
+| | bhavay_r5_v1 | 1371 / 974 / 947 | 1170 / 913 / 905 | 490k | 1275 | 33.2M |
+| | raj_r5_v1 | 864 / 834 / 834 | 883 / 853 / 853 | 289k | 1391 | 18.7M |
+| | raj_r5_v2 | 0 (−19M) | 0 (−20M) | | | |
+| **R4 team models (new)** | kalp_r5_final | **1957 / 1957 / 1504** | **1467 / 1008 / 902** | 1.17M | 2758 | 47.3M |
+| | bhavay_r5_v1 | 1421 / 967 / 905 | 1268 / 966 / 928 | 493k | 2520 | 33.5M |
+| | raj_r5_v1 | 863 / 812 / 802 | 942 / 891 / 882 | 287k | 1223 | 30.1M |
+
+Re-tune against the team-model field (`stage4_botfield.csv`, train replay + synth): lam_o 15 / lam_v 2500 / budget 0.15 is best (mean 1464, min
+930 vs 1443 / 888 for lam_o 25). **Submission updated to lam_o = 15.** Bhavay's bot is close to ours only where the flow edge is absent (synth).
+
+## 2026-11-06: synthetic sessions with history-like customer flow (`synthflow`)
+
+`market.FlowSynth` (fit: `market.fit_flow`, train rows 0-1800; check: `python round5/sim/validate_flow.py`). RFQs are drawn as in the
+history (12 ids, uniform products, sizes 2/4/10, sides 50/50); their impact moves the base prices, and the formula products follow through
+their rules. Impact = 0.77 x per-RFQ impact (each RFQ moves its own product by m(type, size, window) x its tick sd, carried by its base legs)
++ 0.54 x factor impact (type demand on each base factor, beta(type, window)): neither part alone reproduces both statistics of the history.
+
+| Statistic (train history vs synthflow, 8 sessions) | history | synthetic |
+| --- | ---: | ---: |
+| smart RFQ, own product, rows 0-9 (tick sd), all sizes / size 10 | +0.249 / +0.477 | +0.250 / +0.434 |
+| dumb RFQ, rows 0-9 | −0.173 / −0.381 | −0.200 / −0.353 |
+| smart RFQ, next interval | +0.228 / +0.409 | +0.190 / +0.376 |
+| dumb RFQ, next interval | −0.256 / −0.466 | −0.252 / −0.461 |
+| factor beta smart (same interval / match / next) | 0.179 / 0.035 / 0.180 | 0.180 / 0.029 / 0.147 |
+| factor beta dumb | −0.135 / −0.024 / −0.180 | −0.122 / −0.026 / −0.166 |
+| base tick sd ratio; formula gap sd ratio | 1 | 0.999; 0.984 |
+
+Arena on synthflow (24 sessions, R4 team-model field, rival arb x1.506): kalp_r5_final **1,874** (PnL 1.02M, ranks 1/2/3), bhavay_r5_v1 946,
+raj_r5_v1 891. Full table: `round5/arena/results/scoring_synthflow_arb*.csv`.
