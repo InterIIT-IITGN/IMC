@@ -277,3 +277,14 @@ Mean points over rival arb 1.0 / 1.506 / 2.4 / 3.2: history holdout | synthflow 
 harsh_r5_v2 1878 | 1579 | **1729**; harsh_strategy_r5_v2 1878 | 1579 | **1729**; hem_v3 1878 | 1579 | **1729**; kalp_r5_v5 1655 | 1597 | 1626;
 kalp_r5_v1 1617 | 1600 | 1609; hem_v2 1601 | 1579 | 1590; kalp_r5_v4 1552 | 1563 | 1558; hem_v1 1265 | 1161 | 1213; bhavay_r5_v1 1128 | 1056 | 1092;
 raj_r5_v1 854 | 826 | 840. 0 errors, 0 penalties; largest callback 164-520 ms. Decision left to the team (Kalp).
+
+## 2026-11-06 night: larger test (`round5/arena/results9/`)
+
+Solo (each bot alone vs the R4 team-model field; 3 x 16 sessions per source, live spec): mean points over rival arb 1.0-3.2, holdout | synthflow | both:
+harsh_r5_v2 1878 | 1636 | **1757**; harsh_strategy_r5_v2 1878 | 1622 | 1750; hem_v3 1878 | 1618 | 1748; kalp_r5_v1 1609 | 1610 | 1609; kalp_r5_v5
+1608 | 1605 | 1606; hem_v2 1592 | 1585 | 1589; kalp_r5_v4 1533 | 1557 | 1545; hem_v1 1245 | 1196 | 1221; bhavay 1145 | 1020 | 1082; raj 854 | 837 | 846.
+Arena (all 10 bots in the same sessions, 2 x 12 per source), points at rival arb 1.506, holdout | synthflow: **harsh_strategy_r5_v2 1853 | 1591**,
+hem_v3 1810 | 1483, harsh_r5_v2 1620 | 1531 (its shadow prices back off and B / hem_v3 take the notional: volume 242 / 273 points), hem_v2 978 | 1104,
+kalp v5 / v4 / v1 899 / 828 / 810 | 1282 / 1084 / 1159 (outbid on almost every RFQ), hem_v1 788 | 986, bhavay 802 | 672, raj 649 | 653.
+Conclusion: A leads by 7 points alone; B leads by 60-230 points when rivals also buy flow aggressively. With the customers guaranteed to be the
+demo's, the gate of hem_v3 is unnecessary. **Recommendation: harsh_strategy_r5_v2.**
