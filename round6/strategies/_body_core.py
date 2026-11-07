@@ -84,13 +84,15 @@ class Dealer:
                  horizon=5, prior_strength=600.0, new_prior_strength=40.0, learn=True, vol_scale=1.0, alpha_scale=1.0,
                  roster=None,
                  # --- exchange alpha book
-                 book=True, book_gamma=2.0, book_frac=0.8, book_min=2, book_formula=False, book_rows=(1,),
+                 book=True, book_gamma=2.0, book_frac=0.8, book_min=2, book_formula=False, book_rows=(0,), book_lambda=0.5, book_chunks=3,
                  # --- hedging mode: "limits" (only for limits) or "flatten" (every fill hedged at once)
                  hedge_mode="limits",
                  # --- fair value: "own" (screen less own impact) or "blend" (formula products: mix with legs formula)
                  fair_mode="own", blend=0.5,
                  # --- events: scale capacity on products exposed to an announced window
-                 event_scale=1.0, event_pad=0):
+                 event_scale=1.0, event_pad=0,
+                 # --- impact tracking: price changes without a new price_version are dealers' impact
+                 impact_track=True, book_vs_screen=True):
         self.w_alpha = w_alpha; self.skew_bps = skew_bps; self.unwind_w = unwind_w
         self.through_max_bps = through_max_bps; self.limit_hi_bps = limit_hi_bps; self.lim_lo_bps = lim_lo_bps
         self.learner = learner; self.edge_bps = edge_bps
@@ -104,9 +106,13 @@ class Dealer:
         self.roster = dict(ROSTER_R6 if roster is None else roster)
         self.book = book; self.book_gamma = book_gamma; self.book_frac = book_frac; self.book_min = book_min
         self.book_formula = book_formula; self.book_rows = tuple(book_rows)
+        self.book_lambda = book_lambda    # book orders: average fill at most fair x e^(lambda (|m| - fee)); None = no limit
+        self.book_chunks = book_chunks    # split each book order into this many limit-priced chunks
+        self.expect_pos = None
         self.hedge_mode = hedge_mode
         self.fair_mode = fair_mode; self.blend = blend
         self.event_scale = event_scale; self.event_pad = event_pad
+        self.impact_track = impact_track; self.book_vs_screen = book_vs_screen
         self.km = {}; self.surv = {}; self.qlog = {}
         self.ready = False
         self.failed = 0
@@ -191,8 +197,9 @@ class Dealer:
         self.seen = set()
         self.last_k = None
         self.row = 0
-        self.own_I = np.zeros(n)
+        self.own_I = np.zeros(n)                       # estimated outstanding log impact (ours, + others' if tracked)
         self.own_dec = 0.5 ** (0.5 / self.hl)
+        self.last_version = None; self.exp_screen = None; self.k_version = None
         self.fair = None
         self.pending = []
         self.cstats = {}
@@ -218,25 +225,55 @@ class Dealer:
     # ------------------------------------------------------------------------------------------------------------
     def _update(self, market, portfolio):
         k = int(market.get("interval_id", 0) or 0)
-        if k != self.last_k:
+        ver = market.get("price_version")
+        try:
+            ver = int(ver) if ver is not None else None
+        except Exception:
+            ver = None
+        new_interval = k != self.last_k
+        if new_interval:
+            self.expect_pos = None             # customer fills land at the match: start a new reconciliation
             if self.last_k is not None:
                 for kk in range(self.last_k, k):
                     self.A[kk % self.BUF] = 0.0
-                if self.row < 9:
-                    self.own_I *= self.own_dec ** (9 - self.row)
-                self.own_I *= self.own_dec
             self.last_k = k
-            self.row = 0
             if self.forget < 1.0:
                 for a in self.km.values():
                     a[0] *= self.forget; a[1] *= self.forget
                 self.surv = {}
             if len(self.qlog) > 20000:
                 self.qlog = {}
-            self._resolve(k)
         px = market["prices"]
         screen = np.array([float(px.get(p, np.nan)) for p in self.prods])
+        # clock and impact decay: by price_version steps when available, else by calls
+        if ver is not None and self.last_version is not None:
+            steps = max(ver - self.last_version, 0)
+        else:
+            steps = 0 if (self.last_version is None and ver is not None) else (1 if not new_interval else 1)
+        if ver is None and not new_interval:
+            steps = 0          # without versions the hedge-call clock (_tick) decays
+        if steps:
+            self.own_I *= self.own_dec ** min(steps, 50)
+        if new_interval:
+            self.k_version = ver
+            self.row = 0
+        elif ver is not None and self.k_version is not None:
+            self.row = int(min(max(ver - self.k_version, 0), 9))
+        if self.impact_track and ver is not None and ver == self.last_version and self.exp_screen is not None:
+            ok = np.isfinite(screen) & np.isfinite(self.exp_screen) & (self.exp_screen > 0) & (screen > 0)
+            chg = np.zeros(len(screen))
+            chg[ok] = np.log(screen[ok] / self.exp_screen[ok])
+            thr = 0.6 * self.tick / np.maximum(np.where(ok, screen, 1.0), 1e-9)
+            chg[np.abs(chg) < thr] = 0.0
+            self.own_I += chg
+        self.last_version = ver
+        self.exp_screen = screen.copy()
+        if new_interval:
+            self._resolve(k)
         fair = screen * np.exp(-self.own_I)
+        if self.fair_mode == "cheat" and market.get("_fair_true"):
+            ft = market["_fair_true"]
+            fair = np.array([float(ft.get(p, np.nan)) for p in self.prods])
         if self.fair_mode == "blend":
             legs = self.D @ np.where(np.isfinite(fair), fair, 0.0)
             ok = ~self.is_ind & (legs > 0) & np.isfinite(fair)
@@ -254,7 +291,7 @@ class Dealer:
         return k
 
     def _tick(self):
-        if self.row < 9:
+        if self.last_version is None and self.row < 9:
             self.row += 1
             self.own_I *= self.own_dec
 
@@ -538,7 +575,7 @@ class Dealer:
             best = min(best, max(lim, 0.0))
         return best
 
-    def _trade(self, trades, i, qty, pos, book=False):
+    def _trade(self, trades, i, qty, pos, book=False, limit=None):
         s = 1.0 if qty > 0 else -1.0
         q = abs(qty)
         if book:
@@ -552,18 +589,41 @@ class Dealer:
         q = float(int(q / self.lot[i] + 1e-9) * self.lot[i])
         if q <= 0 or not self.tradable[i]:
             return
-        trades.append((self.prods[i], "BUY" if s > 0 else "SELL", q))
+        side = "BUY" if s > 0 else "SELL"
+        if limit is None:
+            trades.append((self.prods[i], side, q))
+        else:
+            nc = max(1, min(int(self.book_chunks), int(q // 2)))
+            base = int(q // nc); rem = int(q - base * nc)
+            for c in range(nc):
+                qc = float(base + (1 if c < rem else 0))
+                if qc > 0:
+                    trades.append((self.prods[i], side, qc, float(limit)))
         self.own_I[i] += s * q / self.liq[i]
+        if self.exp_screen is not None:
+            self.exp_screen[i] *= math.exp(s * q / self.liq[i])
         pos[i] += s * q
+
+    def _reconcile(self, pos, new_interval):
+        if self.expect_pos is not None and not new_interval:
+            miss = self.expect_pos - pos            # units we traded for that did not fill
+            j = np.nonzero(np.abs(miss) > 0.5)[0]
+            if len(j):
+                self.own_I[j] -= miss[j] / self.liq[j]
+                if self.exp_screen is not None:
+                    self.exp_screen[j] *= np.exp(-miss[j] / self.liq[j])
+        self.expect_pos = None
 
     def _hedge(self, market, portfolio):
         if not self.ready:
             self._setup(market)
+        k_prev = self.last_k
         k = self._update(market, portfolio)
         self._tick()
         closing = bool(market.get("closing"))
         posd = portfolio.get("positions", {})
         pos = np.array([float(posd.get(p, 0.0)) for p in self.prods])
+        self._reconcile(pos, k != k_prev)
         trades = []
         if self.hedge_mode == "flatten" and not closing:
             # every product back to the book's alpha target (0 without the book) at once
@@ -601,18 +661,27 @@ class Dealer:
         if self.book and not closing and self.row in self.book_rows:
             tgt = self._targets(k)
             cand = np.arange(len(self.prods)) if self.book_formula else self.ind_rows
+            mp = self._mp_book
             for i in cand:
                 t = tgt[i]
+                lim = None
+                if self.book_lambda is not None:
+                    a = max(abs(mp[i]) - self.fee[i], 0.0) * self.book_lambda
+                    lim = self.fair[i] * math.exp(a if t > 0 else -a)
                 if t > 0 and t - pos[i] >= self.book_min:
-                    self._trade(trades, i, t - pos[i], pos, book=True)
+                    self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)
                 elif t < 0 and t - pos[i] <= -self.book_min:
-                    self._trade(trades, i, t - pos[i], pos, book=True)
+                    self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)
+        self.expect_pos = pos.copy() if trades else None
         return trades
 
     def _targets(self, k):
         """Alpha-book target per product: liquidity x (expected move - fee) / gamma, inside book_frac x limits."""
         M = self._expected(k, from_now=True)
         mp = self.beta @ M
+        self._mp_book = mp.copy()
+        if self.book_vs_screen:
+            mp = mp - self.own_I            # we buy at the screen = fair x e^I
         lim_l, lim_s = self._limits(k)
         ef = self._event_factor(k)
         if ef is not None:
