@@ -61,3 +61,73 @@ w_α 0.5 / margin 4 bps scored best: 43.1k vs 21.2k for w_α 1 / margin 1 (diff 
 - Formula book λ 0.5: 48.2k, 4.3k fills; λ 0.7: 61.7k, 3.3k fills; no limit: 69.4k, 1.9k fills; vs-screen targets: 54.2k.
 - Flow-only: +6.6k. Starter: +0.4k.
 - Every book bot is positive in the crowd. Aggression buys PnL share at the cost of customer volume.
+
+### E8. Capacity, skew, γ with the formula book (200 int, 33 sessions; `g4_capacity.csv`)
+- Use the capacity fully: cap_frac 0.97, book_frac 1.0, hedge_frac 0.99 gives **+13.3k (se 0.9k)**, zero penalties.
+- γ 1.5 +2.4k, γ 3 −9.9k. Inventory skew 0 / 6 / 15 bps: no difference.
+
+### E9. Rival fields and hidden-setting robustness (candidate = formula book + E8 settings, 200 int, 22 sessions)
+- Fields none / naive / tight / fierce / brutal: 202k / 192k / 187k / 179k / 176k. The book is field-independent (~250k
+  inventory, ~55k impact). Flow-only ranges 67k → 30k.
+- Hidden settings (candidate / roster unknown / flow-only):
+
+  | Setting | Candidate | Roster unknown | Flow-only |
+  | --- | ---: | ---: | ---: |
+  | accuracy ×0.5 | 70k | 44k | 26k |
+  | accuracy ×1.5 | 312k | 291k | 65k |
+  | horizon 3 | 118k | 85k | 27k |
+  | horizon 7 | 181k | 142k | 54k |
+  | vol ×1.3 | 264k | 230k | 62k |
+  | impact cap ×0.5 | 190k | 164k | 47k |
+  | customer limits 1-10 bps | 180k | 155k | 40k |
+  | 30 events of 2-5% | 179k | 153k | 45k |
+
+  Every one is positive with p(loss) = 0 for the book strategies.
+
+### E10. Points frontier: order bonus (currency per fill) and volume bonus (bps of notional) (`g5_frontier.csv`, `g6_bonus.csv`)
+- Order bonus 3: fills 8.1k → 16.8k and notional 15.4M → 24.5M for −4.0k PnL (−2%).
+- Further steps: ob5 176k / 18.8k / 28.5M; ob8 171k / 20.4k / 32.6M; ob5+vb10 171k / 20.3k / 35.3M; ob8+vb8 166k / 21.3k / 37.3M;
+  ob20+vb10 148k / 22.9k / 43.9M.
+- Shrinking the book (book_frac 0.6 / 0.3) costs far more PnL per extra fill than the bonuses do.
+
+### E11. Horizon-profile learning (per-lag regression, prior = flat over 5 intervals)
+- True H = 5: +1.3k (se 0.8k). H = 7: **+18.3k** (se 1.5k). H = 3: −0.1k (a shorter informed move carries less alpha;
+  nothing to recover). Kept on.
+
+### E12. Timing and edge cases
+- 300 RFQs every interval: max call 17 ms. Zero-RFQ sessions: no errors, PnL 0.
+
+### E13. Named strategies, 400 int, 33 sessions, solo, informed field (`r400_solo_informed.json`)
+| Bot | PnL | se | Fills | Notional |
+| --- | ---: | ---: | ---: | ---: |
+| starter | 7.1k | 0.1k | 4.3k | 5.9M |
+| flow | 61.4k | 4.7k | 42.0k | 71.5M |
+| alpha | 348.3k | 10.0k | 32.8k | 47.3M |
+| balanced | 328.7k | 10.0k | 39.8k | 65.7M |
+| volume | 299.1k | 9.9k | 44.3k | 82.1M |
+
+### E14. Shared arena: alpha, balanced, volume, flow + 2 starters (200 int, 22 sessions; `arena_mixed.json`)
+- alpha 78.7k (2.3k fills), balanced 68.5k (5.9k), volume 26.7k (13.1k, **p(loss) 0.23**), flow **−2.8k** (p(loss) 0.50),
+  starters ~0.5k.
+- Against alpha-aware rivals the volume bonuses buy exactly the flow they overpay for (smart markout −9.1k). The exchange
+  book is what keeps PnL robustly positive.
+
+### E15. Fair-estimate refinements in the crowd
+- Age-based expected decay (lognormal half-life, Gauss-Hermite) instead of one exponential: mean error 6.43 vs 6.76 bps,
+  **max 46 vs 129 bps**.
+- Impact-uncertainty margin unc_z (break-even widened by z × sd of the impact estimate), balanced in the crowd:
+  z 0 / 1 / 2 → 45.1k / 49.8k / 57.1k, fills 7.2k / 5.8k / 4.7k. Flow-only: −2.5k (z 0) → +0.9k (z 1.5). A PnL-vs-volume
+  dial; default z = 1.
+
+### E16. Fields against the named strategies (solo, 200 int, 22 sessions)
+| Field | alpha | balanced | volume | flow |
+| --- | ---: | ---: | ---: | ---: |
+| naive | 187k | 182k | 166k | 43k |
+| fierce | 173k | 163k | 144k | 19k |
+| brutal | 168k | 157k | 135k | 9.6k (p(loss) 0.27) |
+
+### E17. History replay (real prices + real RFQs, 289 int, 11 sessions differing in limits and field draws)
+- starter 5.1k, flow 56.0k, **alpha 250.9k, balanced 241.7k, volume 221.9k**.
+- Balanced with the roster unknown (learned from scratch, no in-sample advantage): 216.1k; against the fierce field
+  226.8k / 201.1k.
+- Per interval this equals the synthetic results (alpha 0.87k per interval in both), so the synthetic market is faithful.

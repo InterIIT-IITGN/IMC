@@ -110,6 +110,30 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   harsh_r5_v2 (A), hem_v3 (B + self-calibration gate) and Kalp's v1-v5 in a 10-bot test (`round5/arena/results9/`): alone it ties A (1,750 vs 1,757),
   in a shared arena it leads by 60-230 points. Real-time 30-interval demo clean; pre-flight passed. Previous file kept in `final_submission/candidates/`.
 
+## Round 6 (kit 2026-11-07, `r6/`, P = 2,500; branch `kalp_r6`; start at `round6/README.md`, `round6/PLAN.md`)
+
+- New rule set for Rounds 6-9:
+  - 50 independent + 250 formula products; 400 intervals; RFQs uniform 0-300 per interval.
+  - Walk-the-book impact (cap, random half-life). RFQs do not move prices.
+  - Customers have a hidden accuracy on the 5-interval fair move. Their limits are bps of fair.
+  - Three-tier limits for products and 50 groups; max_risk breaches, halt after 10.
+  - Announced price events. Settlement at fair 1 interval after the close.
+- **The zip lacks `kit/round_kit.py`, the new `rfq/` sdk and `PARTICIPANTS.md`**, so `r6_demo.py` cannot run. We have our own
+  sim `round6/sim/` (tests pass) and the sdk helpers in `round6/sim/sdk6.py`.
+- EDA:
+  - Prices are pure Gaussian random walks; the formula gap (~1.8 bps) is below the fee.
+  - Customers: smart UU9Y / FR3J / CJ2K (x ≈ 0.54-0.56), dumb CE3M / TJ3G / TN8B (≈ 0.43-0.45), the rest ≈ 0.5.
+    Horizon exactly 5 intervals, pure sign model.
+  - The aggregated RFQ signal predicts every product (corr 0.12 per interval, slope 0.98).
+- Strategy family `round6/strategies/kalp_r6_*.py`, built from `_body_core.py` by `build.py`:
+  - alpha-priced quotes plus a Kaplan-Meier margin learner;
+  - a limit-priced exchange alpha book on all products at row 0;
+  - total-impact tracking for the fair price; a max-risk/group trade guard.
+- Sim PnL per 400-interval session: alpha 348k / balanced 329k / volume 299k / flow-only 61k / starter 7k. Replay: 251k / 242k
+  / 222k / 56k / 5k.
+- Crowding: exchange alpha goes to whoever trades first. Flow-only goes negative against alpha-aware rivals.
+  **Current recommendation: `kalp_r6_balanced.py`.**
+
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 
 1. R1 had 3 RFQs per interval x 12 intervals = 36 per session. Customer flow was tiny. Almost the whole
