@@ -20,13 +20,13 @@ BOTS = {
     "kalp_r6_core.py": ("_body_core.py", "R6 core dealer with the body's own defaults (for experiments).", {}),
     "kalp_r6_alpha.py": ("_body_core.py",
                          "R6 'alpha': PnL first. Alpha-priced customer quotes with a competitive margin learner, exchange alpha "
-                         "book on every product (limit-priced, row 0), small order bonus.", {**FB, "order_bonus": 3.0}),
+                         "book on every product (limit-priced, row 0), small order bonus.", {**FB, "order_bonus": 3.0, "bonus_budget": 30.0}),
     "kalp_r6_balanced.py": ("_body_core.py",
                             "R6 'balanced': the alpha strategy buying extra customer orders and notional for the points "
-                            "(order bonus 6, volume bonus 6 bps).", {**FB, "order_bonus": 6.0, "vol_bonus_bps": 6.0}),
+                            "(order bonus 6, volume bonus 6 bps), bonuses fade if realised flow PnL falls below -50 per interval.", {**FB, "order_bonus": 6.0, "vol_bonus_bps": 6.0, "bonus_budget": 50.0}),
     "kalp_r6_volume.py": ("_body_core.py",
                           "R6 'volume': the alpha strategy pushed toward customer volume and orders (order bonus 15, volume "
-                          "bonus 10 bps); PnL stays strongly positive.", {**FB, "order_bonus": 15.0, "vol_bonus_bps": 10.0}),
+                          "bonus 10 bps), bonuses fade if realised flow PnL falls below -100 per interval.", {**FB, "order_bonus": 15.0, "vol_bonus_bps": 10.0, "bonus_budget": 100.0}),
     "kalp_r6_flow.py": ("_body_core.py",
                         "R6 'flow': customer flow only (no exchange alpha book): alpha-priced quotes, margin learner, order "
                         "and volume bonuses. Fallback if the exchange is too crowded.",
