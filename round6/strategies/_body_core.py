@@ -92,7 +92,9 @@ class Dealer:
                  # --- events: scale capacity on products exposed to an announced window
                  event_scale=1.0, event_pad=0,
                  # --- impact tracking: price changes without a new price_version are dealers' impact
-                 impact_track=True, book_vs_screen=True):
+                 impact_track=True, book_vs_screen=True,
+                 # --- horizon profile: expected move per lag learned online (prior: flat over `horizon`)
+                 profile_learn=True, profile_lags=10, profile_prior=60.0):
         self.w_alpha = w_alpha; self.skew_bps = skew_bps; self.unwind_w = unwind_w
         self.through_max_bps = through_max_bps; self.limit_hi_bps = limit_hi_bps; self.lim_lo_bps = lim_lo_bps
         self.learner = learner; self.edge_bps = edge_bps
@@ -113,6 +115,13 @@ class Dealer:
         self.fair_mode = fair_mode; self.blend = blend
         self.event_scale = event_scale; self.event_pad = event_pad
         self.impact_track = impact_track; self.book_vs_screen = book_vs_screen
+        self.profile_learn = profile_learn; self.J = max(int(profile_lags), int(horizon))
+        self.profile_prior = profile_prior
+        self.c_prior = np.array([SQRT_2_PI / math.sqrt(horizon) if j < horizon else 0.0 for j in range(self.J)])
+        self.c = self.c_prior.copy()
+        self.p_num = np.zeros(self.J); self.p_den = np.zeros(self.J); self.p_ints = 0
+        self.p_hist = {}                  # interval -> (product idx, signal units, sigma_p)
+        self.lf_start = {}                # interval -> log fair at its first call
         self.km = {}; self.surv = {}; self.qlog = {}
         self.ready = False
         self.failed = 0
@@ -270,6 +279,8 @@ class Dealer:
         self.exp_screen = screen.copy()
         if new_interval:
             self._resolve(k)
+            if self.profile_learn:
+                self._learn_profile(k, screen * np.exp(-self.own_I))
         fair = screen * np.exp(-self.own_I)
         if self.fair_mode == "cheat" and market.get("_fair_true"):
             ft = market["_fair_true"]
@@ -349,14 +360,52 @@ class Dealer:
         idx = np.array(idx); amp = np.array(amp) * self.alpha_scale
         B = self.beta[idx]
         vp = np.maximum(self.var_p[idx], 1e-12)
-        e5 = amp * SQRT_2_PI * np.sqrt(self.horizon * vp)
-        proj = B * self.var_int[None, :] / vp[:, None] * e5[:, None]
-        tot = proj.sum(0) / self.horizon
-        for kk in range(k, k + self.horizon):
-            self.A[kk % self.BUF] += tot
+        sig = np.sqrt(vp)
+        unit = amp * sig                                  # signal in units of one interval's sd of the product
+        proj = B * self.var_int[None, :] / vp[:, None] * unit[:, None]
+        tot = proj.sum(0)
+        for j in range(self.J):
+            if self.c[j] != 0.0:
+                self.A[(k + j) % self.BUF] += tot * self.c[j]
+        if self.profile_learn:
+            h = self.p_hist.get(k)
+            if h is None:
+                self.p_hist[k] = (idx, amp, sig)
+            else:
+                self.p_hist[k] = (np.concatenate([h[0], idx]), np.concatenate([h[1], amp]), np.concatenate([h[2], sig]))
+
+
+    def _learn_profile(self, k, fair_now):
+        """Per-lag regression of realised per-interval log returns on the signals of earlier RFQs."""
+        ok = np.isfinite(fair_now) & (fair_now > 0)
+        lf = np.where(ok, np.log(np.where(ok, fair_now, 1.0)), np.nan)
+        self.lf_start[k] = lf
+        prev = self.lf_start.get(k - 1)
+        if prev is not None:
+            r = lf - prev                                  # return over interval k-1
+            for tau in range(k - self.J, k):
+                h = self.p_hist.get(tau)
+                if h is None:
+                    continue
+                j = k - 1 - tau
+                idx, u, sg = h
+                rr = r[idx]
+                m = np.isfinite(rr)
+                if m.any():
+                    self.p_num[j] += float((u[m] * rr[m] / sg[m]).sum())
+                    self.p_den[j] += float((u[m] ** 2).sum())
+            self.p_ints += 1
+            if self.p_ints >= 5:
+                w = self.profile_prior * (self.p_den.sum() / max(self.p_ints * self.J, 1)) + 1e-12
+                self.c = (self.c_prior * w + self.p_num) / (w + self.p_den)
+                self.c = np.maximum(self.c, 0.0)
+        for kk in [kk for kk in self.lf_start if kk < k - self.J - 1]:
+            del self.lf_start[kk]
+        for kk in [kk for kk in self.p_hist if kk < k - self.J]:
+            del self.p_hist[kk]
 
     def _expected(self, k, from_now=False):
-        last = min(k + self.horizon, self.n_int + 1)
+        last = min(k + self.J, self.n_int + 1)
         M = np.zeros(len(self.indep))
         for kk in range(k + 1, last + 1):
             M += self.A[kk % self.BUF]
