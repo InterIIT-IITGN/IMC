@@ -1,0 +1,172 @@
+# Round 6 experiments log
+
+All numbers are PnL per session from `round6/sim` (synthetic sessions, `informed` rival field unless stated), paired on
+the same seeds. "200 int" = 200-interval sessions (live sessions are 400 intervals; PnL roughly doubles).
+Results CSVs are in `round6/results/`.
+
+## 2026-11-07
+
+### E1. Baselines (400 int, 22 sessions, before the learner)
+| Bot | PnL | se | Fills | Notional |
+| --- | ---: | ---: | ---: | ---: |
+| organisers' starter | 6,978 | 116 | 4,240 | 5.8M |
+| v1: alpha-priced quotes, fixed 1 bps margin | 13,862 | 5,258 | 28,712 | 57.8M |
+| v1 + exchange book (base products) | 41,920 | 5,157 | 28,760 | 57.9M |
+
+### E2. Alpha weight and margin (v1 + book, 200 int, 44 sessions; `g1_walpha_edge.csv`)
+w_α 0.5 / margin 4 bps scored best: 43.1k vs 21.2k for w_α 1 / margin 1 (diff +21.9k, se 0.7k).
+- Under-weighting the alpha in the quote helps because the field does not price alpha: we only need to beat the rival's
+  quote and the customer's limit, not hand the customer our whole expected value.
+- So the margin has to come from the competition, which led to E3.
+
+### E3. Competitive margin learner (core bot, Kaplan-Meier on rival quotes per customer)
+- Learner 44.7k vs fixed 1 bps 8.3k (diff +36.4k, se 0.9k), book off.
+- Prior strength, forgetting and tie share hardly matter (±0.6k).
+
+### E4. Exchange alpha book on top of the learner (200 int, 44 sessions; `g2_book.csv`)
+- Base-product book +13.4k (se 1.0k). γ = 2 is best (γ 1: +10.6k, γ 4: +8.8k), matching the quadratic-impact optimum
+  n* = k·m/2. Extra book rows add nothing.
+- Book on formula products too: at first −5.6k with 11 breaches (halted 57%), because the target ignored group limits.
+  After adding a pre-trade guard (no trade may leave a product or group beyond max_risk; book trades stay inside
+  cap_frac × the interval limits of the product and every group): **144k vs 58k** (+86k, se 3.3k).
+- The cost: fills 11.2k → 8.3k and notional 22.7M → 13.6M, because book inventory uses the capacity customers would fill.
+
+### E5. Crowding: several of our bots in the same sessions (shared impact book, shared flow)
+- Fixed call order (sim artefact): three identical formula-book bots made 160k / 26k / −52k. Exchange alpha is a shared pie;
+  whoever trades first takes it and the rest pay the impact. Non-book bots went negative: rivals' impact polluted their
+  fair (screen less only our own impact), and customers judge against fair.
+- Live-like engine (every dealer sees the pure tick, trades arrive in random order, each batch is broadcast at the same
+  price_version; as in the organisers' runner, no hedge() call while the dealer's own trades are in flight):
+  - The book bot trading at **row 0** (the moment the RFQs arrive) made +164k; three row-1 bots made −60k to −77k (impact
+    259k each).
+  - Impact-adjusted book targets (m − I) churned and lost money. Book targets stay on fair; tracking is used for the fair.
+- **Simulator bug found and fixed:** the first row of every interval moved the fair without a new price_version or impact
+  decay, so the tracker read every boundary move as impact.
+  - Fair error in a crowd, tracked: 6.6 bps on base products and 4.1 on formula products, unbiased.
+  - Untracked: 30 / 20 bps.
+  - The flow-only bot flips from −16.5k to +3.9k.
+  - A true-fair cheat is worth ~+24k for a flow-only bot in a crowd, so a better fair estimate is still worth chasing.
+
+### E6. Fixed engine, solo (200 int, 33 sessions; `g3_fixed_solo.csv`)
+| Config | PnL | Diff vs flow-only (se) | Fills | Notional |
+| --- | ---: | ---: | ---: | ---: |
+| flow only (learner) | 45.6k | — | 11.5k | 22.9M |
+| + base-product book (λ 0.5 limits, row 0) | 59.8k | +14.1k (1.1k) | 11.4k | 22.7M |
+| + formula book, book targets vs screen | 156.7k | +111.1k (4.0k) | 9.5k | 16.7M |
+| + formula book, targets vs fair (λ 0.5) | **161.9k** | +116.3k (4.2k) | 9.4k | 16.5M |
+| same, λ 0.7 | 161.8k | +116.2k | 9.1k | 15.3M |
+| same, no limit price | 144.0k | +98.3k | 8.3k | 13.5M |
+
+### E7. Fixed engine, crowd of 6 (4 formula-book variants + flow-only + starter, 200 int, 22 sessions)
+- Formula book λ 0.5: 48.2k, 4.3k fills; λ 0.7: 61.7k, 3.3k fills; no limit: 69.4k, 1.9k fills; vs-screen targets: 54.2k.
+- Flow-only: +6.6k. Starter: +0.4k.
+- Every book bot is positive in the crowd. Aggression buys PnL share at the cost of customer volume.
+
+### E8. Capacity, skew, γ with the formula book (200 int, 33 sessions; `g4_capacity.csv`)
+- Use the capacity fully: cap_frac 0.97, book_frac 1.0, hedge_frac 0.99 gives **+13.3k (se 0.9k)**, zero penalties.
+- γ 1.5 +2.4k, γ 3 −9.9k. Inventory skew 0 / 6 / 15 bps: no difference.
+
+### E9. Rival fields and hidden-setting robustness (candidate = formula book + E8 settings, 200 int, 22 sessions)
+- Fields none / naive / tight / fierce / brutal: 202k / 192k / 187k / 179k / 176k. The book is field-independent (~250k
+  inventory, ~55k impact). Flow-only ranges 67k → 30k.
+- Hidden settings (candidate / roster unknown / flow-only):
+
+  | Setting | Candidate | Roster unknown | Flow-only |
+  | --- | ---: | ---: | ---: |
+  | accuracy ×0.5 | 70k | 44k | 26k |
+  | accuracy ×1.5 | 312k | 291k | 65k |
+  | horizon 3 | 118k | 85k | 27k |
+  | horizon 7 | 181k | 142k | 54k |
+  | vol ×1.3 | 264k | 230k | 62k |
+  | impact cap ×0.5 | 190k | 164k | 47k |
+  | customer limits 1-10 bps | 180k | 155k | 40k |
+  | 30 events of 2-5% | 179k | 153k | 45k |
+
+  Every one is positive with p(loss) = 0 for the book strategies.
+
+### E10. Points frontier: order bonus (currency per fill) and volume bonus (bps of notional) (`g5_frontier.csv`, `g6_bonus.csv`)
+- Order bonus 3: fills 8.1k → 16.8k and notional 15.4M → 24.5M for −4.0k PnL (−2%).
+- Further steps: ob5 176k / 18.8k / 28.5M; ob8 171k / 20.4k / 32.6M; ob5+vb10 171k / 20.3k / 35.3M; ob8+vb8 166k / 21.3k / 37.3M;
+  ob20+vb10 148k / 22.9k / 43.9M.
+- Shrinking the book (book_frac 0.6 / 0.3) costs far more PnL per extra fill than the bonuses do.
+
+### E11. Horizon-profile learning (per-lag regression, prior = flat over 5 intervals)
+- True H = 5: +1.3k (se 0.8k). H = 7: **+18.3k** (se 1.5k). H = 3: −0.1k (a shorter informed move carries less alpha;
+  nothing to recover). Kept on.
+
+### E12. Timing and edge cases
+- 300 RFQs every interval: max call 17 ms. Zero-RFQ sessions: no errors, PnL 0.
+
+### E13. Named strategies, 400 int, 33 sessions, solo, informed field (`r400_solo_informed.json`)
+| Bot | PnL | se | Fills | Notional |
+| --- | ---: | ---: | ---: | ---: |
+| starter | 7.1k | 0.1k | 4.3k | 5.9M |
+| flow | 61.4k | 4.7k | 42.0k | 71.5M |
+| alpha | 348.3k | 10.0k | 32.8k | 47.3M |
+| balanced | 328.7k | 10.0k | 39.8k | 65.7M |
+| volume | 299.1k | 9.9k | 44.3k | 82.1M |
+
+### E14. Shared arena: alpha, balanced, volume, flow + 2 starters (200 int, 22 sessions; `arena_mixed.json`)
+- alpha 78.7k (2.3k fills), balanced 68.5k (5.9k), volume 26.7k (13.1k, **p(loss) 0.23**), flow **−2.8k** (p(loss) 0.50),
+  starters ~0.5k.
+- Against alpha-aware rivals the volume bonuses buy exactly the flow they overpay for (smart markout −9.1k). The exchange
+  book is what keeps PnL robustly positive.
+
+### E15. Fair-estimate refinements in the crowd
+- Age-based expected decay (lognormal half-life, Gauss-Hermite) instead of one exponential: mean error 6.43 vs 6.76 bps,
+  **max 46 vs 129 bps**.
+- Impact-uncertainty margin unc_z (break-even widened by z × sd of the impact estimate), balanced in the crowd:
+  z 0 / 1 / 2 → 45.1k / 49.8k / 57.1k, fills 7.2k / 5.8k / 4.7k. Flow-only: −2.5k (z 0) → +0.9k (z 1.5). A PnL-vs-volume
+  dial; default z = 1.
+
+### E16. Fields against the named strategies (solo, 200 int, 22 sessions)
+| Field | alpha | balanced | volume | flow |
+| --- | ---: | ---: | ---: | ---: |
+| naive | 187k | 182k | 166k | 43k |
+| fierce | 173k | 163k | 144k | 19k |
+| brutal | 168k | 157k | 135k | 9.6k (p(loss) 0.27) |
+
+### E17. History replay (real prices + real RFQs, 289 int, 11 sessions differing in limits and field draws)
+- starter 5.1k, flow 56.0k, **alpha 250.9k, balanced 241.7k, volume 221.9k**.
+- Balanced with the roster unknown (learned from scratch, no in-sample advantage): 216.1k; against the fierce field
+  226.8k / 201.1k.
+- Per interval this equals the synthetic results (alpha 0.87k per interval in both), so the synthetic market is faithful.
+
+### E18. Re-entry rows and crowd adaptation (5 book bots in one arena, 200 int, 22 sessions)
+- A heavier crowd lowers everyone: balanced 33k with p(loss) 0.23. Re-entering at rows [0,3,6] made it worse (6.6k, or −11.8k
+  with λ 0.35). Kept row 0 only.
+- **Second sim fidelity fix:** when a dealer's trades are in flight, the runner sets hedge_wanted and calls hedge() once
+  they are acknowledged (same price_version). Without that call, rivals' trades in that window merged into the next tick
+  as fair moves.
+- Online crowd estimate (others' impact along our signal / our filled book impact) shrinking the book by 1 + w·crowd:
+  - non-adapting bots 60-62k vs adapting 47k (w 0.5) / 17.5k (w 1);
+  - unilateral restraint hands the pie to the aggressive traders, so `crowd_w = 0`. The estimator is kept for diagnostics.
+
+### E19. Mixed arena on the corrected engine (`arena_mixed_v2.json`)
+alpha 77.9k, balanced 64.4k, volume 37.4k (p(loss) 0.14), flow 0.5k (p(loss) 0.50), starters 0.6k.
+
+### E20. Bonus budget: bonuses fade when realised flow PnL (fill vs our fair 5 intervals later) falls below −budget × intervals
+- Solo, volume: budget 50 / 100 / 200 → +8.1k / +2.9k / +0.5k, fills −15% / −4% / 0%.
+- Crowd (alpha, balanced, 3× volume, starter): volume without budget **−1.7k (p(loss) 0.59)**, budget 100 **+35.8k**,
+  budget 50 +40.6k.
+- Set: alpha 30, balanced 50, volume 100.
+
+| 400 int, solo, informed | PnL | Fills | Notional |
+| --- | ---: | ---: | ---: |
+| alpha | 352.4k | 29.9k | 40.1M |
+| balanced | 336.4k | 38.0k | 59.5M |
+| volume | 307.9k | 43.0k | 76.8M |
+
+### E21. Fast row 0
+At an interval's first call, quote() only ingests the RFQs and returns no quotes, so book orders go out sooner; the
+matching uses the latest quote anyway.
+- Solo parity −1.6k (se 0.6k) of 176k. With quotes on every row (live-like) and 300 RFQs: max call 29 ms.
+- The latency gain cannot be measured in the sim (no latency model).
+
+### E22. Final checks (current strategies)
+- Replay (289 int): alpha 251.6k, balanced 240.7k, volume 224.0k; balanced with no roster prior 216.0k.
+- Fierce field, 400 int: alpha 342.0k, balanced 322.3k, volume 299.7k.
+- Worst case for impact tracking, where price_version also moves on every trade (engine option `version_on_trade`; the bot
+  rescales its clock when it sees > 10 versions per interval):
+  - arena: alpha 78.4k, balanced 71.7k, volume 61.4k, all p(loss) 0;
+  - flow-only −18.6k (p(loss) 0.91): **do not submit flow-only.**

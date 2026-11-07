@@ -1,19 +1,31 @@
-"""strategy_r5_v2 (team 3089, Round 5): alpha book + ALPHA-PRICED customer flow held as extra inventory.
+"""Team 3089, Round 5 dealer.
 
-Concept (round5/harsh/README.md has the evidence). Different from harsh_r5_v2 in how customer flow is treated:
-1. Same signal truth as the data: expected move of each product = remaining customer-impact drift of its base legs
-   (mapped through the resolved formula) - formula gap (AR(1) reversion). Positions: +-limit in the sign of the
-   expected move with a fee/noise hysteresis (expected PnL is linear in each position, limits are per product).
-2. Customer fills are NOT limited by the position limits, only checked at interval boundaries, and fills happen right
-   after a boundary. A fill in the direction the alpha book already wants is therefore extra exposure we can hold for
-   most of the next interval (trimmed back to the limit `trim_tick` price updates into the interval, before the next
-   check). Every RFQ is priced at its value to us: units x (expected move over the hold, if aligned; the one-tick move
-   and the fee to undo it, if not) + shadow prices for orders and notional. Dumb customers' RFQs are aligned with their
-   own impact, so the bot wins them at positive expected PnL; smart ones are bought only as cheap points.
-3. Winning-subsidy distribution learnt online per (price bucket, size); the bid is the quantile that maximises
-   expected value. Spend cap on the pure-points part tied to gross PnL.
+Overview
+--------
+Every product's settlement rule is resolved to the 50 base products (P001-P050), with each rand(lo, hi) term valued at
+its midpoint. From that, the bot forms an expected price move for every product and holds a position in its direction.
 
-Standard library + numpy + rfq.sdk only, no file I/O, every method wrapped in try/except.
+1. Expected move of a product = (remaining price impact of recent customer RFQs on its base products, mapped through the
+   settlement formula) - (gap between its exchange price and its formula value, which closes over about one interval).
+   Customers' RFQs move prices: three customer ids trade in the direction prices then move and three trade against it.
+   Each RFQ moves the base products behind its product in proportion to the RFQ size and each base's volatility, building
+   up over about 30 price updates. Each customer's weight is re-estimated online from the moves that follow.
+2. Positions: the full during-session limit in the sign of the expected move. A position is reversed only when the move
+   covers the exchange fee and a noise margin. Expected PnL is linear in each position and limits are per product, so
+   this is the expected-PnL-maximising book.
+3. Customer quotes: every RFQ is priced at its value to the book. A fill on the side the book already wants is kept as
+   extra exposure for most of the next interval and trimmed back inside the limit before the next limit check. Any other
+   fill is valued at the cost of undoing it (fee plus the one-update expected move). Shadow values for customer orders
+   and notional are added; they decay while the bot leads a ranking, and spending on them is capped at a share of the
+   session's trading profit.
+4. The winning-price distribution of RFQs is learnt online per (product price bucket, size), and each quote is the
+   price that maximises expected value given the estimated chance of winning.
+5. Limits, lot sizes, tick sizes and fees are read from the live product specifications. In the final window formula
+   products are moved to the end-of-session limit in the direction the settlement captures; base products are clipped
+   to the end-of-session limit.
+
+Constants embedded below were estimated from rows 0-1800 of the provided price history. Standard library + numpy (+ the
+optional rfq.sdk helper), no file I/O, every callback wrapped in try/except, all constructor parameters defaulted.
 """
 import math
 import re
@@ -25,7 +37,7 @@ try:
 except Exception:  # pragma: no cover
     round_quote = None
 
-# ---- embedded constants (train rows 0-1800 only; round5/harsh/build_constants.py) ----
+# ---- embedded constants: settlement rules, base tick sd (SIGB) and formula gap sd (GAPSD), from history rows 0-1800 ----
 RULES = """
 P001|LAST_PRICE
 P002|LAST_PRICE
@@ -332,7 +344,7 @@ SIGB = {'P001': 0.82973, 'P002': 0.23926, 'P003': 0.1735, 'P004': 0.76268, 'P005
 GAPSD = {'P051': 0.18324, 'P052': 0.22971, 'P053': 0.63379, 'P054': 0.59459, 'P055': 0.63962, 'P056': 0.55965, 'P057': 2.97107, 'P058': 1.02328, 'P059': 1.97724, 'P060': 0.56894, 'P061': 4.16074, 'P062': 0.57887, 'P063': 3.66537, 'P064': 0.11252, 'P065': 0.63171, 'P066': 0.27288, 'P067': 0.43239, 'P068': 1.5461, 'P069': 1.25473, 'P070': 1.27411, 'P071': 0.25014, 'P072': 0.26197, 'P073': 0.26813, 'P074': 1.36841, 'P075': 3.67359, 'P076': 0.92343, 'P077': 0.21786, 'P078': 0.49892, 'P079': 0.20181, 'P080': 0.49048, 'P081': 0.67455, 'P082': 0.10363, 'P083': 0.45915, 'P084': 0.66393, 'P085': 0.10857, 'P086': 1.01873, 'P087': 0.32174, 'P088': 0.29022, 'P089': 0.53356, 'P090': 1.8131, 'P091': 1.18131, 'P092': 0.18899, 'P093': 0.23592, 'P094': 0.12847, 'P095': 0.97077, 'P096': 4.40109, 'P097': 2.741, 'P098': 0.32615, 'P099': 0.76812, 'P100': 0.27406, 'P101': 0.05082, 'P102': 0.88998, 'P103': 5.20442, 'P104': 5.75196, 'P105': 1.09298, 'P106': 0.14373, 'P107': 10.84933, 'P108': 0.13697, 'P109': 0.09246, 'P110': 21.31063, 'P111': 8.99809, 'P112': 5.95953, 'P113': 1.40936, 'P114': 0.3807, 'P115': 0.19864, 'P116': 11.61146, 'P117': 0.13986, 'P118': 0.1743, 'P119': 1.18879, 'P120': 1.90212, 'P121': 14.25037, 'P122': 0.29926, 'P123': 0.16418, 'P124': 1.29918, 'P125': 9.87219, 'P126': 0.04787, 'P127': 1.77573, 'P128': 1.87762, 'P129': 1.48125, 'P130': 0.18237, 'P131': 26.72636, 'P132': 0.12251, 'P133': 40.67996, 'P134': 0.05352, 'P135': 0.09872, 'P136': 21.39181, 'P137': 0.26758, 'P138': 0.04953, 'P139': 0.04826, 'P140': 3.87529, 'P141': 0.59073, 'P142': 21.86907, 'P143': 0.11542, 'P144': 0.22816, 'P145': 0.27111, 'P146': 1.33698, 'P147': 10.43201, 'P148': 2.75995, 'P149': 9.10977, 'P150': 0.09383, 'P151': 34.87805, 'P152': 0.22973, 'P153': 0.05439, 'P154': 61.59349, 'P155': 0.15289, 'P156': 0.22691, 'P157': 2.29163, 'P158': 0.04727, 'P159': 0.73763, 'P160': 1.072, 'P161': 0.25589, 'P162': 0.43277, 'P163': 2.59102, 'P164': 0.44166, 'P165': 113.58165, 'P166': 5.94932, 'P167': 7.19672, 'P168': 0.04918, 'P169': 0.22801, 'P170': 0.1908, 'P171': 0.71778, 'P172': 1.27711, 'P173': 0.05744, 'P174': 0.05309, 'P175': 1.65736, 'P176': 12.21091, 'P177': 0.69057, 'P178': 1.44694, 'P179': 6.52436, 'P180': 0.1501, 'P181': 0.55694, 'P182': 0.3101, 'P183': 0.12346, 'P184': 0.88421, 'P185': 0.04969, 'P186': 0.85384, 'P187': 6.28968, 'P188': 0.05172, 'P189': 0.19566, 'P190': 0.09294, 'P191': 0.08652, 'P192': 53.07303, 'P193': 0.29599, 'P194': 0.06476, 'P195': 0.91696, 'P196': 0.18987, 'P197': 0.80508, 'P198': 0.05083, 'P199': 0.19138, 'P200': 0.28384, 'P201': 12.89964, 'P202': 2.92529, 'P203': 0.99615, 'P204': 0.05641, 'P205': 0.04518, 'P206': 0.73935, 'P207': 0.07862, 'P208': 1.3997, 'P209': 2.05166, 'P210': 5.45064, 'P211': 0.13465, 'P212': 1.86456, 'P213': 2.58973, 'P214': 0.14173, 'P215': 1.49267, 'P216': 8.43671, 'P217': 0.60122, 'P218': 0.85323, 'P219': 14.00094, 'P220': 1.37335, 'P221': 1.58899, 'P222': 0.13743, 'P223': 0.13607, 'P224': 3.45388, 'P225': 1.15935, 'P226': 0.74358, 'P227': 13.94325, 'P228': 0.9105, 'P229': 8.92762, 'P230': 0.52193, 'P231': 0.08548, 'P232': 0.46464, 'P233': 0.92383, 'P234': 0.10327, 'P235': 11.69102, 'P236': 0.05852, 'P237': 1.80953, 'P238': 16.87663, 'P239': 3.86443, 'P240': 0.18575, 'P241': 1.67756, 'P242': 0.04843, 'P243': 0.26869, 'P244': 0.09668, 'P245': 0.04965, 'P246': 0.20797, 'P247': 0.18214, 'P248': 1.8417, 'P249': 13.63142, 'P250': 0.21249, 'P251': 0.25016, 'P252': 0.22786, 'P253': 5.88409, 'P254': 1.73117, 'P255': 0.41272, 'P256': 1.14232, 'P257': 11.5948, 'P258': 0.30407, 'P259': 1.06917, 'P260': 6.7316, 'P261': 2.80689, 'P262': 3.34709, 'P263': 0.29813, 'P264': 100.43978, 'P265': 0.44939, 'P266': 0.18126, 'P267': 0.52286, 'P268': 0.3261, 'P269': 0.22089, 'P270': 0.22219, 'P271': 0.38879, 'P272': 0.59014, 'P273': 50.88049, 'P274': 0.89455, 'P275': 5.66166, 'P276': 0.05605, 'P277': 0.17125, 'P278': 8.45492, 'P279': 0.81312, 'P280': 21.08858, 'P281': 16.44762, 'P282': 0.42596, 'P283': 2.57423, 'P284': 0.06012, 'P285': 8.19016, 'P286': 0.10691, 'P287': 0.06313, 'P288': 2.66921, 'P289': 0.11723, 'P290': 0.94756, 'P291': 0.17429, 'P292': 0.06712, 'P293': 0.38716, 'P294': 0.63454, 'P295': 0.79756, 'P296': 0.40604, 'P297': 0.20687, 'P298': 1.31989, 'P299': 0.48799, 'P300': 1.56668}
 
 
-# customer impact prior (train fit, round5/harsh/flow_fit.py): +1 smart, -1 dumb
+# customer impact prior (estimated on history rows 0-1800): +1 = price moves the customer's way, -1 = against
 TYPE_PRIOR = {"TC8R": 1.0, "BL2Y": 1.0, "PG1H": 1.0, "YK3S": -1.0, "VN9G": -1.0, "MW1V": -1.0}
 SIZE_IMPACT = {2.0: 0.05, 4.0: 0.17, 10.0: 0.35}     # total move of each leg, in leg tick sd, over the impact life
 TICKS = 10
