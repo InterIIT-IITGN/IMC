@@ -143,7 +143,7 @@ class ImpactBook:
 
 def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 0.012), cap_mult=1.0, hl_sigma=0.4,
                 damping=0.01, max_breaches=10, roster_types=None, record=False, horizon=5, rival_impact=None,
-                time_calls=False):
+                time_calls=False, broadcast=True, cheat=False):
     """bots: list of (label, dealer). Returns {label: summary dict}."""
     rng = np.random.default_rng(seed + 104729)
     tie_rng = np.random.default_rng(seed + 15485863)
@@ -181,7 +181,8 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
     def market(row, k, orders, closing):
         return {"type": "market", "interval_id": k, "price_version": version[0], "prices": dict(prices_dict(row)),
                 "closing": closing, "active_orders": orders, "products": products, "events": events_public,
-                "round": round_info, "groups": K.groups, "interval_seconds": 5.0}
+                "round": round_info, "groups": K.groups, "interval_seconds": 5.0,
+                "_fair_true": dict(zip(K.products, S.fair[row].tolist())) if cheat else None}
 
     def call(lab, method, *args):
         a = acc[lab]
@@ -250,7 +251,6 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
             a.impact_cost += sg * (avg - fair) * q
             max_risk_check(lab, i)
             screen[0] = None
-            version[0] += 1
 
     def checkpoint(lab, final):
         a = acc[lab]
@@ -272,11 +272,17 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
         orders = S.orders.get(k, [])
         public = [{kk: v for kk, v in o.items() if kk != "limit_bps"} for o in orders]
         for row in range(r0, r0 + TICKS):
-            if row > r0:
+            if row > 0:
+                # every new row (including the first row after a match) is a new tick: impact decays, version moves
                 book.step(); screen[0] = None; version[0] += 1
             if rival_impact is not None:
                 rival_impact(book, S, row, k, rng)
-            for lab in dealers:
+            # phase A: every dealer sees the pure tick (random order); its trades are collected, not executed yet
+            order_labs = list(dealers)
+            if len(order_labs) > 1:
+                order_labs = [order_labs[j] for j in rng.permutation(len(order_labs))]
+            collected = []
+            for lab in order_labs:
                 if acc[lab].halted:
                     continue
                 if row == r0:
@@ -300,8 +306,22 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
                                 except Exception:
                                     pass
                 m = market(row, k, public, False)
-                trades = call(lab, "hedge", m, portfolio(lab, k))
+                collected.append((lab, call(lab, "hedge", m, portfolio(lab, k))))
+            # phase B: trades arrive in random order; after each batch every other dealer gets the price update
+            # (same price_version: impact updates do not count as new ticks) and may react once
+            inflight = {lab for lab, trades in collected if trades}
+            for lab, trades in collected:
+                if not trades:
+                    continue
                 do_trades(lab, trades, row, k)
+                inflight.discard(lab)
+                if len(dealers) > 1 and broadcast:
+                    for other in order_labs:
+                        # the runner does not call hedge() while the dealer's own trades are in flight
+                        if other == lab or acc[other].halted or other in inflight:
+                            continue
+                        m = market(row, k, public, False)
+                        do_trades(other, call(other, "hedge", m, portfolio(other, k)), row, k)
         # ---- match on the fair price of the last row
         row = r0 + TICKS - 1
         results = []

@@ -74,7 +74,7 @@ def job(args):
     types = customer_types(opts.get("roster") or ROSTER_R6)
     eng = dict(seed=seed, quote_every=opts.get("quote_every", "last"), cap=tuple(opts.get("cap", (0.003, 0.012))),
                cap_mult=opts.get("cap_mult", 1.0), hl_sigma=opts.get("hl_sigma", 0.4), damping=opts.get("damping", 0.01),
-               horizon=opts.get("horizon", 5), time_calls=opts.get("time_calls", False))
+               horizon=opts.get("horizon", 5), time_calls=opts.get("time_calls", False), cheat=opts.get("cheat", False))
     out = {}
     t0 = time.time()
     if opts.get("shared"):
