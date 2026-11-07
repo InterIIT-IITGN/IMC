@@ -109,7 +109,9 @@ class Dealer:
                  # --- impact tracking: price changes without a new price_version are dealers' impact
                  impact_track=True, book_vs_screen=False,
                  # --- horizon profile: expected move per lag learned online (prior: flat over `horizon`)
-                 profile_learn=True, profile_lags=10, profile_prior=60.0):
+                 profile_learn=True, profile_lags=10, profile_prior=60.0,
+                 # --- impact decay: expected decay of a trade with a lognormal half-life (sigma hl_sigma); 0 = exponential
+                 hl_sigma=0.4, impact_ages=240, unc_z=1.0):
         self.w_alpha = w_alpha; self.skew_bps = skew_bps; self.unwind_w = unwind_w
         self.through_max_bps = through_max_bps; self.limit_hi_bps = limit_hi_bps; self.lim_lo_bps = lim_lo_bps
         self.learner = learner; self.edge_bps = edge_bps
@@ -132,6 +134,7 @@ class Dealer:
         self.impact_track = impact_track; self.book_vs_screen = book_vs_screen
         self.profile_learn = profile_learn; self.J = max(int(profile_lags), int(horizon))
         self.profile_prior = profile_prior
+        self.hl_sigma = hl_sigma; self.AGES = int(impact_ages); self.unc_z = unc_z
         self.c_prior = np.array([SQRT_2_PI / math.sqrt(horizon) if j < horizon else 0.0 for j in range(self.J)])
         self.c = self.c_prior.copy()
         self.p_num = np.zeros(self.J); self.p_den = np.zeros(self.J); self.p_ints = 0
@@ -222,6 +225,20 @@ class Dealer:
         self.last_k = None
         self.row = 0
         self.own_I = np.zeros(n)                       # estimated outstanding log impact (ours, + others' if tracked)
+        # impact by birth row (ring of AGES rows) and its expected remaining fraction by age
+        self.Rimp = np.zeros((n, self.AGES)); self.grow = 0
+        ages = np.arange(self.AGES) * 0.5
+        if self.hl_sigma > 0:
+            z, w = np.polynomial.hermite_e.hermegauss(15)
+            w = w / w.sum()
+            h = self.hl[:, None] * np.exp(self.hl_sigma * z[None, :] - self.hl_sigma ** 2 / 2)   # n x nodes
+            dec = 0.5 ** (ages[None, None, :] / h[:, :, None])
+            self.Fdec = np.einsum('k,nka->na', w, dec)
+            self.Vdec = np.maximum(np.einsum('k,nka->na', w, dec ** 2) - self.Fdec ** 2, 0.0)
+        else:
+            self.Fdec = 0.5 ** (ages[None, :] / self.hl[:, None])
+            self.Vdec = np.zeros_like(self.Fdec)
+        self.I_sd = np.zeros(n)
         self.own_dec = 0.5 ** (0.5 / self.hl)
         self.last_version = None; self.exp_screen = None; self.k_version = None
         self.fair = None
@@ -277,7 +294,7 @@ class Dealer:
         if ver is None and not new_interval:
             steps = 0          # without versions the hedge-call clock (_tick) decays
         if steps:
-            self.own_I *= self.own_dec ** min(steps, 50)
+            self._imp_advance(steps)
         if new_interval:
             self.k_version = ver
             self.row = 0
@@ -289,7 +306,7 @@ class Dealer:
             chg[ok] = np.log(screen[ok] / self.exp_screen[ok])
             thr = 0.6 * self.tick / np.maximum(np.where(ok, screen, 1.0), 1e-9)
             chg[np.abs(chg) < thr] = 0.0
-            self.own_I += chg
+            self._imp_add(chg)
         self.last_version = ver
         self.exp_screen = screen.copy()
         if new_interval:
@@ -316,10 +333,32 @@ class Dealer:
         self.var_p = (self.beta ** 2) @ self.var_int
         return k
 
+
+    # ---- impact estimate by birth row
+    def _imp_eval(self):
+        age = (self.grow - np.arange(self.AGES)) % self.AGES
+        self.own_I = (self.Rimp * self.Fdec[:, age]).sum(1)
+        self.I_sd = np.sqrt((self.Rimp ** 2 * self.Vdec[:, age]).sum(1))
+
+    def _imp_advance(self, steps):
+        steps = int(min(steps, self.AGES))
+        for _ in range(steps):
+            self.grow += 1
+            self.Rimp[:, self.grow % self.AGES] = 0.0
+        self._imp_eval()
+
+    def _imp_add(self, vec):
+        self.Rimp[:, self.grow % self.AGES] += vec
+        self.own_I = self.own_I + vec
+
+    def _imp_add_one(self, i, a):
+        self.Rimp[i, self.grow % self.AGES] += a
+        self.own_I[i] += a
+
     def _tick(self):
         if self.last_version is None and self.row < 9:
             self.row += 1
-            self.own_I *= self.own_dec
+            self._imp_advance(1)
 
     def _x(self, cust):
         x0 = self.roster.get(cust)
@@ -552,7 +591,8 @@ class Dealer:
             R = V - skew
             hc = f * (self.fee[i] + (q + 1.0) / (2.0 * self.liq[i])) + self.fee_u[i]
             uw = 1.0 if self.hedge_mode == "flatten" else self.unwind_w
-            Rb = (R + uw * hc) if buy else (R - uw * hc)
+            uc = self.unc_z * self.I_sd[i] * f
+            Rb = (R + uw * hc + uc) if buy else (R - uw * hc - uc)
             c = o.get("customer_id")
             if self.learner:
                 price = f * (1 + E * 1e-4) if buy else f * (1 - E * 1e-4)
@@ -663,7 +703,7 @@ class Dealer:
                 qc = float(base + (1 if c < rem else 0))
                 if qc > 0:
                     trades.append((self.prods[i], side, qc, float(limit)))
-        self.own_I[i] += s * q / self.liq[i]
+        self._imp_add_one(i, s * q / self.liq[i])
         if self.exp_screen is not None:
             self.exp_screen[i] *= math.exp(s * q / self.liq[i])
         pos[i] += s * q
@@ -673,7 +713,8 @@ class Dealer:
             miss = self.expect_pos - pos            # units we traded for that did not fill
             j = np.nonzero(np.abs(miss) > 0.5)[0]
             if len(j):
-                self.own_I[j] -= miss[j] / self.liq[j]
+                d = np.zeros(len(self.own_I)); d[j] = -miss[j] / self.liq[j]
+                self._imp_add(d)
                 if self.exp_screen is not None:
                     self.exp_screen[j] *= np.exp(-miss[j] / self.liq[j])
         self.expect_pos = None
