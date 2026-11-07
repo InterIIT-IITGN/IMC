@@ -294,3 +294,5 @@ demo's, the gate of hem_v3 is unnecessary. **Recommendation: harsh_strategy_r5_v
 `round5/final_submission/3089_round5.py` = `round5/strategies/strategy_r5_v2.py` (Harsh, byte-identical). Real-time 30-interval demo through the
 organisers' runner: no SLOW warnings, 0 rejects, 0 penalties, PnL +249k (rank 1 of 3); pre-flight passed; parses as Python 3.11; imports math, re,
 numpy only. The previous submission (kalp_r5_v3) is kept in `round5/final_submission/candidates/`.
+- Final file's header rewritten for an outside reader (no team-member names, no internal paths); code verified identical (AST, docstrings
+  excluded) to strategy_r5_v2; pre-flight passed again.
