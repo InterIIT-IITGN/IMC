@@ -24,7 +24,7 @@ S = R.make_session({"source": "synth", "intervals": 120}, seed)
 B = "round6/strategies/kalp_r6_core.py"
 crowd = [(f"b{j}", R.load_dealer(B, {"book_formula": True, "book_vs_screen": False, "book_lambda": None})) for j in range(3)]
 probes = {name: Probe(R.load_dealer(B, prm)) for name, prm in
-          [("tracked", {"book": False}), ("untracked", {"book": False, "impact_track": False})]}
+          [("tracked_age", {"book": False}), ("tracked_exp", {"book": False, "hl_sigma": 0.0}), ("untracked", {"book": False, "impact_track": False})]}
 res = run_session(K, S, crowd + list(probes.items()), field=Field("informed", customer_types(R.ROSTER_R6), seed),
                   seed=seed, cheat=True)
 for name, pr in probes.items():
