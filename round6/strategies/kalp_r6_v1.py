@@ -1,6 +1,6 @@
-"""Alpha-priced dealer (R6): expected move from every RFQ, inventory skew, limits; optional exchange alpha book.
+"""Alpha-priced dealer (R6 v1, superseded): expected move from every RFQ, fixed margin.
 
-Built by round6/strategies/build.py from _body_v1.py; edit the body, not this file."""
+Built by round6/strategies/build.py from _body_v1.py; edit the body or build.py, not this file."""
 import math
 
 import numpy as np
