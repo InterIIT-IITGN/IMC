@@ -310,15 +310,23 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
             # phase B: trades arrive in random order; after each batch every other dealer gets the price update
             # (same price_version: impact updates do not count as new ticks) and may react once
             inflight = {lab for lab, trades in collected if trades}
+            missed = set()          # in-flight dealers that saw an update they could not act on (runner: hedge_wanted)
             for lab, trades in collected:
                 if not trades:
                     continue
                 do_trades(lab, trades, row, k)
                 inflight.discard(lab)
                 if len(dealers) > 1 and broadcast:
+                    # the deferred hedge() of the runner: once its trades are acknowledged the dealer is called again
+                    if lab in missed and not acc[lab].halted:
+                        missed.discard(lab)
+                        m = market(row, k, public, False)
+                        do_trades(lab, call(lab, "hedge", m, portfolio(lab, k)), row, k)
                     for other in order_labs:
-                        # the runner does not call hedge() while the dealer's own trades are in flight
-                        if other == lab or acc[other].halted or other in inflight:
+                        if other == lab or acc[other].halted:
+                            continue
+                        if other in inflight:
+                            missed.add(other)
                             continue
                         m = market(row, k, public, False)
                         do_trades(other, call(other, "hedge", m, portfolio(other, k)), row, k)
