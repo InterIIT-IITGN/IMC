@@ -72,6 +72,10 @@ class Account:
 
 
 class ImpactBook:
+    """Outstanding log impact per product: one entry per trade (own random half-life), preallocated arrays.
+    Cross-impact of an independent leg on its formula products (damping x sensitivity x move) is pooled per product
+    and decays with that product's mean half-life (it is ~1% of the move)."""
+
     def __init__(self, K, rng, cap=(0.003, 0.012), hl_sigma=0.4, damping=0.01, cap_mult=1.0):
         self.K = K; self.rng = rng; self.hl_sigma = hl_sigma; self.damping = damping
         n = len(K.products)
@@ -79,28 +83,42 @@ class ImpactBook:
         lo, hi = lk.min(), lk.max()
         # smaller cap for more liquid products (log-linear in k between the two ends)
         self.cap = (cap[1] + (cap[0] - cap[1]) * (lk - lo) / max(hi - lo, 1e-9)) * cap_mult
-        self.amp = np.zeros(0); self.dec = np.zeros(0); self.prod = np.zeros(0, dtype=int)
+        self.cap_n = 1024
+        self.amp = np.zeros(self.cap_n); self.dec = np.ones(self.cap_n); self.prod = np.zeros(self.cap_n, dtype=int)
+        self.m = 0
         self.I = np.zeros(n)
-        # log sensitivity of formula p to independent leg i at the start (for damping); refreshed by the engine
+        self.pool = np.zeros(n)                      # pooled cross-impact
+        self.pool_dec = 0.5 ** (0.5 / K.hl)
         self.beta = None
 
     def step(self):
-        if len(self.amp):
-            self.amp *= self.dec
-            keep = np.abs(self.amp) > 1e-9
+        m = self.m
+        if m:
+            a = self.amp[:m]; a *= self.dec[:m]
+            keep = np.abs(a) > 1e-9
             if not keep.all():
-                self.amp, self.dec, self.prod = self.amp[keep], self.dec[keep], self.prod[keep]
-            self.I = np.bincount(self.prod, self.amp, minlength=len(self.I))
+                k = int(keep.sum())
+                self.amp[:k] = a[keep]; self.dec[:k] = self.dec[:m][keep]; self.prod[:k] = self.prod[:m][keep]
+                self.m = m = k
+            I = np.bincount(self.prod[:m], self.amp[:m], minlength=len(self.I))
         else:
-            self.I = np.zeros(len(self.I))
+            I = np.zeros(len(self.I))
+        if self.damping:
+            self.pool *= self.pool_dec
+            I = I + self.pool
+        self.I = I
 
     def _add(self, i, a, hl_mean):
-        # lognormal half-life with mean hl_mean
         s = self.hl_sigma
         hl = hl_mean * math.exp(self.rng.normal() * s - s * s / 2)
-        self.amp = np.append(self.amp, a)
-        self.dec = np.append(self.dec, 0.5 ** (0.5 / hl))   # 0.5 s per row
-        self.prod = np.append(self.prod, i)
+        if self.m >= self.cap_n:
+            self.cap_n *= 2
+            for name, fill in (("amp", 0.0), ("dec", 1.0), ("prod", 0)):
+                old = getattr(self, name)
+                new = np.full(self.cap_n, fill, dtype=old.dtype); new[:len(old)] = old
+                setattr(self, name, new)
+        self.amp[self.m] = a; self.dec[self.m] = 0.5 ** (0.5 / hl); self.prod[self.m] = i
+        self.m += 1
         self.I[i] += a
 
     def execute(self, i, side, n, fair):
@@ -117,9 +135,9 @@ class ImpactBook:
             self._add(i, added, K.hl[i])
             if K.indep[i] and self.damping and self.beta is not None:
                 col = K.iidx[K.products[i]]
-                for j in np.nonzero(self.beta[:, col])[0]:
-                    if j != i:
-                        self._add(j, self.damping * self.beta[j, col] * added, K.hl[i])
+                b = self.beta[:, col].copy(); b[i] = 0.0
+                d = self.damping * b * added
+                self.pool += d; self.I += d
         return avg, added
 
 
