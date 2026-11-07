@@ -143,7 +143,7 @@ class ImpactBook:
 
 def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 0.012), cap_mult=1.0, hl_sigma=0.4,
                 damping=0.01, max_breaches=10, roster_types=None, record=False, horizon=5, rival_impact=None,
-                time_calls=False, broadcast=True, cheat=False):
+                time_calls=False, broadcast=True, cheat=False, version_on_trade=False):
     """bots: list of (label, dealer). Returns {label: summary dict}."""
     rng = np.random.default_rng(seed + 104729)
     tie_rng = np.random.default_rng(seed + 15485863)
@@ -251,6 +251,8 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
             a.impact_cost += sg * (avg - fair) * q
             max_risk_check(lab, i)
             screen[0] = None
+            if version_on_trade:
+                version[0] += 1
 
     def checkpoint(lab, final):
         a = acc[lab]

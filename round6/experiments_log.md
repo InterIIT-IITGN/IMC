@@ -131,3 +131,42 @@ w_α 0.5 / margin 4 bps scored best: 43.1k vs 21.2k for w_α 1 / margin 1 (diff 
 - Balanced with the roster unknown (learned from scratch, no in-sample advantage): 216.1k; against the fierce field
   226.8k / 201.1k.
 - Per interval this equals the synthetic results (alpha 0.87k per interval in both), so the synthetic market is faithful.
+
+### E18. Re-entry rows and crowd adaptation (5 book bots in one arena, 200 int, 22 sessions)
+- A heavier crowd lowers everyone: balanced 33k with p(loss) 0.23. Re-entering at rows [0,3,6] made it worse (6.6k, or −11.8k
+  with λ 0.35). Kept row 0 only.
+- **Second sim fidelity fix:** when a dealer's trades are in flight, the runner sets hedge_wanted and calls hedge() once
+  they are acknowledged (same price_version). Without that call, rivals' trades in that window merged into the next tick
+  as fair moves.
+- Online crowd estimate (others' impact along our signal / our filled book impact) shrinking the book by 1 + w·crowd:
+  - non-adapting bots 60-62k vs adapting 47k (w 0.5) / 17.5k (w 1);
+  - unilateral restraint hands the pie to the aggressive traders, so `crowd_w = 0`. The estimator is kept for diagnostics.
+
+### E19. Mixed arena on the corrected engine (`arena_mixed_v2.json`)
+alpha 77.9k, balanced 64.4k, volume 37.4k (p(loss) 0.14), flow 0.5k (p(loss) 0.50), starters 0.6k.
+
+### E20. Bonus budget: bonuses fade when realised flow PnL (fill vs our fair 5 intervals later) falls below −budget × intervals
+- Solo, volume: budget 50 / 100 / 200 → +8.1k / +2.9k / +0.5k, fills −15% / −4% / 0%.
+- Crowd (alpha, balanced, 3× volume, starter): volume without budget **−1.7k (p(loss) 0.59)**, budget 100 **+35.8k**,
+  budget 50 +40.6k.
+- Set: alpha 30, balanced 50, volume 100.
+
+| 400 int, solo, informed | PnL | Fills | Notional |
+| --- | ---: | ---: | ---: |
+| alpha | 352.4k | 29.9k | 40.1M |
+| balanced | 336.4k | 38.0k | 59.5M |
+| volume | 307.9k | 43.0k | 76.8M |
+
+### E21. Fast row 0
+At an interval's first call, quote() only ingests the RFQs and returns no quotes, so book orders go out sooner; the
+matching uses the latest quote anyway.
+- Solo parity −1.6k (se 0.6k) of 176k. With quotes on every row (live-like) and 300 RFQs: max call 29 ms.
+- The latency gain cannot be measured in the sim (no latency model).
+
+### E22. Final checks (current strategies)
+- Replay (289 int): alpha 251.6k, balanced 240.7k, volume 224.0k; balanced with no roster prior 216.0k.
+- Fierce field, 400 int: alpha 342.0k, balanced 322.3k, volume 299.7k.
+- Worst case for impact tracking, where price_version also moves on every trade (engine option `version_on_trade`; the bot
+  rescales its clock when it sees > 10 versions per interval):
+  - arena: alpha 78.4k, balanced 71.7k, volume 61.4k, all p(loss) 0;
+  - flow-only −18.6k (p(loss) 0.91): **do not submit flow-only.**

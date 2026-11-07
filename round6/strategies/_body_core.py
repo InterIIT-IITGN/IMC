@@ -238,6 +238,7 @@ class Dealer:
         self.I_sd = np.zeros(n)
         self.own_dec = 0.5 ** (0.5 / self.hl)
         self.last_version = None; self.exp_screen = None; self.k_version = None
+        self.vscale = 1.0; self.vacc = 0.0; self.last_k_seen = None
         self.fair = None
         self.pending = []
         self.cstats = {}
@@ -284,8 +285,14 @@ class Dealer:
         px = market["prices"]
         screen = np.array([float(px.get(p, np.nan)) for p in self.prods])
         # clock and impact decay: by price_version steps when available, else by calls
+        if new_interval and ver is not None and self.k_version is not None and ver > self.k_version:
+            vpi = (ver - self.k_version) / max(k - (self.last_k_seen or k - 1), 1)
+            # more than ~10 versions per interval: versions also move on trades; rescale steps to rows
+            self.vscale = 1.0 if vpi <= 10.5 else 10.0 / vpi
         if ver is not None and self.last_version is not None:
-            steps = max(ver - self.last_version, 0)
+            self.vacc += max(ver - self.last_version, 0) * self.vscale
+            steps = int(self.vacc)
+            self.vacc -= steps
         else:
             steps = 0 if (self.last_version is None and ver is not None) else (1 if not new_interval else 1)
         if ver is None and not new_interval:
@@ -294,9 +301,10 @@ class Dealer:
             self._imp_advance(steps)
         if new_interval:
             self.k_version = ver
+            self.last_k_seen = k
             self.row = 0
         elif ver is not None and self.k_version is not None:
-            self.row = int(min(max(ver - self.k_version, 0), 9))
+            self.row = int(min(max((ver - self.k_version) * self.vscale, 0), 9))
         if self.impact_track and ver is not None and ver == self.last_version and self.exp_screen is not None:
             ok = np.isfinite(screen) & np.isfinite(self.exp_screen) & (self.exp_screen > 0) & (screen > 0)
             chg = np.zeros(len(screen))
