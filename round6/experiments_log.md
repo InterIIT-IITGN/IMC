@@ -170,3 +170,83 @@ matching uses the latest quote anyway.
   rescales its clock when it sees > 10 versions per interval):
   - arena: alpha 78.4k, balanced 71.7k, volume 61.4k, all p(loss) 0;
   - flow-only −18.6k (p(loss) 0.91): **do not submit flow-only.**
+
+## 2026-11-08: open rules, structural edges (`EDGES.md`)
+
+### E23. Deeper EDA (`analysis/eda_edges.py`, `analysis/eda_formula_fair.py`)
+- The history has no events.
+- Correctness draws are independent across RFQs. The aggregated signal is linear (slope 1.07, no saturation). Customers
+  don't react to past moves.
+- Accuracy is flat by position in the interval, RFQ count, session time, product depth and size. The BUY/SELL difference
+  comes from the history's downward drift.
+- **Formula-implied legs:** a weighted LS of the 250 formula screens gives every leg within 1.8 bps of its price (Huber fit:
+  3.3 bps even with 20 formula products impacted by 50 bps).
+
+### E24. Fair-estimate error in a 3-racer crowd (`analysis/diag_fair.py`, true fair from the sim)
+
+| \|err\| on legs, bps | crowd trades legs; versions normal | legs; version moves on trades | every product; normal | every product; version moves |
+| --- | ---: | ---: | ---: | ---: |
+| tracked fair (current) | 6.4 | 31.4 | 6.0 | 30.0 |
+| untracked (screen less own impact) | 31.5 | 31.4 | 31.5 | 30.0 |
+| hybrid, leg weight 1 | 3.7 | 6.3 | 4.2 | 25.6 |
+| **hybrid, leg weight 0.1** (default) | **2.9** | **4.2** | **3.8** | 25.8 |
+
+The last column cannot be solved: the crowd's impact sits on every product and the version gives no clue.
+
+### E25. Arena A1: 6 racers (legs only, no limit price, book_gamma 0.75), random order, 12 x 60 int (`results/edges/a1.txt`)
+
+| candidate | PnL | diff vs bal | impact cost | exchange units |
+| --- | ---: | ---: | ---: | ---: |
+| balanced | 28.1k | | 19.5k | 69k |
+| + fade | 30.6k | +2.5k (se 1.4k) | 16.5k | 158k |
+| + hybrid fair | 28.6k | +0.5k (0.8k) | 17.4k | 67k |
+| **+ hybrid + fade** | **40.2k** | **+12.1k (1.4k)** | **2.8k** | 135k |
+| book retries on every row | 24.0k | −4.0k (1.4k) | 23.0k | 76k |
+
+- The racers lose about 15k each.
+- The fade only pays with an accurate fair. Retrying the book after the crowd has moved the price pays the crowd's impact,
+  so it is dropped.
+- First fade version (selling any impact, including our own) lost 3.3k in a 20-interval solo run because of self round
+  trips. It now fades only the part of the deviation other dealers caused (own trades tracked on the same decay ring).
+
+### E26. Event versions, solo, 30 events of 1-3 %, 12 x 100 int (bot before the jump-timing fix)
+
+| bot \ customers | see the jumps | don't see them |
+| --- | ---: | ---: |
+| event_mode off | 74.4k | 72.8k |
+| informed | +0.4k (0.9k) | −0.1k (1.0k) |
+| informed, E[J²] = μ² | −0.3k (0.6k) | +0.9k (0.6k) |
+| event_scale 0.5 | −0.8k (0.5k) | −0.2k (0.4k) |
+
+Events are too rare and too small for either answer to matter much. Keep `off` until the organisers answer.
+
+### E27. Arenas A2-A6: hybrid + fade variants vs balanced (12 x 60 int, paired seeds; `results/edges/a2..a6.txt`)
+
+| Arena | balanced | hf | margin 2 | margin 10 | fade_k 0.5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A2 racers6, we are always last | 28.3k | +5.5k (1.2k) | +5.3k (1.2k) | +6.4k (1.1k) | +6.5k (1.2k) |
+| A3 mixed6 (3 racers + 3 balanced-like) | 12.1k | +4.3k (2.0k) | +4.1k (2.9k) | +5.9k (2.2k) | +4.4k (2.7k) |
+| A4 hedgers6 (flow-only rivals) | 32.4k | +0.1k (0.6k) | −1.9k (0.8k) | −0.0k (0.6k) | +0.0k (0.6k) |
+| A5 racers6, version moves on trades | 24.2k | +12.2k (1.3k) | +15.1k (1.7k) | +10.9k (1.9k) | +11.2k (1.5k) |
+| A6 racers6f (racers on every product) | 12.8k | +102.4k (3.6k) | +100.0k (4.1k) | +102.9k (3.5k) | +110.0k (3.4k) |
+
+- Never negative except margin 2 in A4 (over-trading with nothing to fade).
+- In A6 the racers' impact becomes our income (impact cost −138k).
+- Chosen: margin 5, fade_k 0.5.
+
+### E28. New builds, solo, 12 x 100 int, 30 events of 1-3 % (customers see the jumps)
+
+| bot | PnL | diff vs balanced (se) | fills | notional |
+| --- | ---: | ---: | ---: | ---: |
+| kalp_r6_balanced | ≈72.6k (hf PnL + 0.4k) | | | |
+| kalp_r6_balanced_hf | 72.2k | −0.4k (0.6k) | 9.21k | 14.4M |
+| kalp_r6_balanced_hf_ev | 74.3k | +1.7k (1.2k) | 9.11k | 14.2M |
+| kalp_r6_alpha_hf | 75.6k | +3.1k (0.9k) | 7.46k | 10.0M |
+| kalp_r6_volume_hf | 64.5k | −8.0k (0.7k) | 10.2k | 17.9M |
+
+Note: balanced's own row was cut from the saved output; the diffs are paired against it.
+
+Timing on an idle machine, 40 int with 3 rivals: max call 47 ms (balanced 23 ms), no errors. The run that was loaded with 10
+workers showed calls up to 2.5 s, which is CPU contention, not the bot. Bad inputs (empty or None market) return
+{} / [] without raising.
+

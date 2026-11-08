@@ -143,8 +143,10 @@ class ImpactBook:
 
 def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 0.012), cap_mult=1.0, hl_sigma=0.4,
                 damping=0.01, max_breaches=10, roster_types=None, record=False, horizon=5, rival_impact=None,
-                time_calls=False, broadcast=True, cheat=False, version_on_trade=False):
-    """bots: list of (label, dealer). Returns {label: summary dict}."""
+                time_calls=False, broadcast=True, cheat=False, version_on_trade=False, order_mode="random"):
+    """bots: list of (label, dealer). Returns {label: summary dict}.
+    order_mode: 'random' = dealers are called and their trades arrive in a random order each row; 'fixed' = in the
+    order of `bots` (the first is the fastest), e.g. to test a bot that is always last."""
     rng = np.random.default_rng(seed + 104729)
     tie_rng = np.random.default_rng(seed + 15485863)
     n = len(K.products); ng = len(K.groups)
@@ -281,7 +283,7 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
                 rival_impact(book, S, row, k, rng)
             # phase A: every dealer sees the pure tick (random order); its trades are collected, not executed yet
             order_labs = list(dealers)
-            if len(order_labs) > 1:
+            if len(order_labs) > 1 and order_mode == "random":
                 order_labs = [order_labs[j] for j in rng.permutation(len(order_labs))]
             collected = []
             for lab in order_labs:
