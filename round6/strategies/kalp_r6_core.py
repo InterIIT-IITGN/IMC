@@ -102,10 +102,14 @@ class Dealer:
                  book=True, book_gamma=2.0, book_frac=0.8, book_min=2, book_formula=False, book_rows=(0,), book_lambda=0.5, book_chunks=3,
                  # --- hedging mode: "limits" (only for limits) or "flatten" (every fill hedged at once)
                  hedge_mode="limits",
-                 # --- fair value: "own" (screen less own impact) or "blend" (formula products: mix with legs formula)
-                 fair_mode="own", blend=0.5,
-                 # --- events: scale capacity on products exposed to an announced window
-                 event_scale=1.0, event_pad=0,
+                 # --- fair value: "own" (screen less tracked impact), "blend" (formula products: mix with legs formula) or
+                 #     "hybrid" (anchor every product on robust formula-implied legs; tracked fair may deviate by hyb_clip_bps)
+                 fair_mode="own", blend=0.5, hyb_clip_bps=4.0, hyb_gap_bps=2.0, hyb_iters=3, hyb_huber=2.5, hyb_leg_w=0.1,
+                 # --- events: scale capacity on products exposed to an announced window; event_mode "informed" = customers'
+                 #     sides include the event jump (the RFQ signal is scaled up and lands on the event leg), "off" = diffusion only
+                 event_scale=1.0, event_pad=0, event_mode="off", event_j2=2.0,
+                 # --- fade: trade against other dealers' impact when the screen is beyond fair x e^(m +- (fee + margin))
+                 fade=False, fade_margin_bps=5.0, fade_k=1.0, fade_min=2, fade_until=2,
                  # --- impact tracking: price changes without a new price_version are dealers' impact
                  impact_track=True, book_vs_screen=True,
                  # --- horizon profile: expected move per lag learned online (prior: flat over `horizon`)
@@ -137,7 +141,12 @@ class Dealer:
         self.expect_pos = None
         self.hedge_mode = hedge_mode
         self.fair_mode = fair_mode; self.blend = blend
+        self.hyb_clip = hyb_clip_bps * 1e-4; self.hyb_gap = hyb_gap_bps * 1e-4; self.hyb_iters = int(hyb_iters)
+        self.hyb_huber = hyb_huber; self.hyb_leg_w = hyb_leg_w; self.legs_hat = None
         self.event_scale = event_scale; self.event_pad = event_pad
+        self.event_mode = event_mode; self.event_j2 = event_j2
+        self.fade = fade; self.fade_margin = fade_margin_bps * 1e-4; self.fade_k = fade_k; self.fade_min = fade_min
+        self.fade_until = int(fade_until); self.screen = None
         self.impact_track = impact_track; self.book_vs_screen = book_vs_screen
         self.profile_learn = profile_learn; self.J = max(int(profile_lags), int(horizon))
         self.profile_prior = profile_prior
@@ -233,6 +242,7 @@ class Dealer:
         self.max_breaches = int(info.get("MAX_BREACHES", 10) or 10)
         self.BUF = 32
         self.A = np.zeros((self.BUF, m))               # expected log return of each leg during interval (mod BUF)
+        self.Aev = np.zeros((self.BUF, m))             # expected event jump landing at the START of interval (mod BUF)
         self.seen = set()
         self.last_k = None
         self.row = 0
@@ -252,6 +262,8 @@ class Dealer:
             self.Vdec = np.zeros_like(self.Fdec)
         self.I_sd = np.zeros(n)
         self.own_dec = 0.5 ** (0.5 / self.hl)
+        self.own_only = np.zeros(n)                    # impact of our own trades only (same decay model)
+        self.Rown = np.zeros((n, self.AGES))
         self.last_version = None; self.exp_screen = None; self.k_version = None
         self.vscale = 1.0; self.vacc = 0.0; self.last_k_seen = None
         self.fair = None
@@ -290,6 +302,7 @@ class Dealer:
             if self.last_k is not None:
                 for kk in range(self.last_k, k):
                     self.A[kk % self.BUF] = 0.0
+                    self.Aev[kk % self.BUF] = 0.0
             self.last_k = k
             if self.forget < 1.0:
                 for a in self.km.values():
@@ -331,6 +344,7 @@ class Dealer:
                 self.c_others += chg
         self.last_version = ver
         self.exp_screen = screen.copy()
+        self.screen = screen
         if new_interval:
             self._resolve(k)
             if self.k0 is None:
@@ -359,6 +373,8 @@ class Dealer:
         if self.fair_mode == "cheat" and market.get("_fair_true"):
             ft = market["_fair_true"]
             fair = np.array([float(ft.get(p, np.nan)) for p in self.prods])
+        if self.fair_mode == "hybrid":
+            fair = self._hybrid(fair)
         if self.fair_mode == "blend":
             legs = self.D @ np.where(np.isfinite(fair), fair, 0.0)
             ok = ~self.is_ind & (legs > 0) & np.isfinite(fair)
@@ -376,10 +392,57 @@ class Dealer:
         return k
 
 
+    def _hybrid(self, tr):
+        """Robust (Huber) weighted LS of all products' tracked prices on the independent legs (formula products pin
+        each leg within ~2 bps), then every product's fair = formula-implied anchor x e^(clip(tracked deviation))."""
+        ok = np.isfinite(tr) & (tr > 0)
+        if ok.sum() < len(self.indep):
+            return tr
+        y = np.where(ok, tr, 0.0)
+        w0 = np.where(ok, 1.0 / (np.where(ok, tr, 1.0) * self.hyb_gap), 0.0)
+        w0[self.ind_rows] *= self.hyb_leg_w             # a leg's own (possibly crowd-impacted) screen
+        W = self.W
+        est = self.legs_hat
+        if est is None or not np.all(np.isfinite(est)):
+            est = np.where(ok[self.ind_rows], tr[self.ind_rows], 1.0)
+        for _ in range(max(self.hyb_iters, 1)):
+            fit = W @ est
+            res = np.where(ok & (fit > 0), np.log(np.where(ok, y, 1.0) / np.maximum(fit, 1e-12)) / self.hyb_gap, 0.0)
+            hw = np.minimum(1.0, self.hyb_huber / np.maximum(np.abs(res), 1e-9))
+            w = w0 * hw
+            A = W * w[:, None]
+            AtA = A.T @ A + 1e-9 * np.eye(W.shape[1])
+            new = np.linalg.solve(AtA, A.T @ (y * w))
+            if not np.all(np.isfinite(new)) or np.any(new <= 0):
+                break
+            est = new
+        self.legs_hat = est
+        anchor = W @ est
+        good = ok & (anchor > 0)
+        dev = np.clip(np.log(np.where(good, tr, 1.0) / np.where(good, anchor, 1.0)), -self.hyb_clip, self.hyb_clip)
+        return np.where(good, anchor * np.exp(dev), tr)
+
+    def _event_parts(self, k):
+        """Extra variance per leg from announced events that may land inside (k, k + horizon], and their landings."""
+        h = self.horizon
+        ev = np.zeros(len(self.indep)); parts = []
+        for j, a, b, mu in self.events:
+            Ls = [L for L in range(max(a, k + 1), min(b, k + h) + 1)]
+            if not Ls or mu <= 0:
+                continue
+            p = len(Ls) / max(b - a + 1, 1)
+            v = p * self.event_j2 * (mu / 100.0) ** 2
+            ev[j] += v
+            parts.append((j, v, Ls))
+        return ev, parts
+
     # ---- impact estimate by birth row
     def _imp_eval(self):
         age = (self.grow - np.arange(self.AGES)) % self.AGES
-        self.own_I = (self.Rimp * self.Fdec[:, age]).sum(1)
+        F = self.Fdec[:, age]
+        self.own_I = (self.Rimp * F).sum(1)
+        if self.fade:
+            self.own_only = (self.Rown * F).sum(1)
         self.I_sd = np.sqrt((self.Rimp ** 2 * self.Vdec[:, age]).sum(1))
 
     def _imp_advance(self, steps):
@@ -387,6 +450,7 @@ class Dealer:
         for _ in range(steps):
             self.grow += 1
             self.Rimp[:, self.grow % self.AGES] = 0.0
+            self.Rown[:, self.grow % self.AGES] = 0.0
         self._imp_eval()
 
     def _imp_add(self, vec):
@@ -458,8 +522,24 @@ class Dealer:
         vp = np.maximum(self.var_p[idx], 1e-12)
         sig = np.sqrt(vp)
         unit = amp * sig                                  # signal in units of one interval's sd of the product
+        evd = None
+        if self.event_mode == "informed" and self.events:
+            ev, parts = self._event_parts(k)
+            if parts:
+                h = float(self.horizon)
+                vtot = h * vp + (B ** 2) @ ev
+                unit = unit * np.sqrt(h * vp / np.maximum(vtot, 1e-18))          # the diffusion share shrinks
+                amp_tot = amp * SQRT_2_PI * np.sqrt(vtot)                          # E|move| incl. the jump (Gaussian approx)
+                tot_e = (B * ev[None, :] / vtot[:, None] * amp_tot[:, None]).sum(0)
+                evd = (ev, parts, tot_e)
         proj = B * self.var_int[None, :] / vp[:, None] * unit[:, None]
         tot = proj.sum(0)
+        if evd is not None:
+            ev, parts, tot_e = evd
+            for j, v, Ls in parts:
+                amt = tot_e[j] * v / max(ev[j], 1e-18) / len(Ls)
+                for L in Ls:                                  # lands at the start of L: after the match of L - 1
+                    self.Aev[L % self.BUF, j] += amt
         for j in range(self.J):
             if self.c[j] != 0.0:
                 self.A[(k + j) % self.BUF] += tot * self.c[j]
@@ -507,6 +587,9 @@ class Dealer:
             M += self.A[kk % self.BUF]
         if from_now:
             M += self.A[k % self.BUF] * max(0.0, (10 - self.row) / 10.0)
+        if self.event_mode == "informed" and self.events:
+            for kk in range(k + 1, last + 1):              # jumps still to land (one at the start of k has landed)
+                M += self.Aev[kk % self.BUF]
         return M
 
     def _event_factor(self, k):
@@ -753,6 +836,8 @@ class Dealer:
                 if qc > 0:
                     trades.append((self.prods[i], side, qc, float(limit)))
         self._imp_add_one(i, s * q / self.liq[i])
+        self.own_only[i] += s * q / self.liq[i]
+        self.Rown[i, self.grow % self.AGES] += s * q / self.liq[i]
         if self.exp_screen is not None:
             self.exp_screen[i] *= math.exp(s * q / self.liq[i])
         pos[i] += s * q
@@ -769,6 +854,8 @@ class Dealer:
             if len(j):
                 d = np.zeros(len(self.own_I)); d[j] = -miss[j] / self.liq[j]
                 self._imp_add(d)
+                self.own_only += d
+                self.Rown[:, self.grow % self.AGES] += d
                 if self.exp_screen is not None:
                     self.exp_screen[j] *= np.exp(-miss[j] / self.liq[j])
         self.expect_pos = None
@@ -820,6 +907,25 @@ class Dealer:
                     units = min(abs(pos[i]), math.ceil(ex / w))
                     self._trade(trades, i, -units if pos[i] > 0 else units, pos)
                     ex -= units * w
+        faded = set()
+        if self.fade and not closing and self.screen is not None and k <= self.n_int - self.fade_until:
+            Mf = self._expected(k, from_now=True)
+            mpf = self.beta @ Mf
+            okf = np.isfinite(self.screen) & (self.screen > 0) & np.isfinite(self.fair) & (self.fair > 0)
+            I = np.where(okf, np.log(np.where(okf, self.screen, 1.0) / np.where(okf, self.fair, 1.0)), 0.0)
+            I_oth = I - self.own_only                     # fade other dealers' impact, never our own (no self round trips)
+            thr = self.fee + self.fade_margin + self.unc_z * self.I_sd
+            sell = np.maximum(0.0, np.minimum(I - mpf - thr, I_oth))      # the part of the overshoot the others caused
+            buy = np.maximum(0.0, np.minimum(mpf - I - thr, -I_oth))
+            amt = np.where(okf, sell - buy, 0.0)
+            for i in np.nonzero(amt != 0.0)[0]:
+                s_ = -1.0 if amt[i] > 0 else 1.0
+                q = math.floor(self.fade_k * self.liq[i] * abs(amt[i]))
+                if q < self.fade_min:
+                    continue
+                lim = self.fair[i] * math.exp(mpf[i] - s_ * thr[i])
+                self._trade(trades, i, s_ * q, pos, book=True, limit=lim)
+                faded.add(int(i))
         if self.book and not closing and self.row in self.book_rows:
             tgt = self._targets(k)
             cand = np.arange(len(self.prods)) if self.book_formula else self.ind_rows
@@ -827,6 +933,8 @@ class Dealer:
             self.c_sign = np.sign(mp)
             pos0 = pos.copy()
             for i in cand:
+                if faded and int(i) in faded:
+                    continue
                 t = tgt[i]
                 lim = None
                 if self.book_lambda is not None:
