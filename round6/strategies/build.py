@@ -70,6 +70,11 @@ BOTS = {
                             "R6 candidate: book_light with somewhat larger bonuses (4 per order, 5 bps) under the same tight "
                             "flow budget (-30 per interval).",
                             {**FB, **HF, "book_gamma": 0.75, "order_bonus": 4.0, "vol_bonus_bps": 5.0, "bonus_budget": 30.0}),
+    "cand_light_up.py": ("_body_core.py",
+                         "R6 candidate: book_light whose bonuses grow (up to 2.5x) while realised customer-flow PnL "
+                         "per interval is positive, and switch off when it is negative.",
+                         {**FB, **HF, "book_gamma": 0.75, "order_bonus": 3.0, "vol_bonus_bps": 3.0, "bonus_budget": 30.0,
+                          "bonus_up": 2.5, "bonus_up_scale": 30.0}),
     "cand_book_big.py": ("_body_core.py",
                          "R6 candidate: largest exchange alpha book (gamma 0.5), no customer bonuses.",
                          {**FB, **HF, "book_gamma": 0.5, "order_bonus": 0.0, "vol_bonus_bps": 0.0}),

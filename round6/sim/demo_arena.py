@@ -101,6 +101,11 @@ def main():
     a = ap.parse_args()
     bots = a.bots.split(",")
     ix, P = load_history()
+    # a window must hold the session, the closing window and the settlement delay inside the history
+    last = len(P) - 10 * (a.intervals + 2)
+    bad = [s for s in (int(x) for x in a.starts.split(",")) if s > last]
+    if bad:
+        raise SystemExit(f"starts {bad} run past the history ({len(P)} rows): use start <= {last} for {a.intervals} intervals")
     jobs = []
     port = a.port0
     for s in [int(x) for x in a.starts.split(",")]:

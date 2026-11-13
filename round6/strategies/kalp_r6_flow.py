@@ -132,6 +132,9 @@ class Dealer:
                  # --- bonus budget: realised flow PnL (fill vs fair `horizon` intervals later) may fall at most
                  #     bonus_budget per interval below zero; beyond that the bonuses fade out (None = off)
                  bonus_budget=None, budget_band=20.0,
+                 # --- bonus upside: while realised flow PnL per interval is positive, bonuses grow by
+                 # (flow PnL per interval) / bonus_up_scale, up to bonus_up x (1.0 = no upside)
+                 bonus_up=1.0, bonus_up_scale=30.0,
                  # --- latency: at an interval's first row only ingest the RFQs (no quotes), so book orders leave sooner
                  fast_row0=True,
                  # --- safety: stop quoting, book and fade at this many max-risk breaches (11th breach halts the bot;
@@ -191,6 +194,7 @@ class Dealer:
         self.crowd_w = crowd_w; self.crowd_alpha = crowd_alpha; self.crowd_max = crowd_max
         self.crowd = 0.0; self.c_others = None; self.c_own = 0.0; self.c_sign = None; self.c_pend = None
         self.bonus_budget = bonus_budget; self.budget_band = budget_band
+        self.bonus_up = max(1.0, float(bonus_up)); self.bonus_up_scale = max(1e-6, float(bonus_up_scale))
         self.fast_row0 = fast_row0
         self.flow_pnl = 0.0; self.fl_pending = []; self.bmul = 1.0; self.k0 = None
         self.c_prior = np.array([SQRT_2_PI / math.sqrt(horizon) if j < horizon else 0.0 for j in range(self.J)])
@@ -501,6 +505,10 @@ class Dealer:
             if self.bonus_budget:
                 slack = self.flow_pnl + self.bonus_budget * (k - self.k0)
                 self.bmul = 1.0 if slack >= 0 else max(0.0, 1.0 + slack / (self.bonus_budget * self.budget_band))
+                if self.bonus_up > 1.0 and slack >= 0 and k > self.k0:
+                    rate = self.flow_pnl / (k - self.k0)          # realised flow PnL per interval
+                    if rate > 0:
+                        self.bmul = min(self.bonus_up, 1.0 + rate / self.bonus_up_scale)
             if self.c_sign is not None and self.c_others is not None and self.c_own > 1e-9:
                 ratio = float((self.c_others * self.c_sign).sum()) / self.c_own
                 ratio = min(max(ratio, 0.0), self.crowd_max)
