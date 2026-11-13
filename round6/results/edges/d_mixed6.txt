@@ -1,0 +1,6 @@
+crowd mixed6 order random sessions 12 x 60 intervals opts {} (108 s)
+candidate                      pnl      se     diff      se   fills   notional     edge       inv    fees   impact ex_units    pen  brch    crowd
+fast                          6671    3802        0       0    1562    2718418    -3702     48162    6295    31461   143993     33   0.1    -6833
+before                        7891    3375     1220    1714    1521    2710226    -3791     47863    6178    29980   142089     23   0.0    -7316
+chunks2                       8196    3143     1525    1897    1577    2835836    -4039     50555    6202    32096   142018     22   0.1    -7158
+chunks1                       1684    3707    -4987    2008    1583    2973294    -4446     45346    6032    33155   140464     30   0.1    -6400

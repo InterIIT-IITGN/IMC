@@ -96,6 +96,6 @@ for out, (body_file, doc, overrides) in BOTS.items():
         body = set_defaults(body, overrides)
     text = (f'"""{doc}\n\nBuilt by round6/strategies/build.py from {body_file}'
             + (f" with defaults {overrides}" if overrides else "") + '; edit the body or build.py, not this file."""\n'
-            "import math\n\nimport numpy as np\n\n" + CONST + "\n" + ROSTER + body)
+            "import math\nimport time\n\nimport numpy as np\n\n" + CONST + "\n" + ROSTER + body)
     (HERE / out).write_text(text, encoding="utf-8")
     print("built", out, len(text), "bytes")
