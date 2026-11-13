@@ -34,6 +34,32 @@ class Product:
     # Exchange-trade fees: per unit traded plus a fraction of traded notional. Customer trades are free.
     fee_per_unit: float = 0.0
     fee_rate: float = 0.0
+    # Liquidity index k (Round 6): each lot traded on the exchange moves the price by a factor
+    # e^(1/k) in the trade's direction, permanently, and the order fills at the average over its
+    # lots (rfq.sdk.impact_fill_price). None = no impact: trades fill at the price, which stays put.
+    liquidity: float | None = None
+    # Mean half-life in seconds of that impact (Rounds 6-9): each trade's impact decays back towards
+    # the unimpacted price with its own random half-life around this mean. None = permanent impact.
+    impact_half_life: float | None = None
+    # Max-risk limit on |position| (Rounds 6-9), checked after every exchange trade and customer fill:
+    # nothing is blocked, but each fill that leaves the position beyond it is a breach, charged
+    # max_risk_penalty_per_unit per unit beyond (HostConfig.max_breaches halts a dealer).
+    max_risk: float | None = None
+    # Charged per unit beyond max_risk at each breach (Rounds 6-9).
+    max_risk_penalty_per_unit: float | None = None
+
+
+OPTIONAL_FIELDS = ("liquidity", "impact_half_life", "max_risk", "max_risk_penalty_per_unit")
+
+
+def product_info(product):
+    """A product's public fields. The optional Round 6-9 fields are left out when they are None, so
+    earlier rounds send exactly the fields they always did."""
+    result = asdict(product)
+    for key in OPTIONAL_FIELDS:
+        if result.get(key) is None:
+            result.pop(key, None)
+    return result
 
 
 @dataclass(frozen=True)
@@ -89,6 +115,40 @@ class HostConfig:
     # When breaches are charged: "interval" (each boundary, before matching, and at settlement)
     # or "settlement" (only once, at the end).
     penalty_checkpoints: str = "interval"
+    # Where the interval checkpoint sits at a boundary: "before_match" (positions held through the
+    # interval) or "after_match" (Rounds 6-9: the end of the interval, including its customer fills).
+    interval_checkpoint: str = "before_match"
+    # Optional price events (Round 6, rfq.events.PriceEvents): a per-session schedule of permanent
+    # price jumps, drawn from the session seed and published to every dealer. None = no events.
+    events: object | None = None
+    # Rounds 6-9 options (None/defaults = earlier behaviour):
+    # seeds: live sessions only (organiser): every random stream gets its own seed (config.seed is
+    #        then unused). Local and demo runs leave it None.
+    seeds: object | None = None
+    # groups: combination risk limits, a list of {"group_id", "weights": {product: weight},
+    #         "measure": "net" | "gross", "interval_limit", "limit", "breach_penalty_per_unit",
+    #         "max_risk"}; the group's position is the sum of weight x position (net) or of
+    #         |weight x position| (gross). Limits and penalties work as a product's, and max_risk
+#         (with "max_risk_penalty_per_unit") as a product's max_risk.
+    groups: list | None = None
+    # Spread (log-sd) of each trade's random impact half-life around the product's mean.
+    impact_half_life_sigma: float = 0.5
+    # More max-risk breaches than this in a session halt the dealer: its quotes are withdrawn and
+    # ignored, its trades rejected (TRADING_HALTED); positions are kept and settle. None = never.
+    max_breaches: int | None = None
+    # Whether interval/session checkpoint breaches also count towards max_breaches (default: no).
+    checkpoint_breaches_count: bool = False
+    # What customers judge quotes against at matching: "price" (the exchange price) or "fair" (the
+    # price model's impact-free reference_prices(), Rounds 6-9).
+    customer_reference: str = "price"
+    # Publish prices rounded to each product's tick (Rounds 6-9): market and price updates, portfolio
+    # valuation during the session, fills' price_before/after. Fill prices and settlement stay exact.
+    round_published_prices: bool = False
+    # Reject dealer numbers (prices, quantities) above this as INVALID (Rounds 6-9: 1e12). None = no cap.
+    max_number: float | None = None
+    # Published round constants (NUM_INTERVALS, NUM_SESSIONS, MAX_RFQS_PER_INTERVAL, ...), sent in
+    # every market as market["round"]. None = not sent.
+    round_info: dict | None = None
     # Local development credentials. Change these before allowing remote access.
     dealers: dict = field(default_factory=lambda: {
         "dealer_1": "local-1", "dealer_2": "local-2", "dealer_3": "local-3",
@@ -100,6 +160,75 @@ CONSTANT = "CONSTANT"
 # Key of a settlement formula's rand(lo, hi) term; its value is (lo, hi), not a weight.
 RANDOM = "RANDOM"
 RESERVED = (LAST_PRICE, CONSTANT, RANDOM)
+def base_exposures(settlements):
+    """Each product's settlement formula expanded into weights on LAST_PRICE products."""
+    # LAST_PRICE products may be listed anywhere (check_formula_order); formulas in their order.
+    exposures = {key: {key: 1.0} for key, rule in settlements.items() if rule == LAST_PRICE}
+    for key, rule in settlements.items():
+        if rule == LAST_PRICE:
+            continue
+        total = {}
+        for ref, weight in rule.items():
+            if ref in (CONSTANT, RANDOM):
+                continue
+            for base, inner in exposures[ref].items():
+                total[base] = total.get(base, 0.0) + weight * inner
+        exposures[key] = {base: w for base, w in total.items() if w}
+    return exposures
+
+
+# Decaying exchange impacts (Rounds 6-9): {product: [(log amount, half-life seconds), ...]}.
+# Impacts whose half-lives are within HALF_LIFE_BUCKET of each other are merged into one entry (the
+# first one's half-life), and vanished ones are dropped, so each product holds a few dozen entries at
+# most however much it is traded (half-lives are random draws anyway: a <10% change is immaterial).
+HALF_LIFE_BUCKET = 1.1
+TINY_IMPACT = 1e-12
+
+
+def _bucket(half_life):
+    return "inf" if math.isinf(half_life) else round(math.log(half_life) / math.log(HALF_LIFE_BUCKET))
+
+
+def add_impact(impacts, key, amount, half_life, cap=None):
+    """impacts plus one trade's log impact on key (a new dict; the input is not changed). If decay
+    has left key's raw total beyond cap, its entries are first scaled back onto the cap, so the new
+    outstanding impact is exactly the clipped one plus amount."""
+    entries = list(impacts.get(key, ()))
+    if cap is not None:
+        raw = sum(a for a, _ in entries)
+        if abs(raw) > cap:
+            entries = [(a * cap / abs(raw), h) for a, h in entries]
+    bucket = _bucket(half_life)
+    for i, (a, h) in enumerate(entries):
+        if _bucket(h) == bucket:
+            entries[i] = (a + amount, h)
+            break
+    else:
+        entries.append((amount, half_life))
+    new = dict(impacts)
+    new[key] = [(a, h) for a, h in entries if abs(a) > TINY_IMPACT]
+    return new
+
+
+def decay(impacts, dt_seconds):
+    """Impacts after dt_seconds; vanished entries are dropped."""
+    result = {}
+    for key, entries in impacts.items():
+        kept = [(a * 0.5 ** (dt_seconds / h), h) for a, h in entries]
+        kept = [(a, h) for a, h in kept if abs(a) > TINY_IMPACT]
+        if kept:
+            result[key] = kept
+    return result
+
+
+def outstanding_impacts(impacts, caps):
+    """Each product's outstanding log impact, clipped to caps[product] where there is one."""
+    result = {}
+    for key, entries in impacts.items():
+        total = sum(a for a, _ in entries)
+        cap = caps.get(key)
+        result[key] = total if cap is None else max(-cap, min(cap, total))
+    return result
 
 
 class ReplayPrices:
@@ -184,12 +313,84 @@ class ReplayPrices:
         self.draws = draw_settlement(self.settlements, rng)
         return 0, dict(self.rows[0])
 
+    # The state is the row index. Once exchange impact or a price event moves a price (Rounds 6-9),
+    # it becomes {"row": index, "factor": {...}, "impacts": [...]}: an overlay on the history, as
+    # the live rounds' price model does on its fair path. Per LAST_PRICE product a permanent event
+    # factor; per product a list of decaying log impacts (clipped to caps[product]). A LAST_PRICE
+    # product's impact reaches its formula products damped by `damping`; a formula product's impact
+    # is its own and multiplicative.
+    damping = 1.0
+    caps = {}
+    # Rows after the last one seen that settlement looks ahead to (Rounds 6-9: the history goes on
+    # unobserved after trading closes). 0 = the last row seen, as before.
+    settle_steps = 0
+
+    def outstanding(self, state):
+        return outstanding_impacts(state["impacts"], self.caps)
+
+    def unimpacted(self, state, key, own):
+        raw = self.rows[state["row"]]
+        if self.settlements[key] == LAST_PRICE:
+            return raw[key] * state["factor"].get(key, 1.0)
+        return raw[key] + sum(w * raw[b] * (state["factor"].get(b, 1.0) * math.exp(self.damping * own.get(b, 0.0)) - 1)
+                              for b, w in self.exposures[key].items())
+
+    def row(self, state, impacts=True):
+        if not isinstance(state, dict):
+            return dict(self.rows[state])
+        own = self.outstanding(state) if impacts else {}
+        return {k: self.unimpacted(state, k, own) * math.exp(own.get(k, 0.0)) for k in self.rows[state["row"]]}
+
+    def reference_prices(self, state):
+        return self.row(state, impacts=False)
+
+    def impact_position(self, state, key):
+        state = self.overlay(state)
+        own = self.outstanding(state)
+        return own.get(key, 0.0), self.unimpacted(state, key, own), self.caps.get(key)
+
     def step(self, state, dt_seconds, rng):
-        index = min(state + 1, len(self.rows) - 1)
-        return index, dict(self.rows[index])
+        if not isinstance(state, dict):
+            index = min(state + 1, len(self.rows) - 1)
+            return index, dict(self.rows[index])
+        new = {**state, "row": min(state["row"] + 1, len(self.rows) - 1),
+               "impacts": decay(state["impacts"], dt_seconds)}
+        return new, self.row(new)
 
     def settle(self, state):
-        return settle_with(self.settlements, self.rows[state], self.draws)
+        if not isinstance(state, dict) and not self.settle_steps:
+            return settle_with(self.settlements, self.rows[state], self.draws)
+        later = self.overlay(state)
+        later["row"] = min(later["row"] + self.settle_steps, len(self.rows) - 1)
+        # Exchange impact is left out: settlement is on the unimpacted path.
+        return settle_with(self.settlements, self.row(later, impacts=False), self.draws)
+
+    @property
+    def exposures(self):
+        if not hasattr(self, "_exposures"):
+            self._exposures = base_exposures(self.settlements)
+        return self._exposures
+
+    def overlay(self, state):
+        if isinstance(state, dict):
+            return {**state, "factor": dict(state["factor"]), "impacts": dict(state["impacts"])}
+        return {"row": state, "factor": {}, "impacts": {}}
+
+    def move_price(self, state, key, factor, half_life=None):
+        """Exchange impact on the replayed history: the price moves to price x factor at once, then
+        decays back with half_life seconds (None: never)."""
+        new = self.overlay(state)
+        new["impacts"] = add_impact(new["impacts"], key, math.log(factor),
+                                    math.inf if half_life is None else float(half_life), self.caps.get(key))
+        return new, self.row(new)
+
+    def price_event(self, state, key, factor, ticks=1, apportion=None):
+        """A permanent price event on a LAST_PRICE product of the replayed history."""
+        if self.settlements[key] != LAST_PRICE:
+            raise ValueError(f"{key}: price events are on independent (LAST_PRICE) products only")
+        new = self.overlay(state)
+        new["factor"][key] = new["factor"].get(key, 1.0) * factor
+        return new, self.row(new)
 
 
 def check_formula_order(settlements, products):
@@ -275,15 +476,17 @@ class ReplayCustomers:
     replays history interval i + start_interval; once the history runs out there are no RFQs.
     Hidden limits are not in the file: each RFQ draws one from limit_offset, like RandomCustomers.
     """
-    def __init__(self, rows, start_interval=0, limit_offset=None):
+    def __init__(self, rows, start_interval=0, limit_offset=None, limit_bps=None):
         self.by_interval = {}
         for row in rows:
             self.by_interval.setdefault(int(row["interval_id"]), []).append(row)
         self.start_interval = start_interval
         self.limit_offset = limit_offset
+        # Rounds 6-9: (low, high) basis points of the price instead of limit_offset's price units.
+        self.limit_bps = limit_bps
 
     @classmethod
-    def from_csv(cls, path, start_interval=0, limit_offset=None):
+    def from_csv(cls, path, start_interval=0, limit_offset=None, limit_bps=None):
         import csv
         with open(path, newline="", encoding="utf-8-sig") as handle:
             reader = csv.DictReader(handle)
@@ -291,15 +494,21 @@ class ReplayCustomers:
             if missing:
                 raise ValueError(f"{Path(path).name}: missing columns {sorted(missing)}")
             rows = list(reader)
-        return cls(rows, start_interval, limit_offset)
+        return cls(rows, start_interval, limit_offset, limit_bps)
 
     def generate(self, interval_id, market, state, rng):
         orders = []
         for i, row in enumerate(self.by_interval.get(interval_id + self.start_interval, [])):
             if row["product_id"] not in market["prices"]:
                 raise ValueError(f"RFQ history names product {row['product_id']!r}, which is not traded")
+            if self.limit_bps is not None:
+                # Sized on impact-free prices where the engine gives them (Rounds 6-9).
+                reference = market.get("reference_prices") or market["prices"]
+                limit = reference[row["product_id"]] * rng.uniform(*self.limit_bps) / 10_000
+            else:
+                limit = None if self.limit_offset is None else rng.uniform(*self.limit_offset)
             orders.append(CustomerOrder(
                 order_id=f"r{interval_id}-{i+1}", customer_id=row["customer_id"], product_id=row["product_id"],
                 side=row["side"], quantity=float(row["quantity"]), expires_interval=interval_id,
-                limit_offset=None if self.limit_offset is None else rng.uniform(*self.limit_offset)))
+                limit_offset=limit))
         return state, orders

@@ -5,6 +5,8 @@ import csv
 from datetime import datetime, timezone
 import importlib
 import json
+import math
+import os
 from pathlib import Path
 import secrets
 import signal
@@ -14,8 +16,16 @@ from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
 from rfq.engine import Engine
+from rfq.events import write_events
 from rfq.models import HostConfig
 from rfq.store import Store, encode
+
+
+def finite_float(text):
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError(f"number {text[:20]!r} is not finite")
+    return value
 
 
 def load_config(module):
@@ -64,6 +74,16 @@ def write_trades(path, trades):
             row["time_utc"] = datetime.fromtimestamp(trade["time"], timezone.utc).isoformat(timespec="milliseconds")
             writer.writerow(row)
     temporary.replace(path)
+
+
+def write_breaches(path, engine):
+    """Max-risk breach counts and halts per dealer (Rounds 6-9)."""
+    with open(path, "w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["dealer_id", "breach_count", "halted", "halted_interval"])
+        for name in sorted(engine.accounts):
+            writer.writerow([name, engine.breaches.get(name, 0), name in engine.halted,
+                             engine.halted.get(name, "")])
 
 
 def leaderboard(results):
@@ -166,6 +186,12 @@ class ExchangeServer:
         temporary.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
         temporary.replace(target)
         write_trades(self.output / "trades.csv", self.engine.trades)
+        if self.engine.events is not None:
+            # Price events (Rounds 6-9): the realised events, and what dealers saw.
+            write_events(self.output / "events.csv", self.engine.events)
+            write_events(self.output / "events_public.csv", self.engine.events, realised=False)
+        if self.engine.max_risk_on:
+            write_breaches(self.output / "breaches.csv", self.engine)
         print(f"RESULTS {target}", flush=True)
         print(f"TRADES {self.output / 'trades.csv'} ({len(self.engine.trades)} trades)", flush=True)
         if result["results"]:
@@ -224,7 +250,10 @@ class ExchangeServer:
                     await websocket.close(code=1008, reason="action rate exceeded")
                     break
                 try:
-                    message = json.loads(raw, parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)))
+                    # NaN/Infinity, and numbers too large to be finite (1e999), are rejected here,
+                    # before anything can act on them.
+                    message = json.loads(raw, parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)),
+                                         parse_float=finite_float)
                     if not isinstance(message, dict):
                         raise ValueError("JSON object required")
                     events = self.engine.action(name, message)
@@ -283,7 +312,7 @@ class ExchangeServer:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--config", default="r1.r1_exchange", help="Importable exchange config module (r1.r1_exchange ... r5.r5_exchange)")
+    p.add_argument("--config", default="r1.r1_exchange", help="Importable exchange config module (r1.r1_exchange ... r9.r9_exchange)")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--rounds", type=int, default=0, help="0: run until Ctrl+C")
@@ -299,6 +328,9 @@ def main():
     args = p.parse_args()
     if args.rounds < 0:
         p.error("rounds must be nonnegative")
+    if args.rounds:
+        # A demo exchange run by hand publishes the session length it is given (round kits).
+        os.environ.setdefault("RFQ_DEMO_INTERVALS", str(args.rounds))
     config = load_config(args.config)
     if args.interval is not None:
         config.interval_seconds = args.interval
