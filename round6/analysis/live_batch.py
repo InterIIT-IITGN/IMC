@@ -23,13 +23,13 @@ OPP = ["round6/strategies/kalp_r6_alpha_hf.py", "round6/strategies/kalp_r6_alpha
        "round6/strategies/kalp_r6_flow.py", "round6/strategies/kalp_r6_core.py", "r6/r6_participant.py"]
 
 
-def launch(py, cand, params, start, out, port, mask, intervals, seed):
+def launch(py, cand, params, start, out, port, mask, intervals, seed, opp=None):
     env = dict(os.environ, PYTHONUTF8="1", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1",
                NUMEXPR_NUM_THREADS="1", VECLIB_MAXIMUM_THREADS="1")
     args = [py, "r6/r6_demo.py", "--bot", cand, "--params", params, "--skip-check", "--opponents", "0",
             "--intervals", str(intervals), "--start-row", str(start), "--seed", str(seed), "--port", str(port),
             "--output", str(out)]
-    for o in OPP:
+    for o in (opp or OPP):
         args += ["--opponent", o]
     log = open(str(out) + ".log", "w", encoding="utf-8")
     if os.name == "nt":
@@ -57,6 +57,7 @@ def main():
     ap.add_argument("--starts", type=int, nargs="+", default=[0])
     ap.add_argument("--intervals", type=int, default=40)
     ap.add_argument("--parallel", type=int, default=6)
+    ap.add_argument("--opp", action="append", help="opponent file (repeat; default: the fixed six)")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     jobs = []
@@ -72,7 +73,7 @@ def main():
             busy = {item[5] for item in running}
             slot = next(j for j in range(a.parallel) if j not in busy); k += 1
             o = out / f"{name}_s{s}"
-            p, log = launch(a.python, path, params, s, o, 9100 + k, 0x3 << (2 * slot), a.intervals, 7)
+            p, log = launch(a.python, path, params, s, o, 9100 + k, 0x3 << (2 * slot), a.intervals, 7, a.opp)
             running.append((p, log, name, s, o, slot))
         time.sleep(5)
         for item in list(running):

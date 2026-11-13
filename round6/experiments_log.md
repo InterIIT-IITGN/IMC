@@ -347,3 +347,43 @@ Pre-flight on numpy 2.3.5 / websockets 16 passes; it recognises `on_market`, `on
 trades noise. The online profile learner (prior worth ~60 intervals) shrinks the signal weight toward the realised one
 over a session.
 
+### E36. Speed work on the race path (2026-11-13, numpy single-threaded as live)
+
+Only exchange trades race (arrival order at the exchange). RFQs do not: the best quote wins and ties are random.
+
+| callback | before | after |
+| --- | ---: | ---: |
+| `on_market` (alpha book) | 4.15 ms | **1.13 ms** |
+| `hedge` (fade, limits) | 1.82 ms | 0.88 ms |
+| `quote` | 2.17 ms | 1.96 ms; skipped on mid-interval updates |
+
+What changed:
+- **Book:** vectorised, with an exact scalar loop only for products in a group that could leave its cap.
+- **Housekeeping:** accuracy stats, flow controller and profile learner are deferred to the next callback.
+- **Impact decay:** slices of doubled, reversed tables instead of a 300 x 240 gather.
+- **dict -> array:** by key order.
+- **Pending-quote totals:** kept by `quote()`.
+- **RFQ intake:** batched.
+- **Fair solve:** one Huber pass on the fast path.
+- **Limit prices:** rounded to 4 decimals.
+- **GC:** off the race path (a collection per interval in the housekeeping).
+- **Re-quote:** skipped on mid-interval updates (`quote_from_row=7`, wall-clock fallback at 60 % of the interval), so
+  the fade's `hedge()` follows a price update directly.
+
+Checks:
+- **Group caps** now use the worst case of every pending quote in the group, in both directions. Max-risk breaches: 0
+  in 8 x 60 intervals and 0.0 in three 16-session arenas.
+- **Same PnL in the sim** (16 x 60 int, paired, optimised minus before): racers6 −0.4k (se 0.8k), mixed6 −1.4k (1.6k),
+  hedgers6 −0.1k (0.8k).
+- **Chunks** (12 x 60 int): 1 chunk −5.5k (2.3k) in racers6 and −5.0k (2.0k) in mixed6; 2 chunks −1.6k (1.4k) and
+  +1.5k (1.9k). Kept 3, although 405 trade items cost the runner ~1.4 ms against ~0.5 ms for 135.
+- **Runner overhead we cannot change:** the market message into the bot is 71 KB (0.5 ms of pickling).
+
+Real runner, 7 bots on 2 CPUs, 40 intervals:
+- vs six rivals rebuilt from the same fast code (3 sessions): +16.3k mean, 1,297 fills, ranks 1 / 4 / 1; first to the
+  exchange in 50 % of intervals.
+- head to head, optimised = dealer_1, pre-optimisation = dealer_2, alpha_hf (fast) = dealer_3 (6 sessions, 240
+  intervals): first in **33.8 %** / 28.8 % / 27.5 %; mean rank 2.66 / 2.87 / 2.79. PnL +5.7k against +4.1k (noise).
+- So 3 ms of compute moves the arrival order only a little: the exchange's random send order and the OS scheduler
+  dominate. The large step was moving the book to `on_market` (E29-E30).
+
