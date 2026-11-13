@@ -10,7 +10,7 @@ Start with `PLAN.md` (rules, data findings, architecture, plan). Every experimen
 | `../r6/` | organisers' R6 kit as received (zip of 2026-11-07). **Missing from the zip:** `kit/round_kit.py`, the updated `rfq/` sdk and the new `PARTICIPANTS.md`, so `r6/r6_demo.py` cannot run yet |
 | `analysis/` | EDA scripts (`eda_*.py`) and diagnostics (`diag_fair.py`) |
 | `sim/` | fast R6 simulator: `kit6.py` (specs, groups, formulas), `market6.py` (synthetic and replay sessions, customers), `engine6.py` (walk-the-book impact with cap and random half-lives, 3-tier limits, breaches and halting, live-like shared ordering), `sdk6.py` (R6 sdk helpers from the note), `run.py`, `grid.py`, `test_sim6.py` |
-| `strategies/` | `_body_core.py` (the strategy) + `build.py` (stamps each strategy's defaults into a single-file bot). Bots: `kalp_r6_alpha.py`, `kalp_r6_balanced.py`, `kalp_r6_volume.py`, `kalp_r6_flow.py`, `kalp_r6_core.py` (body defaults), `kalp_r6_v1.py` (first version) |
+| `strategies/` | `_body_core.py` (the strategy) + `build.py` (stamps each strategy's defaults into a single-file bot). Bots: `kalp_r6_balanced_hf.py` (recommended), `kalp_r6_balanced_hf_ev.py`, `kalp_r6_alpha_hf.py`, `kalp_r6_volume_hf.py`, `kalp_r6_alpha.py`, `kalp_r6_balanced.py`, `kalp_r6_volume.py`, `kalp_r6_flow.py`, `kalp_r6_core.py` (body defaults), `kalp_r6_v1.py` (first version) |
 | `results/` | CSV / JSON outputs of the sweeps |
 
 ## Commands
@@ -53,7 +53,24 @@ other six ≈ 0.5). The bot:
 | shared arena (all together), 200 int | 78k | 64k | 37k | 0.5k | 0.6k |
 | arena, versions also move on trades | 78k | 72k | 61k | -19k | 0.6k |
 
-Recommendation: **`kalp_r6_balanced.py`**.
+**Final submission (2026-11-13): `final_submission/3089_round6.py` = `strategies/kalp_r6_final.py`.** It is balanced_hf
+(alpha-priced customer quotes with order/volume bonuses, hybrid fair, fade of rivals' impact) plus the live-runner work
+from the organisers' full kit:
+- the row-0 alpha book is sent from `on_market()`;
+- `on_ack()` reconciles the book exactly;
+- the book is sized for the worst case of pending fills, and caps shrink after breaches;
+- the one-off setup runs in `Dealer()`;
+- `quote()` is vectorised;
+- a flow-share controller targets 15 % of RFQs inside a flow-loss budget.
+
+Real-runner demos under contention and full-session sim results: `experiments_log.md` E29-E35. Live facts: `LIVE_FACTS.md`.
+
+Previous recommendation (2026-11-08): **`kalp_r6_balanced_hf.py`** = balanced + hybrid fair + fade of other dealers'
+impact (`EDGES.md`). Solo it ties balanced (−0.4k, se 0.6k per 100 intervals). In six crowded arenas it is never worse
+(+0.0k with flow-only rivals) and +4k to +110k per 60 intervals when rivals race the alpha. If the organisers say smart
+customers know the event direction, submit `kalp_r6_balanced_hf_ev.py` instead.
+
+Previous recommendation: **`kalp_r6_balanced.py`**.
 - About 5% below alpha's PnL, with 27% more orders and 48% more notional.
 - Positive with p(loss) 0 in every scenario except the heaviest crowds.
 - Its bonuses switch themselves off if customer flow starts losing money.

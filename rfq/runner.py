@@ -65,10 +65,33 @@ def user_traceback():
     return text.rstrip()
 
 
-def strategy_worker(pipe, filename, params, workdir):
+def isolate_imports(workdir, bot_dir):
+    """Live sessions (--isolate): the bot can import the standard library, numpy, its own folder and
+    rfq.sdk, and nothing else of the repository (no organiser configs). rfq.sdk is copied into the
+    worker's empty folder as a package of its own, and the repository is taken off sys.path and out of
+    sys.modules (only rfq.sdk is left)."""
+    sandbox = Path(workdir) / "_kit"
+    (sandbox / "rfq").mkdir(parents=True, exist_ok=True)
+    (sandbox / "rfq" / "__init__.py").write_text("")
+    shutil.copyfile(Path(__file__).with_name("sdk.py"), sandbox / "rfq" / "sdk.py")
+    root = Path(KIT_ROOT).resolve()
+
+    def inside_repo(entry):
+        try:
+            return Path(entry or os.getcwd()).resolve().is_relative_to(root)
+        except OSError:
+            return False
+    sys.path[:] = [str(sandbox), str(bot_dir)] + [e for e in sys.path if e and not inside_repo(e)]
+    for name in [n for n in sys.modules if n == "rfq" or n.startswith("rfq.")]:
+        del sys.modules[name]
+
+
+def strategy_worker(pipe, filename, params, workdir, isolate=False):
     try:
         # Submissions may not read files: run in an empty folder, as in the competition.
-        if KIT_ROOT not in sys.path:
+        if isolate:
+            isolate_imports(workdir, Path(filename).resolve().parent)
+        elif KIT_ROOT not in sys.path:
             sys.path.insert(0, KIT_ROOT)
         os.chdir(workdir)
         spec = importlib.util.spec_from_file_location("submitted_dealer", filename)
@@ -122,12 +145,12 @@ def strategy_worker(pipe, filename, params, workdir):
 
 
 class Worker:
-    def __init__(self, filename, params, timeout=1.0):
+    def __init__(self, filename, params, timeout=1.0, isolate=False):
         context = multiprocessing.get_context("spawn")
         self.pipe, child = context.Pipe()
         self.workdir = tempfile.mkdtemp(prefix="rfq_bot_")
-        self.process = context.Process(target=strategy_worker, args=(child, filename, params, self.workdir),
-                                       daemon=True)
+        self.process = context.Process(target=strategy_worker,
+                                       args=(child, filename, params, self.workdir, isolate), daemon=True)
         self.timeout = timeout
         self.process.start()
         child.close()
@@ -170,7 +193,8 @@ class Worker:
 class DealerRunner:
     def __init__(self, args):
         self.args = args
-        self.worker = Worker(str(Path(args.file).resolve()), json.loads(args.params), args.callback_timeout)
+        self.worker = Worker(str(Path(args.file).resolve()), json.loads(args.params), args.callback_timeout,
+                             isolate=getattr(args, "isolate", False))
         self.market, self.portfolio, self.products = None, None, None
         self.pending = {}
         # Latest quote price sent per order this interval; unchanged quotes are not resent.
@@ -180,6 +204,8 @@ class DealerRunner:
         self.skipped_updates = 0
         # Customer fills from one match arrive one by one; hedge once, after the last of them.
         self.hedge_after_fills = False
+        # Rounds 6-9: set when the exchange halts this dealer (too many max-risk breaches).
+        self.halted = False
         self.session_id = None
         self.last_reported_interval = None
         self.running = True
@@ -189,7 +215,7 @@ class DealerRunner:
         return any(a["type"] in ("trade", "trades") for a in self.pending.values())
 
     async def callback(self, websocket, method, **data):
-        if method not in self.worker.methods:
+        if method not in self.worker.methods or self.halted:
             return
         async with self.callback_lock:
             started = time.monotonic()
@@ -312,6 +338,8 @@ class DealerRunner:
                     raise SessionError("the exchange restarted with a new session; restart your bot")
                 self.session_id = event["session_id"]
                 self.products, self.portfolio = event["products"], event["portfolio"]
+                # A dealer halted earlier in the session stays halted after a reconnect or restart.
+                self.halted = self.halted or bool(event["portfolio"].get("halted"))
                 if event["ended"]:
                     self.running = False
                     return
@@ -358,9 +386,17 @@ class DealerRunner:
                 if event["source"] == "customer":
                     self.hedge_after_fills = True
             elif kind == "penalty":
-                when = "at settlement" if event.get("checkpoint") == "settlement" else f"interval {event['interval_id']}"
-                print(f"[{self.args.id}] PENALTY {when} {event['product_id']}: {event['excess']:g} units beyond "
+                checkpoint = event.get("checkpoint")
+                when = ("at settlement" if checkpoint == "settlement" else
+                        f"MAX-RISK BREACH {event.get('breach_count')} in interval {event['interval_id']}"
+                        if checkpoint == "max_risk" else f"interval {event['interval_id']}")
+                what = event.get("product_id") or f"group {event.get('group_id')}"
+                print(f"[{self.args.id}] PENALTY {when} {what}: {event['excess']:g} units beyond "
                       f"limit, charged {event['charge']:.4f}", flush=True)
+            elif kind == "halted":
+                # Not a failure: the session goes on, the strategy is just not called any more.
+                self.halted = True
+                print(f"[{self.args.id}] TRADING HALTED: {event.get('message')}", flush=True)
             elif kind in ("customer_result", "customer_results"):
                 for item in event.get("results", [event]):
                     result = {"type": "customer_result", **item, "traded": item["winner"] == self.args.id}
@@ -423,6 +459,8 @@ class DealerRunner:
                         # Connected: the retry budget is per outage, not per session.
                         attempts = 0
                         self.products, self.portfolio = initial["products"], initial["portfolio"]
+                        # A dealer halted earlier in the session stays halted after a restart.
+                        self.halted = self.halted or bool(initial["portfolio"].get("halted"))
                         self.market = {**initial["market"], "products": self.products}
                         if initial["ended"]:
                             self.running = False
@@ -468,11 +506,11 @@ class DealerRunner:
 
 
 def run_dealer(file, dealer_id, token, url="ws://127.0.0.1:8765", params=None,
-               callback_timeout=1.0, timer_interval=0.5):
+               callback_timeout=1.0, timer_interval=0.5, isolate=False):
     """Run a strategy file as a dealer until the session ends. Blocks; Ctrl+C stops it."""
     args = argparse.Namespace(file=file, id=dealer_id, token=token, url=url,
                               params=json.dumps(params or {}), callback_timeout=callback_timeout,
-                              timer_interval=timer_interval)
+                              timer_interval=timer_interval, isolate=isolate)
     try:
         asyncio.run(DealerRunner(args).run())
     except KeyboardInterrupt:
@@ -494,16 +532,21 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--file", required=True)
     p.add_argument("--id", required=True)
-    p.add_argument("--token", required=True)
+    p.add_argument("--token", required=True, help="the login token, or - to read it from stdin (live sessions: "
+                                                   "keeps it off the process list)")
     p.add_argument("--url", default="ws://127.0.0.1:8765")
     p.add_argument("--params", default="{}", help="JSON constructor kwargs for the strategy")
     p.add_argument("--callback-timeout", type=float, default=1.0)
     p.add_argument("--timer-interval", type=float, default=0.5)
+    p.add_argument("--isolate", action="store_true",
+                   help="live sessions: the bot may import only the standard library, numpy, its folder and rfq.sdk")
     args = p.parse_args()
+    if args.token == "-":
+        args.token = sys.stdin.readline().strip()
     if not 0 < args.callback_timeout < float("inf") or not 0 < args.timer_interval < float("inf"):
         p.error("timeouts must be finite and positive")
     run_dealer(args.file, args.id, args.token, args.url, json.loads(args.params),
-               args.callback_timeout, args.timer_interval)
+               args.callback_timeout, args.timer_interval, args.isolate)
 
 
 if __name__ == "__main__":

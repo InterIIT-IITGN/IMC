@@ -1,0 +1,5 @@
+crowd racers6 order random sessions 10 x 60 intervals opts {} (1076 s)
+candidate                      pnl      se     diff      se   fills   notional     edge       inv    fees   impact ex_units    pen  brch    crowd
+hf                           35872    4700        0       0    2065    3774164    -1254     48798    4347     7254    93210     71   1.1   -13808
+hf_late                      35061    3564     -811    2169    2725    5220399    -3137     61693    5657    17834   118852      4   0.0   -14347
+alpha_hf                     38669    4305     2797    1111     859    1454200     -122     49593    4253     6533    92261     16   0.5   -13395

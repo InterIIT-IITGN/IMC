@@ -8,6 +8,7 @@ Products are names such as A, B, BASKET_1. Parentheses (other than rand's), divi
 two names are not supported. rand(lo, hi) is a uniform random number in [lo, hi], drawn once per
 session at settlement; a formula has at most one, and "- rand(lo, hi)" is rand(-hi, -lo).
 """
+from decimal import Decimal
 import re
 
 from rfq.models import CONSTANT, LAST_PRICE, RANDOM
@@ -16,20 +17,29 @@ _TOKEN = re.compile(r"\s*(?:(\d+(?:\.\d*)?|\.\d+)|([A-Za-z_][A-Za-z0-9_]*)|(\S))
 GRAMMAR_HELP = "use terms like 2*A, A*2, -0.5*B, A, 3 or rand(0, 10), joined by + and -"
 
 
-def format_settlement(rule):
+def exact_number(value):
+    """The shortest plain decimal that parses back to exactly this float (12664.48, 0.00001, 2)."""
+    return format(Decimal(repr(float(value))).normalize(), "f")
+
+
+def format_settlement(rule, exact=False):
+    """Rule text. By default numbers are written with 6 significant figures (%g), as Rounds 1-5 were
+    published; exact=True writes every number at full precision, so the text parses back to exactly
+    the same rule (Round 6 onwards)."""
     if rule == LAST_PRICE:
         return LAST_PRICE
+    number = exact_number if exact else (lambda value: f"{value:g}")
     parts = []
     for ref, weight in rule.items():
         if ref == RANDOM:
-            parts.append(f"+ rand({weight[0]:g}, {weight[1]:g})")
+            parts.append(f"+ rand({number(weight[0])}, {number(weight[1])})")
             continue
         sign = "-" if weight < 0 else "+"
         size = abs(weight)
         if ref == CONSTANT:
-            text = f"{size:g}"
+            text = number(size)
         else:
-            text = ref if size == 1 else f"{size:g}*{ref}"
+            text = ref if size == 1 else f"{number(size)}*{ref}"
         parts.append(f"{sign} {text}")
     result = " ".join(parts)
     return result[2:] if result.startswith("+ ") else "-" + result[2:]

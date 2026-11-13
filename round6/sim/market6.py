@@ -66,7 +66,8 @@ def make_events(K, n_int, rng, n_events=10, window=3, mean_pct=(0.5, 1.5), earli
 
 def synth_session(K, n_int, seed, vol_mult=1.0, roster=None, horizon=5, rfq_max=300, rfq_mode="uniform",
                   events=None, n_events=10, event_mean=(0.5, 1.5), event_size="exp", limit_bps=(3.0, 25.0),
-                  close_ticks=4, settle_delay=1, gap_mult=1.0, acc_mult=1.0, level_sd=0.25):
+                  close_ticks=4, settle_delay=1, gap_mult=1.0, acc_mult=1.0, level_sd=0.25, event_informed=True):
+    """event_informed: customers' sides follow the fair move INCLUDING event jumps (True) or the move without them."""
     fit = json.loads((HERE / "synth_r6.json").read_text())
     rng = np.random.default_rng(seed)
     roster = roster or ROSTER_R6
@@ -77,6 +78,7 @@ def synth_session(K, n_int, seed, vol_mult=1.0, roster=None, horizon=5, rfq_max=
     inc[0] = 0
     L = np.log(p0) + np.cumsum(inc, axis=0)
     ev = make_events(K, n_int, rng, n_events, mean_pct=event_mean, size_dist=event_size) if events is None else events
+    L_noev = L.copy() if not event_informed else None
     for e in ev:
         j = K.iidx[e["public"]["product_id"]]
         r0 = TICKS * (e["interval"] - 1)
@@ -89,6 +91,7 @@ def synth_session(K, n_int, seed, vol_mult=1.0, roster=None, horizon=5, rfq_max=
         gaps[r] = phi * gaps[r - 1] + eps[r]
     gaps[:, K.indep] = 0
     P = _formula_fill(K, L, gaps)
+    P_sig = P if event_informed else _formula_fill(K, L_noev, gaps)
     S = Session()
     S.fair = P; S.events = ev; S.n_int = n_int; S.rows = rows; S.close_ticks = close_ticks; S.settle_delay = settle_delay
     ids = list(roster)
@@ -110,7 +113,7 @@ def synth_session(K, n_int, seed, vol_mult=1.0, roster=None, horizon=5, rfq_max=
             continue
         cust = rng.integers(len(ids), size=m); prod = rng.integers(n, size=m)
         qty = np.array([2, 4, 10])[rng.integers(3, size=m)]
-        move = np.sign(P[r0 + TICKS * horizon, prod] - P[r0, prod])
+        move = np.sign(P_sig[r0 + TICKS * horizon, prod] - P_sig[r0, prod])
         move[move == 0] = 1
         right = rng.random(m) < acc[cust]
         side = np.where(right, move, -move)

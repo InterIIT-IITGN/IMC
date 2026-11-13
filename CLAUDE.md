@@ -132,7 +132,13 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
 - Sim PnL per 400-interval session: alpha 348k / balanced 329k / volume 299k / flow-only 61k / starter 7k. Replay: 251k / 242k
   / 222k / 56k / 5k.
 - Crowding: exchange alpha goes to whoever trades first. Flow-only goes negative against alpha-aware rivals.
-  **Current recommendation: `kalp_r6_balanced.py`.**
+  **FINAL (2026-11-13): `round6/final_submission/3089_round6.py` = `kalp_r6_final.py`** (balanced_hf + the early book in
+  `on_market`, ack reconciliation, worst-case limit sizing, setup in `Dealer()`, flow-share controller at 15 %). Full kit
+  imported. Live facts and the event test (customers do not foresee events) are in `round6/LIVE_FACTS.md`. R5 lesson: 1
+  customer order in 1,000 sessions (rank 18).
+  Earlier recommendation (2026-11-08): `kalp_r6_balanced_hf.py` = balanced + hybrid fair (formula-implied legs) + fade of
+  rivals' impact. It ties solo and wins +4k to +110k in crowded arenas. If smart customers know events: `kalp_r6_balanced_hf_ev.py`.
+  Rule questions, edges and the version per answer: `round6/EDGES.md`.
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 

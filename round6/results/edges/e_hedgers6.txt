@@ -1,0 +1,4 @@
+crowd hedgers6 order random sessions 16 x 60 intervals opts {} (49 s)
+candidate                      pnl      se     diff      se   fills   notional     edge       inv    fees   impact ex_units    pen  brch    crowd
+fast2                        42845    5998        0       0    2637    3762168    -2053     67376    4019    18460    77125      0   0.0    -1206
+before                       42980    5664      135     842    2468    3682170    -2220     67100    3955    17944    75772      2   0.1    -1166

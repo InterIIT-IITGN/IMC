@@ -22,11 +22,18 @@ K, H = R.kit()
 seed = 77
 S = R.make_session({"source": "synth", "intervals": 120}, seed)
 B = "round6/strategies/kalp_r6_core.py"
-crowd = [(f"b{j}", R.load_dealer(B, {"book_formula": True, "book_vs_screen": False, "book_lambda": None})) for j in range(3)]
+crowd = [(f"b{j}", R.load_dealer(B, {"book_formula": "--legs" not in sys.argv, "book_vs_screen": False, "book_lambda": None})) for j in range(3)]
+print("crowd trades legs only" if "--legs" in sys.argv else "crowd trades every product")
 probes = {name: Probe(R.load_dealer(B, prm)) for name, prm in
-          [("tracked_age", {"book": False}), ("tracked_exp", {"book": False, "hl_sigma": 0.0}), ("untracked", {"book": False, "impact_track": False})]}
+          [("tracked_age", {"book": False}), ("untracked", {"book": False, "impact_track": False}),
+           ("hybrid", {"book": False, "fair_mode": "hybrid"}), ("hybrid_untr", {"book": False, "fair_mode": "hybrid", "impact_track": False}),
+           ("hyb_leg0.1", {"book": False, "fair_mode": "hybrid", "hyb_leg_w": 0.1}),
+           ("hyb_leg0", {"book": False, "fair_mode": "hybrid", "hyb_leg_w": 0.0}),
+           ("hyb_leg0_untr", {"book": False, "fair_mode": "hybrid", "hyb_leg_w": 0.0, "impact_track": False})]}
+vot = "--vot" in sys.argv          # price_version also moves on every trade
+print("version_on_trade", vot)
 res = run_session(K, S, crowd + list(probes.items()), field=Field("informed", customer_types(R.ROSTER_R6), seed),
-                  seed=seed, cheat=True)
+                  seed=seed, cheat=True, version_on_trade=vot)
 for name, pr in probes.items():
     E = np.array(pr.err)
     ind = pr.d.is_ind
