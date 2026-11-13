@@ -107,7 +107,16 @@ class Dealer:
                  #     bonus_budget per interval below zero; beyond that the bonuses fade out (None = off)
                  bonus_budget=None, budget_band=20.0,
                  # --- latency: at an interval's first row only ingest the RFQs (no quotes), so book orders leave sooner
-                 fast_row0=True):
+                 fast_row0=True,
+                 # --- live runner: send the row-0 alpha book from on_market(), the first callback after a match
+                 #     (before quote(), the fills and one on_customer_result() per RFQ); hedge() then only adds what the
+                 #     customer fills changed
+                 early_book=True,
+                 # --- flow-share controller (points: half the round's points are customer volume and orders). If our
+                 #     share of all RFQs (EWMA) is below share_target, the order/volume bonuses grow by share_gain per
+                 #     interval up to boost_max; above it they ease back to 1. Hard budget: the realised flow PnL (marked
+                 #     5 intervals later) may lose at most bonus_budget per interval + loss_frac x the positive running PnL
+                 share_target=None, share_gain=0.15, boost_max=5.0, share_mem=0.7, loss_frac=0.0):
         self.w_alpha = w_alpha; self.skew_bps = skew_bps; self.unwind_w = unwind_w
         self.through_max_bps = through_max_bps; self.limit_hi_bps = limit_hi_bps; self.lim_lo_bps = lim_lo_bps
         self.learner = learner; self.edge_bps = edge_bps
@@ -115,7 +124,7 @@ class Dealer:
         self.prior_n, self.prior_lo, self.prior_hi = prior_n, prior_lo, prior_hi
         self.forget = forget; self.tie_win = tie_win; self.min_value_bps = min_value_bps
         self.order_bonus = order_bonus; self.vol_bonus_bps = vol_bonus_bps
-        self.cap_frac = cap_frac; self.hedge_frac = hedge_frac; self.end_intervals = end_intervals; self.end_frac = end_frac
+        self.cap_frac = cap_frac; self.cap_frac0 = cap_frac; self.hedge_frac = hedge_frac; self.end_intervals = end_intervals; self.end_frac = end_frac
         self.horizon = horizon; self.prior_strength = prior_strength; self.new_prior_strength = new_prior_strength
         self.learn = learn; self.vol_scale = vol_scale; self.alpha_scale = alpha_scale
         self.roster = dict(ROSTER_R6 if roster is None else roster)
@@ -140,6 +149,11 @@ class Dealer:
         self.crowd = 0.0; self.c_others = None; self.c_own = 0.0; self.c_sign = None; self.c_pend = None
         self.bonus_budget = bonus_budget; self.budget_band = budget_band
         self.fast_row0 = fast_row0
+        self.early_book = early_book; self.om_k = None; self.om_base = None; self.cust_delta = None
+        self.om_pending = False; self.om_int = None
+        self.share_target = share_target; self.share_gain = share_gain; self.boost_max = boost_max
+        self.share_mem = share_mem; self.loss_frac = loss_frac
+        self.boost = 1.0; self.share = None; self.n_res = 0; self.n_won = 0; self.pnl_now = 0.0
         self.flow_pnl = 0.0; self.fl_pending = []; self.bmul = 1.0; self.k0 = None
         self.c_prior = np.array([SQRT_2_PI / math.sqrt(horizon) if j < horizon else 0.0 for j in range(self.J)])
         self.c = self.c_prior.copy()
@@ -149,6 +163,52 @@ class Dealer:
         self.km = {}; self.surv = {}; self.qlog = {}
         self.ready = False
         self.failed = 0
+        self.checked = False; self.static_sig = None
+        try:
+            self._presetup()
+        except Exception:
+            self.ready = False
+
+    SIG_FIELDS = ("tick_size", "lot_size", "liquidity", "impact_half_life", "fee_rate", "fee_per_unit", "interval_max_long", "interval_max_short", "max_long", "max_short", "max_risk")
+
+    def _sig(self, products, groups):
+        out = []
+        for q in sorted(products):
+            v = products[q] or {}
+            out.append((q,) + tuple(float(v.get(f) or 0.0) for f in self.SIG_FIELDS))
+        gs = tuple(sorted((str(g.get("group_id")), float(g.get("interval_limit") or 0.0), float(g.get("max_risk") or 0.0),
+                           len(g.get("weights") or {})) for g in (groups or [])))
+        return tuple(out), gs
+
+    def _presetup(self):
+        """The one-off setup from the embedded specs, inside Dealer() (10 s budget) rather than the first callback."""
+        try:
+            S = SPECS_R6
+        except NameError:
+            return
+        flds = [f for f in S if f != "ids"]
+        products = {q: {f: S[f][j] for f in flds} for j, q in enumerate(S["ids"])}
+        self._setup({"products": products, "groups": None, "round": {}, "events": []})
+        self.static_sig = self._sig(products, parse_groups(GROUPS_R6))
+
+    def _ensure(self, market):
+        """First market: check the live products and groups match the embedded ones (else a full setup), then read
+        the session's own information (length, breaches, events)."""
+        if not self.ready:
+            self._setup(market); self.checked = True
+            return
+        if self.checked:
+            return
+        self.checked = True
+        try:
+            groups = market.get("groups")
+            same = self.static_sig is not None and self._sig(market.get("products") or {}, groups or parse_groups(GROUPS_R6)) == self.static_sig
+        except Exception:
+            same = False
+        if not same:
+            self._setup(market)
+        else:
+            self._market_info(market)
 
     # ------------------------------------------------------------------------------------------------------------
     def _setup(self, market):
@@ -218,13 +278,6 @@ class Dealer:
         self.groups_of = [np.nonzero(self.G[:, i])[0] for i in range(n)]
         vol = np.array([VOL_BPS_R6.get(p, 30.0) for p in indep]) / 1e4 * self.vol_scale
         self.var_int = 10.0 * vol ** 2
-        info = {}
-        try:
-            info = _round_info(market) if _round_info is not None else (market.get("round") or {})
-        except Exception:
-            info = market.get("round") or {}
-        self.n_int = int(info.get("NUM_INTERVALS", 400) or 400)
-        self.max_breaches = int(info.get("MAX_BREACHES", 10) or 10)
         self.BUF = 32
         self.A = np.zeros((self.BUF, m))               # expected log return of each leg during interval (mod BUF)
         self.Aev = np.zeros((self.BUF, m))             # expected event jump landing at the START of interval (mod BUF)
@@ -260,6 +313,18 @@ class Dealer:
             for q, w in f.items():
                 self.D[self.ix[p], self.ix[q]] = w
         self.gap = np.zeros(n)                         # EWMA of log(price / legs formula) for formula products
+        self._market_info(market)
+        self.ready = True
+
+    def _market_info(self, market):
+        """The session's own information: length, max breaches, announced events."""
+        info = {}
+        try:
+            info = _round_info(market) if _round_info is not None else (market.get("round") or {})
+        except Exception:
+            info = market.get("round") or {}
+        self.n_int = int(info.get("NUM_INTERVALS", 400) or 400)
+        self.max_breaches = int(info.get("MAX_BREACHES", 10) or 10)
         # events: exposure of each product to each announced event leg
         self.events = []
         try:
@@ -271,11 +336,15 @@ class Dealer:
             if p in self.iix:
                 self.events.append((self.iix[p], int(e.get("first_interval", 0)), int(e.get("last_interval", 0)),
                                     float(e.get("mean_abs_pct", 0.0))))
-        self.ready = True
 
     # ------------------------------------------------------------------------------------------------------------
     def _update(self, market, portfolio):
         k = int(market.get("interval_id", 0) or 0)
+        try:                                # max-risk breaches so far: from the 3rd, use 5% less of every cap per breach
+            nb = int(_breach_count(portfolio)) if _breach_count is not None else int(portfolio.get("breach_count", 0) or 0)
+            self.cap_frac = self.cap_frac0 * max(0.6, 1.0 - 0.05 * max(nb - 2, 0))
+        except Exception:
+            pass
         ver = market.get("price_version")
         try:
             ver = int(ver) if ver is not None else None
@@ -318,7 +387,8 @@ class Dealer:
             self.row = 0
         elif ver is not None and self.k_version is not None:
             self.row = int(min(max((ver - self.k_version) * self.vscale, 0), 9))
-        if self.impact_track and ver is not None and ver == self.last_version and self.exp_screen is not None:
+        if (self.impact_track and ver is not None and ver == self.last_version and self.exp_screen is not None
+                and not self.om_pending):
             ok = np.isfinite(screen) & np.isfinite(self.exp_screen) & (self.exp_screen > 0) & (screen > 0)
             chg = np.zeros(len(screen))
             chg[ok] = np.log(screen[ok] / self.exp_screen[ok])
@@ -344,9 +414,32 @@ class Dealer:
                     else:
                         keep.append(item)
                 self.fl_pending = keep
+            if self.share_target is not None and self.n_res > 0:
+                r = self.n_won / self.n_res
+                self.share = r if self.share is None else self.share_mem * self.share + (1 - self.share_mem) * r
+                if self.share < self.share_target:
+                    self.boost = min(self.boost_max, self.boost * (1.0 + self.share_gain))
+                else:
+                    self.boost = max(1.0, self.boost * (1.0 - 0.5 * self.share_gain))
+            self.n_res = 0; self.n_won = 0
             if self.bonus_budget:
-                slack = self.flow_pnl + self.bonus_budget * (k - self.k0)
-                self.bmul = 1.0 if slack >= 0 else max(0.0, 1.0 + slack / (self.bonus_budget * self.budget_band))
+                try:
+                    pv = portfolio.get("pnl")
+                    if pv is None:
+                        pv = float(portfolio.get("cash", 0.0))
+                        if self.fair is not None:
+                            posd = portfolio.get("positions", {})
+                            pv += sum(float(q) * float(self.fair[self.ix[p]]) for p, q in posd.items()
+                                      if p in self.ix and np.isfinite(self.fair[self.ix[p]]))
+                    self.pnl_now = float(pv)
+                except Exception:
+                    pass
+                allow = self.bonus_budget * (k - self.k0) + self.loss_frac * max(self.pnl_now, 0.0)
+                slack = self.flow_pnl + allow
+                fade = 1.0 if slack >= 0 else max(0.0, 1.0 + slack / (self.bonus_budget * self.budget_band))
+                self.bmul = self.boost * fade
+            else:
+                self.bmul = self.boost
             if self.c_sign is not None and self.c_others is not None and self.c_own > 1e-9:
                 ratio = float((self.c_others * self.c_sign).sum()) / self.c_own
                 ratio = min(max(ratio, 0.0), self.crowd_max)
@@ -623,10 +716,15 @@ class Dealer:
 
     def on_customer_result(self, result):
         try:
+            self.n_res += 1
+            if result.get("traded"):
+                self.n_won += 1
             info = self.qlog.pop(result.get("order_id"), None)
             if info is None:
                 return None
             c, buy, f, e_us = info[:4]
+            if result.get("traded") and len(info) > 4 and self.cust_delta is not None:
+                self.cust_delta[info[4]] += -info[5] if buy else info[5]
             if result.get("traded") and len(info) > 4 and result.get("price") is not None:
                 self.fl_pending.append(((self.last_k or 0) + self.horizon, info[4],
                                         -info[5] if buy else info[5], float(result["price"])))
@@ -670,11 +768,10 @@ class Dealer:
     def _quote(self, orders, market, portfolio):
         if not orders:
             return {}
-        if not self.ready:
-            self._setup(market)
+        self._ensure(market)
         k = self._update(market, portfolio)
         self._ingest(orders, k)
-        if self.fast_row0 and self.row == 0 and self.last_version is not None:
+        if self.fast_row0 and not self.early_book and self.row == 0 and self.last_version is not None:
             return {}                         # quotes from the next price update; matching uses the latest quote
         if _breach_count is not None:
             try:
@@ -694,47 +791,95 @@ class Dealer:
         E = self.E
         cust_ok = np.clip((self.limit_hi_bps - E) / max(self.limit_hi_bps - self.lim_lo_bps, 1e-9), 0.0, 1.0)
         rows = []
-        for o in orders:
-            i = self.ix.get(o.get("product_id"))
-            if i is None or not np.isfinite(fair[i]):
-                rows.append(None); continue
-            q = float(o["quantity"])
-            buy = o["side"] == "BUY"
-            d = -q if buy else q
-            f = fair[i]
-            V = f * (1.0 + self.w_alpha * mp[i])
-            L = self.il[i] if d > 0 else self.ish[i]
-            skew = self.skew_bps * 1e-4 * f * (pos[i] + d / 2.0) / max(L, 1.0)
-            R = V - skew
-            hc = f * (self.fee[i] + (q + 1.0) / (2.0 * self.liq[i])) + self.fee_u[i]
-            uw = 1.0 if self.hedge_mode == "flatten" else self.unwind_w
-            uc = self.unc_z * self.I_sd[i] * f
-            Rb = (R + uw * hc + uc) if buy else (R - uw * hc - uc)
-            c = o.get("customer_id")
-            if self.learner:
-                price = f * (1 + E * 1e-4) if buy else f * (1 - E * 1e-4)
-                val = (price - Rb) if buy else (Rb - price)
-                bonus = self.bmul * (self.order_bonus + self.vol_bonus_bps * 1e-4 * q * price)
-                obj = (q * val + bonus) * (self._survival(c) * cust_ok)
-                okm = (q * val + bonus >= self.min_value_bps * 1e-4 * f * q) & (E >= -self.through_max_bps)
-                obj = np.where(okm, obj, -np.inf)
-                jb = int(np.argmax(obj))
-                if not np.isfinite(obj[jb]) or obj[jb] <= 0:
+        uw = 1.0 if self.hedge_mode == "flatten" else self.unwind_w
+        if self.learner and orders and getattr(self, "_vec", True):
+            # vectorised over RFQs (same arithmetic as the per-RFQ loop below): quote() runs on every price update
+            n0 = len(orders)
+            ii = np.full(n0, -1, dtype=int); qq = np.zeros(n0); bb = np.zeros(n0, dtype=bool)
+            custs = [None] * n0
+            for j, o in enumerate(orders):
+                i = self.ix.get(o.get("product_id"))
+                try:
+                    qq[j] = float(o["quantity"])
+                    if i is not None:
+                        ii[j] = i
+                except Exception:
+                    pass
+                bb[j] = o.get("side") == "BUY"
+                custs[j] = o.get("customer_id")
+            ok = ii >= 0
+            ic = np.where(ok, ii, 0)
+            f = fair[ic]
+            ok &= np.isfinite(f) & (f > 0) & (qq > 0)
+            f = np.where(ok, f, 1.0)
+            d = np.where(bb, -qq, qq)
+            V = f * (1.0 + self.w_alpha * mp[ic])
+            L = np.where(d > 0, self.il[ic], self.ish[ic])
+            R = V - self.skew_bps * 1e-4 * f * (pos[ic] + d / 2.0) / np.maximum(L, 1.0)
+            hc = f * (self.fee[ic] + (qq + 1.0) / (2.0 * self.liq[ic])) + self.fee_u[ic]
+            uc = self.unc_z * self.I_sd[ic] * f
+            Rb = np.where(bb, R + uw * hc + uc, R - uw * hc - uc)
+            sg = np.where(bb, 1.0, -1.0)
+            P = f[:, None] * (1.0 + sg[:, None] * E[None, :] * 1e-4)
+            gval = qq[:, None] * (sg[:, None] * (P - Rb[:, None])) +                 self.bmul * (self.order_bonus + self.vol_bonus_bps * 1e-4 * qq[:, None] * P)
+            uniq = {}; surv = []
+            for c in custs:
+                if c not in uniq:
+                    uniq[c] = len(surv); surv.append(self._survival(c))
+            Sm = np.array(surv)[[uniq[c] for c in custs]]
+            okm = (gval >= self.min_value_bps * 1e-4 * (f * qq)[:, None]) & (E >= -self.through_max_bps)[None, :]
+            obj = np.where(okm, gval * Sm * cust_ok[None, :], -np.inf)
+            jb = np.argmax(obj, axis=1)
+            best = obj[np.arange(n0), jb]
+            valid = ok & np.isfinite(best) & (best > 0)
+            for j, o in enumerate(orders):
+                if not valid[j]:
                     rows.append(None); continue
-                px = float(price[jb]); score = float(obj[jb]); e_us = float(E[jb])
-            else:
-                bonus = self.bmul * ((self.order_bonus / q) + f * self.vol_bonus_bps * 1e-4)
-                if buy:
-                    px = max(Rb + f * self.edge_bps * 1e-4 - bonus, f * (1 - self.through_max_bps * 1e-4))
-                    if px > f * (1 + self.limit_hi_bps * 1e-4):
+                b = int(jb[j])
+                rows.append((o["order_id"], int(ii[j]), float(d[j]), float(P[j, b]), float(best[j]), bool(bb[j]), custs[j],
+                             float(f[j]), float(E[b])))
+        else:
+            for o in orders:
+                i = self.ix.get(o.get("product_id"))
+                if i is None or not np.isfinite(fair[i]):
+                    rows.append(None); continue
+                q = float(o["quantity"])
+                buy = o["side"] == "BUY"
+                d = -q if buy else q
+                f = fair[i]
+                V = f * (1.0 + self.w_alpha * mp[i])
+                L = self.il[i] if d > 0 else self.ish[i]
+                skew = self.skew_bps * 1e-4 * f * (pos[i] + d / 2.0) / max(L, 1.0)
+                R = V - skew
+                hc = f * (self.fee[i] + (q + 1.0) / (2.0 * self.liq[i])) + self.fee_u[i]
+                uw = 1.0 if self.hedge_mode == "flatten" else self.unwind_w
+                uc = self.unc_z * self.I_sd[i] * f
+                Rb = (R + uw * hc + uc) if buy else (R - uw * hc - uc)
+                c = o.get("customer_id")
+                if self.learner:
+                    price = f * (1 + E * 1e-4) if buy else f * (1 - E * 1e-4)
+                    val = (price - Rb) if buy else (Rb - price)
+                    bonus = self.bmul * (self.order_bonus + self.vol_bonus_bps * 1e-4 * q * price)
+                    obj = (q * val + bonus) * (self._survival(c) * cust_ok)
+                    okm = (q * val + bonus >= self.min_value_bps * 1e-4 * f * q) & (E >= -self.through_max_bps)
+                    obj = np.where(okm, obj, -np.inf)
+                    jb = int(np.argmax(obj))
+                    if not np.isfinite(obj[jb]) or obj[jb] <= 0:
                         rows.append(None); continue
+                    px = float(price[jb]); score = float(obj[jb]); e_us = float(E[jb])
                 else:
-                    px = min(Rb - f * self.edge_bps * 1e-4 + bonus, f * (1 + self.through_max_bps * 1e-4))
-                    if px < f * (1 - self.limit_hi_bps * 1e-4):
-                        rows.append(None); continue
-                score = ((px - Rb) if buy else (Rb - px)) * q
-                e_us = ((px / f - 1) if buy else (1 - px / f)) * 1e4
-            rows.append((o["order_id"], i, d, px, score, buy, c, f, e_us))
+                    bonus = self.bmul * ((self.order_bonus / q) + f * self.vol_bonus_bps * 1e-4)
+                    if buy:
+                        px = max(Rb + f * self.edge_bps * 1e-4 - bonus, f * (1 - self.through_max_bps * 1e-4))
+                        if px > f * (1 + self.limit_hi_bps * 1e-4):
+                            rows.append(None); continue
+                    else:
+                        px = min(Rb - f * self.edge_bps * 1e-4 + bonus, f * (1 + self.through_max_bps * 1e-4))
+                        if px < f * (1 - self.limit_hi_bps * 1e-4):
+                            rows.append(None); continue
+                    score = ((px - Rb) if buy else (Rb - px)) * q
+                    e_us = ((px / f - 1) if buy else (1 - px / f)) * 1e4
+                rows.append((o["order_id"], i, d, px, score, buy, c, f, e_us))
         order_idx = sorted([j for j, r in enumerate(rows) if r is not None], key=lambda j: -rows[j][4])
         up = np.zeros(len(self.prods)); dn = np.zeros(len(self.prods))
         gup = np.zeros(len(self.g_il)); gdn = np.zeros(len(self.g_il))
@@ -779,6 +924,131 @@ class Dealer:
         except Exception:
             self.failed += 1
             return []
+
+    def on_ack(self, ack):
+        """The exchange's reply to the early book's batch: correct our impact for what did not fill (exact, from the
+        executions), then resume impact tracking."""
+        try:
+            if not self.om_pending or not isinstance(ack, dict) or "executions" not in ack:
+                return None
+            filled = np.zeros(len(self.prods))
+            for e in ack.get("executions") or []:
+                i = self.ix.get(e.get("product_id"))
+                if i is not None:
+                    q = float(e.get("quantity", 0.0))
+                    filled[i] += q if e.get("side") == "BUY" else -q
+            miss = self.om_int - filled
+            j = np.nonzero(np.abs(miss) > 0.5)[0]
+            if len(j):
+                d = np.zeros(len(self.prods)); d[j] = -miss[j] / self.liq[j]
+                self._imp_add(d)
+                self.own_only += d
+                self.Rown[:, self.grow % self.AGES] += d
+                if self.om_base is not None:
+                    self.om_base = self.om_base - miss
+                if self.c_pend is not None:
+                    self.c_pend = self.c_pend - miss
+            self.exp_screen = None                # the next price update re-bases the impact tracker
+            self.om_pending = False
+        except Exception:
+            self.om_pending = False
+        return None
+
+    def on_market(self, market, portfolio, exchange=None):
+        """Live runner: called first on every new market. Returns the row-0 alpha book as one trades action."""
+        try:
+            return self._on_market(market, portfolio)
+        except Exception:
+            self.failed += 1
+            return []
+
+    def _on_market(self, market, portfolio):
+        if not self.early_book or not self.book or 0 not in self.book_rows or market.get("closing"):
+            return []
+        k = int(market.get("interval_id", 0) or 0)
+        if k == self.last_k:
+            return []                               # a reconnect snapshot of the same interval
+        self.om_pending = False
+        self._ensure(market)
+        if _breach_count is not None:
+            try:
+                if _breach_count(portfolio) >= self.max_breaches - 1:
+                    return []
+            except Exception:
+                pass
+        k = self._update(market, portfolio)
+        posd = portfolio.get("positions", {})
+        pos = np.array([float(posd.get(p, 0.0)) for p in self.prods])
+        self.expect_pos = None
+        act = market.get("active_orders")
+        if act:
+            self._ingest(act, k)
+        trades = []
+        # the last match's customer fills are not in this portfolio yet: size the book as if every open quote of ours
+        # filled in the trade's direction (worst case for limits and max_risk); hedge() re-targets once fills are known
+        n = len(self.prods)
+        pend_b = np.zeros(n); pend_s = np.zeros(n)
+        for info in self.qlog.values():
+            if len(info) > 5:
+                if info[1]:
+                    pend_s[info[4]] += info[5]       # customer BUY: we sell
+                else:
+                    pend_b[info[4]] += info[5]
+        tgt = self._targets(k)
+        mp = self._mp_book
+        self.c_sign = np.sign(mp)
+        cand = np.arange(n) if self.book_formula else self.ind_rows
+        delta = np.zeros(n); adj = set(); cur = pos.copy()     # cur: positions incl. this batch's book trades
+        for i in cand:
+            t = tgt[i]; d = t - pos[i]
+            if t > 0 and d >= self.book_min:
+                worst = pos[i] + pend_b[i]          # caps checked as if all our pending bids filled
+            elif t < 0 and d <= -self.book_min:
+                worst = pos[i] - pend_s[i]
+            else:
+                continue
+            if worst != pos[i]:
+                adj.add(int(i))
+            lim = None
+            if self.book_lambda is not None:
+                a = max(abs(mp[i]) - self.fee[i], 0.0) * self.book_lambda
+                lim = self.fair[i] * math.exp(a if t > 0 else -a)
+            pw = cur.copy(); pw[i] = worst
+            self._trade(trades, i, d, pw, book=True, limit=lim)
+            delta[i] = pw[i] - worst
+            cur[i] += delta[i]
+        self.c_pend = delta
+        self.om_k = k; self.om_base = pos + delta; self.cust_delta = np.zeros(n)
+        self.om_adj = adj
+        self.om_int = delta.copy(); self.om_pending = bool(trades)
+        if not trades:
+            return []
+        items = []
+        for t in trades:
+            it = {"product_id": t[0], "side": t[1], "quantity": float(t[2])}
+            if len(t) > 3 and t[3] is not None:
+                it["limit_price"] = float(t[3])
+            items.append(it)
+        return [{"type": "trades", "trades": items[:480]}]
+
+    def _book(self, k, pos, trades, only):
+        """Row-0 alpha book: trade every candidate product toward its target (only: restrict to these indices)."""
+        tgt = self._targets(k)
+        cand = np.arange(len(self.prods)) if self.book_formula else self.ind_rows
+        if only is not None:
+            cand = [i for i in cand if int(i) in only]
+        mp = self._mp_book
+        self.c_sign = np.sign(mp)
+        for i in cand:
+            t = tgt[i]
+            lim = None
+            if self.book_lambda is not None:
+                a = max(abs(mp[i]) - self.fee[i], 0.0) * self.book_lambda
+                lim = self.fair[i] * math.exp(a if t > 0 else -a)
+            if t > 0 and t - pos[i] >= self.book_min:
+                self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)
+            elif t < 0 and t - pos[i] <= -self.book_min:
+                self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)
 
     def _allowed(self, i, s, pos, cap_p, cap_g):
         """Largest q >= 0 such that a trade of s*q (s = +-1) on product i leaves the product inside cap_p and every
@@ -846,15 +1116,22 @@ class Dealer:
         self.expect_pos = None
 
     def _hedge(self, market, portfolio):
-        if not self.ready:
-            self._setup(market)
+        self._ensure(market)
         k_prev = self.last_k
         k = self._update(market, portfolio)
         self._tick()
         closing = bool(market.get("closing"))
         posd = portfolio.get("positions", {})
         pos = np.array([float(posd.get(p, 0.0)) for p in self.prods])
-        self._reconcile(pos, k != k_prev)
+        early = self.om_k is not None and self.om_k == k
+        if early and self.om_base is not None:
+            self.expect_pos = self.om_base + self.cust_delta      # what we hold if every book trade filled
+            self.om_base = None
+            self.om_only = set(int(i) for i in np.nonzero(np.abs(self.cust_delta) > 0.5)[0]) | getattr(self, "om_adj", set())
+            self.om_adj = set()
+            self._reconcile(pos, False)
+        else:
+            self._reconcile(pos, k != k_prev)
         act = market.get("active_orders")
         if act and not closing:
             self._ingest(act, k)              # idempotent; covers the case where quote() was not called first
@@ -911,25 +1188,16 @@ class Dealer:
                 lim = self.fair[i] * math.exp(mpf[i] - s_ * thr[i])
                 self._trade(trades, i, s_ * q, pos, book=True, limit=lim)
                 faded.add(int(i))
-        if self.book and not closing and self.row in self.book_rows:
-            tgt = self._targets(k)
-            cand = np.arange(len(self.prods)) if self.book_formula else self.ind_rows
-            mp = self._mp_book
-            self.c_sign = np.sign(mp)
+        if self.book and not closing and (self.row in self.book_rows or (early and getattr(self, "om_only", None))):
             pos0 = pos.copy()
-            for i in cand:
-                if faded and int(i) in faded:
-                    continue
-                t = tgt[i]
-                lim = None
-                if self.book_lambda is not None:
-                    a = max(abs(mp[i]) - self.fee[i], 0.0) * self.book_lambda
-                    lim = self.fair[i] * math.exp(a if t > 0 else -a)
-                if t > 0 and t - pos[i] >= self.book_min:
-                    self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)
-                elif t < 0 and t - pos[i] <= -self.book_min:
-                    self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)
-        if self.book and not closing and self.row in self.book_rows:
+            if early:
+                only = getattr(self, "om_only", set()) - faded   # the early book ran: only re-target what fills moved
+                self.om_only = set()
+            else:
+                cand = np.arange(len(self.prods)) if self.book_formula else self.ind_rows
+                only = None if not faded else set(int(i) for i in cand) - faded
+            if only is None or only:
+                self._book(k, pos, trades, only)
             self.c_pend = pos - pos0            # intended book trades; counted when reconciled (limits may reject)
         self.expect_pos = pos.copy() if trades else None
         return trades

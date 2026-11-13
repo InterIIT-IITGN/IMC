@@ -1,6 +1,6 @@
 {
-  "organiser_python_minor": "3.11",
-  "local_compatible_python": ">=3.11",
+  "organiser_python_minor": "3.12",
+  "local_compatible_python": ">=3.12",
   "packages": {
     "numpy": "2.3.5",
     "websockets": "16.0"

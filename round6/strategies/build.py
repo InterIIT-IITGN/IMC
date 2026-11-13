@@ -8,6 +8,28 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CONST = (HERE / "_constants_r6.txt").read_text(encoding="utf-8")
+
+
+def _specs_const():
+    """The round's PRODUCT_SPECS, columnar, so Dealer() can do the one-off setup inside the 10 s load budget
+    instead of inside the first 1 s callback (live, ~23 bots share 6 vCPUs)."""
+    import ast
+    src = (HERE.parents[1] / "r6" / "r6_exchange.py").read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    specs = None
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == "PRODUCT_SPECS" for t in node.targets):
+            specs = ast.literal_eval(node.value)
+    ids = sorted(specs)
+    fields = ["tick_size", "lot_size", "max_long", "max_short", "interval_max_long", "interval_max_short",
+              "fee_per_unit", "fee_rate", "liquidity", "impact_half_life", "max_risk"]
+    cols = {"ids": ids}
+    for f in fields:
+        cols[f] = [specs[q].get(f) for q in ids]
+    return "SPECS_R6 = " + repr(cols) + "\n"
+
+
+CONST = CONST + "\n" + _specs_const()
 ROSTER = ('ROSTER_R6 = {"UU9Y": 0.560, "FR3J": 0.556, "CJ2K": 0.537, "AC8U": 0.510, "QH3B": 0.508, "VZ2N": 0.510,\n'
           '             "SV6O": 0.495, "WC8J": 0.498, "ZB2X": 0.497, "CE3M": 0.434, "TJ3G": 0.435, "TN8B": 0.452}\n')
 
@@ -43,6 +65,12 @@ BOTS = {
                                   "R6 'balanced_hf' for the rule 'smart customers know the event direction': the RFQ signal "
                                   "is scaled for the event variance and placed at the event's landing intervals.",
                                   {**BAL, **HF, "event_mode": "informed"}),
+    "kalp_r6_final.py": ("_body_core.py",
+                         "R6 FINAL (team 3089): balanced_hf (alpha-priced customer quotes with order/volume bonuses, hybrid "
+                         "fair, fade of rivals' impact) + the row-0 alpha book sent from on_market() (first callback after a "
+                         "match), exact ack reconciliation, worst-case limit sizing, and a flow-share controller (bonuses "
+                         "grow while our share of RFQs is below 15 %, inside a hard flow-loss budget).",
+                         {**BAL, **HF, "share_target": 0.15, "loss_frac": 0.05}),
     "kalp_r6_alpha_hf.py": ("_body_core.py", "R6 'alpha' + hybrid fair + fade.",
                             {**FB, "order_bonus": 3.0, "bonus_budget": 30.0, **HF}),
     "kalp_r6_volume_hf.py": ("_body_core.py", "R6 'volume' + hybrid fair + fade.",

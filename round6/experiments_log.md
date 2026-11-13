@@ -250,3 +250,100 @@ Timing on an idle machine, 40 int with 3 rivals: max call 47 ms (balanced 23 ms)
 workers showed calls up to 2.5 s, which is CPU contention, not the bot. Bad inputs (empty or None market) return
 {} / [] without raising.
 
+## 2026-11-13: the organisers' full kit, live facts, and the final bot
+
+The kit, the facts and what they changed are in `LIVE_FACTS.md`.
+
+### E29. First real-runner demo (40 int, history replay, vs our alpha bot): the race is lost from hedge()
+
+- Result: balanced_hf **+3.6k** against kalp_r6_alpha **+21.3k**.
+- The alpha bot traded first in **36 of 40** intervals.
+- In the real runner the row-0 book in `hedge()` waits for `quote()`, the fills, and one `on_customer_result()` call per
+  RFQ.
+- Fix: `early_book=True`. `on_market()`, the first callback after a match, returns the limit-priced book as one trades
+  action.
+
+### E30. Early book in the sim (sim now calls on_market first, with the pre-match portfolio, as the runner does)
+
+Arenas, 10 x 60 intervals:
+
+| crowd | early book | late (hedge) book | alpha_hf |
+| --- | ---: | ---: | ---: |
+| racers6 (rivals early too) | 35.9k | −0.8k (2.2k) | +2.8k (1.1k) |
+| mixed6 | 14.6k | **−27.4k (4.7k)**, PnL negative | +2.0k (3.2k) |
+
+### E31. Max-risk breaches from the early book, fixed
+
+- The book was sized on positions before the last match's fills. It assumed the pending fills in the wrong direction (a
+  sell-side worst case for a buy).
+- Result: 1.1-1.8 breaches per 60 intervals, i.e. 7-12 per 400-interval session. Above 10 the bot is halted.
+- Fix:
+  - each trade is capped as if all our open quotes in its own direction filled, on a running position that includes the
+    batch;
+  - caps shrink by 5 % per breach from the 3rd.
+- After the fix: 22 → 1 breach in 8 x 60 intervals.
+
+### E32. Early book traded ~70 % more units solo (impact 32.8k vs 17.8k)
+
+- Cause: the next call after `on_market` sees the same price version. The impact tracker read our rejected chunks as
+  negative rival impact, and the hedge reconcile corrected them a second time.
+- Fix: `on_ack()` reconciles exactly from the executions, and impact tracking pauses until the ack. The sim now calls
+  `on_ack`.
+- Solo after the fix (2 x 60 int): early 67.1k against late 68.7k, with the same impact (31.6k vs 31.4k) and the same
+  units.
+
+### E33. Speed
+
+- **numpy BLAS threads:** live, numpy is single-threaded. Locally, multithreaded BLAS made calls ~10x slower under load
+  (300 ms vs 23 ms). The sim package now sets the thread variables to 1, and the sim grids run in ~30 s instead of minutes.
+- **Setup in `Dealer()`:** the one-off setup took 0.22-0.36 s in the first callback. It now runs in `Dealer()` from the
+  embedded `SPECS_R6`, checked against the live products on the first market. `Dealer()` takes 0.29 s; the first
+  `on_market` 30 ms.
+- **Vectorised `quote()`** over RFQs: same quotes (one-tick differences come from repeated calls, not the vectorisation);
+  5-7 ms against 9 ms.
+- **Pre-flight on numpy 2.3.5 / websockets 16.0** (the live versions): passes; `on_market()` is recognised.
+- **Contention demo**, 7 bots pinned to 2 CPUs (~0.25 CPU per process), 40 intervals:
+  - no timeouts or SLOW warnings; 3 STALE_PRICE rejects;
+  - all bots skip ~350 stale updates;
+  - **ours +4.8k (2nd of 7), 1,540 fills**; alpha_hf +21.2k (314 fills); volume −10.6k (2,127 fills); flow −3.2k.
+
+### E34. Flow-share controller (`share_target`), solo grids 8-10 x 60 int
+
+| field | none | target 0.15, loss 5 % | target 0.25, loss 5 % | target 0.25, loss 10 % |
+| --- | ---: | ---: | ---: | ---: |
+| informed: PnL / fills | 42.5k / 4,099 | −0.3k / 4,425 | −0.7k / 4,427 | −0.4k / 4,504 |
+| fierce | 42.3k / 3,513 | −1.1k / 3,918 | −1.1k / 3,950 | −1.3k / 4,140 |
+| war (rivals through fair on every RFQ) | 40.0k / 2,894 | −0.7k / 3,361 | −1.8k / 3,363 | −2.9k / 3,627 |
+
+- The bot already keeps ~30 % of RFQs even against the war field (through_max 40 bps, cheap orders on low-priced products).
+- The controller adds +8-16 % fills for 1-4 % of PnL.
+
+### E35. Real-runner batch (12 sessions, 40 int, 7 bots on 2 CPUs each) and the final bot
+
+Our candidate is dealer_1. The opponents are alpha_hf, alpha, volume, flow, core and the organisers' starter. History
+starts: rows 0, 1000, 2000 (`analysis/live_batch.py`, `results/edges/lb1.txt`).
+
+| candidate | mean PnL | fills / 40 int | ranks (of 7) |
+| --- | ---: | ---: | --- |
+| balanced_hf | +13.4k | 978 | 5, 2, 1 |
+| alpha_hf + share 0.15 | +6.1k | 1,037 | 4, 1, 2 |
+| balanced_hf, half bonuses | +13.2k | 466 | 6, 1, 1 |
+| alpha_hf | +6.5k | 488 | 3, 1, 1 |
+
+- The sessions are very noisy: the same opponent scores 7-31k on one window, depending on timing.
+- Balanced is not worse on PnL than alpha on the real engine, with twice the fills.
+- **Final = balanced_hf + share_target 0.15 (loss_frac 0.05) = `kalp_r6_final.py`**.
+
+Full-session sim (4 x 400 int, fierce field):
+
+| bot | PnL | fills | notional | breaches | halts | losing sessions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| final | 297k (se 33k) | 37.5k | 56.6M | 0.5 | 0 | 0 |
+| balanced_hf | 305k (+7.6k, se 1.3k) | 35.5k | 53.5M | 0.5 | 0 | 0 |
+
+Pre-flight on numpy 2.3.5 / websockets 16 passes; it recognises `on_market`, `on_ack` and `on_customer_result`.
+
+`--rfq-mode zero` and `max` ran clean. Max lost 7.7k in 12 intervals: random sides carry no signal, so the alpha book
+trades noise. The online profile learner (prior worth ~60 intervals) shrinks the signal weight toward the realised one
+over a session.
+
