@@ -1,0 +1,9 @@
+source=synth field=none sessions=12 intervals=100 shared=True opts={"version_on_trade": true} (430s)
+bot                                              pnl      se       sd ploss   fills   notional     edge       inv    fees   impact   pen_i  pen_e  pen_mr  brch halt
+round6/strategies/idea_selective.py:{"cloc     21748    8116    28116  0.17     201     909381     -583     69309    6669    40310       0      0       0   0.0 0.00
+round6/strategies/kalp_r6_balanced_hf.py:{     13036    8604    29806  0.33    2753    5168857    -6758     67294    6304    41196       0      0       0   0.0 0.00
+round6/strategies/kalp_r6_alpha_hf.py:{"cl     25753    5216    18068  0.00    1088    1883601    -2642     76657    6736    41526       0      0       0   0.0 0.00
+round6/strategies/idea_flowbook.py:{"clock     14532    4680    16212  0.25    2707    4815912    -6675     73020    6458    45355       0      0       0   0.0 0.00
+round6/strategies/idea_book.py:{"clock_det     24176    6673    23115  0.17     180     853455     -949     76195    6297    44763       0      0      10   0.4 0.00
+round6/strategies/idea_notional.py:{"clock     24217    5939    20572  0.08     444    2431824    -1878     74065    6485    41485       0      0       0   0.0 0.00
+round6/strategies/kalp_r6_volume_hf.py:{"c     15654    4956    17168  0.25    4778    9500601   -10652     74224    6667    41252       0      0       0   0.0 0.00

@@ -1,0 +1,7 @@
+source=synth field=none sessions=12 intervals=120 shared=True opts={} (238s)
+bot                                              pnl      se       sd ploss   fills   notional     edge       inv    fees   impact   pen_i  pen_e  pen_mr  brch halt
+round6/strategies/cand_book_big.py:{"book_     33734    7620    26397  0.17     487    2060511    -1504     92471    6264    50969       0      0       0   0.0 0.00
+round6/strategies/cand_book_light.py:{"boo     30050    5305    18379  0.00    3064    5872133    -3171     84688    6133    45334       0      0       0   0.0 0.00
+round6/strategies/cand_book_mid.py:{"book_     30638    5022    17398  0.08    5659    9986024    -3109     88651    6350    48554       0      0       0   0.0 0.00
+round6/strategies/idea_book.py:{"book_adap     36526    6876    23819  0.00     531    2215625    -1393     92656    6229    48507       0      0       0   0.0 0.00
+round6/strategies/kalp_r6_alpha_hf.py:{"bo     33840    5311    18400  0.08    3040    5184422    -2550     82713    6170    40153       0      0       0   0.0 0.00

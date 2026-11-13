@@ -2,6 +2,7 @@
 
 Rounds 6–9 share one set of rules; only the products and numbers differ. Round 6's products are `A001`–`A300`. Its files are in this folder:
 - `r6_data.csv`, `r6_rfqs.csv` and `r6_settlement_rules.csv`: the history and the rules
+- `r6_events.csv`: the price events in that history, with when each one landed (`interval`) and its size (`pct`, in percent)
 - `r6_exchange.py`: `PRODUCT_SPECS`, `PRODUCT_GROUPS` and the round constants
 - `r6_participant.py`: the starter bot
 - `r6_demo.py`: the demo runner
@@ -76,6 +77,7 @@ Customers' hidden limits are a fraction of the price (a few basis points), not a
 - **When it lands:** at the start of the interval. The fair price is multiplied by (1 + x/100) **for good**.
 - **Which products:** events are only on **independent** products. Formula products move with their formulas.
 - **Direction is a coin flip**, so knowing the window doesn't tell you which way to position.
+- **History:** `r6_events.csv` lists the events in `r6_data.csv`. Each row has the announced fields plus `interval` and `pct`; the jump is already in the prices, and the RFQs that follow react to it. The demo (`r6_demo.py`) announces these same events when it replays the history, in the demo's own interval numbers. With `--data` set to another file, it applies made-up events from `hidden_demo_config_r6.py` instead.
 
 ## Settlement
 

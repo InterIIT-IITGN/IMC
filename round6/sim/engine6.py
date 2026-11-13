@@ -26,6 +26,30 @@ import numpy as np
 TICKS = 10
 
 
+def walk_mean_exp(I0, sgn, n, k, cap):
+    """mean over j = 1..n of exp(clip(I0 + sgn*j/k, -cap, cap)) and the last clipped step, in closed form (no arrays):
+    lots clipped at the floor or the cap contribute a constant each, the rest form a geometric series."""
+    if n <= 0:
+        return 1.0, I0
+    d = sgn / k
+    ec, emc = math.exp(cap), math.exp(-cap)
+    if sgn > 0:      # increasing: floor region first (j <= (-cap - I0) k), cap region last (j >= (cap - I0) k)
+        n_lo = min(max(math.floor((-cap - I0) * k), 0), n)
+        j_hi = min(max(math.ceil((cap - I0) * k), n_lo + 1), n + 1)
+        n_first, v_first, n_last, v_last = n_lo, emc, n + 1 - j_hi, ec
+        a, b = n_lo + 1, j_hi - 1
+    else:            # decreasing: cap region first (j <= (I0 - cap) k), floor region last (j >= (I0 + cap) k)
+        n_hi = min(max(math.floor((I0 - cap) * k), 0), n)
+        j_lo = min(max(math.ceil((I0 + cap) * k), n_hi + 1), n + 1)
+        n_first, v_first, n_last, v_last = n_hi, ec, n + 1 - j_lo, emc
+        a, b = n_hi + 1, j_lo - 1
+    total = n_first * v_first + n_last * v_last
+    if b >= a:
+        total += math.exp(I0 + a * d) * (math.expm1((b - a + 1) * d) / math.expm1(d))
+    last = min(max(I0 + sgn * n / k, -cap), cap)
+    return total / n, last
+
+
 class Field:
     """Best rival price per RFQ as fair x (1 +- b/1e4) for a customer BUY/SELL, b in bps (negative = through fair).
     `spec` maps customer type ('smart' / 'dumb' / 'neutral') -> (p_quote, lo_bps, hi_bps). Rivals know the types
@@ -124,13 +148,12 @@ class ImpactBook:
     def execute(self, i, side, n, fair):
         """Walk the book for n lots of product i; returns (average price, new impact added)."""
         K = self.K
-        k = K.liq[i]; cap = self.cap[i]; I0 = self.I[i]
+        k = float(K.liq[i]); cap = float(self.cap[i]); I0 = float(self.I[i])
         sgn = 1.0 if side == "BUY" else -1.0
-        steps = I0 + sgn * np.arange(1, int(n) + 1) / k
-        steps = np.clip(steps, -cap, cap)
-        # lots beyond the cap fill at the capped price
-        avg = fair * float(np.exp(steps).mean())
-        added = float(steps[-1] - I0)
+        # lots beyond the cap fill at the capped price (closed form of mean(exp(clip(I0 + sgn*j/k))), j = 1..n)
+        mean_exp, last = walk_mean_exp(I0, sgn, int(n), k, cap)
+        avg = fair * mean_exp
+        added = last - I0
         if added != 0.0:
             self._add(i, added, K.hl[i])
             if K.indep[i] and self.damping and self.beta is not None:
@@ -240,9 +263,8 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
             fair = S.fair[row, i]
             # limit price is compared with the average fill (simulate before committing)
             if lim is not None:
-                kk = K.liq[i]; cp = book.cap[i]; sg = 1 if side == "BUY" else -1
-                st = np.clip(book.I[i] + sg * np.arange(1, int(q) + 1) / kk, -cp, cp)
-                avg_try = fair * float(np.exp(st).mean())
+                sg = 1.0 if side == "BUY" else -1.0
+                avg_try = fair * walk_mean_exp(float(book.I[i]), sg, int(q), float(K.liq[i]), float(book.cap[i]))[0]
                 if (side == "BUY" and avg_try > lim) or (side == "SELL" and avg_try < lim):
                     continue
             avg, _ = book.execute(i, side, q, fair)

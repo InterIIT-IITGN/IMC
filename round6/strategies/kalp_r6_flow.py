@@ -13,6 +13,8 @@ GROUPS_R6 = "AG01=2*A061,2*A091,1.5*A105|100,50,150,1.6,8;AG02=6*A151,4*A257,3*A
 
 ROSTER_R6 = {"UU9Y": 0.560, "FR3J": 0.556, "CJ2K": 0.537, "AC8U": 0.510, "QH3B": 0.508, "VZ2N": 0.510,
              "SV6O": 0.495, "WC8J": 0.498, "ZB2X": 0.497, "CE3M": 0.434, "TJ3G": 0.435, "TN8B": 0.452}
+import time as _time  # wall clock: the row inside the interval from market["closes_at"]
+
 
 # ----------------------------------------------------------------------------------------------------------------
 # helpers (rfq.sdk versions are used when the live kit provides them)
@@ -62,6 +64,15 @@ def parse_rules(text):
             terms[q] = terms.get(q, 0.0) + float(w)
         out[p] = terms
     return out
+
+
+def _num(v):
+    """float(v), or NaN for None / non-numeric / non-finite values (never raises)."""
+    try:
+        x = float(v)
+    except Exception:
+        return float("nan")
+    return x if math.isfinite(x) else float("nan")
 
 
 def parse_groups(text):
@@ -122,7 +133,33 @@ class Dealer:
                  #     bonus_budget per interval below zero; beyond that the bonuses fade out (None = off)
                  bonus_budget=None, budget_band=20.0,
                  # --- latency: at an interval's first row only ingest the RFQs (no quotes), so book orders leave sooner
-                 fast_row0=True):
+                 fast_row0=True,
+                 # --- safety: stop quoting, book and fade at this many max-risk breaches (11th breach halts the bot;
+                 # one fill can add several: the product plus each of its groups)
+                 breach_stop=5,
+                 # --- clock: the live engine issues a new price_version for impact updates too. A clock tick moves
+                 # (nearly) every independent product, an impact update only the traded ones: classify each update by
+                 # the share of independent products that moved, and take the row from closes_at and the wall clock
+                 clock_detect=True, clock_frac=0.5, wall_clock=True,
+                 # --- speed: on impact-only updates (no new RFQs, same position) reuse the last quotes
+                 quote_cache=True,
+                 # --- crowd adaptation from our own results: every book trade is marked to fair book_adapt_h intervals
+                 # later; the decayed average markout (bps of notional) scales the book by 1 + markout / book_adapt_bps,
+                 # inside [book_scale_min, book_scale_max] (a crowded exchange shrinks the book, a quiet one grows it)
+                 book_adapt=True, book_adapt_h=5, book_adapt_bps=10.0, book_adapt_hl=40.0, book_adapt_min=20000.0,
+                 book_scale_min=0.2, book_scale_max=1.5):
+        _kw = dict(locals())
+        _kw.pop("self", None)
+        self._kw = _kw
+        self.breach_stop = int(breach_stop)
+        self.clock_detect = bool(clock_detect); self.clock_frac = float(clock_frac); self.wall_clock = bool(wall_clock)
+        self.n_clock = 0; self.n_impact = 0                       # diagnostics: updates classified each way
+        self.quote_cache = bool(quote_cache); self._qc = None; self.last_impact_upd = False
+        self.book_adapt = bool(book_adapt); self.ba_h = max(1, int(book_adapt_h)); self.ba_bps = max(1e-6, float(book_adapt_bps))
+        self.ba_dec = 0.5 ** (1.0 / max(float(book_adapt_hl), 1.0)); self.ba_min = float(book_adapt_min)
+        self.bs_lo = float(book_scale_min); self.bs_hi = float(book_scale_max)
+        self.bk_pending = []; self.bk_new = []; self.bk_num = 0.0; self.bk_den = 0.0; self.bscale = 1.0
+        self.q_up = self.q_dn = self.q_gup = self.q_gdn = None     # worst-case fills of the live quotes (this interval)
         self.w_alpha = w_alpha; self.skew_bps = skew_bps; self.unwind_w = unwind_w
         self.through_max_bps = through_max_bps; self.limit_hi_bps = limit_hi_bps; self.lim_lo_bps = lim_lo_bps
         self.learner = learner; self.edge_bps = edge_bps
@@ -209,10 +246,21 @@ class Dealer:
 
         self.tick = g("tick_size", 0.01); self.lot = g("lot_size", 1.0)
         self.liq = g("liquidity", 1e9); self.hl = g("impact_half_life", 10.0)
+        # non-positive or non-finite liquidity / half-life would divide by zero in the impact model
+        self.liq = np.where(np.isfinite(self.liq) & (self.liq > 0), self.liq, 1e9)
+        self.hl = np.where(np.isfinite(self.hl) & (self.hl > 0), np.maximum(self.hl, 0.5), 10.0)
         self.fee = g("fee_rate", 0.0); self.fee_u = g("fee_per_unit", 0.0)
         self.il = g("interval_max_long", 1e9); self.ish = g("interval_max_short", 1e9)
         self.sl = g("max_long", 1e9); self.ssh = g("max_short", 1e9)
         self.mr = g("max_risk", 1e9)
+        # missing limit fields must never mean "no limit". R6 specs: interval = 2 x session, max_risk = 3 x session;
+        # with no session limit either, assume the smallest R6 product (5 / 10 / 15).
+        BIG = 1e8
+        self.sl = np.where(self.sl >= BIG, np.where(self.il < BIG, self.il / 2.0, 5.0), self.sl)
+        self.ssh = np.where(self.ssh >= BIG, np.where(self.ish < BIG, self.ish / 2.0, 5.0), self.ssh)
+        self.il = np.where(self.il >= BIG, 2.0 * self.sl, self.il)
+        self.ish = np.where(self.ish >= BIG, 2.0 * self.ssh, self.ish)
+        self.mr = np.where(self.mr >= BIG, 1.5 * np.minimum(self.il, self.ish), self.mr)
         self.tradable = np.array([bool(spec[p].get("tradable_against_exchange", True)) for p in prods])
         groups = None
         try:
@@ -221,7 +269,20 @@ class Dealer:
         except Exception:
             groups = None
         if not groups:
-            groups = market.get("groups") or market.get("risk_groups") or parse_groups(GROUPS_R6)
+            groups = market.get("groups") or market.get("risk_groups")
+        groups = self._norm_groups(groups)
+        emb = parse_groups(GROUPS_R6)
+        if not groups:
+            groups = emb
+        else:
+            # a live group without a limit field takes the embedded R6 group's limits (same members and weights)
+            key = lambda gr: tuple(sorted((p, round(float(w), 9)) for p, w in gr["weights"].items()))
+            by_w = {key(gr): gr for gr in emb}
+            for gr in groups:
+                e = by_w.get(key(gr))
+                for f in ("interval_limit", "limit", "max_risk"):
+                    if gr.get(f, 1e9) >= 1e8:
+                        gr[f] = e[f] if e is not None else min(gr.get("interval_limit", 1e9), 100.0)
         groups = [gr for gr in groups if all(p in self.ix for p in gr.get("weights", {}))]
         self.G = np.zeros((len(groups), n))
         for k, gr in enumerate(groups):
@@ -238,8 +299,16 @@ class Dealer:
             info = _round_info(market) if _round_info is not None else (market.get("round") or {})
         except Exception:
             info = market.get("round") or {}
-        self.n_int = int(info.get("NUM_INTERVALS", 400) or 400)
-        self.max_breaches = int(info.get("MAX_BREACHES", 10) or 10)
+        if not isinstance(info, dict):
+            info = market.get("round") if isinstance(market.get("round"), dict) else {}
+        try:
+            self.n_int = int(info.get("NUM_INTERVALS", 400) or 400)
+        except Exception:
+            self.n_int = 400
+        try:
+            self.max_breaches = int(info.get("MAX_BREACHES", 10) or 10)
+        except Exception:
+            self.max_breaches = 10
         self.BUF = 32
         self.A = np.zeros((self.BUF, m))               # expected log return of each leg during interval (mod BUF)
         self.Aev = np.zeros((self.BUF, m))             # expected event jump landing at the START of interval (mod BUF)
@@ -281,12 +350,44 @@ class Dealer:
             evs = _price_events(market) if _price_events is not None else (market.get("events") or [])
         except Exception:
             evs = market.get("events") or []
-        for e in evs or []:
-            p = e.get("product_id")
-            if p in self.iix:
-                self.events.append((self.iix[p], int(e.get("first_interval", 0)), int(e.get("last_interval", 0)),
-                                    float(e.get("mean_abs_pct", 0.0))))
+        if isinstance(evs, dict):
+            evs = list(evs.values())
+        for e in evs if isinstance(evs, (list, tuple)) else []:
+            try:
+                p = e.get("product_id")
+                if p in self.iix:
+                    self.events.append((self.iix[p], int(e.get("first_interval") or 0), int(e.get("last_interval") or 0),
+                                        float(e.get("mean_abs_pct") or 0.0)))
+            except Exception:
+                continue
         self.ready = True
+
+    @staticmethod
+    def _norm_groups(groups):
+        """Groups as a list of {"weights": {product: w}, "interval_limit", "limit", "max_risk", ...}, whatever shape the
+        engine uses (list of dicts, dict keyed by group id, entries with "products"/"members" instead of "weights")."""
+        if not groups:
+            return []
+        if isinstance(groups, dict):
+            groups = [dict(v, group_id=k) if isinstance(v, dict) else None for k, v in groups.items()]
+        out = []
+        for gr in groups if isinstance(groups, (list, tuple)) else []:
+            try:
+                if not isinstance(gr, dict):
+                    continue
+                w = gr.get("weights") or gr.get("products") or gr.get("members")
+                if isinstance(w, (list, tuple)):
+                    w = {str(x[0]): float(x[1]) for x in w} if w and isinstance(w[0], (list, tuple)) else None
+                if not isinstance(w, dict) or not w:
+                    continue
+                g2 = dict(gr); g2["weights"] = {str(p): float(v) for p, v in w.items()}
+                for key in ("interval_limit", "limit", "max_risk"):
+                    v = g2.get(key)
+                    g2[key] = float(v) if v is not None else 1e9
+                out.append(g2)
+            except Exception:
+                continue
+        return out
 
     # ------------------------------------------------------------------------------------------------------------
     def _update(self, market, portfolio):
@@ -299,6 +400,7 @@ class Dealer:
         new_interval = k != self.last_k
         if new_interval:
             self.expect_pos = None             # customer fills land at the match: start a new reconciliation
+            self.q_up = self.q_dn = self.q_gup = self.q_gdn = None   # last interval's quotes are matched: in positions now
             if self.last_k is not None:
                 for kk in range(self.last_k, k):
                     self.A[kk % self.BUF] = 0.0
@@ -310,30 +412,64 @@ class Dealer:
                 self.surv = {}
             if len(self.qlog) > 20000:
                 self.qlog = {}
-        px = market["prices"]
-        screen = np.array([float(px.get(p, np.nan)) for p in self.prods])
-        # clock and impact decay: by price_version steps when available, else by calls
-        if new_interval and ver is not None and self.k_version is not None and ver > self.k_version:
-            vpi = (ver - self.k_version) / max(k - (self.last_k_seen or k - 1), 1)
-            # more than ~10 versions per interval: versions also move on trades; rescale steps to rows
-            self.vscale = 1.0 if vpi <= 10.5 else 10.0 / vpi
-        if ver is not None and self.last_version is not None:
-            self.vacc += max(ver - self.last_version, 0) * self.vscale
-            steps = int(self.vacc)
-            self.vacc -= steps
+        px = market.get("prices") or {}
+        screen = np.array([_num(px.get(p)) for p in self.prods])
+        # classify this update: clock tick (most independent products moved) or impact update (only traded ones)
+        newer = ver is not None and self.last_version is not None and ver > self.last_version
+        clock_upd, impact_upd = True, False
+        if self.clock_detect and newer and not new_interval and self.exp_screen is not None:
+            li = self.ind_rows
+            a, b = screen[li], self.exp_screen[li]
+            okc = np.isfinite(a) & np.isfinite(b) & (a > 0) & (b > 0)
+            if okc.sum() >= 5:
+                mv = np.abs(np.log(np.where(okc, a, 1.0) / np.where(okc, b, 1.0))) > 0.6 * self.tick[li] / np.where(okc, a, 1.0)
+                frac = float(mv[okc].mean())
+                clock_upd = frac >= self.clock_frac
+                impact_upd = not clock_upd
+        row_t = None
+        if self.wall_clock:
+            try:
+                cl = market.get("closes_at"); isec = market.get("interval_seconds")
+                if cl is not None and isec:
+                    isec = float(isec)
+                    row_t = int(min(max((isec - max(float(cl) - _time.time(), 0.0)) / (isec / 10.0), 0.0), 9.0))
+            except Exception:
+                row_t = None
+        if self.clock_detect and newer and not new_interval:
+            # impact decays in clock time: count clock rows only (skipped updates included through the wall clock)
+            if clock_upd:
+                steps = max((row_t - self.row) if row_t is not None else 1, 1)
+                self.n_clock += 1
+            else:
+                steps = 0
+                self.n_impact += 1
         else:
-            steps = 0 if (self.last_version is None and ver is not None) else (1 if not new_interval else 1)
-        if ver is None and not new_interval:
-            steps = 0          # without versions the hedge-call clock (_tick) decays
+            # clock and impact decay: by price_version steps when available, else by calls
+            if new_interval and ver is not None and self.k_version is not None and ver > self.k_version:
+                vpi = (ver - self.k_version) / max(k - (self.last_k_seen or k - 1), 1)
+                # more than ~10 versions per interval: versions also move on trades; rescale steps to rows
+                self.vscale = 1.0 if vpi <= 10.5 else 10.0 / vpi
+            if ver is not None and self.last_version is not None:
+                self.vacc += max(ver - self.last_version, 0) * self.vscale
+                steps = int(self.vacc)
+                self.vacc -= steps
+            else:
+                steps = 0 if (self.last_version is None and ver is not None) else (1 if not new_interval else 1)
+            if ver is None and not new_interval:
+                steps = 0          # without versions the hedge-call clock (_tick) decays
         if steps:
-            self._imp_advance(steps)
+            self._imp_advance(min(steps, 20))
         if new_interval:
             self.k_version = ver
             self.last_k_seen = k
             self.row = 0
+        elif self.clock_detect and newer:
+            if clock_upd:
+                self.row = int(min(row_t if row_t is not None else self.row + 1, 9))
         elif ver is not None and self.k_version is not None:
             self.row = int(min(max((ver - self.k_version) * self.vscale, 0), 9))
-        if self.impact_track and ver is not None and ver == self.last_version and self.exp_screen is not None:
+        if self.impact_track and ver is not None and self.exp_screen is not None and (
+                ver == self.last_version or impact_upd):
             ok = np.isfinite(screen) & np.isfinite(self.exp_screen) & (self.exp_screen > 0) & (screen > 0)
             chg = np.zeros(len(screen))
             chg[ok] = np.log(screen[ok] / self.exp_screen[ok])
@@ -342,6 +478,7 @@ class Dealer:
             self._imp_add(chg)
             if self.c_others is not None:
                 self.c_others += chg
+        self.last_impact_upd = bool(impact_upd)
         self.last_version = ver
         self.exp_screen = screen.copy()
         self.screen = screen
@@ -359,6 +496,8 @@ class Dealer:
                     else:
                         keep.append(item)
                 self.fl_pending = keep
+            if self.book_adapt and self.fair is not None:
+                self._book_markouts(k)
             if self.bonus_budget:
                 slack = self.flow_pnl + self.bonus_budget * (k - self.k0)
                 self.bmul = 1.0 if slack >= 0 else max(0.0, 1.0 + slack / (self.bonus_budget * self.budget_band))
@@ -385,9 +524,19 @@ class Dealer:
         bad = ~np.isfinite(fair) | (fair <= 0)
         if bad.any() and self.fair is not None:
             fair[bad] = self.fair[bad]
+        bad = ~np.isfinite(fair) | (fair <= 0)
+        if bad.any():                                   # no usable estimate yet: the screen, else unquotable (NaN)
+            okS = np.isfinite(screen) & (screen > 0)
+            fair[bad] = np.where(okS[bad], screen[bad], np.nan)
         self.fair = fair
-        fi = fair[self.ind_rows]
-        self.beta = self.W * fi[None, :] / np.maximum(fair[:, None], 1e-9)
+        # projections use a finite stand-in for unpriced products so one missing price cannot poison every leg
+        okF = np.isfinite(fair) & (fair > 0)
+        fs = np.where(okF, fair, 1.0)
+        fi = fs[self.ind_rows]
+        beta = self.W * fi[None, :] / np.maximum(fs[:, None], 1e-9)
+        beta[~okF] = 0.0
+        beta[:, ~okF[self.ind_rows]] = 0.0
+        self.beta = np.nan_to_num(beta, nan=0.0, posinf=0.0, neginf=0.0)
         self.var_p = (self.beta ** 2) @ self.var_int
         return k
 
@@ -486,7 +635,7 @@ class Dealer:
             if item[0] <= k:
                 _, c, i, s, l0 = item
                 d = lf[i] - l0
-                if d != 0:
+                if np.isfinite(d) and d != 0:
                     st = self.cstats.setdefault(c, [0.0, 0.0])
                     st[0] += 1.0 if (d > 0) == (s > 0) else 0.0
                     st[1] += 1.0
@@ -672,8 +821,44 @@ class Dealer:
             return np.minimum(lo, self.cap_frac * self.il), np.minimum(sh, self.cap_frac * self.ish)
         return self.cap_frac * np.minimum(self.il, self.mr), self.cap_frac * np.minimum(self.ish, self.mr)
 
+    def _glimits(self, k, closing=False):
+        """Group caps for new risk: cap_frac x min(interval limit, max_risk), tapered to end_frac x the session limit
+        over the last end_intervals (as _limits does for products)."""
+        base = self.cap_frac * np.minimum(self.g_il, self.g_mr)
+        if closing or k > self.n_int - self.end_intervals:
+            w = max(self.n_int - k, 0) / max(self.end_intervals, 1)
+            return np.minimum(self.end_frac * self.g_l * (1 - w) + base * w, base)
+        return base
+
+    def _breaches(self, portfolio):
+        """Max-risk breaches so far: the sdk's count or the portfolio's own field, whichever is larger."""
+        n = 0
+        if _breach_count is not None:
+            try:
+                n = int(_breach_count(portfolio) or 0)
+            except Exception:
+                n = 0
+        pf = portfolio or {}
+        for key in ("breach_count", "breaches", "max_risk_breaches", "n_breaches"):
+            v = pf.get(key) if isinstance(pf, dict) else None
+            if isinstance(v, (int, float)) and math.isfinite(v):
+                n = max(n, int(v))
+            elif isinstance(v, (list, tuple)):
+                n = max(n, len(v))
+        return n
+
+    def _maybe_reset(self, market):
+        """A new session in the same object (interval id went back): rebuild all state from the constructor args."""
+        try:
+            k = int(market.get("interval_id", 0) or 0)
+        except Exception:
+            return
+        if self.ready and self.last_k is not None and k < self.last_k:
+            self.__init__(**self._kw)
+
     def quote(self, orders, market, portfolio):
         try:
+            self._maybe_reset(market)
             return self._quote(orders, market, portfolio)
         except Exception:
             self.failed += 1
@@ -691,14 +876,15 @@ class Dealer:
         self._ingest(orders, k)
         if self.fast_row0 and self.row == 0 and self.last_version is not None:
             return {}                         # quotes from the next price update; matching uses the latest quote
-        if _breach_count is not None:
-            try:
-                if _breach_count(portfolio) >= self.max_breaches - 1:
-                    return {o["order_id"]: None for o in orders}
-            except Exception:
-                pass
-        posd = portfolio.get("positions", {})
-        pos = np.array([float(posd.get(p, 0.0)) for p in self.prods])
+        if self._breaches(portfolio) >= min(self.breach_stop, self.max_breaches - 1):
+            return {o.get("order_id"): None for o in orders}
+        posd = (portfolio or {}).get("positions") or {}
+        pos = np.nan_to_num(np.array([_num(posd.get(p, 0.0)) for p in self.prods]))
+        # an impact-only update (others' trades) leaves fair, the signal and our position unchanged: reuse the quotes
+        okey = (k, len(orders))
+        if (self.quote_cache and self.last_impact_upd and self._qc is not None and self._qc[0] == okey
+                and np.array_equal(self._qc[1], pos)):
+            return dict(self._qc[2])
         M = self._expected(k)
         mp = self.beta @ M
         lim_l, lim_s = self._limits(k)
@@ -754,7 +940,7 @@ class Dealer:
         up = np.zeros(len(self.prods)); dn = np.zeros(len(self.prods))
         gup = np.zeros(len(self.g_il)); gdn = np.zeros(len(self.g_il))
         gpos = self.G @ pos
-        g_lim = self.cap_frac * np.minimum(self.g_il, self.g_mr)
+        g_lim = self._glimits(k)
         out = {o["order_id"]: None for o in orders}
         for j in order_idx:
             oid, i, d, px, score, buy, c, f, e_us = rows[j]
@@ -785,21 +971,36 @@ class Dealer:
                     gdn[gk] -= cc
             out[oid] = round_quote(px, self.tick[i], "BUY" if buy else "SELL")
             self.qlog[oid] = (c, buy, f, e_us, i, abs(d))
+        # worst case of the live quote set (each call replaces the previous set): exchange trades placed before the
+        # match (fade, book) must leave room for all of it
+        self.q_up, self.q_dn, self.q_gup, self.q_gdn = up, dn, gup, gdn
+        self._qc = (okey, pos.copy(), dict(out))
         return out
 
     # ------------------------------------------------------------------------------------------------------------
     def hedge(self, market, portfolio):
         try:
+            self._maybe_reset(market)
             return self._hedge(market, portfolio)
         except Exception:
             self.failed += 1
             return []
 
-    def _allowed(self, i, s, pos, cap_p, cap_g):
+    def _allowed(self, i, s, pos, cap_p, cap_g, quotes=False):
         """Largest q >= 0 such that a trade of s*q (s = +-1) on product i leaves the product inside cap_p and every
-        group inside cap_g, or (if already beyond) no further beyond."""
+        group inside cap_g, or (if already beyond) no further beyond. quotes=True also counts the worst case of the
+        live quotes in the same direction (they can all fill at the match, after this trade)."""
         best = 1e18
-        for a, b, C in [(pos[i], s, cap_p)] + [(float(self.G[g] @ pos), s * self.G[g, i], cap_g[g]) for g in self.groups_of[i]]:
+        qa = self.q_up is not None and quotes
+        a0 = pos[i] + ((self.q_up[i] if s > 0 else -self.q_dn[i]) if qa else 0.0)
+        terms = [(a0, s, cap_p)]
+        for g in self.groups_of[i]:
+            b = s * self.G[g, i]
+            a = float(self.G[g] @ pos)
+            if qa:
+                a += self.q_gup[g] if b > 0 else -self.q_gdn[g]
+            terms.append((a, b, cap_g[g]))
+        for a, b, C in terms:
             if b == 0:
                 continue
             if abs(a) > C:
@@ -815,13 +1016,14 @@ class Dealer:
         s = 1.0 if qty > 0 else -1.0
         q = abs(qty)
         if book:
-            # book trades stay inside cap_frac x the interval limits of the product and its groups
+            # book and fade trades stay inside cap_frac x the interval limits of the product and its groups (tapered
+            # toward the session limits at the end), leaving room for every live quote to fill
             cap_p = self.cap_frac * min(self.il[i] if s > 0 else self.ish[i], self.mr[i])
-            cap_g = self.cap_frac * np.minimum(self.g_il, self.g_mr)
+            cap_g = self._glimits(self.last_k or 0)
         else:
             cap_p = 0.999 * self.mr[i]
             cap_g = 0.999 * self.g_mr
-        q = min(q, self._allowed(i, s, pos, cap_p, cap_g))
+        q = min(q, self._allowed(i, s, pos, cap_p, cap_g, quotes=book))
         q = float(int(q / self.lot[i] + 1e-9) * self.lot[i])
         if q <= 0 or not self.tradable[i]:
             return
@@ -858,7 +1060,41 @@ class Dealer:
                 self.Rown[:, self.grow % self.AGES] += d
                 if self.exp_screen is not None:
                     self.exp_screen[j] *= np.exp(-miss[j] / self.liq[j])
+                # book trades that did not fill (limit rejected) are not marked out
+                left = miss.copy()
+                for idx in reversed(self.bk_new):
+                    e = self.bk_pending[idx] if idx < len(self.bk_pending) else None
+                    if e is None:
+                        continue
+                    jj = e[1]
+                    if abs(left[jj]) > 0.5 and e[2] * left[jj] > 0:
+                        cut = math.copysign(min(abs(e[2]), abs(left[jj])), e[2])
+                        e[4] *= (1.0 - cut / e[2]) if e[2] else 0.0
+                        e[2] -= cut; left[jj] -= cut
+        self.bk_new = []
         self.expect_pos = None
+
+    def _book_markouts(self, k):
+        """Mark book trades due this interval to the current fair; update the decayed markout and the book scale."""
+        if not self.bk_pending:
+            return
+        self.bk_num *= self.ba_dec; self.bk_den *= self.ba_dec
+        keep = []
+        for e in self.bk_pending:
+            if e[0] <= k:
+                _, i, dq, est, fee = e
+                f = self.fair[i]
+                if dq != 0 and np.isfinite(f) and f > 0:
+                    self.bk_num += dq * (f - est) - fee
+                    self.bk_den += abs(dq) * est
+            else:
+                keep.append(e)
+        if len(keep) != len(self.bk_pending):
+            self.bk_new = []              # indices into the old list are no longer valid
+        self.bk_pending = keep
+        if self.bk_den >= self.ba_min:
+            mk = 1e4 * self.bk_num / self.bk_den
+            self.bscale = min(max(1.0 + mk / self.ba_bps, self.bs_lo), self.bs_hi)
 
     def _hedge(self, market, portfolio):
         if not self.ready:
@@ -867,8 +1103,8 @@ class Dealer:
         k = self._update(market, portfolio)
         self._tick()
         closing = bool(market.get("closing"))
-        posd = portfolio.get("positions", {})
-        pos = np.array([float(posd.get(p, 0.0)) for p in self.prods])
+        posd = (portfolio or {}).get("positions") or {}
+        pos = np.nan_to_num(np.array([_num(posd.get(p, 0.0)) for p in self.prods]))
         self._reconcile(pos, k != k_prev)
         act = market.get("active_orders")
         if act and not closing:
@@ -893,7 +1129,11 @@ class Dealer:
             else:
                 self._trade(trades, i, (-pos[i] - np.floor(ts[i])), pos)
         if len(self.g_il):
-            glim = (self.end_frac * self.g_l) if closing else self.hedge_frac * np.minimum(self.g_il, self.g_mr)
+            if closing:
+                glim = self.end_frac * self.g_l
+            else:
+                glim = np.minimum(self.hedge_frac * np.minimum(self.g_il, self.g_mr),
+                                  self._glimits(k) / self.cap_frac * self.hedge_frac)
             gpos = self.G @ pos
             for gk in np.nonzero(np.abs(gpos) > glim + 1e-9)[0]:
                 ex = abs(gpos[gk]) - glim[gk]
@@ -907,45 +1147,69 @@ class Dealer:
                     units = min(abs(pos[i]), math.ceil(ex / w))
                     self._trade(trades, i, -units if pos[i] > 0 else units, pos)
                     ex -= units * w
+        # risk-adding trading (fade, book) stops once breaches build up; the limit hedges above always go out, and a
+        # failure in fade or book never discards them
+        risk_ok = self._breaches(portfolio) < min(self.breach_stop, self.max_breaches - 1)
         faded = set()
-        if self.fade and not closing and self.screen is not None and k <= self.n_int - self.fade_until:
-            Mf = self._expected(k, from_now=True)
-            mpf = self.beta @ Mf
-            okf = np.isfinite(self.screen) & (self.screen > 0) & np.isfinite(self.fair) & (self.fair > 0)
-            I = np.where(okf, np.log(np.where(okf, self.screen, 1.0) / np.where(okf, self.fair, 1.0)), 0.0)
-            I_oth = I - self.own_only                     # fade other dealers' impact, never our own (no self round trips)
-            thr = self.fee + self.fade_margin + self.unc_z * self.I_sd
-            sell = np.maximum(0.0, np.minimum(I - mpf - thr, I_oth))      # the part of the overshoot the others caused
-            buy = np.maximum(0.0, np.minimum(mpf - I - thr, -I_oth))
-            amt = np.where(okf, sell - buy, 0.0)
-            for i in np.nonzero(amt != 0.0)[0]:
-                s_ = -1.0 if amt[i] > 0 else 1.0
-                q = math.floor(self.fade_k * self.liq[i] * abs(amt[i]))
-                if q < self.fade_min:
-                    continue
-                lim = self.fair[i] * math.exp(mpf[i] - s_ * thr[i])
-                self._trade(trades, i, s_ * q, pos, book=True, limit=lim)
-                faded.add(int(i))
-        if self.book and not closing and self.row in self.book_rows:
-            tgt = self._targets(k)
-            cand = np.arange(len(self.prods)) if self.book_formula else self.ind_rows
-            mp = self._mp_book
-            self.c_sign = np.sign(mp)
-            pos0 = pos.copy()
-            for i in cand:
-                if faded and int(i) in faded:
-                    continue
-                t = tgt[i]
-                lim = None
-                if self.book_lambda is not None:
-                    a = max(abs(mp[i]) - self.fee[i], 0.0) * self.book_lambda
-                    lim = self.fair[i] * math.exp(a if t > 0 else -a)
-                if t > 0 and t - pos[i] >= self.book_min:
-                    self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)
-                elif t < 0 and t - pos[i] <= -self.book_min:
-                    self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)
-        if self.book and not closing and self.row in self.book_rows:
-            self.c_pend = pos - pos0            # intended book trades; counted when reconciled (limits may reject)
+        if risk_ok and self.fade and not closing and self.screen is not None and k <= self.n_int - self.fade_until:
+            n0 = len(trades); p_save = pos.copy()
+            try:
+                Mf = self._expected(k, from_now=True)
+                mpf = np.nan_to_num(self.beta @ Mf)
+                okf = np.isfinite(self.screen) & (self.screen > 0) & np.isfinite(self.fair) & (self.fair > 0)
+                I = np.where(okf, np.log(np.where(okf, self.screen, 1.0) / np.where(okf, self.fair, 1.0)), 0.0)
+                I_oth = I - self.own_only                 # fade other dealers' impact, never our own (no self round trips)
+                thr = self.fee + self.fade_margin + self.unc_z * self.I_sd
+                sell = np.maximum(0.0, np.minimum(I - mpf - thr, I_oth))      # the part of the overshoot the others caused
+                buy = np.maximum(0.0, np.minimum(mpf - I - thr, -I_oth))
+                amt = np.nan_to_num(np.where(okf, sell - buy, 0.0))
+                for i in np.nonzero(amt != 0.0)[0]:
+                    s_ = -1.0 if amt[i] > 0 else 1.0
+                    q = math.floor(self.fade_k * self.liq[i] * abs(amt[i]))
+                    if q < self.fade_min:
+                        continue
+                    lim = self.fair[i] * math.exp(mpf[i] - s_ * thr[i])
+                    if not (math.isfinite(lim) and lim > 0):
+                        continue
+                    self._trade(trades, i, s_ * q, pos, book=True, limit=lim)
+                    faded.add(int(i))
+            except Exception:
+                self.failed += 1
+                del trades[n0:]; pos[:] = p_save; faded = set()
+        if risk_ok and self.book and not closing and self.row in self.book_rows:
+            n0 = len(trades); p_save = pos.copy()
+            try:
+                tgt = np.nan_to_num(self._targets(k))
+                cand = np.arange(len(self.prods)) if self.book_formula else self.ind_rows
+                mp = np.nan_to_num(self._mp_book)
+                self.c_sign = np.sign(mp)
+                pos0 = pos.copy()
+                for i in cand:
+                    if faded and int(i) in faded:
+                        continue
+                    if not (np.isfinite(self.fair[i]) and self.fair[i] > 0):
+                        continue
+                    t = tgt[i]
+                    lim = None
+                    if self.book_lambda is not None:
+                        a = max(abs(mp[i]) - self.fee[i], 0.0) * self.book_lambda
+                        lim = self.fair[i] * math.exp(a if t > 0 else -a)
+                    before = pos[i]
+                    if t > 0 and t - pos[i] >= self.book_min:
+                        self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)
+                    elif t < 0 and t - pos[i] <= -self.book_min:
+                        self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)
+                    dq = pos[i] - before
+                    if self.book_adapt and dq != 0 and np.isfinite(self.screen[i]) and self.screen[i] > 0:
+                        # expected average fill: the screen walked by half the order, plus the fee
+                        est = float(self.screen[i] * math.exp(dq / (2.0 * self.liq[i])))
+                        fee = float(self.fee[i] * est * abs(dq) + self.fee_u[i] * abs(dq))
+                        self.bk_pending.append([k + self.ba_h, int(i), float(dq), est, fee])
+                        self.bk_new.append(len(self.bk_pending) - 1)
+                self.c_pend = pos - pos0            # intended book trades; counted when reconciled (limits may reject)
+            except Exception:
+                self.failed += 1
+                del trades[n0:]; pos[:] = p_save
         self.expect_pos = pos.copy() if trades else None
         return trades
 
@@ -961,7 +1225,7 @@ class Dealer:
         if ef is not None:
             lim_l = lim_l * ef; lim_s = lim_s * ef
         a = np.maximum(np.abs(mp) - self.fee, 0.0)
-        t = self.liq * a / (self.book_gamma * (1.0 + self.crowd_w * self.crowd))
+        t = self.liq * a / (self.book_gamma * (1.0 + self.crowd_w * self.crowd)) * (self.bscale if self.book_adapt else 1.0)
         t = np.where(mp > 0, np.minimum(t, self.book_frac * lim_l), -np.minimum(t, self.book_frac * lim_s))
         if not self.book_formula:
             t = np.where(self.is_ind, t, 0.0)

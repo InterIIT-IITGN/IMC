@@ -12,6 +12,7 @@ Environment variables (set by kit/run_demo.py):
     RFQ_DEMO_SEED                   seed for the demo customers (RFQs) and tie-breaks
     RFQ_DEMO_PRODUCTS               JSON overrides per product, e.g. {"C": {"max_long": 10}}
     RFQ_DEMO_RFQS                   customer RFQs per interval (default 3)
+    RFQ_DEMO_DEALERS                dealers allowed to connect: dealer_1 ... dealer_N (default 3)
 """
 import json
 import os
@@ -23,8 +24,10 @@ from rfq.models import HostConfig, Product, RandomCustomers, ReplayPrices
 DEFAULT_SPEC = {"tick_size": 0.01, "lot_size": 1, "max_long": 50, "max_short": 50,
                 "breach_penalty_per_unit": 1.0, "fee_per_unit": 0.01}
 SPEC_FIELDS = {"tick_size", "lot_size", "multiplier", "tradable_against_exchange", "max_long", "max_short",
-               "interval_max_long", "interval_max_short", "breach_penalty_per_unit", "fee_per_unit", "fee_rate"}
+               "interval_max_long", "interval_max_short", "breach_penalty_per_unit", "fee_per_unit", "fee_rate",
+               "liquidity", "impact_half_life", "max_risk", "max_risk_penalty_per_unit"}
 POSITIVE = {"tick_size", "lot_size", "multiplier"}
+POSITIVE_OR_NONE = {"liquidity", "impact_half_life", "max_risk", "max_risk_penalty_per_unit"}
 NONNEGATIVE_OR_NONE = {"max_long", "max_short", "interval_max_long", "interval_max_short", "breach_penalty_per_unit",
                        "fee_per_unit", "fee_rate"}
 
@@ -44,6 +47,8 @@ def check_spec(product_id, spec):
             raise ValueError(f"{product_id}: {field} must be a positive number, got {value!r}")
         if field in NONNEGATIVE_OR_NONE and value is not None and not (number and value >= 0):
             raise ValueError(f"{product_id}: {field} must be a number >= 0 (or null), got {value!r}")
+        if field in POSITIVE_OR_NONE and value is not None and not (number and value > 0):
+            raise ValueError(f"{product_id}: {field} must be a number > 0 (or null), got {value!r}")
 
 
 def build(data, rules, specs, default_spec=None, customers=None):
@@ -53,6 +58,7 @@ def build(data, rules, specs, default_spec=None, customers=None):
     start = int(os.environ.get("RFQ_DEMO_START", "0"))
     seed = int(os.environ.get("RFQ_DEMO_SEED", "42"))
     rfqs = int(os.environ.get("RFQ_DEMO_RFQS", "3"))
+    dealers = int(os.environ.get("RFQ_DEMO_DEALERS", "3"))
     if rfqs < 0:
         raise ValueError("the number of RFQs per interval must be 0 or more")
     overrides = json.loads(os.environ.get("RFQ_DEMO_PRODUCTS", "{}"))
@@ -75,4 +81,5 @@ def build(data, rules, specs, default_spec=None, customers=None):
         customer_model=customers or RandomCustomers(orders_per_interval=rfqs, quantities=(2, 4, 10),
                                                     limit_offset=(0.03, 0.30)),
         interval_seconds=5.0, price_ticks_per_interval=10, final_hedge_seconds=2.0, seed=seed,
+        dealers={f"dealer_{i}": f"local-{i}" for i in range(1, max(dealers, 1) + 1)},
     )

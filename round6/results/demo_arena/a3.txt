@@ -1,0 +1,13 @@
+
+3 official demo sessions x 100 intervals (546s)
+bot                                 pnl     orders   notional    m5_cust   m5_smart    m5_dumb m5_neutral    m5_exch    m1_cust    m1_exch       fees
+cand_book_big.py                -21,608        795  2,241,394      4,005        332      2,006      1,667     -7,541        903    -46,142      6,716
+cand_book_light.py              -17,179      2,446  4,388,113     -1,163     -1,427       -161        426     11,103     -4,231    -35,366      6,093
+cand_book_mid.py                -22,514      2,648  5,004,378     -5,342     -2,280     -1,116     -1,946      2,495     -5,600    -47,351      5,995
+idea_book.py                    -10,264        839  2,355,924      4,230        478      1,608      2,144     10,784        405    -42,013      6,008
+kalp_r6_alpha_hf.py             -13,852      2,090  3,884,111     -1,046     -1,328        989       -708      7,734     -3,775    -36,341      5,104
+
+per session PnL:
+  start     0 seed 7: cand_book_big.py=-12,299  cand_book_light.py=-8,456  cand_book_mid.py=-6,393  idea_book.py=11,490  kalp_r6_alpha_hf.p=-4,421
+  start  1000 seed 7: cand_book_big.py=-18,443  cand_book_light.py=-11,356  cand_book_mid.py=-13,878  idea_book.py=-20,271  kalp_r6_alpha_hf.p=-13,848
+  start  1900 seed 7: cand_book_big.py=-34,081  cand_book_light.py=-31,724  cand_book_mid.py=-47,270  idea_book.py=-22,011  kalp_r6_alpha_hf.p=-23,287

@@ -1,0 +1,8 @@
+source=synth field=informed sessions=16 intervals=200 shared=False opts={"roster": {"UU9Y": 0.5, "FR3J": 0.5, "CJ2K": 0.5, "AC8U": 0.56, "QH3B": 0.556, "VZ2N": 0.537, "SV6O": 0.434, "WC8J": 0.435, "ZB2X": 0.452, "CE3M": 0.5, "TJ3G": 0.5, "TN8B": 0.5}} (87s)
+bot                                              pnl      se       sd ploss   fills   notional     edge       inv    fees   impact   pen_i  pen_e  pen_mr  brch halt
+round6/final_submission/3089_round6.py:{"p    107152    8539    34155  0.00   16333   24188380     3192    150191    9690    36542       0      0       0   0.0 0.00
+round6/final_submission/3089_round6.py:{"p    128402    8721    34886  0.00   15383   22406231     2366    183252   11319    45897       0      0       0   0.0 0.00
+round6/final_submission/3089_round6.py:{"p    133298    9292    37168  0.00   15180   21869818     2082    192112   11882    49014       0      0       0   0.0 0.00
+  paired differences vs first bot:
+  round6/final_submission/3089_round6.py:{"p diff     21251 se    2435
+  round6/final_submission/3089_round6.py:{"p diff     26147 se    3535

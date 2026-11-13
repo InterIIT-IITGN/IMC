@@ -1,0 +1,6 @@
+source=synth field=informed sessions=12 intervals=120 shared=False opts={} (59s)
+bot                                              pnl      se       sd ploss   fills   notional     edge       inv    fees   impact   pen_i  pen_e  pen_mr  brch halt
+round6/strategies/idea_book.py:{"book_adap     92581    6652    23045  0.00    2802    5502466     1804    133315    7813    34726       0      0       0   0.0 0.00
+round6/strategies/idea_book.py:{"book_adap     89931    6266    21707  0.00    2589    5217163     1683    130821    7824    34748       0      0       0   0.0 0.00
+  paired differences vs first bot:
+  round6/strategies/idea_book.py:{"book_adap diff     -2649 se    1256

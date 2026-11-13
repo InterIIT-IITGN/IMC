@@ -8,6 +8,7 @@ Each round folder has a launcher with that round's defaults; use it rather than 
     python r1/r1_demo.py --bot myteam_round1.py --seed 7 --start-row 600   # different RFQs and price window
     python r1/r1_demo.py --bot myteam_round1.py --check-only               # pre-flight check only
     python r2/r2_demo.py --bot myteam_round2.py                  # Round 2: r2_data.csv, products A-E
+    python r6/r6_demo.py --bot myteam_round6.py --opponent myteam_round6_v1.py   # also vs an older version
 
 What it does:
   1. Pre-flight check: imports your file, builds Dealer(), and calls every method you define on
@@ -15,7 +16,7 @@ What it does:
      would reject or the rules forbid, and WARNS about legal choices that lose money.
   2. Starts the round's demo exchange (e.g. r1/r1_exchange.py), which replays the round's data CSV and
      settles with its settlement rules CSV. The first interval starts once every dealer is connected.
-  3. Connects your bot as dealer_1, plus up to two example opponents.
+  3. Connects your bot as dealer_1, plus up to two example opponents and any --opponent bot files.
   4. Prints the results table, a summary of how your bot did, and anything worth a look.
 
 The demo replays the same prices, RFQs (for a given --seed) and opponents every run. If you fitted
@@ -26,6 +27,7 @@ import argparse
 import ast
 import copy
 import csv
+import re
 from decimal import Decimal
 import importlib.util
 import json
@@ -85,14 +87,14 @@ class Checks:
 # 1. Pre-flight check (runs in a child process: python run_demo.py --preflight-child ...)
 # --------------------------------------------------------------------------------------------
 def static_checks(path, checks):
-    """Syntax for Python 3.11, imports outside stdlib/numpy/rfq.sdk, I/O modules, file access."""
+    """Syntax for Python 3.12, imports outside stdlib/numpy/rfq.sdk, I/O modules, file access."""
     source = path.read_text()
     try:
-        tree = ast.parse(source, filename=str(path), feature_version=(3, 11))
+        tree = ast.parse(source, filename=str(path), feature_version=(3, 12))
     except SyntaxError as exc:
         caret = " " * max((exc.offset or 1) - 1, 0) + "^"
         fail(f"{path.name} line {exc.lineno}: {exc.msg}\n    {(exc.text or '').rstrip()}\n    {caret}\n"
-             f"(submissions run on Python 3.11, so syntax newer than 3.11 is also an error)")
+             f"(submissions run on Python 3.12, so syntax newer than 3.12 is also an error)")
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
@@ -263,10 +265,9 @@ def check_trades(label, trades, products, checks):
 
 
 def preflight_child(bot_path, params):
-    from dataclasses import asdict
     build = importlib.import_module(os.environ.get("RFQ_DEMO_EXCHANGE", "r1.r1_exchange")).build
     from rfq.engine import Engine
-    from rfq.models import settle_with
+    from rfq.models import product_info, settle_with
     from rfq.sdk import Customers, Exchange
     from rfq.store import Store
 
@@ -306,7 +307,7 @@ def preflight_child(bot_path, params):
                  f"Rename the attribute (e.g. self.hedging)")
     still_has_hedge("Dealer()")
 
-    products = {p.product_id: asdict(p) for p in config.products}
+    products = {p.product_id: product_info(p) for p in config.products}
     rows = config.price_model.rows
     prices = dict(rows[min(3, len(rows) - 1)])     # off-grid prices, like live ones
     settled = settle_with(config.price_model.settlements, prices)
@@ -316,17 +317,37 @@ def preflight_child(bot_path, params):
               for key in sample_products for side in ("BUY", "SELL")]
     orders_by_id = {o["order_id"]: o for o in orders}
 
+    # Rounds with price events (Round 6) publish the session's schedule in every market.
+    sample_events = None
+    if getattr(config, "events", None) is not None:
+        from rfq.events import session_rng
+        sample_events = config.events.draw(list(products), config.price_model.settlements, session_rng(config.seed))
+        from rfq.events import public as public_event
+        sample_events = [public_event(e) for e in sample_events]
+    extras = {}
+    if getattr(config, "groups", None) is not None:
+        extras["groups"] = copy.deepcopy(config.groups)
+    if getattr(config, "round_info", None) is not None:
+        extras["round"] = dict(config.round_info)
+
     def market(closing=False):
-        return {"type": "market", "interval_id": 1, "price_version": 4, "prices": dict(prices),
-                "interval_seconds": config.interval_seconds, "closes_at": time.time() + config.interval_seconds,
-                "closing": closing, "active_orders": [] if closing else copy.deepcopy(orders),
-                "products": copy.deepcopy(products)}
+        result = {"type": "market", "interval_id": 1, "price_version": 4, "prices": dict(prices),
+                  "interval_seconds": config.interval_seconds, "closes_at": time.time() + config.interval_seconds,
+                  "closing": closing, "active_orders": [] if closing else copy.deepcopy(orders),
+                  "products": copy.deepcopy(products)}
+        if sample_events is not None:
+            result["events"] = copy.deepcopy(sample_events)
+        result.update(copy.deepcopy(extras))
+        return result
 
     def portfolio(positions):
-        return {"type": "portfolio", "cash": config.starting_cash, "positions": dict(positions),
-                "equity": config.starting_cash, "pnl": 0.0, "customer_trades": 0, "exchange_trades": 0,
-                "customer_notional": 0.0, "exchange_notional": 0.0, "fees_paid": 0.0, "penalties_paid": 0.0,
-                "interval_id": 1, "price_version": 4}
+        result = {"type": "portfolio", "cash": config.starting_cash, "positions": dict(positions),
+                  "equity": config.starting_cash, "pnl": 0.0, "customer_trades": 0, "exchange_trades": 0,
+                  "customer_notional": 0.0, "exchange_notional": 0.0, "fees_paid": 0.0, "penalties_paid": 0.0,
+                  "interval_id": 1, "price_version": 4}
+        if getattr(config, "max_breaches", None) is not None:
+            result.update(breach_count=0, halted=False)      # Rounds 6-9 portfolios carry these
+        return result
 
     flat = {k: 0.0 for k in products}
     first = next(iter(products))
@@ -340,6 +361,26 @@ def preflight_child(bot_path, params):
     encodable("quote()", quotes, checks)
     say(f"  ✓ quote() priced {live} of {len(orders)} sample orders" + ("" if live else
         " (it declined all of them; a bot that never quotes earns no customer points)"))
+
+    info = extras.get("round")
+    if info and info.get("MAX_RFQS_PER_INTERVAL"):
+        # Rounds 6-9: the RFQ count varies from 0 to MAX_RFQS_PER_INTERVAL; time a full interval.
+        keys, sizes = list(products), (2, 4, 10)
+        full = [{"order_id": f"max-{i}", "customer_id": "customer-1", "product_id": keys[i % len(keys)],
+                 "side": ("BUY", "SELL")[i % 2], "quantity": sizes[i % 3], "expires_interval": 1}
+                for i in range(info["MAX_RFQS_PER_INTERVAL"])]
+        busy = market()
+        busy["active_orders"] = copy.deepcopy(full)
+        quotes = timed(f"quote() with {len(full)} RFQs (MAX_RFQS_PER_INTERVAL)",
+                       lambda: dealer.quote(copy.deepcopy(full), busy, portfolio(flat)))
+        check_quotes(quotes, {o["order_id"]: o for o in full}, prices, settled, products, checks,
+                     label="quote() at MAX_RFQS_PER_INTERVAL")
+        say(f"  ✓ quote() with {len(full)} RFQs ran")
+        quiet = market()
+        quiet["active_orders"] = []
+        trades = timed("hedge() in an interval with 0 RFQs", lambda: dealer.hedge(quiet, portfolio({**flat, first: 2.0})))
+        check_trades("hedge() in an interval with 0 RFQs", trades, products, checks)
+        say("  ✓ hedge() in an interval with 0 RFQs ran (quote() is not called when there are no RFQs)")
 
     scenarios = (("with no positions", flat, False), ("after a customer fill", {**flat, first: 2.0}, False),
                  ("beyond a position limit", beyond, False), ("in the final window", {**flat, first: 2.0}, True))
@@ -459,12 +500,84 @@ def customer_edge(trades_path, dealer="dealer_1"):
     return edge
 
 
+MAX_OPPONENTS = 6
+
+
+def round_number(exchange):
+    """N for a round's exchange module (rN.rN_exchange), else None."""
+    match = re.fullmatch(r"r(\d+)\.r\1_exchange", exchange or "")
+    return int(match.group(1)) if match else None
+
+
+def explorer_round(exchange):
+    """' --round N' for kit/impact_explorer.py when the exchange is a round's."""
+    number = round_number(exchange)
+    return f" --round {number}" if number else ""
+
+
+def opponent_list(args):
+    """[(dealer_id, file, params, label)]: the built-in example dealers, then each --opponent file."""
+    number = round_number(args.exchange)
+    impact = number is not None and number >= 6
+    example = ROOT / "examples" / ("impact_dealer.py" if impact else "dealer.py")
+    opponents = []
+    for i in range(args.opponents):
+        params = ({"seed": args.seed + i + 2} if impact else
+                  {"edge_range": [0.03, 0.20], "seed": args.seed + i + 2})
+        opponents.append((example, params, f"examples/{example.name}"))
+    extra = args.opponent_params or []
+    if len(extra) > len(args.opponent or []):
+        fail("more --opponent-params than --opponent files: give each --opponent-params right after its --opponent")
+    for i, path in enumerate(args.opponent or []):
+        file = Path(path).resolve()
+        if not file.is_file():
+            fail(f"--opponent {path}: no such file")
+        try:
+            params = json.loads(extra[i]) if i < len(extra) else {}
+        except json.JSONDecodeError as error:
+            fail(f"--opponent-params for {path} is not valid JSON: {error}")
+        if not isinstance(params, dict):
+            fail(f"--opponent-params for {path} must be a JSON object, e.g. '{{\"base_edge_bps\": 8}}'")
+        opponents.append((file, params, file.name))
+    if len(opponents) > MAX_OPPONENTS:
+        fail(f"at most {MAX_OPPONENTS} opponents in one demo (you asked for {len(opponents)})")
+    return [(f"dealer_{i + 2}", file, params, label) for i, (file, params, label) in enumerate(opponents)]
+
+
+def exchange_execution(trades_path, dealer="dealer_1"):
+    """Rounds 6-9: what the dealer's exchange trades paid for walking the book. Each trade's impact is
+    (average fill - the price just before it) x quantity, against the dealer, so it includes the book
+    walk only: any earlier impact (yours or other dealers') is already in the price before."""
+    impact = fees = notional = 0.0
+    worst = None
+    with open(trades_path, newline="") as handle:
+        for row in csv.DictReader(handle):
+            if row["dealer_id"] != dealer or row["counterparty"] != "exchange":
+                continue
+            sign = 1 if row["side"] == "BUY" else -1
+            quantity, before = float(row["quantity"]), float(row["reference_price"])
+            cost = sign * (float(row["price"]) - before) * quantity
+            impact += cost
+            fees += float(row["fee"])
+            notional += before * quantity
+            bps = 1e4 * cost / (before * quantity) if before and quantity else 0.0
+            if worst is None or bps > worst[0]:
+                worst = (bps, row["product_id"], row["side"], quantity)
+    return {"impact": impact, "fees": fees, "notional": notional, "worst": worst}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--bot", default=str(ROOT / "r1" / "r1_participant.py"), help="your submission file")
     p.add_argument("--params", default="{}", help="JSON arguments for your Dealer, e.g. '{\"base_edge\": 0.08}'")
     p.add_argument("--opponents", type=int, default=2, choices=(0, 1, 2),
-                   help="example dealers to compete against")
+                   help="example dealers to compete against: examples/dealer.py in Rounds 1-5, "
+                        "examples/impact_dealer.py in Rounds 6-9")
+    p.add_argument("--opponent", action="append", metavar="FILE",
+                   help="also compete against this bot file (any submission: an older version of yours, a "
+                        "teammate's); repeat for several, up to 6 opponents in all")
+    p.add_argument("--opponent-params", action="append", metavar="JSON",
+                   help="JSON arguments for the Dealer of the --opponent just before it")
     p.add_argument("--intervals", "--rounds", dest="intervals", type=int, default=12,
                    help="RFQ intervals before settlement (r1_data.csv has 120)")
     p.add_argument("--interval", type=float, default=None, help="seconds per interval (default 5)")
@@ -500,9 +613,9 @@ def main():
         p.error("--intervals must be at least 1")
     if args.rfqs < 0:
         p.error("--rfqs must be 0 or more")
-    if sys.version_info[:2] != (3, 11):
-        say(f"! You are running Python {sys.version.split()[0]}; submissions are run on Python 3.11. "
-            f"Pre-flight rejects syntax newer than 3.11.\n")
+    if sys.version_info[:2] != (3, 12):
+        say(f"! You are running Python {sys.version.split()[0]}; submissions are run on Python 3.12. "
+            f"Pre-flight rejects syntax newer than 3.12.\n")
     output = Path(args.output).resolve()
     if not bot.is_file():
         fail(f"bot file not found: {bot}")
@@ -513,10 +626,12 @@ def main():
             fail(f"{flag} must be a JSON object, e.g. '{{\"base_edge\": 0.08}}', got {text!r}")
     params = json.loads(args.params)
     data, rules = Path(args.data).resolve(), Path(args.rules).resolve()
+    opponents = opponent_list(args)
     env = {**os.environ, "RFQ_DEMO_DATA": str(data), "RFQ_DEMO_RULES": str(rules),
            "RFQ_DEMO_START": str(args.start_row), "RFQ_DEMO_SEED": str(args.seed),
            "RFQ_DEMO_PRODUCTS": args.products, "RFQ_DEMO_RFQS": str(args.rfqs),
-           "RFQ_DEMO_EXCHANGE": args.exchange, "PYTHONUNBUFFERED": "1"}
+           "RFQ_DEMO_EXCHANGE": args.exchange, "RFQ_DEMO_INTERVALS": str(args.intervals),
+           "RFQ_DEMO_DEALERS": str(1 + len(opponents)), "PYTHONUNBUFFERED": "1"}
     os.environ.update({k: v for k, v in env.items() if k.startswith("RFQ_DEMO_")})
     try:
         build = importlib.import_module(args.exchange).build
@@ -536,21 +651,23 @@ def main():
 
     seconds_per_interval = args.interval or 5.0
     window_updates = max(round(FINAL_WINDOW_SECONDS / (seconds_per_interval / TICKS_PER_INTERVAL)) - 1, 0)
-    needed = args.intervals * TICKS_PER_INTERVAL + window_updates + 1
+    # Rounds 6-9 settle SETTLE_DELAY_INTERVALS after the close, on rows nobody saw: those must exist too.
+    settle_delay = (getattr(config, "round_info", None) or {}).get("SETTLE_DELAY_INTERVALS", 0)
+    needed = args.intervals * TICKS_PER_INTERVAL + window_updates + 1 + settle_delay * TICKS_PER_INTERVAL
     first_row, last_row = args.start_row + 1, args.start_row + needed
     url = f"ws://127.0.0.1:{args.port}"
-    dealers = 1 + args.opponents
-    opponent_file = ROOT / "examples" / "dealer.py"
-    if args.opponents and not opponent_file.is_file():
-        fail(f"the example opponent {opponent_file} is missing; restore examples/ from the kit, or use --opponents 0")
+    dealers = 1 + len(opponents)
+    for _, file, _, label in opponents:
+        if not file.is_file():
+            fail(f"the example opponent {file} is missing; restore examples/ from the kit, or use --opponents 0")
     exchange_cmd = [sys.executable, "-u", "-m", "rfq.exchange", "--config", args.exchange,
                     "--rounds", str(args.intervals), "--port", str(args.port), "--output", str(output),
                     "--wait-for-dealers", str(dealers), "--start-timeout", "30"]
     if args.interval:
         exchange_cmd += ["--interval", str(args.interval)]
     seconds = args.intervals * seconds_per_interval + FINAL_WINDOW_SECONDS
-    say(f"Starting demo exchange: {args.intervals} intervals (~{seconds:.0f} s), seed {args.seed}, "
-        f"{args.rfqs} RFQs per interval.")
+    rfq_text = os.environ.get("RFQ_DEMO_RFQ_TEXT") or f"{args.rfqs} RFQs per interval"
+    say(f"Starting demo exchange: {args.intervals} intervals (~{seconds:.0f} s), seed {args.seed}, {rfq_text}.")
     approx = "about " if args.interval else ""
     say(f"Replaying {approx}rows {first_row}-{min(last_row, total_rows)} of {total_rows} in {data.name}; "
         f"settling with {rules.name}.")
@@ -563,7 +680,7 @@ def main():
     if args.interval:
         say(f"Note: with {args.interval:g}-second intervals the 2-second final window holds more price updates, "
             f"so settlement prices differ from a 5-second run.")
-    processes = []
+    processes, logs = [], []
     try:
         exchange = subprocess.Popen(exchange_cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE,
                                     stderr=subprocess.STDOUT, text=True)
@@ -586,14 +703,16 @@ def main():
                                        cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                        text=True)
         processes.append(bot_process)
-        for i in range(args.opponents):
-            opponent = {"edge_range": [0.03, 0.20], "seed": args.seed + i + 2}
+        output.mkdir(parents=True, exist_ok=True)
+        for i, (dealer_id, file, opponent_params, _) in enumerate(opponents):
+            log = open(output / f"{dealer_id}.log", "w")
+            logs.append(log)
             processes.append(subprocess.Popen(
-                runner + ["--file", str(opponent_file), "--id", f"dealer_{i + 2}",
-                          "--token", f"local-{i + 2}", "--params", json.dumps(opponent)],
-                cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
-        say(f"Your bot is dealer_1; opponents: {', '.join(f'dealer_{i + 2}' for i in range(args.opponents)) or 'none'}. "
-            f"Interval 1 starts when all {dealers} have connected.\n")
+                runner + ["--file", str(file), "--id", dealer_id,
+                          "--token", f"local-{i + 2}", "--params", json.dumps(opponent_params)],
+                cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT))
+        shown = ", ".join(f"{d} ({label})" for d, _, _, label in opponents) or "none"
+        say(f"Your bot is dealer_1; opponents: {shown}. Interval 1 starts when all {dealers} have connected.\n")
 
         bot_lines = []
         def relay():
@@ -617,6 +736,8 @@ def main():
         for process in processes:
             if process.poll() is None:
                 process.terminate()
+        for log in logs:
+            log.close()
         for process in processes:
             try:
                 process.wait(timeout=5)
@@ -655,19 +776,35 @@ def main():
     say(f"  customer orders  {mine['customer_trades']} won   (quote updates sent: {quoted}; markup earned "
         f"{edge:+.4f})")
     say(f"  exchange trades  {mine['exchange_trades']}")
+    execution = exchange_execution(output / "trades.csv")
+    if abs(execution["impact"]) > 1e-9:
+        bps, product, side, quantity = execution["worst"]
+        say(f"  execution        book walk {execution['impact']:.4f} "
+            f"({1e4 * execution['impact'] / execution['notional']:.1f} bp of {execution['notional']:,.0f} traded, "
+            f"on top of fees); costliest order {side} {quantity:g} {product} ({bps:.1f} bp). "
+            f"Compare schedules: python kit/impact_explorer.py{explorer_round(args.exchange)} --product {product} "
+            f"--side {side} --lots {quantity:g}")
     say(f"  fees / penalties {mine['fees_paid']:.4f} / {mine['penalties_paid']:.4f}")
     say(f"  settlement       {'flat (no positions)' if not held else f'positions {shown}{more} at settlement prices {settle_shown}'}")
     say(f"  rejected items   {rejected}" + (f"  ({', '.join(f'{c} x{n}' for c, n in codes.items())})" if rejected else ""))
     say(f"  late messages    {late}  (quotes or trades that arrived after their interval closed or prices moved on)")
     say(f"  outputs          {output / 'trades.csv'} (every trade), {output / 'audit.sqlite'} (every message)")
+    if opponents:
+        labels = {"dealer_1": "your bot", **{d: label for d, _, _, label in opponents}}
+        say("\nAll dealers (opponents' output: <dealer>.log in the output folder)")
+        say(f"  {'dealer':10} {'bot':26} {'PnL':>12} {'customer':>9} {'exchange':>9} {'fees':>10} {'penalties':>10}")
+        for name in ranking:
+            r = results["results"][name]
+            say(f"  {name:10} {labels.get(name, '?')[:26]:26} {r['pnl']:+12.4f} {r['customer_trades']:9d} "
+                f"{r['exchange_trades']:9d} {r['fees_paid']:10.4f} {r['penalties_paid']:10.4f}")
 
     if stopped or not finished or bot_process.returncode:
         fail(f"your bot stopped before the session ended. {stopped or 'See its output above.'}")
     issues = list(warnings)
-    absent = [f"dealer_{i + 2}" for i in range(args.opponents) if f"dealer_{i + 2}" not in results["results"]]
+    absent = [(d, label) for d, _, _, label in opponents if d not in results["results"]]
     if absent:
-        issues.append(f"opponent(s) {', '.join(absent)} never connected, so your bot faced less competition than "
-                      f"intended; check that examples/dealer.py runs")
+        issues.append(f"opponent(s) {', '.join(f'{d} ({label})' for d, label in absent)} never connected, so your "
+                      f"bot faced less competition than intended; see {output}/<dealer>.log")
     if mine["pnl"] < 0:
         issues.append(f"your PnL is negative ({mine['pnl']:+.4f}); in the competition, teams with non-positive "
                       f"average PnL get no customer volume or order points")

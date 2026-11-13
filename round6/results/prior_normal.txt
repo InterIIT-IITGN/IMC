@@ -1,0 +1,8 @@
+source=synth field=informed sessions=16 intervals=200 shared=False opts={} (87s)
+bot                                              pnl      se       sd ploss   fills   notional     edge       inv    fees   impact   pen_i  pen_e  pen_mr  brch halt
+round6/final_submission/3089_round6.py:{"p    170580   11122    44490  0.00   13557   18914686     1426    246709   13900    63655       0      0       0   0.0 0.00
+round6/final_submission/3089_round6.py:{"p    163403   11229    44916  0.00   13746   19219784     1543    237163   13621    61682       0      0       0   0.0 0.00
+round6/final_submission/3089_round6.py:{"p    159454   11379    45517  0.00   14008   19705200     1669    230665   13360    59520       0      0       0   0.0 0.00
+  paired differences vs first bot:
+  round6/final_submission/3089_round6.py:{"p diff     -7177 se    1314
+  round6/final_submission/3089_round6.py:{"p diff    -11126 se    2019
