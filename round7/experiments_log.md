@@ -1,0 +1,143 @@
+# Round 7 experiments
+
+Paired comparisons on identical sessions (same seeds). Synthetic sessions for tuning (`--round r7 --source synth`),
+the history replay (`--source replay`, 289 intervals, real RFQs) for confirmation. PnL per session unless stated.
+
+## 2026-11-15
+
+### E1. Port of the R6 final to R7 (replay, 6 x 100 intervals, informed field, `results/smoke_replay.json`)
+
+| bot | PnL | se | fills | notional | fees | impact | inventory |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `kalp_r7_port` (R7 rules, roster, horizon 4) | **42,150** | 839 | 9,227 | 17.4M | 6,340 | 27,585 | 76,287 |
+| `3089_round6.py` unported (no formulas match) | 8,556 | 1,379 | 11,200 | 23.3M | 1,100 | 2,918 | 12,651 |
+| `r7_participant.py` starter | 1,806 | 55 | 924 | 1.4M | 281 | 593 | 84 |
+
+- The unported bot still passes pre-flight and still wins more flow, but with every product treated as independent it has no
+  formula book and no leg projection: 20 % of the PnL. Porting the constants is worth ~34k per 100 intervals.
+- The port's flow edge vs fair is ≈ 0 (−213) with a positive markout on dumb and neutral flow; the money is inventory
+  (the alpha book and the aligned fills), as in R6.
+
+### E2. Customer horizon on the real history (replay, 6 x 289 intervals, seeds 7200, paired; `results/replay_horizon.txt`)
+
+| `kalp_r7_port` horizon | PnL | se | diff vs 4 | se | fills | notional | inventory | impact |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **4** (the R7 estimate) | **161,083** | 1,423 | | | 27,415 | 52.1M | 258,822 | 79,626 |
+| 5 (the R6 value) | 144,210 | 1,253 | −16,873 | 2,310 | 27,724 | 53.0M | 232,139 | 71,538 |
+| 3 | 152,918 | 609 | −8,165 | 1,571 | 28,791 | 56.0M | 230,506 | 62,572 |
+
+- The 40-row peak of the EDA is real money: the R6 horizon would cost ~10 % of the PnL on live-like data. Horizon 4 stays.
+- The replay's only randomness is the rivals' quotes and the customers' limits, so the se understates the live spread; the
+  ranking is what matters here.
+
+### E3. Horizon and profile learner, synthetic (16 x 200 intervals, seeds 7100, informed field, paired; `results/g1_horizon.txt`)
+
+| config | PnL | diff | se | fills | notional | inventory | impact |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **port (horizon 4)** | **123,475** | | | 18,873 | 36.0M | 187,504 | 52,590 |
+| horizon 5 | 117,969 | −5,506 | 2,937 | 18,754 | 36.2M | 175,013 | 47,104 |
+| horizon 3 | 112,044 | −11,431 | 2,739 | 19,736 | 38.8M | 162,458 | 41,320 |
+| profile_learn off | 123,850 | +375 | 3,298 | 19,930 | 39.2M | 182,249 | 47,271 |
+
+- Same ordering as the replay (E2). The per-lag profile learner neither helps nor hurts with the right horizon; it stays on
+  as insurance in case the live horizon differs from the history's.
+
+### E4. Exchange book and capacity, synthetic (16 x 200, seeds 7100, informed field, paired; `results/g2_book.txt`)
+
+| config | PnL | diff | se | fills | inventory | impact | fees |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **port** (γ 1.5, cap 0.97, book_frac 1.0, hedge_frac 0.99) | **123,475** | | | 18,873 | 187,504 | 52,590 | 11,854 |
+| book_gamma 1.0 | 123,094 | −382 | 1,220 | 18,190 | 192,254 | 56,784 | 12,791 |
+| book_gamma 2.5 | 117,609 | −5,866 | 1,364 | 20,003 | 170,725 | 43,258 | 10,070 |
+| cap_frac 0.9 | 119,797 | −3,678 | 1,292 | 18,488 | 181,068 | 50,269 | 11,637 |
+| book_frac 0.7 | 115,156 | −8,319 | 2,037 | 20,169 | 170,627 | 44,582 | 10,964 |
+| hedge_frac 0.9 | 118,193 | −5,283 | 912 | 19,401 | 182,314 | 51,042 | 13,353 |
+| book_formula off | 25,104 | −98,371 | 9,389 | 21,112 | 34,580 | 7,198 | 956 |
+
+- The deeper formula tree and the tighter formula limits do not move the optimum: the R6 book settings stay. The formula
+  book is ~80 % of the PnL on R7 (as on R6), so the port's RULES_R7 is the single most important line of the file.
+- No penalties or breaches in any configuration (worst-case sizing holds with max-risk penalties up to 346 per unit).
+
+### E5. Robustness of the port, synthetic (8 x 200, seeds 7400; `results/robust_*.txt`)
+
+| scenario | PnL | se | p(loss) | fills | notional | edge vs fair | inventory | impact |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| informed field (E3 base, 16 sessions) | 123,475 | 11,745 | 0.00 | 18,873 | 36.0M | 416 | 187,504 | 52,590 |
+| fierce field | 123,835 | 6,655 | 0.00 | 17,706 | 32.5M | −10,266 | 194,217 | 48,693 |
+| customers half as informed (acc_mult 0.5) | 26,972 | 3,899 | 0.00 | 21,732 | 47.0M | 1,964 | 43,805 | 14,423 |
+| customers uninformed (acc_mult 0) | −2,502 | 6,685 | 0.62 | 20,671 | 46.7M | 3,999 | −2,597 | 3,054 |
+
+- Same shape as R6 (E37/E40 there): rivals quoting through fair cost 10k of flow edge but nothing in PnL; with no information
+  in the flow the gate switches the alpha off and the bot ends ≈ 0 instead of losing. The only cliff is still "no alpha live".
+
+### E6. Mixed crowd arena (6 rivals built from `kalp_r7_core`: 3 legs racers + 3 balanced-like; 8 x 100 intervals, seeds 7300,
+candidate always last in the trade order; `results/arena_mixed6.txt`)
+
+| candidate | PnL | se | diff | se | fills | notional | inventory | fees | impact | ex_units | pen | crowd avg PnL |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **port** | **12,171** | 5,993 | | | 1,388 | 3.65M | 56,025 | 5,240 | 33,717 | 108,152 | 37 | 2,128 |
+| fade off | −4,306 | 4,143 | −16,478 | 3,623 | 1,274 | 3.34M | 29,302 | 1,807 | 27,244 | 31,277 | 0 | 2,443 |
+| horizon 5 | 6,877 | 9,078 | −5,294 | 5,555 | 1,401 | 3.81M | 30,802 | 4,208 | 15,545 | 91,320 | 20 | 2,336 |
+
+- Against racers the fade of rivals' impact is again the largest edge (R6 E27 found the same); it stays on.
+- The crowd takes most of the exchange pie (12k vs 123k solo per 100-200 intervals, same as R6's crowding result).
+- The port paid 37 of interval penalties per session in the crowd (0 solo): corrective hedges arriving after the checkpoint
+  when rivals have moved the price; small, kept in mind for the live latency case (R6 E44).
+
+### E7. Organisers' runner checks (`r7_demo.py`, real time; `results/demo_max.txt`, `results/demo_zero.txt`)
+
+- `--check-only`: pre-flight passed (334 quote-through-fair warnings, by design; the R6 final gives 348 on R6).
+- `--rfq-mode max --intervals 6 --opponents 2`: no timeouts, no penalties, 1,104 customer trades (2.1M notional), 7.0M exchange
+  notional, book walk 2,826 (4.1 bp) + fees 1,393; PnL −1,181 over 6 intervals (the 4-interval alpha has no time to pay and
+  the position is marked at fair at the close). 1,286 `LIMIT` rejects = limit-priced book chunks whose walk exceeded the
+  limit, as on R6 live (3,600+ per session there, `round6/results/teammates/`). Expected behaviour.
+- `--rfq-mode zero --intervals 6`: no RFQs -> no signal -> no trades, PnL 0, no errors.
+
+### E8. Flow-share controller and bonuses, synthetic (16 x 200, seeds 7100, informed field, paired; `results/g3_flow.txt`)
+
+| config | PnL | diff | se | fills | notional | edge vs fair |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **port** (order 6, vol 6 bps, share 0.15, loss_frac 0.08, budget 5) | **123,475** | | | 18,873 | 36.0M | 416 |
+| share_target 0.10 / 0.20 / 0.25 | 123,475-123,526 | 0-50 | 50 | 18,873-18,883 | 36.0M | 416 |
+| order_bonus 3, vol_bonus 3 | 130,403 | +6,928 | 1,004 | 16,345 | 28.5M | 3,520 |
+| order_bonus 10, vol_bonus 10 | 117,170 | −6,305 | 1,246 | 19,256 | 40.1M | −2,632 |
+| loss_frac 0.15 | 123,938 | +463 | 301 | 18,999 | 36.2M | 352 |
+| bonus_budget 20 | 123,815 | +340 | 373 | 19,095 | 36.4M | 350 |
+
+- Solo the share controller is inert (our share of RFQs is ~65 %, above any target); it only acts in a crowd, as intended.
+- The bonus frontier is R6's (E10 there): 3/3 buys +5.6 % PnL for −13 % orders and −21 % notional; 10/10 buys +2 % orders
+  and +11 % notional for −5 % PnL. With half the round's points on volume and orders and PnL ranks insensitive to ±5 %,
+  **6/6 stays** (the R6 decision).
+
+### Decision (2026-11-15): `kalp_r7_final.py` = the port, unchanged -> `final_submission/3089_round7.py`
+
+Every R6 final setting re-tested on R7 is at or within noise of the optimum (E3, E4, E6, E8); the round-specific changes are
+the constants (RULES_R7, SPECS_R7, GROUPS_R7, VOL_BPS_R7), the roster (ROSTER_R7) and the customer horizon (4). Pre-flight,
+max- and zero-RFQ demos pass (E7). Robustness as R6 (E5).
+
+### E9. Headline: full 400-interval sessions, solo, synthetic, informed field (8 sessions, seeds 7500; `results/final_400.txt`)
+
+| bot | PnL | se | sd | p(loss) | fills | notional | fees | impact | inventory | penalties |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **final (= port)** | **273,943** | 21,549 | 60,951 | 0.00 | 38,768 | 77.6M | 25,128 | 106,718 | 404,391 | 2 |
+| starter | 7,492 | 193 | 545 | 0.00 | 3,892 | 6.3M | 1,235 | 2,567 | −97 | 0 |
+
+- R6 balanced_hf scored 329k solo on R6 sessions (R6 E13); R7's 274k reflects 13 % less flow (cap 280) and the shorter horizon
+  (less alpha per RFQ). Session sd 61k, no losing session in 8.
+
+### E10-E40. IDEAS.md tests A-F (2026-11-15): full tables in `IDEAS_RESULTS.md`, every row in `results/ideas/all_results.csv`
+
+- 34 tests, 106 result rows, plus a replay confirmation (Rr) of the 10 synthetic winners. The only replay-confirmed PnL change:
+  bonus split order 3 / vol 10 bps, +6,316 per 289 intervals (z 6.2), at −6.7 % fills and −4.7 % notional. Everything else
+  is a tie on the replay or worse. Robustness (D): positive in all 14 hidden-setting scenarios, max call 33 ms at 280 RFQs.
+  No decisions taken; the final is unchanged.
+
+### E41. Analysis of the idea tests + follow-ups X1-X5 (`IDEAS_RESULTS.md`, "Analysis and decisions")
+
+- Order bonus 3: replay +6.3k (z 6.2), fresh synthetic +2.6k, but mixed crowd −2.2k (z −1.4; inventory 45.0k -> 41.6k: aligned
+  customer fills are the cheapest alpha inventory in a crowd). Points check on R4/R5 tables: +31 / +132 points if the solo gain
+  held live. Not adopted; revisit with the R6 results.
+- Prior 5,000 / alpha 1.3: synthetic +6-7k (partly built into the sim), replay +0.5-1.5 % (z 1.4), crowd 0 with +36 % impact,
+  uninformed −3.1k. Not adopted.
+- Event settings all tie with customers that do not foresee events; B2 and event_pad anomalies explained (not bugs).
+- **Final unchanged.**

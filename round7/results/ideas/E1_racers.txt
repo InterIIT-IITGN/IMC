@@ -1,0 +1,10 @@
+# E1_racers
+$ python -m round6.sim.arena_pair --round r7 --sessions 8 --intervals 100 --seed 7300 --workers 11 --crowd racers6 --order last --cands '{"base": ["round7/strategies/kalp_r7_port.py", {}], "m10": ["round7/strategies/kalp_r7_port.py", {"fade_margin_bps":10.0}], "k1": ["round7/strategies/kalp_r7_port.py", {"fade_k":1.0}], "k025": ["round7/strategies/kalp_r7_port.py", {"fade_k":0.25}], "nofade": ["round7/strategies/kalp_r7_port.py", {"fade":false}]}'
+crowd racers6 order last sessions 8 x 100 intervals opts {} (111 s)
+candidate                      pnl      se     diff      se   fills   notional     edge       inv    fees   impact ex_units    pen  brch    crowd
+base                         56728    6516        0       0    2682    6325847    -3521     85199    6629    18321   109986      0   0.0    -9260
+m10                          55955    6341     -773    2148    2401    5803619    -2963     84588    6428    19240   103148      2   0.0    -9225
+k1                           57342    6243      614    1395    2442    5789863    -3111     87588    7148    19986   119784      0   0.0    -9517
+k025                         56426    6420     -302    1621    2449    5919725    -3381     84854    6239    18808   100045      1   0.0    -9240
+nofade                       50214    5974    -6515    2273    2223    5344145    -2796     84277    5598    25671    80946      0   0.0    -8965
+# exit 0 in 112 s

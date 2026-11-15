@@ -1,0 +1,5 @@
+crowd mixed6 order last sessions 8 x 100 intervals opts {} (230 s)
+candidate                      pnl      se     diff      se   fills   notional     edge       inv    fees   impact ex_units    pen  brch    crowd
+port                         12171    5993        0       0    1388    3651454    -4859     56025    5240    33717   108152     37   0.0     2128
+port_nofade                  -4306    4143   -16478    3623    1274    3341981    -4557     29302    1807    27244    31277      0   0.0     2443
+port_h5                       6877    9078    -5294    5555    1401    3810389    -4151     30802    4208    15545    91320     20   0.0     2336

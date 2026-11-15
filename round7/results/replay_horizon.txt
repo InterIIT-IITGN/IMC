@@ -1,0 +1,12 @@
+round=r7 source=replay field=informed sessions=6 intervals=289 shared=False opts={} (127s)
+bot                                              pnl      se       sd ploss   fills   notional     edge       inv    fees   impact   pen_i  pen_e  pen_mr  brch halt
+round7/strategies/kalp_r7_port.py             161083    1423     3486  0.00   27415   52117894      149    258822   18262    79626       1      0       0   0.0 0.00
+7/strategies/kalp_r7_port.py:{"horizon":5}    144210    1253     3068  0.00   27724   53038193      324    232139   16716    71538       0      0       0   0.0 0.00
+7/strategies/kalp_r7_port.py:{"horizon":3}    152918     609     1492  0.00   28791   56040222      638    230506   15654    62572       1      0       0   0.0 0.00
+  flow by customer type: fills / notional / edge vs fair / 5-interval markout (per session)
+  round7/strategies/kalp_r7_port smart:   7051  14011904    8419    -6055  dumb:   6433  11062146  -10068    12310  neutral:  13931  27043845    1798     4048
+  round7/strategies/kalp_r7_port smart:   7125  14144364    8339    -6277  dumb:   6528  11202374  -10069    12742  neutral:  14071  27691454    2054     3333
+  round7/strategies/kalp_r7_port smart:   7393  15103227    8816    -8480  dumb:   6746  11714821  -10452    13409  neutral:  14653  29222175    2274     4762
+  paired differences vs first bot:
+  round7/strategies/kalp_r7_port.py:{"horizo diff    -16873 se    2310
+  round7/strategies/kalp_r7_port.py:{"horizo diff     -8165 se    1571

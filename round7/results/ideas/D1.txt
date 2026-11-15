@@ -1,0 +1,10 @@
+# D1
+$ python -m round6.sim.grid round7/strategies/kalp_r7_port.py --round r7 --sessions 16 --intervals 200 --seed 7100 --workers 11 --opts '{"n_events":30,"event_mean":[1.0,3.0]}' --list '[{}, {"event_scale":0.5}, {"event_scale":0.0}, {"event_pad":1}, {"event_mode":"informed"}]'
+round7/strategies/kalp_r7_port.py round=r7 source=synth field=informed sessions=16 intervals=200 opts={"n_events":30,"event_mean":[1.0,3.0]} base={} (112s)
+  # config                                                          pnl     se    diff    dse ploss  fills  notional     edge      inv  impact   fees    pen  brch  dumb  neut smart
+  0 {}                                                           117306   9529       0      0  0.00  18934  36628020      599   180038   51487  11844      0   0.0  4328  9713  4893
+  1 {"event_scale": 0.5}                                         118017   8846     711    932  0.00  18912  36470621      661   180478   51298  11823      1   0.0  4313  9698  4900
+  2 {"event_scale": 0.0}                                         115613   9064   -1693    890  0.00  18881  36472520      614   177887   51113  11774      0   0.0  4311  9682  4888
+  3 {"event_pad": 1}                                             117306   9529       0      0  0.00  18934  36628020      599   180038   51487  11844      0   0.0  4328  9713  4893
+  4 {"event_mode": "informed"}                                   120284   8670    2978   1276  0.00  18923  36440234      540   184055   52342  11967      2   0.0  4327  9701  4896
+# exit 0 in 112 s

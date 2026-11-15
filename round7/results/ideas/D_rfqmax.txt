@@ -1,0 +1,9 @@
+# D_rfqmax
+$ python -m round6.sim.run round7/strategies/kalp_r7_port.py --round r7 --sessions 8 --intervals 200 --seed 7400 --workers 11 --opts '{"rfq_mode":"max","time_calls":true}'
+round=r7 source=synth field=informed sessions=8 intervals=200 shared=False opts={"rfq_mode":"max","time_calls":true} (16s)
+bot                                              pnl      se       sd ploss   fills   notional     edge       inv    fees   impact   pen_i  pen_e  pen_mr  brch halt
+round7/strategies/kalp_r7_port.py             227438   14947    42277  0.00   34938   64126526      777    322397   17017    78717       2      0       0   0.0 0.00
+  flow by customer type: fills / notional / edge vs fair / 5-interval markout (per session)
+  round7/strategies/kalp_r7_port smart:   9122  17762971   10744    -7648  dumb:   7950  12996135  -11775    12580  neutral:  17866  33367419    1808     4301
+  round7/strategies/kalp_r7_port.py max call 33 ms
+# exit 0 in 17 s

@@ -24,19 +24,25 @@ if str(ROOT) not in sys.path:
 from round6.sim import sdk6  # noqa: E402
 
 sdk6.install()
-from round6.sim.kit6 import load_kit, load_history  # noqa: E402
-from round6.sim.market6 import synth_session, replay_session, ROSTER_R6  # noqa: E402
+from round6.sim.kit6 import load_kit, load_history, load_round  # noqa: E402
+from round6.sim.market6 import synth_session, replay_session, ROSTER_R6, ROSTERS  # noqa: E402
 from round6.sim.engine6 import run_session, Field, customer_types  # noqa: E402
 
-_K = None
-_H = None
+_KITS = {}
 
 
-def kit():
-    global _K, _H
-    if _K is None:
-        _K = load_kit(); _H = load_history(_K)
-    return _K, _H
+def kit(name="r6"):
+    """(kit, history) of a round, cached per process."""
+    if name not in _KITS:
+        _KITS[name] = load_round(name)
+    return _KITS[name]
+
+
+def round_cfg(opts):
+    """Round-dependent defaults of a run: kit, history, roster, horizon, RFQ cap (overridable in opts)."""
+    K, H = kit(opts.get("round", "r6"))
+    roster = opts.get("roster") or ROSTERS[K.name]
+    return K, H, roster, int(opts.get("horizon", K.horizon)), int(opts.get("rfq_max", K.rfq_max))
 
 
 def parse_bot(spec):
@@ -55,13 +61,12 @@ def load_dealer(path, params):
 
 
 def make_session(opts, seed):
-    K, H = kit()
+    K, H, roster, horizon, rfq_max = round_cfg(opts)
     if opts["source"] == "replay":
         return replay_session(K, H, n_int=min(opts["intervals"], 289), seed=seed,
                               limit_bps=tuple(opts.get("limit_bps", (3.0, 25.0))))
-    roster = opts.get("roster") or ROSTER_R6
     return synth_session(K, opts["intervals"], seed, vol_mult=opts.get("vol_mult", 1.0), roster=roster,
-                         horizon=opts.get("horizon", 5), rfq_max=opts.get("rfq_max", 300),
+                         horizon=horizon, rfq_max=rfq_max,
                          rfq_mode=opts.get("rfq_mode", "uniform"), n_events=opts.get("n_events", 10),
                          event_mean=tuple(opts.get("event_mean", (0.5, 1.5))), limit_bps=tuple(opts.get("limit_bps", (3.0, 25.0))),
                          acc_mult=opts.get("acc_mult", 1.0),
@@ -70,13 +75,13 @@ def make_session(opts, seed):
 
 def job(args):
     bots, opts, seed = args
-    K, H = kit()
+    K, H, roster, horizon, _ = round_cfg(opts)
     S = make_session(opts, seed)
-    types = customer_types(opts.get("roster") or ROSTER_R6)
+    types = customer_types(roster)
     eng = dict(seed=seed, quote_every=opts.get("quote_every", "last"), cap=tuple(opts.get("cap", (0.003, 0.012))),
                cap_mult=opts.get("cap_mult", 1.0), hl_sigma=opts.get("hl_sigma", 0.4), damping=opts.get("damping", 0.01),
-               horizon=opts.get("horizon", 5), time_calls=opts.get("time_calls", False), cheat=opts.get("cheat", False), version_on_trade=opts.get("version_on_trade", False),
-               order_mode=opts.get("order_mode", "random"))
+               horizon=horizon, time_calls=opts.get("time_calls", False), cheat=opts.get("cheat", False), version_on_trade=opts.get("version_on_trade", False),
+               order_mode=opts.get("order_mode", "random"), latency=opts.get("latency", 0.0), stale=opts.get("stale", 0.0))
     out = {}
     t0 = time.time()
     if opts.get("shared"):
@@ -122,7 +127,7 @@ def print_rows(rows, base=None):
     print(f"{'bot':42s} {'pnl':>9s} {'se':>7s} {'sd':>8s} {'ploss':>5s} {'fills':>7s} {'notional':>10s} {'edge':>8s} "
           f"{'inv':>9s} {'fees':>7s} {'impact':>8s} {'pen_i':>7s} {'pen_e':>6s} {'pen_mr':>7s} {'brch':>5s} {'halt':>4s}")
     for r in rows:
-        print(f"{r['bot'][:42]:42s} {r['pnl']:9.0f} {r['se']:7.0f} {r['sd']:8.0f} {r['p_loss']:5.2f} {r['fills']:7.0f} "
+        print(f"{r['bot'][-42:]:42s} {r['pnl']:9.0f} {r['se']:7.0f} {r['sd']:8.0f} {r['p_loss']:5.2f} {r['fills']:7.0f} "
               f"{r['notional']:10.0f} {r['edge']:8.0f} {r['inv']:9.0f} {r['fees']:7.0f} {r['impact']:8.0f} {r['pen_int']:7.0f} "
               f"{r['pen_end']:6.0f} {r['pen_mr']:7.0f} {r['breaches']:5.1f} {r['halted']:4.2f}")
     print("  flow by customer type: fills / notional / edge vs fair / 5-interval markout (per session)")
@@ -150,13 +155,15 @@ def main(argv=None):
     ap.add_argument("--intervals", type=int, default=400)
     ap.add_argument("--seed", type=int, default=1000)
     ap.add_argument("--field", default="informed")
+    ap.add_argument("--round", default="r6", help="kit, history, roster, horizon and RFQ cap of this round (r6, r7)")
     ap.add_argument("--shared", action="store_true")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--opts", default="{}", help="json: vol_mult, rfq_max, rfq_mode, n_events, event_mean, limit_bps, "
                                                  "acc_mult, horizon, cap, cap_mult, hl_sigma, damping, field_scale, quote_every")
     ap.add_argument("--out", default=None, help="json file for the per-session results")
     a = ap.parse_args(argv)
-    opts = {"source": a.source, "intervals": a.intervals, "field": a.field, "shared": a.shared, **json.loads(a.opts)}
+    opts = {"source": a.source, "intervals": a.intervals, "field": a.field, "shared": a.shared, "round": a.round,
+            **json.loads(a.opts)}
     bots = [parse_bot(b) for b in a.bots]
     names = [b if len(b) < 80 else b[:77] + "..." for b in a.bots]
     seeds = [a.seed + s for s in range(a.sessions)]
@@ -167,9 +174,9 @@ def main(argv=None):
             results = list(ex.map(job, jobs))
     else:
         results = [job(j) for j in jobs]
-    types = customer_types(opts.get("roster") or ROSTER_R6)
+    types = customer_types(round_cfg(opts)[2])
     rows = summarise(names, results, types)
-    print(f"source={a.source} field={a.field} sessions={a.sessions} intervals={a.intervals} shared={a.shared} opts={a.opts} "
+    print(f"round={a.round} source={a.source} field={a.field} sessions={a.sessions} intervals={a.intervals} shared={a.shared} opts={a.opts} "
           f"({time.time() - t0:.0f}s)")
     print_rows(rows)
     if a.out:

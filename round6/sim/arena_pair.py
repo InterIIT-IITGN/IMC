@@ -21,7 +21,7 @@ import numpy as np
 
 from round6.sim import run as R
 
-CORE = "round6/strategies/kalp_r6_core.py"
+CORES = {"r6": "round6/strategies/kalp_r6_core.py", "r7": "round7/strategies/kalp_r7_core.py"}
 RACER = {"book_lambda": None, "book_gamma": 0.75, "book_formula": False, "book_vs_screen": False, "book_frac": 1.0,
          "cap_frac": 0.97, "order_bonus": 3.0}
 RACER_F = {**RACER, "book_formula": True}
@@ -39,16 +39,17 @@ CROWDS = {
 
 def job(args):
     cname, cand, crowd, opts, seed = args
-    K, H = R.kit()
+    K, H, roster, horizon, _ = R.round_cfg(opts)
     S = R.make_session(opts, seed)
-    types = R.customer_types(R.ROSTER_R6)
-    rivals = [(f"r{j}", R.load_dealer(CORE, prm)) for j, prm in enumerate(crowd)]
+    types = R.customer_types(roster)
+    core = CORES[K.name]
+    rivals = [(f"r{j}", R.load_dealer(core, prm)) for j, prm in enumerate(crowd)]
     me = ("me", R.load_dealer(cand[0], cand[1]))
     order = opts.get("order", "random")
     bots = rivals + [me] if order in ("random", "last") else [me] + rivals
     eng = dict(seed=seed, quote_every=opts.get("quote_every", "last"), cap=tuple(opts.get("cap", (0.003, 0.012))),
                cap_mult=opts.get("cap_mult", 1.0), hl_sigma=opts.get("hl_sigma", 0.4), damping=opts.get("damping", 0.01),
-               horizon=opts.get("horizon", 5), version_on_trade=opts.get("version_on_trade", False),
+               horizon=horizon, version_on_trade=opts.get("version_on_trade", False),
                order_mode="random" if order == "random" else "fixed")
     field = R.Field(opts.get("field", "informed"), types, seed, opts.get("field_scale", 1.0))
     t0 = time.time()
@@ -69,13 +70,14 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=9000)
     ap.add_argument("--order", default="random")
     ap.add_argument("--field", default="informed")
+    ap.add_argument("--round", default="r6")
     ap.add_argument("--opts", default="{}")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
     cands = json.loads(a.cands)
     crowd = CROWDS[a.crowd]
-    opts = {"source": "synth", "intervals": a.intervals, "field": a.field, "order": a.order} | json.loads(a.opts)
+    opts = {"source": "synth", "intervals": a.intervals, "field": a.field, "order": a.order, "round": a.round} | json.loads(a.opts)
     jobs = [(cn, cv, crowd, opts, a.seed + s) for s in range(a.sessions) for cn, cv in cands.items()]
     t0 = time.time()
     with ProcessPoolExecutor(a.workers) as ex:

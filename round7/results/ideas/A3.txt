@@ -1,0 +1,10 @@
+# A3
+$ python -m round6.sim.grid round7/strategies/kalp_r7_port.py --round r7 --sessions 16 --intervals 200 --seed 7100 --workers 11 --list '[{}, {"profile_lags":6}, {"profile_lags":8}, {"profile_prior":10.0}, {"profile_prior":100.0}]'
+round7/strategies/kalp_r7_port.py round=r7 source=synth field=informed sessions=16 intervals=200 opts={} base={} (121s)
+  # config                                                          pnl     se    diff    dse ploss  fills  notional     edge      inv  impact   fees    pen  brch  dumb  neut smart
+  0 {}                                                           123475  11745       0      0  0.00  18873  36011282      416   187504   52590  11854      0   0.0  4312  9653  4908
+  1 {"profile_lags": 6}                                          125211  11409    1735   1396  0.00  19661  38541100      804   183532   47565  11560      1   0.0  4491 10047  5122
+  2 {"profile_lags": 8}                                          125111  11445    1636    961  0.00  19327  37560215      612   186450   50213  11738      1   0.0  4420  9872  5034
+  3 {"profile_prior": 10.0}                                      121891  12024   -1584    992  0.00  18508  35149599      365   188234   54738  11970      0   0.0  4238  9462  4809
+  4 {"profile_prior": 100.0}                                     124256  10879     781   1242  0.00  19338  37383234      563   185427   49978  11756      1   0.0  4423  9878  5036
+# exit 0 in 121 s
