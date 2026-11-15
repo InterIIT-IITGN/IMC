@@ -141,3 +141,7 @@ max- and zero-RFQ demos pass (E7). Robustness as R6 (E5).
   uninformed −3.1k. Not adopted.
 - Event settings all tie with customers that do not foresee events; B2 and event_pad anomalies explained (not bugs).
 - **Final unchanged.**
+
+## E42 (2026-11-15): train/holdout split and synthetic test of the candidates
+
+History split at interval 150 (generator and roster fitted on 1-150, holdout 151-289 replayed). Final: holdout 82.7k vs train half 70.5k (generalises); customer accuracies corr 0.973 between halves. ord3_vol10 wins solo, loses in crowds (clone crowd -11.5k z -2.2): rejected. prior 5000 + alpha 1.3: synth +14.6k, clone crowd +16.2k, holdout +4.8k, but train half -1.3k, mixed crowd -0.3k, uninformed -3.1k: reserve candidate if R6 live shows customers keep their demo accuracies. Final unchanged. Details: round7/HOLDOUT_RESULTS.md.

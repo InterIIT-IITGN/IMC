@@ -1,0 +1,6 @@
+crowd mixed6 order last sessions 16 x 100 intervals opts {} (176 s)
+candidate                      pnl      se     diff      se   fills   notional     edge       inv    fees   impact ex_units    pen  brch    crowd
+final                         5908    4477        0       0    1161    3162126    -4195     45004    4782    30096   100110     24   0.0     1208
+prior1500                     3606    4872    -2301    1963     888    2563539    -3366     44016    4946    32085   102450     12   0.0     1124
+prior5000                     6771    4094      863    1949     970    2659452    -3494     49248    5119    33843   104700     21   0.0      727
+p5000_a13                     5605    4298     -303    1762    1111    3056554    -3756     55902    5530    40994   110240     17   0.0      825
