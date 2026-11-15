@@ -1,0 +1,9 @@
+# C1
+$ python -m round6.sim.grid round7/strategies/kalp_r7_exp.py --round r7 --sessions 16 --intervals 200 --seed 7100 --workers 11 --list '[{}, {"book_max_depth":3}, {"book_max_depth":4}, {"book_max_depth":5}]'
+round7/strategies/kalp_r7_exp.py round=r7 source=synth field=informed sessions=16 intervals=200 opts={} base={} (100s)
+  # config                                                          pnl     se    diff    dse ploss  fills  notional     edge      inv  impact   fees    pen  brch  dumb  neut smart
+  0 {}                                                           123475  11745       0      0  0.00  18873  36011282      416   187504   52590  11854      0   0.0  4312  9653  4908
+  1 {"book_max_depth": 3}                                        116446  11339   -7029    954  0.00  19051  37414823     -294   174297   47206  10350      1   0.0  4382  9741  4928
+  2 {"book_max_depth": 4}                                        120563  11580   -2912    911  0.00  18991  36881391      -28   181061   49507  10962      1   0.0  4356  9706  4929
+  3 {"book_max_depth": 5}                                        122989  11268    -486   1112  0.00  18846  36289450      301   185614   51430  11495      1   0.0  4316  9636  4893
+# exit 0 in 101 s

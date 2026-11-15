@@ -1,72 +1,72 @@
-# Inter IIT IMC Quant Challenge 2026: dealer bots (team 3089)
+# Inter IIT IMC Quant Challenge 2026: participant kit
 
-The organisers' participant kit plus our tooling, one folder per round, and a dashboard.
+Everything you need to build and test a dealer bot locally.
 
 | Read | For |
 | --- | --- |
-| **[CLAUDE.md](CLAUDE.md)** | current plan, the Round 2 facts, what Round 1 taught us, working rules |
-| **[round3/README.md](round3/README.md)** | Round 3: products A-C, informed customers, commands |
-| **[round2/README.md](round2/README.md)** | Round 2: rules, simulator, strategies, commands |
-| **[round1/POSTMORTEM.md](round1/POSTMORTEM.md)** | how the field beat us in Round 1 |
-| **[PARTICIPANTS.md](PARTICIPANTS.md)** | organisers' technical guide: sessions, bot interface, data formats, rules |
-| `IMC_TRADING.pdf` | the problem statement |
+| **[Inter IIT IMC Quant Challenge.md](Inter%20IIT%20IMC%20Quant%20Challenge.md)** | the challenge, round dates, round format, submission format, scoring |
+| **[PARTICIPANTS.md](PARTICIPANTS.md)** | the technical guide: how sessions run, your bot's interface, data formats, rules |
 
-## Setup
+## Quick start
 
-You need Python 3.11 or later (submissions run on 3.11).
+You need Python 3.12 or later. Submissions run on Python 3.12.
 
 ```bash
-python -m venv .venv
-.venv\Scripts\Activate.ps1                       # Windows PowerShell;  Linux/macOS: source .venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate                       # Windows: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+
+cp r1/r1_participant.py myteam_round1.py        # start from the baseline bot
+python r1/r1_demo.py --bot myteam_round1.py    # check it, then run a full demo session
+
+cp r2/r2_participant.py myteam_round2.py        # Round 2: products A-E
+python r2/r2_demo.py --bot myteam_round2.py
+
+cp r3/r3_participant.py myteam_round3.py        # Round 3 (r4/, r5/ the same way)
+python r3/r3_demo.py --bot myteam_round3.py
+
+cp r6/r6_participant.py myteam_round6.py        # Round 6 (r7/, r8/, r9/ the same way); read r6/note.md first
+python r6/r6_demo.py --bot myteam_round6.py
 ```
 
-On Windows, set UTF-8 output before running the organisers' simulator (it prints check marks):
-`$env:PYTHONUTF8=1` in PowerShell, `export PYTHONUTF8=1` in bash.
-
-## Round 2 workflow
-
-| Step | How |
-| --- | --- |
-| 1. Start a bot | copy [`round2/strategies/kalp_r2_v4.py`](round2/strategies/kalp_r2_v4.py) (current best) or the organisers' starter [`round2/kit/r2_participant.py`](round2/kit/r2_participant.py) to a new file in `round2/strategies/` |
-| 2. Check it | `python demo/run_demo.py --bot round2/strategies/<file>.py --data round2/data/r2_data.csv --rules round2/data/r2_settlement_rules.csv --check-only` |
-| 3. Measure it | `python round2/sim/run.py round2/strategies/<file>.py --field all --toxic all` (Round 2 rules; seconds, not minutes) |
-| 4. Compare versions | `python round2/sim/run.py old.py new.py --field all` (paired on identical sessions) |
-| 5. Write it up | `round2/explanations/<file>.md` from the template; log every experiment in `round2/experiments_log.md` |
-| 6. Submit | rename to `<team>_round2.py`; pre-flight again |
-
-The local `rfq/` engine is the organisers' updated one and implements the Round 2 interval limits. Use `round2/sim/`
-for Round 2 numbers and `python r2/r2_demo.py --bot FILE` for the organisers' pre-flight check.
-
-## Round 3
-
-See [round3/README.md](round3/README.md). Simulator: `python round3/sim/run.py BOT --customers fit,clean --field mixed,aware` (PnL) and `python round3/sim/points.py BOT --pop all` (40-team points); tests: `python round3/sim/test_sim.py`. Organisers' check: `python r3/r3_demo.py --bot FILE --check-only`.
-
-## Round 4
-
-Plan and notes in [round4/README.md](round4/README.md). Kit in `r4/` (200 products, customer types given; check with `python r4/r4_demo.py --bot FILE --check-only`). Facts in [CLAUDE.md](CLAUDE.md). Points per the problem-statement (quadratic) rule: `python eval/points/official_points.py`.
-
-## Dashboard
+**Useful variations:**
 
 ```bash
-python web/server.py          # then open http://127.0.0.1:8000
+python r1/r1_demo.py --bot myteam_round1.py --check-only             # pre-flight check only, a few seconds
+python r1/r1_demo.py --bot myteam_round1.py --seed 7 --start-row 600 # other RFQs and another stretch of prices
+python r1/r1_demo.py --bot myteam_round1.py --rfqs 100               # the RFQ load of later rounds
+python r1/r1_demo.py --help                                          # every option
+python r6/r6_demo.py --bot myteam_round6.py --rfq-mode zero          # Rounds 6-9: an interval with no RFQs
+python r6/r6_demo.py --bot myteam_round6.py --rfq-mode max           # Rounds 6-9: MAX_RFQS_PER_INTERVAL RFQs every interval
 ```
 
-- **Arena tab** (default): tick any number of bots (everything in `round2/candidates/`, `strategies/`, `opponents/`, `kit/`, or an uploaded .py), pick rival fields and customer situations, and run a tournament: *pit* (all bots in the same sessions) or *heats* (shuffled heats of ~8, for 20-60 bots). Live progress with Cancel; shows a sortable leaderboard (score = mean - 0.5 sd, mean, se, sd, p5, losing %, win %, mean rank, edge, inventory, penalties, toxic PnL ...), bar chart with error bars, risk-return scatter, rank by scenario, PnL distributions, head-to-head win-rate matrix, and per-tick PnL / inventory of recorded sessions. Saved runs reload from the list or from `#arena/<run id>`. The same tournament runs from the command line: `python round2/sim/arena.py --dir round2/candidates --mode heats`.
-- **Backtest tab:** paired runs of a few bots through `round2/sim` with a rival-field scenario, a customer mix (toxic situations), synthetic or replayed prices. Shows the `run.py` summary columns, per-tick PnL, inventory against the end and interval limits, and price with fills for a recorded session.
-- **Dataset tab:** prices, the gap between each formula product and its settlement formula (C - 2A, D - 2B, E - (C + D)), moves, volatility, correlations.
-- Runs are kept in `web/runs/` (not tracked). The Round 1 tabs were removed; the Round 1 tools stay in `tools/`.
+The demo replays the same data every run, so a result on rows you tuned on is in-sample. See PARTICIPANTS.md §2 and §11 for testing your bot honestly.
 
 ## Contents
 
 | Path | What it is |
 | --- | --- |
-| `round4/` | Round 4 plan: same strategy as R3 (volume + orders, PnL positive), R3 recap, kit facts, task list |
-| `round3/` | Round 3 notes and strategies (`strategies/r3_starter.py` is the organisers' starter) |
-| `round2/` | Round 2 data, organisers' R2 kit files, our simulator, strategies, opponents, ideas, experiment log |
-| `round1/` | Round 1 post-mortem, organisers' results, our final bots and submission, analysis scripts |
-| `tools/` | Round 1 batch tools on the organisers' engine (`backtest.py`, `compare.py`, `arena.py`, `fast_test.py`); not used by the dashboard |
-| `web/` | the dashboard |
-| `r1/`, `r2/`, `r3/`, `r4/`, `kit/`, `examples/`, `rfq/` | organisers' kit (25 Oct update): per-round folders (`r2/r2_demo.py` is the R2 check), shared simulator, example dealer, engine and SDK (`rfq/sdk.py`: `round_quote`, `round_lot`); `r1/sessions/` has the published R1 results |
-| `demo/` | the earlier kit folder, kept for the R1-era tools in `tools/` |
-| `requirements.txt`, `environment.json` | pinned packages and the submission contract |
+| `r1/r1_participant.py` | Round 1 baseline bot and template; fill in the marked sections |
+| `r1/r1_demo.py` | development simulator for Round 1: pre-flight checks your bot, then runs a session against example opponents |
+| `r1/r1_exchange.py` | Round 1 demo exchange: replays `r1_data.csv`, settles with `r1_settlement_rules.csv` |
+| `r1/r1_data.csv`, `r1/r1_settlement_rules.csv` | Round 1 data release |
+| `r1/sessions/` | published Round 1 results: prices, RFQs, trades, settlement and PnL for each of the 100 sessions, plus `total_pnl.csv` |
+| `r2/` | the same for Round 2 (products A-E): `r2_participant.py`, `r2_demo.py`, `r2_exchange.py`, `r2_data.csv`, `r2_settlement_rules.csv` |
+| `r3/`, `r4/`, `r5/` | the same for Rounds 3–5 (Round 3: products A-C), plus `rN_rfqs.csv`: the customer RFQs of the history, with a `customer_id` per RFQ |
+| `r6/`, `r7/`, `r8/`, `r9/` | Rounds 6–9 (products `A001`–`A300`, `K001`–`K300`, `M001`–`M300`, `T001`–`T300`): the same files plus `rN_events.csv` (the history's price events), `note.md` (what changed; read it first) and `hidden_demo_config_rN.py` (**made-up** stand-ins for the hidden settings, so the demo can run) |
+| `kit/` | the simulator and replay exchanges shared by the round folders (`round_kit.py`: the Rounds 6–9 demo exchange) |
+| `examples/dealer.py` | baseline opponent used by the simulator |
+| `rfq/sdk.py` | helpers you may import: `round_quote`, `round_lot`; Rounds 6–9: impact (`impact_fill_price`, ...), `price_events`, `round_info`, `intervals_left`, `risk_groups`, `group_position`, `breach_count` |
+| `rfq/` (everything else) | runner and local exchange used by the simulator; your bot doesn't import these |
+| `requirements.txt`, `environment.json` | the pinned packages and the submission contract (limits, allowed imports) |
+
+**Messages you may see:**
+
+| Message | Meaning |
+| --- | --- |
+| `✗` during pre-flight | your file breaks a rule or would be rejected; the line says what to fix |
+| `SLOW:` | a call took more than half its time limit |
+| `BOT STOPPED:` | your bot raised, exited, or took longer than 1 s; its traceback follows |
+| `SESSION PROBLEM:` | a connection or login problem, e.g. a wrong port or token, or the session already ended |
+
+Need a Python module that isn't in the environment? Ask the organisers (see the challenge document).

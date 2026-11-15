@@ -65,12 +65,24 @@ BOTS = {
                                   "R6 'balanced_hf' for the rule 'smart customers know the event direction': the RFQ signal "
                                   "is scaled for the event variance and placed at the event's landing intervals.",
                                   {**BAL, **HF, "event_mode": "informed"}),
+    "kalp_r6_final_v1.py": ("_body_core.py",
+                            "R6 final of 2026-11-13 (superseded): balanced_hf + early book + flow-share controller, flow-loss "
+                            "allowance 50 per interval, no signal gate.",
+                            {**BAL, **HF, "share_target": 0.15, "loss_frac": 0.05, "gate_from": None}),
     "kalp_r6_final.py": ("_body_core.py",
                          "R6 FINAL (team 3089): balanced_hf (alpha-priced customer quotes with order/volume bonuses, hybrid "
                          "fair, fade of rivals' impact) + the row-0 alpha book sent from on_market() (first callback after a "
-                         "match), exact ack reconciliation, worst-case limit sizing, and a flow-share controller (bonuses "
-                         "grow while our share of RFQs is below 15 %, inside a hard flow-loss budget).",
-                         {**BAL, **HF, "share_target": 0.15, "loss_frac": 0.05}),
+                         "match), exact ack reconciliation, worst-case limit sizing, a flow-share controller (bonuses grow "
+                         "while our share of RFQs is below 15 %, inside a flow-loss budget of 8 % of the positive running "
+                         "PnL), and a signal gate (the expected move is switched off when realised returns show no alpha).",
+                         {**BAL, **HF, "share_target": 0.15, "loss_frac": 0.08, "bonus_budget": 5.0, "budget_band": 100.0,
+                          "profile_prior": 30.0, "bk_from": 40, "bk_w": 1.0, "bk_floor": 0.4}),
+    "kalp_r6_final_nogate.py": ("_body_core.py", "R6 final without the signal gate (experiment).",
+                                {**BAL, **HF, "share_target": 0.15, "loss_frac": 0.08, "bonus_budget": 5.0, "budget_band": 100.0,
+                                 "profile_prior": 30.0, "gate_from": None, "bk_from": None}),
+    "kalp_r6_final_nobk.py": ("_body_core.py", "R6 final without the book controller (experiment).",
+                              {**BAL, **HF, "share_target": 0.15, "loss_frac": 0.08, "bonus_budget": 5.0, "budget_band": 100.0,
+                               "profile_prior": 30.0, "bk_from": None}),
     "kalp_r6_alpha_hf.py": ("_body_core.py", "R6 'alpha' + hybrid fair + fade.",
                             {**FB, "order_bonus": 3.0, "bonus_budget": 30.0, **HF}),
     "kalp_r6_volume_hf.py": ("_body_core.py", "R6 'volume' + hybrid fair + fade.",

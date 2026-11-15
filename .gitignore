@@ -28,3 +28,6 @@ round2/final_submission/*.zip
 
 # Round 4 raw session logs (~4 GB); keep locally, too large for GitHub
 r4/sessions/
+
+# Synthetic price files from round6/sim/export_synth.py (~130 MB, regenerable)
+round6/results/synth_data/

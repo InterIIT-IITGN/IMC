@@ -1,0 +1,46 @@
+# Round 7 (branch `kalp_r6`; kit 2026-11-15, P = 2,500)
+
+Same Round 6-9 rules and code as R6; products `K001`-`K300`, RFQ cap 280, 12 new customers, **customer horizon 4 intervals**.
+What differs from R6 and why it matters: **`EDA.md`**. Every experiment and its numbers: `experiments_log.md`.
+Scoring: the quadratic PS rule, as always; the linear table in `PARTICIPANTS.md` is ignored.
+
+## Folder
+
+| Path | What |
+| --- | --- |
+| `../r7/` | organisers' R7 kit (Drive, 2026-11-15). `python r7/r7_demo.py --bot FILE --check-only` / `--rfq-mode zero` / `--rfq-mode max` |
+| `analysis/compare_r6_r7.py` | R6 vs R7 side by side: specs, formulas, prices, RFQs, customers (accuracy, horizon), signal, events |
+| `strategies/` | `_body_core.py` = the R6 final body with R7 names and horizon 4 (derived by `build.py --sync`, do not edit by hand); `make_constants.py` -> `_constants_r7.txt` (rules, vols, groups); `build.py` stamps each bot's defaults. Bots: `kalp_r7_port.py` (R6 final settings), `kalp_r7_core.py` (body defaults, arena rivals), **`kalp_r7_final.py`** (tuned, when decided) |
+| `results/` | grid / run outputs |
+
+## Commands
+
+```bash
+python round7/strategies/build.py --sync                 # re-derive the body from round6 and rebuild the bots
+python -m round6.sim.run BOT [BOT2 ...] --round r7 --source synth --sessions 16 --intervals 400
+python -m round6.sim.run BOT --round r7 --source replay --intervals 289          # real R7 prices + RFQs
+python -m round6.sim.grid BOT --round r7 --list '[{}, {"horizon":5}]' --sessions 16 --intervals 200
+python -m round6.sim.arena_pair --round r7 --crowd racers6 --cands '{"port": ["round7/strategies/kalp_r7_port.py", {}]}'
+python -m round6.sim.kit6 r7                              # refit sim/synth_r7.json after a kit update
+```
+
+The simulator is `round6/sim/` with `--round r7` (kit folder, history, roster `ROSTER_R7`, horizon 4, RFQ cap 280).
+
+## Results (simulated, per session; `experiments_log.md`)
+
+| | final (`kalp_r7_final`) | starter |
+| --- | ---: | ---: |
+| solo, 400 int, informed field (E9) | **274k** (sd 61k, p(loss) 0); 38.8k fills, 77.6M notional | 7.5k |
+| history replay, 289 int (E2) | 161k (horizon 5: 144k) | |
+| mixed 6-bot crowd, 100 int, last in order (E6) | 12.2k (crowd 2.1k) | |
+| uninformed customers, 200 int (E5) | −2.5k ≈ 0 | |
+
+## Status
+
+- [x] Kit imported, EDA (`EDA.md`), sim round-selectable, synthetic model refitted on `r7_data.csv`
+- [x] Port of the R6 final: pre-flight passes; R7 replay 100 int: port 42.2k vs unported R6 final 8.6k vs starter 1.8k (E1)
+- [x] Tuning on synthetic R7 (horizon E3, book/capacity E4, flow bonuses E8), replay confirmation (E2), mixed crowd arena (E6),
+      robustness (E5): the R6 final's settings hold; horizon 4 is worth +10 % vs the R6 value on the real history
+- [x] **`kalp_r7_final.py` -> `final_submission/3089_round7.py`** (2026-11-15); pre-flight, zero / max RFQ demos clean (E7)
+- [ ] Before the deadline: re-pull the Drive folder for kit changes (`python round7/strategies/make_constants.py && python
+      round7/strategies/build.py --sync` if `r7/` changed), a real-time demo against teammates' bots, commit

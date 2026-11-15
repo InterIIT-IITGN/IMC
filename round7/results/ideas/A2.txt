@@ -1,0 +1,8 @@
+# A2
+$ python -m round6.sim.grid round7/strategies/kalp_r7_port.py --round r7 --sessions 16 --intervals 200 --seed 7100 --workers 11 --list '[{}, {"roster":{"VE4H":0.561,"XC0Y":0.541,"YW1W":0.536,"FO6W":0.504,"OY0D":0.501,"TC6O":0.494,"UK4Z":0.494,"LG9T":0.492,"GN9K":0.457,"VS9Y":0.446,"GW3U":0.435,"UA9J":0.5}}, {"roster":{"VE4H":0.561,"XC0Y":0.541,"YW1W":0.536,"FO6W":0.504,"OY0D":0.501,"TC6O":0.494,"UK4Z":0.494,"LG9T":0.492,"GN9K":0.457,"VS9Y":0.446,"GW3U":0.435,"UA9J":0.53}}]'
+round7/strategies/kalp_r7_port.py round=r7 source=synth field=informed sessions=16 intervals=200 opts={} base={} (80s)
+  # config                                                          pnl     se    diff    dse ploss  fills  notional     edge      inv  impact   fees    pen  brch  dumb  neut smart
+  0 {}                                                           123475  11745       0      0  0.00  18873  36011282      416   187504   52590  11854      0   0.0  4312  9653  4908
+  1 {"roster": {"VE4H": 0.561, "XC0Y": 0.541, "YW1W": 0.536, "   122677  11534    -798    782  0.00  18749  35828675      496   186080   52113  11786      0   0.0  4284  9593  4872
+  2 {"roster": {"VE4H": 0.561, "XC0Y": 0.541, "YW1W": 0.536, "   124833  11782    1358   1309  0.00  18940  36187095      428   188535   52326  11803      1   0.0  4336  9679  4926
+# exit 0 in 80 s

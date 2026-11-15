@@ -132,13 +132,27 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
 - Sim PnL per 400-interval session: alpha 348k / balanced 329k / volume 299k / flow-only 61k / starter 7k. Replay: 251k / 242k
   / 222k / 56k / 5k.
 - Crowding: exchange alpha goes to whoever trades first. Flow-only goes negative against alpha-aware rivals.
-  **FINAL (2026-11-13): `round6/final_submission/3089_round6.py` = `kalp_r6_final.py`** (balanced_hf + the early book in
-  `on_market`, ack reconciliation, worst-case limit sizing, setup in `Dealer()`, flow-share controller at 15 %). Full kit
-  imported. Live facts and the event test (customers do not foresee events) are in `round6/LIVE_FACTS.md`. R5 lesson: 1
-  customer order in 1,000 sessions (rank 18).
+  **FINAL (2026-11-13 evening): `round6/final_submission/3089_round6.py` = `kalp_r6_final.py`** (balanced_hf + the early book in
+  `on_market`, ack reconciliation, worst-case limit sizing, setup in `Dealer()`, flow-share controller at 15 %, **signal gate**,
+  lean flow-loss budget, book controller, live tick seconds; E37-E43). Only cliff found: customers with no information, now
+  ≈ 0 instead of −35k/session. Clone crowds: 6 bots fine, 10 bots everyone ≈ 0 (the fade is the loser there, kept for its
+  edge against naive racers). Full kit imported (Drive 2026-11-13 identical). Live facts and the event test (customers do not
+  foresee events) are in `round6/LIVE_FACTS.md`. R5 lesson: 1 customer order in 1,000 sessions (rank 18); R5 official points
+  in `round5/results_official/`.
   Earlier recommendation (2026-11-08): `kalp_r6_balanced_hf.py` = balanced + hybrid fair (formula-implied legs) + fade of
   rivals' impact. It ties solo and wins +4k to +110k in crowded arenas. If smart customers know events: `kalp_r6_balanced_hf_ev.py`.
   Rule questions, edges and the version per answer: `round6/EDGES.md`.
+
+## Round 7 (kit 2026-11-15, `r7/`, P = 2,500; diff vs R6 in `round7/EDA.md`)
+
+- Same Round 6-9 rules and code; products `K001`-`K300`, RFQ cap 280, 12 new customer ids.
+- **Customer horizon is 4 intervals (R6: 5).** Smart VE4H / XC0Y / YW1W (0.54-0.56), dumb GW3U / VS9Y / GN9K (0.435-0.457), rest ≈ 0.5.
+- Formula tree deeper (depth 8, up to 24 legs), more products at limit 5, max-risk penalty up to 346/unit.
+- **Submission candidate (2026-11-15): `round7/final_submission/3089_round7.py` = `round7/strategies/kalp_r7_final.py`**: the R6
+  final body with R7 constants, roster and horizon 4 (`build.py --sync` derives the body from round6). Every R6 setting re-tested
+  on R7 holds (`round7/experiments_log.md` E1-E8). Solo 400 int: 274k per session (sd 61k); replay 289 int: 161k (horizon 5 would give 144k);
+  mixed crowd: 12k vs 2k for the crowd; uninformed customers ≈ 0. Sim: `round6/sim/` with `--round r7`.
+- Scoring: quadratic PS rule; ignore the linear table in `PARTICIPANTS.md` (re-confirmed by the user 2026-11-15).
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 

@@ -21,6 +21,10 @@ TICKS = 10
 # round6/analysis/eda_horizon.py). Rounded; se ~0.008.
 ROSTER_R6 = {"UU9Y": 0.560, "FR3J": 0.556, "CJ2K": 0.537, "AC8U": 0.510, "QH3B": 0.508, "VZ2N": 0.510,
              "SV6O": 0.495, "WC8J": 0.498, "ZB2X": 0.497, "CE3M": 0.434, "TJ3G": 0.435, "TN8B": 0.452}
+# R7: agreement with the 4-interval fair move (round7/analysis/compare_r6_r7.py customers; se ~0.0085)
+ROSTER_R7 = {"VE4H": 0.561, "XC0Y": 0.541, "YW1W": 0.536, "UA9J": 0.519, "FO6W": 0.504, "OY0D": 0.501,
+             "TC6O": 0.494, "UK4Z": 0.494, "LG9T": 0.492, "GN9K": 0.457, "VS9Y": 0.446, "GW3U": 0.435}
+ROSTERS = {"r6": ROSTER_R6, "r7": ROSTER_R7}
 
 
 class Session:
@@ -64,13 +68,16 @@ def make_events(K, n_int, rng, n_events=10, window=3, mean_pct=(0.5, 1.5), earli
     return ev
 
 
-def synth_session(K, n_int, seed, vol_mult=1.0, roster=None, horizon=5, rfq_max=300, rfq_mode="uniform",
+def synth_session(K, n_int, seed, vol_mult=1.0, roster=None, horizon=None, rfq_max=None, rfq_mode="uniform",
                   events=None, n_events=10, event_mean=(0.5, 1.5), event_size="exp", limit_bps=(3.0, 25.0),
                   close_ticks=4, settle_delay=1, gap_mult=1.0, acc_mult=1.0, level_sd=0.25, event_informed=True):
     """event_informed: customers' sides follow the fair move INCLUDING event jumps (True) or the move without them."""
-    fit = json.loads((HERE / "synth_r6.json").read_text())
+    name = getattr(K, "name", "r6")
+    fit = json.loads((HERE / f"synth_{name}.json").read_text())
     rng = np.random.default_rng(seed)
-    roster = roster or ROSTER_R6
+    roster = roster or ROSTERS.get(name, ROSTER_R6)
+    horizon = int(horizon or getattr(K, "horizon", 5))
+    rfq_max = int(rfq_max or getattr(K, "rfq_max", 300))
     rows = TICKS * (n_int + horizon + settle_delay + 2) + close_ticks
     vol = np.array(fit["vol"])[K.indep] * vol_mult
     p0 = np.array(fit["p0"])[K.indep] * np.exp(rng.normal(0, level_sd, K.indep.sum()))

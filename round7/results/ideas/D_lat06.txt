@@ -1,0 +1,8 @@
+# D_lat06
+$ python -m round6.sim.run round7/strategies/kalp_r7_port.py --round r7 --sessions 8 --intervals 200 --seed 7400 --workers 11 --opts '{"latency":0.6,"stale":0.3}'
+round=r7 source=synth field=informed sessions=8 intervals=200 shared=False opts={"latency":0.6,"stale":0.3} (13s)
+bot                                              pnl      se       sd ploss   fills   notional     edge       inv    fees   impact   pen_i  pen_e  pen_mr  brch halt
+round7/strategies/kalp_r7_port.py             125272    5998    16966  0.00   18141   35835915    -2189    196406   12306    56638       1      0       0   0.0 0.00
+  flow by customer type: fills / notional / edge vs fair / 5-interval markout (per session)
+  round7/strategies/kalp_r7_port smart:   4632   9761725    5500    -3822  dumb:   4201   7285075   -7314     7828  neutral:   9308  18789115    -375     2931
+# exit 0 in 14 s

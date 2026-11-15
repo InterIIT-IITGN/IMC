@@ -55,7 +55,7 @@ The runner handles everything else: networking, timing, reconnects, message form
 
 ## 2. Setup and your first run
 
-You need Python 3.11 or later. Submissions are run on **3.11**, so don't rely on anything newer.
+You need Python 3.12 or later. Submissions are run on **3.12**, so don't rely on anything newer.
 
 ```bash
 cd <the kit folder>                  # the folder containing README.md
@@ -77,12 +77,15 @@ Each round has its own folder, which works on its own with the shared folders `k
 | `r1/r1_exchange.py` | the Round 1 demo exchange: replays a price history, settles with a rules file, Round 1 product specifications |
 | `r1/sessions/` | published results of the 100 Round 1 sessions (see below) |
 | `r2/` | the same files for Round 2: `r2_participant.py`, `r2_demo.py`, `r2_data.csv`, `r2_settlement_rules.csv`, `r2_exchange.py` (products A-E; read the docstrings of `r2_participant.py` and `r2_exchange.py` for its settlement rules and two-tier position limits) |
-| `r3/`, `r4/`, `r5/` | the same files for Rounds 3–5 (products A-C, A-G and A-G), plus an RFQ history `rN_rfqs.csv` (see §3). Read the docstrings of `rN_participant.py` and `rN_exchange.py` for each round's settlement rules, limits and customers |
-| `kit/run_demo.py`, `kit/replay_exchange.py` | the simulator and replay exchange that every `rN_demo.py` / `rN_exchange.py` uses; you don't run these directly |
+| `r3/`, `r4/`, `r5/` | the same files for Rounds 3–5 (Round 3: products A-C), plus an RFQ history `rN_rfqs.csv` (see §3). Read the docstrings of `rN_participant.py` and `rN_exchange.py` for each round's settlement rules, limits and customers |
+| `r6/`, `r7/`, `r8/`, `r9/` | Rounds 6–9 (products `A001`–`A300`, `K001`–`K300`, `M001`–`M300`, `T001`–`T300`): the same files plus `rN_events.csv` (the history's price events), `note.md` (**read it first**: what changed, with the round's numbers) and `hidden_demo_config_rN.py` (**made-up** stand-ins for the hidden settings, so the demo can run). See [Rounds 6–9](#rounds-69) |
+| `kit/run_demo.py`, `kit/replay_exchange.py`, `kit/round_kit.py` | the simulator and replay exchanges that every `rN_demo.py` / `rN_exchange.py` uses (`round_kit.py`: the Rounds 6–9 demo exchange); you don't run these directly |
+| `kit/impact_explorer.py` | Rounds 6–9: what an exchange order costs, and how splitting it over time changes that (see [Rounds 6–9](#rounds-69)) |
+| `examples/dealer.py`, `examples/impact_dealer.py` | the demo's example opponents: `dealer.py` in Rounds 1–5, `impact_dealer.py` in Rounds 6–9 |
 
 `r1/sessions/` has one folder per session (`session_1` ... `session_100`), with `exchange_prices.csv`, `rfq.csv` (every RFQ, who quoted and who won), `trades.csv`, `settlement_value.csv` and `final_pnl.csv`, plus `total_pnl.csv` (totals per team across sessions) and `timeouts.csv`. Teams appear by their numeric team ID.
 
-For another round, use its folder in place of `r1/` in the commands below, e.g. `python r2/r2_demo.py --bot myteam_round2.py` or `python r3/r3_demo.py --bot myteam_round3.py`.
+For another round, use its folder in place of `r1/` in the commands below, e.g. `python r2/r2_demo.py --bot myteam_round2.py` or `python r3/r3_demo.py --bot myteam_round3.py`. Rounds 6–9 demos also take `--rfq-mode zero` (no RFQs) and `--rfq-mode max` (`MAX_RFQS_PER_INTERVAL` RFQs every interval), e.g. `python r6/r6_demo.py --bot myteam_round6.py --rfq-mode max`.
 
 ### Test your bot with `r1_demo.py`
 
@@ -97,7 +100,7 @@ The script does four things:
 1. **Pre-flight check.** It imports your file, builds `Dealer()`, and calls `quote()`, `hedge()` and every optional `on_*` method you define, on sample data and in several situations: no positions, after a fill, beyond a limit, and in the final window.
    - **It runs in a separate process with hard time limits,** so a bot that hangs, calls `sys.exit()` or crashes is reported clearly.
    - **It stops with an error (✗)** if your bot would break the rules or be rejected:
-     - syntax newer than Python 3.11
+     - syntax newer than Python 3.12
      - an import outside the standard library, numpy and `rfq.sdk` (including `from rfq import engine`), or a file, network, thread, process or dynamic-import module
      - a call to `open()`, `os.open()`, `os.listdir()`, `__import__()`, `exec()` and similar. A bot that breaks these rules is not run at all
      - no `Dealer` class, no `quote()`/`hedge()` method, or an attribute named `self.hedge` that hides the method
@@ -118,10 +121,12 @@ The script does four things:
 4. **Reports.** The results table, then a summary of your bot:
    - final PnL and rank
    - customer and exchange trades
+   - Rounds 6–9: what walking the book cost (`execution`), with your costliest order and a `impact_explorer.py` command to try other schedules for it
    - fees and penalties
    - settlement positions and prices
    - rejected items, by code
    - where the output files are
+   - with opponents: every dealer's PnL, trades, fees and penalties
 
    If everything looks healthy, it ends with `✓ Your bot connected, quoted, traded, and stayed up for the whole session.` Otherwise it lists what needs a look, e.g. no customer orders won, rejections, penalties, or fees larger than your PnL. If your bot stopped, it exits with an error.
 
@@ -135,7 +140,9 @@ The script does four things:
 | --- | --- | --- |
 | `--bot FILE` | `r1/r1_participant.py` | your submission |
 | `--params JSON` | `{}` | constructor arguments; the names must match your `Dealer.__init__`. For the template: `'{"base_edge": 0.08}'` |
-| `--opponents N` | 2 | example dealers to compete against (0–2). They quote a random markup of 0.03–0.20 per order and immediately flatten every position |
+| `--opponents N` | 2 | example dealers to compete against (0–2). Rounds 1–5 (`examples/dealer.py`): a random markup of 0.03–0.20 per order, then flatten every position at once. Rounds 6–9 (`examples/impact_dealer.py`): a random markup of 4–20 bp plus the cost of hedging, then hedge in slices of at most 8 bp of impact |
+| `--opponent FILE` | none | also compete against this bot: any submission file, e.g. an older version of yours or a teammate's. Repeat it for several (up to 6 opponents in all). Each opponent's output goes to `<output>/dealer_N.log` |
+| `--opponent-params JSON` | `{}` | constructor arguments for the `--opponent` just before it, e.g. `--opponent v1.py --opponent-params '{"base_edge_bps": 8}'` |
 | `--intervals N` | 12 | intervals before settlement (`--rounds` also works). The demo data has 120; after that, prices hold at the last row |
 | `--interval S` | 5 | seconds per interval; e.g. 1 for quicker iterations. The final window stays 2 s, so it then holds more price updates and settlement differs |
 | `--seed N` | 42 | changes the demo customers' RFQs and the opponents' choices |
@@ -186,9 +193,9 @@ The local login IDs and tokens are `dealer_1`/`local-1`, `dealer_2`/`local-2` an
 
 ## 3. The data you're given
 
-For each round, the organiser gives you two files: `data_round_x.csv` and `settlement_rules_round_x.csv`. This guide calls them `data.csv` and `settlement_rules.csv`. The repository includes **demo versions**, `r1/r1_data.csv` and `r1/r1_settlement_rules.csv`, prepared by the organisers (later rounds' are in `r2/` to `r5/`, named the same way). You can build and test your analysis now, and `r1/r1_demo.py` (or `rN/rN_demo.py` for Round N) runs your bot on exactly these files.
+For each round, the organiser gives you two files: `data_round_x.csv` and `settlement_rules_round_x.csv`. This guide calls them `data.csv` and `settlement_rules.csv`. The repository includes **demo versions**, `r1/r1_data.csv` and `r1/r1_settlement_rules.csv`, prepared by the organisers (later rounds' are in `r2/` to `r9/`, named the same way). You can build and test your analysis now, and `r1/r1_demo.py` (or `rN/rN_demo.py` for Round N) runs your bot on exactly these files.
 
-**From Round 3 there is a third file, `rN_rfqs.csv`:** the customer RFQs of the same history, in step with `rN_data.csv` (its `interval_id` matches the data's `round` column). Every RFQ has a `customer_id` from a fixed roster that is the same in the history and in every session, so you can study how each customer's RFQs relate to later price moves. The demo replays these RFQs, 20 per interval.
+**From Round 3 there is a third file, `rN_rfqs.csv`:** the customer RFQs of the same history, in step with `rN_data.csv` (its `interval_id` matches the data's `round` column). Every RFQ has a `customer_id` from a fixed roster that is the same in the history and in every session. The demo replays these RFQs.
 
 ```
 interval_id,order_id,customer_id,product_id,side,quantity
@@ -237,17 +244,18 @@ B,2*A
 
 **How formulas work:**
 - **Allowed terms:** a number (`3`), a product (`A`), or a number times a product, written either way round (`2*A` or `A*2`). Join terms with `+` and `-`. A leading sign (`-0.5*A + 120`) is fine, and so is `last_price` in lower case.
+- **Random terms (Rounds 4 and 5):** `rand(lo, hi)` is a uniform random number between `lo` and `hi`, e.g. `B` settling at `A + rand(0, 10)`. It is drawn **once per session**, is not shown until settlement, and is the same for every team. A formula has at most one, and it can't be multiplied (`- rand(0, 10)` is `rand(-10, 0)`). A product that uses B settles on B's drawn value. The demo (`rN_demo.py`) draws a fresh value each run.
 - **Numbers:** plain decimals only (`0.001`, `.5`), not `1e-3` or `1_000`.
 - **Not allowed:**
-  - parentheses
+  - parentheses (other than `rand(lo, hi)`'s)
   - division (write `0.5*A`, not `A/2`)
   - two products multiplied together
   - a number written directly against a product name (write `2*A`, not `2A`)
 - **Order:**
   - A formula may use any `LAST_PRICE` product (with or without its own row), wherever it's listed.
   - It may use another **formula** product only if that product's row is **above** it.
-- **Settlement prices must be positive.** A formula that could give zero or less at any row of the data is rejected when the files load.
-- **Reserved names:** `CONSTANT` and `LAST_PRICE` can't be product names.
+- **Settlement prices must be positive.** A formula that could give zero or less at any row of the data, for any value of its `rand()` term, is rejected when the files load.
+- **Reserved names:** `CONSTANT`, `LAST_PRICE` and `RANDOM` can't be product names.
 - **File format:** the first line must be `product,settlement`, in any case. Blank lines are ignored, and files saved by Excel (with a BOM) are fine.
 - **Each product has at most one rule.** A rules file that breaks any of these is rejected with the reason, and, for problems on a particular row, its line number.
 - **Formulas use settlement prices, not trading prices:** in the demo, B settles at 2 × **A's settlement price** (its last price), not at B's own last exchange price.
@@ -284,7 +292,7 @@ for p, series in prices.items():
 | Requirement | Detail |
 | --- | --- |
 | **File** | One Python file named `<team_name>_<round_name>.py`, e.g. `myteam_round1.py` (see the challenge document), containing a class named **`Dealer`** |
-| **Python** | 3.11 (the organiser's image). Don't rely on features newer than 3.11 |
+| **Python** | 3.12 (the organiser's image). Don't rely on features newer than 3.12 |
 | **Allowed imports** | Python standard library, `numpy` 2.3.5, `rfq.sdk`. Nothing else, and no installs. **Need another module?** Ask the organisers. If approved, it's added to the environment for every team and announced; don't import it until then |
 | **No I/O** | Don't open files, sockets, threads or subprocesses. Pre-flight rejects file access it can see, and your bot runs in an empty folder, so relative paths fail. **File access of any kind is forbidden and is checked by the organisers.** Put data-derived numbers in your code |
 | **Constructor** | `Dealer(**params)`. **Every parameter needs a default**, because the organiser may run you without any |
@@ -322,8 +330,8 @@ interval 1 (5 s)                       interval 2 (5 s)                   final 
    - Your **latest** quote for each RFQ is the one that counts.
    - Trades on the exchange execute immediately.
 3. **At the boundary, in this order:**
-   1. **Penalty check:** positions beyond their limits are charged.
-   2. **Matching:** each RFQ goes to the best quote inside that customer's hidden limit, measured against the price **at that moment**.
+   1. **Penalty check:** positions beyond their limits are charged. In Rounds 6–9 this check comes right **after** matching instead, so that interval's fills count (see [Rounds 6–9](#rounds-69)).
+   2. **Matching:** each RFQ goes to the best quote inside that customer's hidden limit, measured against the price **at that moment**. In Rounds 6–9 it is measured against the impact-free fair price.
    3. **Prices make one more move,** and the next interval's RFQs are created.
    4. **Messages go out:**
       - the new `market` first; `quote()` is called for the new RFQs
@@ -456,6 +464,10 @@ The `exchange` and `customers` handles in older callbacks still work: `exchange.
 | --- | --- |
 | `round_quote(price, tick_size, customer_side)` | rounds onto the tick: asks (customer `BUY`) up, bids (customer `SELL`) down. `customer_side` must be `"BUY"` or `"SELL"` |
 | `round_lot(quantity, lot_size)` | rounds a quantity toward zero to whole lots, e.g. `round_lot(2.7, 0.5) == 2.5` |
+| `impact_fill_price(price, side, quantity, liquidity, lot_size=1)`, `impact_price_after(...)`, `impact_cost(...)` | Rounds 6–9: the average fill price of an exchange order, the price straight after it, and the cost of walking the book |
+| `price_events(market)`, `round_info(market)`, `intervals_left(market)` | Rounds 6–9: announced price events, round constants, intervals still to come |
+| `risk_groups(market)`, `group_position(group, positions, change=None)` | Rounds 6–9: combination limits, and a group's position (after a trade or fill, with `change=(product_id, signed_qty)`) |
+| `breach_count(portfolio)`, `is_halted(portfolio)` | Rounds 6–9: max-risk breaches so far, and whether you are halted |
 
 ---
 
@@ -524,6 +536,8 @@ The customer's acceptable price distance is never shown.
  "interval_id": 2, "price_version": 20}
 ```
 
+Rounds 6–9: an **exchange** fill also has `"price_before"` and `"price_after"`, the published price just before and just after your trade. `price` is the exact average you paid, so `(price - price_before) × quantity` (for a BUY) is what walking the book cost you, and `price_after` is where you left the price.
+
 ### `result` (in `on_customer_result`)
 
 ```python
@@ -561,6 +575,7 @@ The customer's acceptable price distance is never shown.
 - **Price:** immediately, at the **latest** price, plus a fee of `quantity × fee_per_unit + quantity × price × fee_rate`.
 - **Staleness:** a trade may be based on a price view up to **2 updates old**. Older than that, it's rejected (`STALE_PRICE`) and isn't retried; `hedge()` will be called again on the next update.
 - **Quantity:** must be a whole number of `lot_size` lots.
+- **From Round 6, prices react to exchange trades, and limits never block trades:** see [Rounds 6–9](#rounds-69) below.
 
 ### Position limits and penalties
 
@@ -590,6 +605,7 @@ The customer's acceptable price distance is never shown.
 | `NOT_TRADABLE` | product can't be traded on the exchange | check `tradable_against_exchange` |
 | `INVALID` | malformed number or field | fix your code |
 | `ENDED` | the session has ended | nothing |
+| `TRADING_HALTED` | Rounds 6–9: more than `MAX_BREACHES` max-risk breaches this session; your bot is no longer called | nothing: your positions still settle |
 | `ID_REUSED` | the same message ID was reused with different content | the runner never does this; only raw clients can |
 
 The runner prints rejections, and they never crash you.
@@ -599,6 +615,94 @@ The runner prints rejections, and they never crash you.
 - at most 1,000 quotes or trades per batch (larger batches are split for you)
 - at most 4 MB per message
 - at most 500 messages per second
+
+### Rounds 6–9
+
+Rounds 6, 7, 8 and 9 share these rules; only the products and numbers differ. Each round's folder holds:
+- `rN/note.md`: what changed, with that round's numbers. **Read it first.**
+- `rN_data.csv`, `rN_rfqs.csv` and `rN_settlement_rules.csv`: the history and the rules
+- `rN_events.csv`: the price events in that history, with when each landed (`interval`) and its size (`pct`)
+- `rN_exchange.py`: `PRODUCT_SPECS`, `PRODUCT_GROUPS` and the round constants `NUM_INTERVALS`, `NUM_SESSIONS`, `MAX_RFQS_PER_INTERVAL`, `MAX_BREACHES` and `SETTLE_DELAY_INTERVALS`
+- `rN_participant.py` and `rN_demo.py`
+- `hidden_demo_config_rN.py`: **made-up** stand-ins for the hidden settings, so the demo can run. They are not the live values.
+
+**Round constants and RFQs:**
+- The constants are also live in `market["round"]`; use `rfq.sdk.round_info(market)` or `rfq.sdk.intervals_left(market)`.
+- **The RFQ count per interval is random, from 0 to `MAX_RFQS_PER_INTERVAL`.** With 0 RFQs, `quote()` isn't called and no results arrive. Stay within the time limit at the maximum.
+
+**Customers:**
+- Each `customer_id` is right a hidden fraction x of the time: its side agrees with the direction of the product's fair value over the next few intervals. x = 0.5 is uninformed.
+- RFQs don't move prices.
+- Hidden limits are a fraction of the price, and are measured against the **fair** (impact-free) price, not the screen. Pushing the exchange price doesn't widen what a customer accepts.
+
+**Liquidity impact.** Each product has a liquidity index k (`liquidity`) and a mean half-life (`impact_half_life`, in seconds). An order of n lots at price P:
+- fills lot i at P·e^(i/k) (BUY) or P·e^(−i/k) (SELL);
+- pays their average, `P·e^(s/k)·(e^(s·n/k) − 1)/(n·(e^(s/k) − 1))` with s = ±1, plus `fee_rate` × notional;
+- moves the price to P·e^(±n/k) at once. The move then **decays** with a random half-life that averages `impact_half_life`.
+
+**Impact cap:** each product's total outstanding impact is capped at a hidden cap, smaller for more liquid products. Lots beyond the cap fill at the capped price.
+
+**Which prices move:**
+- An independent product passes only a small hidden fraction of its impact on to the formula products built on it.
+- A formula product's impact is its own, and multiplicative.
+- Prices are published rounded to the tick.
+- A new `price_version` goes out to everyone at once, and doesn't count towards staleness.
+- Splitting an order at the same moment never saves anything. `limit_price` is checked against the average fill.
+- **Splitting over time can.** Each order starts where the price is now. If you wait, earlier impact decays first, so the next slice starts lower. Waiting also leaves you holding the rest of the position, and that carries price risk. `kit/impact_explorer.py` compares schedules for any product (below).
+- **The impact is shared.** All dealers trade at the same price. Other dealers' trades move the price you trade at, and your trades move theirs. The fair price leaves out every dealer's impact.
+
+**Worked example.** P = 100, k = 5,000:
+- **Buy 10 lots:** the average is **100.1101**, so walking the book costs 1.10. The price becomes 100.2002.
+- **Buy 4 lots, then 6:** this also costs 1,001.10 in total.
+- **Decay:** with a half-life of 10 s, the price is back to about 100.1001 ten seconds later, all else equal.
+
+**Try schedules with `kit/impact_explorer.py`.** It runs the demo exchange's impact code on one product, with nothing else moving:
+
+```bash
+python kit/impact_explorer.py --round 6 --product A018 --side BUY --lots 40            # now vs slices
+python kit/impact_explorer.py --round 6 --product A018 --lots 40 "40" "20,0,0,20" --path
+python kit/impact_explorer.py --round 6 --list --lots 20                                # every product
+```
+
+A schedule lists the lots for each price update (one every 0.5 s): `"20,0,0,20"` means 20 now and 20 three updates later, and `"10x4@8"` means 4 orders of 10, one every 8 updates. For each schedule it prints the average fill, the impact cost, fees, the impact left on the price, and the price risk of the lots still waiting. The cap and the half-life spread are the demo's made-up values.
+
+**Price events:**
+- **Announced** (`rfq.sdk.price_events(market)`): `{"product_id", "first_interval", "last_interval", "mean_abs_pct"}`.
+- **Random:** the interval (uniform in the window), the direction (50/50) and the size (averaging `mean_abs_pct`).
+- **Effect:** the fair price is multiplied by (1 + x/100) **for good**, at the start of that interval.
+- **Which products:** events are on **independent products only**. Formula products follow their formulas.
+- **History:** `rN_events.csv` lists the events in `rN_data.csv` (the announced fields plus `interval` and `pct`). The jumps are already in the prices, and the demo announces the same events when it replays the history.
+
+**Settlement:**
+- **Independent products:** their **fair** price `SETTLE_DELAY_INTERVALS` after the close. The price moves on, unseen, until then, and dealers' impact is excluded.
+- **Formula products:** their formula over those prices. There's no `rand()` and there are no constants.
+
+**Limits, per product and per group.** A group (`PRODUCT_GROUPS`, `rfq.sdk.risk_groups`) has a position equal to the sum of weight × position (`rfq.sdk.group_position`).
+
+| Tier | Checked | Cost |
+| --- | --- | --- |
+| Interval (`interval_max_*`, group `interval_limit`) | the **end of each interval**, just after its RFQs are matched (that interval's fills count) | `breach_penalty_per_unit` per unit beyond |
+| Session (`max_long`/`max_short`, group `limit`) | the **end of the session** | `breach_penalty_per_unit` per unit beyond |
+| Max risk (`max_risk`, group `max_risk`) | after **every** exchange trade and customer fill | `max_risk_penalty_per_unit` per unit beyond, plus one breach per product or group beyond |
+
+**No trade or quote is ever blocked by a limit.** `POSITION_LIMIT` rejections don't happen in these rounds.
+
+**Breaches and halting:**
+- Checkpoint (interval and session) breaches don't add to the breach count.
+- **The breach after the `MAX_BREACHES`-th in a session (the 11th, with `MAX_BREACHES` = 10) halts your bot for that session:**
+  - your quotes are ignored
+  - your trades are rejected with `TRADING_HALTED`
+  - **the runner stops calling your bot**
+  - your positions still settle and are still checked
+  - this is not counted as a crash
+- `rfq.sdk.breach_count(portfolio)` tells you where you stand; compare it with `MAX_BREACHES`. A bot never sees `is_halted()` become true, because it isn't called after the halt.
+
+**Worked example (max risk).** `max_risk` is 30 with 5.00 per unit beyond, and you're long 28:
+1. You win a customer SELL of 4, which makes you buy, so you're now long 32.
+2. That fill is **one breach**, charged 2 × 5.00 = 10.00. It is never blocked.
+3. If the interval ends with you still at 32 and the interval limit is 20, the checkpoint also charges 12 × `breach_penalty_per_unit`.
+
+**Sessions** can't be reproduced from the sample data: every live session's prices, RFQs and events are new and unpredictable.
 
 ---
 
@@ -637,26 +741,25 @@ The results table also shows customer orders won, notional traded, fees and pena
 | Round 8 | 27 Nov 2026 | 2,500 |
 | Round 9 | 4 Dec 2026 | 2,500 |
 
-**Competition points** come from three rankings in each round, scored with the **quadratic** rule of the problem statement PDF ("Scoring mechanism"). Rank `r` counts from 0 for the best team (dense ranking), and `N` is the number of teams in the round.
+**Competition points** come from three rankings in each round. Rank `i` counts from 0 for the best team.
 
-| Ranking | Who is ranked | Points for rank `r` |
+| Ranking | Who is ranked | Points for rank `i` |
 | --- | --- | --- |
-| **Net PnL** | teams with a **positive average PnL** over the round's sessions, by that average | `((N − r) / N)² × P` |
-| **Customer volume** | the same teams that also had at least one customer trade, by customer notional (Σ quantity × price × multiplier) summed over the round's sessions | `((N − r) / N)² × P / 2` |
-| **Customer orders** | the same teams as for volume, by the number of customer RFQs filled, summed over the round's sessions | `((N − r) / N)² × P / 2` |
+| **Net PnL** | all `N_t` teams in the round, by net PnL over the round's sessions | `(N_t − i) / N_t × P` |
+| **Customer volume** | the `N_p` teams with net PnL > 0, by customer notional (Σ quantity × price × multiplier) summed over the round's sessions | `(N_p − i) / N_p × P / 2` |
+| **Customer orders** | the same `N_p` teams, by the number of customer RFQs filled, summed over the round's sessions | `(N_p − i) / N_p × P / 2` |
 
-- **A team with zero or negative average PnL gets no points from any of the three rankings.**
+- `N_t` is the number of teams in the round; `N_p` is the number of teams with net PnL > 0.
+- Every team gets PnL points, including teams with net PnL ≤ 0. Only teams with net PnL > 0 get volume and order points.
 - Volume and orders count only trades with customers. Exchange trades (hedges) don't count: use the `Cust orders` and `Cust notional` columns of the results table.
-- A session that ends in a crash counts at its actual PnL; a session in which the bot did not connect counts as 0.
-- **Ties:** dense ranking, so tied teams share the same rank `r` and get the same points.
+- **Ties:** tied teams share the points of the places they occupy equally. For example, if the 4th and 5th teams (`i = 3` and `i = 4`) tie, each gets (points for `i = 3` + points for `i = 4`) / 2.
 - The best possible score in a round is 2 × P: first in all three rankings.
-- Because the points are squared, the top places are worth much more: with N = 23, 1st gets 1.00 of the weight, 2nd 0.92, 3rd 0.83, 5th 0.68 and 10th 0.37.
 
-**Worked example (Round 3, P = 1,000; 40 teams).** Team X has positive average PnL and is 3rd on PnL (`r = 2`), 1st on customer volume (`r = 0`) and 5th on customer orders (`r = 4`):
-- PnL: ((40 − 2) / 40)² × 1,000 = 902.5
-- Customer volume: ((40 − 0) / 40)² × 500 = 500
-- Customer orders: ((40 − 4) / 40)² × 500 = 405
-- **Total: 1,807.5 points.**
+**Worked example (Round 3, P = 1,000; 40 teams, 25 of them with positive PnL).** Team X is 3rd on PnL (`i = 2`), 1st on customer volume (`i = 0`) and 5th on customer orders (`i = 4`):
+- PnL: (40 − 2) / 40 × 1,000 = 950
+- Customer volume: (25 − 0) / 25 × 500 = 500
+- Customer orders: (25 − 4) / 25 × 500 = 420
+- **Total: 1,870 points.**
 
 ---
 
@@ -778,6 +881,25 @@ Fill `side` is **your** side.
 **What if my bot is slow or crashes?** It's shut down for the rest of the session and its positions stay open (§4). The runner prints `BOT STOPPED:` with the reason, e.g. `hedge() took longer than 1 s`, and your code's traceback. Guard everything with `try/except`.
 
 **What happens if I lose connection?** The runner reconnects automatically and replays anything unconfirmed. Your quotes are withdrawn while you're disconnected; your account and positions are kept.
+
+### Live sessions
+
+**How are the sessions run?** Each session runs as its own job on our compute cluster, and many sessions run at the same time. Sessions never share CPUs. Every session has new prices, RFQs and events, and gives each team a new random dealer ID.
+
+**How much CPU does my bot get?** One session gets **6 cores**. The exchange and every team's bot share them, and each bot runs in its own process. So expect a fraction of a core, less than on your laptop. Keep each call well under the 1-second limit.
+
+**Which Python?** 3.12, with numpy 2.3.5.
+
+**Two dealers trade the same product at once. Who goes first?** The exchange handles one message at a time, in the order it receives them. No team or dealer ID gets priority. A batch of trades from one `hedge()` call executes in one go, and no other dealer's trade lands in the middle of it. In Rounds 6–9, each trade fills at the price left by the trades before it, yours or anyone else's.
+
+**Does speed help me win customer RFQs?** No. At the match, the best eligible quote wins whenever it arrived, and ties are broken at random. Only your latest quote before the match counts.
+
+**When is `hedge()` called?**
+- On every price update (every 0.5 s), including the final window.
+- In Rounds 6–9, also when another dealer's trade moves prices.
+- Once after each match, when all its fills have arrived.
+- Never while your previous trades are still waiting for the exchange's reply.
+- If your bot falls behind, only on the newest prices.
 
 ---
 

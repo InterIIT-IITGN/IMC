@@ -1,0 +1,16 @@
+  batch 1/1 done (316s)
+
+3 official demo sessions x 100 intervals (316s)
+bot                                 pnl     orders   notional    m5_cust   m5_smart    m5_dumb m5_neutral    m5_exch    m1_cust    m1_exch       fees
+impact_dealer.py                 -1,057        238    849,041     16,131      7,771        700      7,660    -15,668     16,876    -16,240        170
+kalp_final.py                   -15,936      2,237  5,554,342     -1,887     17,650    -12,851     -6,686      6,026     -2,836    -13,508      1,647
+kalp_v1.py                      -16,385      5,713 10,723,763      2,621      2,777      8,529     -8,685      6,971        843    -28,163      2,759
+sayeed_book_mid.py              -19,926      1,464  3,658,592      2,557       -737     -1,912      5,206    -13,473      2,791    -27,281      1,778
+sayeed_idea_book.py              -7,341        632  2,200,545     29,406      4,421     11,983     13,002    -18,121     26,260    -38,638      1,657
+sayeed_sub.py                    -7,932      2,862  5,797,489    -13,602     -4,447      3,779    -12,934     14,943    -14,057        309      1,617
+starter.py                         -433        135    533,181     -5,742     -2,422     -2,776       -545      5,734     -6,030      5,798        107
+
+per session PnL:
+       seed104:0 seed 21: impact_dealer.py=-1,389  kalp_final.py=-16,211  kalp_v1.py=-14,658  sayeed_book_mid.py=-11,223  sayeed_idea_book.p=-5,317  sayeed_sub.py=-1,110  starter.py=157
+    seed104:1000 seed 21: impact_dealer.py=-1,620  kalp_final.py=1,187  kalp_v1.py=-6  sayeed_book_mid.py=-11,372  sayeed_idea_book.p=1,096  sayeed_sub.py=-3,924  starter.py=-1,484
+    seed104:1900 seed 21: impact_dealer.py=-160  kalp_final.py=-32,785  kalp_v1.py=-34,490  sayeed_book_mid.py=-37,182  sayeed_idea_book.p=-17,800  sayeed_sub.py=-18,762  starter.py=30
