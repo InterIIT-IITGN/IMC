@@ -161,6 +161,12 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   boost_max 20; E46-E47)**: x2 fills / x2.3 notional for ~16 % PnL in the live-calibrated field (`war` x4, mixed6, 400 int), +399 points on
   the R6 table; holds when half the rivals buy flow too, fails only against six clones of itself. Previous (loss_frac 0.08) in
   `final_submission/candidates/`. Multi-window kit EDA: `round7/EDA.md`.
+- **Speed work (2026-11-17, E48, same outputs):** the bot pins numpy's BLAS to one thread before `import numpy`. Threaded
+  OpenBLAS made every callback 3-4x slower as a round trip (hedge 13.3 vs 3.1 ms), and E33's "live is single-threaded" was
+  never shown. Also: GC freeze, vectorised quote rounding, race-path bookkeeping deferred to the next callback. Verified with
+  `round7/perf/` (record / replay / runner_bench): 52k replayed callbacks identical. With BLAS pinned, ~2 ms per round trip is
+  the runner pickling the market, more than our compute. The kit forbids `ctypes` (pre-flight). The R7 body now differs from R6's,
+  so `build.py --sync` needs `--force`.
 - Submission candidate (2026-11-15, superseded): `round7/strategies/kalp_r7_final.py`: the R6
   final body with R7 constants, roster and horizon 4 (`build.py --sync` derives the body from round6). Every R6 setting re-tested
   on R7 holds (`round7/experiments_log.md` E1-E8). Solo 400 int: 274k per session (sd 61k); replay 289 int: 161k (horizon 5 would give 144k);

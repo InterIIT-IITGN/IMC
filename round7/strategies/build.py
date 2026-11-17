@@ -4,9 +4,10 @@ body's constructor defaults replaced by each strategy's settings (submissions mu
     python round7/strategies/make_constants.py      # once, after a kit update
     python round7/strategies/build.py
 
-The body `_body_core.py` is the Round 6 final body (round6/strategies/_body_core.py) with the R7 names
-(RULES_R7, ROSTER_R7, SPECS_R7, GROUPS_R7, VOL_BPS_R7) and the R7 customer horizon (4 intervals). Keep the two bodies in
-step: `python round7/strategies/build.py --sync` re-derives this body from the R6 one.
+The body `_body_core.py` started as the Round 6 final body (round6/strategies/_body_core.py) with the R7 names
+(RULES_R7, ROSTER_R7, SPECS_R7, GROUPS_R7, VOL_BPS_R7) and the R7 customer horizon (4 intervals). Since 2026-11-17 it also
+carries the speed and memory work of round7 E48 (same outputs, verified by round7/perf/replay.py), which the R6 body does
+not have: `--sync` (re-derive from R6) would drop it, so it now needs `--sync --force`.
 """
 import ast
 import re
@@ -79,6 +80,21 @@ BOTS = {
 }
 
 
+# numpy's BLAS on one thread, before numpy is imported: the bot's matrices are tiny (300 x 50, 50 x 50) and threaded
+# OpenBLAS made every callback 10-14x slower (hedge 8.5 ms vs 0.6 ms; round7 E48). The runner's worker imports numpy
+# first through the bot file, so the variables take effect. (The kit's pre-flight forbids ctypes, so a process that
+# imported numpy before the bot cannot be fixed from inside it.)
+HEADER = '''import math
+import os
+import time
+
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ[_v] = "1"           # numpy's BLAS on one thread (set before numpy is imported): round7 E48
+
+import numpy as np
+'''
+
+
 def set_defaults(body, overrides):
     i = body.index("    def __init__(self,")
     j = body.index("):", i)
@@ -93,6 +109,9 @@ def set_defaults(body, overrides):
 
 def main():
     if "--sync" in sys.argv:
+        if "--force" not in sys.argv:
+            raise SystemExit("--sync would replace the R7 body (with the E48 speed work) by the R6 one; "
+                             "add --force if that is what you want")
         sync_body()
     const = CONST + "\n" + _specs_const()
     for out, (doc, overrides) in BOTS.items():
@@ -101,7 +120,7 @@ def main():
             body = set_defaults(body, overrides)
         text = (f'"""{doc}\n\nBuilt by round7/strategies/build.py from _body_core.py'
                 + (f" with defaults {overrides}" if overrides else "") + '; edit the body or build.py, not this file."""\n'
-                "import math\nimport time\n\nimport numpy as np\n\n" + const + "\n" + ROSTER + body)
+                + HEADER + "\n" + const + "\n" + ROSTER + body)
         (HERE / out).write_text(text, encoding="utf-8")
         print("built", out, len(text), "bytes")
 

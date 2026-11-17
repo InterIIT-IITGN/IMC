@@ -47,14 +47,20 @@ rep("        tgt = self._targets(k)\n        mp = self._mp_book\n        self.c_
     "        tgt = self._targets(k, pos_f)\n        mp = self._mp_book\n        self.c_sign = np.sign(mp)\n        d = tgt - pos_f\n"
     "        buy = (tgt > 0) & (d >= self.book_min)\n        sell = (tgt < 0) & (d <= -self.book_min)\n"
     "        if self.book_mode == \"incr\":\n            buy = d >= self.book_min; sell = d <= -self.book_min")
-rep("        tgt = self._targets(k)\n        cand = np.arange(len(self.prods)) if self.book_formula else self.ind_rows",
-    "        tgt = self._targets(k, pos.copy())\n        cand = np.arange(len(self.prods)) if self.book_formula else self.ind_rows")
-rep("            if t > 0 and t - pos[i] >= self.book_min:\n                self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)",
+rep("        tgt = self._targets(k)\n        n = len(self.prods)\n",
+    "        tgt = self._targets(k, pos.copy())\n        n = len(self.prods)\n")
+rep("            t = tl[i]\n            if t > 0:\n",
+    "            t = tl[i]\n"
     "            if self.book_mode == \"incr\":\n"
-    "                if abs(t - pos[i]) >= self.book_min:\n"
-    "                    if lim is not None:\n"
-    "                        lim = self.fair[i] * math.exp(a if t > pos[i] else -a)\n"
-    "                    self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)\n"
-    "            elif t > 0 and t - pos[i] >= self.book_min:\n                self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)")
+    "                dq = t - float(pos[i])\n"
+    "                if abs(dq) < bmin:\n"
+    "                    continue\n"
+    "                lim = None\n"
+    "                if lam is not None:\n"
+    "                    a = max(abs(float(mp[i])) - self.fee_l[i], 0.0) * lam\n"
+    "                    lim = float(self.fair[i]) * math.exp(a if dq > 0 else -a)\n"
+    "                self._trade(trades, i, dq, pos, book=True, limit=lim)\n"
+    "                continue\n"
+    "            if t > 0:\n")
 (HERE / "kalp_r7_x.py").write_text(s, encoding="utf-8")
 print("wrote kalp_r7_x.py")
