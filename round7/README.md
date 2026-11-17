@@ -3,6 +3,9 @@
 Same Round 6-9 rules and code as R6; products `K001`-`K300`, RFQ cap 280, 12 new customers, **customer horizon 4 intervals**.
 What differs from R6 and why it matters: **`EDA.md`**. Every experiment and its numbers: `experiments_log.md`.
 Scoring: the quadratic PS rule, as always; the linear table in `PARTICIPANTS.md` is ignored.
+**Live R7 runs 100 sessions, not the 1,000 in `r7/note.md` / `r7_exchange.py`** (organisers' update via the user, 2026-11-17).
+The bot does not read `NUM_SESSIONS`; the change matters for variance: the average PnL is over 100 sessions, so the
+standard error of the mean is ~3x larger and the eligibility cliff (average PnL <= 0) is less forgiving.
 
 ## Folder
 
@@ -42,5 +45,6 @@ The simulator is `round6/sim/` with `--round r7` (kit folder, history, roster `R
 - [x] Tuning on synthetic R7 (horizon E3, book/capacity E4, flow bonuses E8), replay confirmation (E2), mixed crowd arena (E6),
       robustness (E5): the R6 final's settings hold; horizon 4 is worth +10 % vs the R6 value on the real history
 - [x] **`kalp_r7_final.py` -> `final_submission/3089_round7.py`** (2026-11-15); pre-flight, zero / max RFQ demos clean (E7)
+- [x] **Final rebuilt with flow budget F1 (loss_frac 0.35, boost_max 20)** (2026-11-17, E46-E47); previous in `final_submission/candidates/`
 - [ ] Before the deadline: re-pull the Drive folder for kit changes (`python round7/strategies/make_constants.py && python
       round7/strategies/build.py --sync` if `r7/` changed), a real-time demo against teammates' bots, commit

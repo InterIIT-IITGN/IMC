@@ -1,6 +1,6 @@
-"""R7 FINAL (team 3089): alpha-priced customer quotes (expected 4-interval move from every RFQ, accuracies learned online from the R7 roster prior) with order/volume bonuses, hybrid fair, fade of rivals' impact, row-0 alpha book on all 300 products from on_market(), ack reconciliation, worst-case limit sizing, flow-share controller inside a flow-loss budget, signal gate, book controller. R7 rules (K001-K300), roster, horizon 4.
+"""R7 FINAL (team 3089): alpha-priced customer quotes (expected 4-interval move from every RFQ, accuracies learned online from the R7 roster prior) with order/volume bonuses, hybrid fair, fade of rivals' impact, row-0 alpha book on all 300 products from on_market(), ack reconciliation, worst-case limit sizing, flow-share controller inside a flow-loss budget, signal gate, book controller (flow budget loss_frac 0.35, boost cap 20). R7 rules (K001-K300), roster, horizon 4.
 
-Built by round7/strategies/build.py from _body_core.py with defaults {'book_formula': True, 'book_vs_screen': False, 'cap_frac': 0.97, 'book_frac': 1.0, 'hedge_frac': 0.99, 'book_gamma': 1.5, 'order_bonus': 6.0, 'vol_bonus_bps': 6.0, 'bonus_budget': 5.0, 'fair_mode': 'hybrid', 'fade': True, 'fade_k': 0.5, 'share_target': 0.15, 'loss_frac': 0.08, 'budget_band': 100.0, 'profile_prior': 30.0, 'bk_from': 40, 'bk_w': 1.0, 'bk_floor': 0.4}; edit the body or build.py, not this file."""
+Built by round7/strategies/build.py from _body_core.py with defaults {'book_formula': True, 'book_vs_screen': False, 'cap_frac': 0.97, 'book_frac': 1.0, 'hedge_frac': 0.99, 'book_gamma': 1.5, 'order_bonus': 6.0, 'vol_bonus_bps': 6.0, 'bonus_budget': 5.0, 'fair_mode': 'hybrid', 'fade': True, 'fade_k': 0.5, 'share_target': 0.15, 'loss_frac': 0.35, 'budget_band': 100.0, 'profile_prior': 30.0, 'bk_from': 40, 'bk_w': 1.0, 'bk_floor': 0.4, 'boost_max': 20.0}; edit the body or build.py, not this file."""
 import math
 import time
 
@@ -145,7 +145,7 @@ class Dealer:
                  #     share of all RFQs (EWMA) is below share_target, the order/volume bonuses grow by share_gain per
                  #     interval up to boost_max; above it they ease back to 1. Hard budget: the realised flow PnL (marked
                  #     5 intervals later) may lose at most bonus_budget per interval + loss_frac x the positive running PnL
-                 share_target=0.15, share_gain=0.15, boost_max=5.0, share_mem=0.7, loss_frac=0.08,
+                 share_target=0.15, share_gain=0.15, boost_max=20.0, share_mem=0.7, loss_frac=0.35,
                  # --- only the last quote before the match counts, and {} keeps our quotes: mid-interval price updates
                  #     skip the re-quote (so hedge()'s fade trades go out sooner) until row quote_from_row, or until
                  #     quote_time_frac of the interval has passed on the wall clock (0 = re-quote on every update)

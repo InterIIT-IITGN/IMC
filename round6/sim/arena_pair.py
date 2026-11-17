@@ -28,7 +28,16 @@ RACER_F = {**RACER, "book_formula": True}
 BAL = {"book_formula": True, "book_vs_screen": False, "cap_frac": 0.97, "book_frac": 1.0, "hedge_frac": 0.99,
        "book_gamma": 1.5, "order_bonus": 6.0, "vol_bonus_bps": 6.0, "bonus_budget": 50.0}
 FLOW = {"book": False, "order_bonus": 3.0, "vol_bonus_bps": 5.0}
+# rivals that run our R6/R7 final's settings and buy flow like F1 / F2 (round7 E47)
+FINAL_LIKE = {**BAL, "fair_mode": "hybrid", "fade": True, "fade_k": 0.5, "share_target": 0.15, "loss_frac": 0.08,
+              "bonus_budget": 5.0, "budget_band": 100.0, "profile_prior": 30.0, "bk_from": 40, "bk_w": 1.0, "bk_floor": 0.4}
+F1R = {**FINAL_LIKE, "loss_frac": 0.35, "boost_max": 20.0}
+F2R = {**FINAL_LIKE, "loss_frac": 0.6, "boost_max": 40.0}
 CROWDS = {
+    "flowbuy6": [RACER] * 3 + [F1R] * 3,      # 3 racers + 3 final-like bots buying flow as F1
+    "flowbuy6x": [RACER] * 3 + [F2R] * 3,     # the same with F2-strength flow buying
+    "flowclone6": [F1R] * 6,                  # six F1 clones
+
     "racers6": [RACER] * 6,
     "racers6f": [RACER_F] * 6,
     "racers3": [RACER] * 3,
