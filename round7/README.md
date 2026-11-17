@@ -52,7 +52,7 @@ The simulator is `round6/sim/` with `--round r7` (kit folder, history, roster `R
 - [x] **Final rebuilt with flow budget F1 (loss_frac 0.35, boost_max 20)** (2026-11-17, E46-E47); previous in `final_submission/candidates/`
 - [x] **Speed and memory work, same outputs** (2026-11-17, E48): BLAS pinned to one thread inside the bot (hedge 13.3 -> 3.1 ms
       per round trip if live leaves numpy threaded), GC freeze, vectorised quote rounding, race-path bookkeeping deferred;
-      52k replayed callbacks identical, sims identical, pre-flight passes. Previous file: `candidates/3089_round7_prev_pre_speed.py`.
+      52k replayed callbacks identical, sims identical, pre-flight passes. E49: 516-session shared arena, new vs pre-speed -165 (se 577) = noise; F2/F3 flow variants cost PnL, so the final stays F1. Previous file: `candidates/3089_round7_prev_pre_speed.py`.
       The body now differs from R6's, so `build.py --sync` needs `--force`
 - [ ] Before the deadline: re-pull the Drive folder for kit changes (`python round7/strategies/make_constants.py && python
       round7/strategies/build.py --sync` if `r7/` changed), a real-time demo against teammates' bots, commit

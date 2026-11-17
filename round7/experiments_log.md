@@ -254,3 +254,27 @@ Not done, because each one changes behaviour:
   learner needs them.
 
 `build.py --sync` now needs `--force`: re-deriving the body from R6 would drop this work.
+
+## E49 (2026-11-17): shared-arena confirmation of the final, higher-flow variants
+
+`round7/perf/h2h.py`: 11 dealers in the same sessions (final_new, final_pre_speed, prev_lf008 = pre-F1, flow_F2 = loss_frac 0.6 /
+boost_max 40, flow_F3 = loss_frac 1.0 / boost_max 80, plus the mixed6 crowd r0-r5), `war` x4, R7 synthetic, RFQs 0-280, random call order,
+**100 intervals** (1000 x 400 would take ~8 h). Stopped at **516 sessions** (seeds 40000+). `ctrl.py` (identical copies) and
+`arena_exact.py` (6 x 400 paired new vs old) were the earlier noise controls.
+
+| Bot | mean PnL (se) | loss % | notional | mean rank /11 |
+| --- | ---: | ---: | ---: | ---: |
+| final_new | -8,199 (831) | 67 | 1.34M | 6.89 |
+| final_pre_speed | -8,035 (832) | 65 | 1.32M | 6.98 |
+| prev_lf008 | -5,349 (922) | 63 | 0.69M | 6.08 |
+| flow_F2 | -9,312 (775) | 69 | 1.62M | 7.25 |
+| flow_F3 | -10,338 (743) | 72 | 1.93M | 7.58 |
+| racers r0-r2 | ~ -4.2k | 87-90 | 0.39M | 5.7-5.9 |
+| balanced r3-r5 | ~ 0 | 51-52 | 1.32M | 4.5-4.6 |
+
+Paired: new - pre_speed -165 (se 577, t -0.29): **noise, the speed work is neutral**. F2 - final -1.1k (t -2.0), F3 - final -2.1k
+(t -3.7): about 20 % more notional per step for ~1-2k PnL each. final - prev_lf008 -2.9k (t -4.3) for 1.9x the notional (F1's price).
+
+Caveats: this field holds five of our own near-clones, the known clone-crowd failure, so absolute PnL is negative for all of them and
+is not a live forecast (the 400-interval solo / mixed6 runs remain the guide; 100 intervals also understate the flow budget).
+Decision: **keep F1 (`3089_round7.py` = `kalp_r7_final.py`) as the final**. More flow (F2/F3) costs PnL without a rank gain here.
