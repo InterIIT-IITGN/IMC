@@ -58,6 +58,9 @@ HF = {"fair_mode": "hybrid", "fade": True, "fade_k": 0.5}
 BAL = {**FB, "order_bonus": 6.0, "vol_bonus_bps": 6.0, "bonus_budget": 50.0}
 FINAL6 = {**BAL, **HF, "share_target": 0.15, "loss_frac": 0.08, "bonus_budget": 5.0, "budget_band": 100.0,
           "profile_prior": 30.0, "bk_from": 40, "bk_w": 1.0, "bk_floor": 0.4}
+# R7 final (2026-11-17, E46-E47): buy about twice the customer flow. In a live-calibrated field it costs ~16 % of PnL for
+# x2 fills / x2.3 notional (+399 points on the R6 table); still positive and ahead on points when rivals buy flow too.
+FINAL7 = {**FINAL6, "loss_frac": 0.35, "boost_max": 20.0}
 
 BOTS = {
     "kalp_r7_core.py": ("R7 core dealer with the body's own defaults (for experiments and as arena rivals).", {}),
@@ -71,8 +74,8 @@ BOTS = {
                          "accuracies learned online from the R7 roster prior) with order/volume bonuses, hybrid fair, fade "
                          "of rivals' impact, row-0 alpha book on all 300 products from on_market(), ack reconciliation, "
                          "worst-case limit sizing, flow-share controller inside a flow-loss budget, signal gate, book "
-                         "controller. R7 rules (K001-K300), roster, horizon 4.",
-                         FINAL6),
+                         "controller (flow budget loss_frac 0.35, boost cap 20). R7 rules (K001-K300), roster, horizon 4.",
+                         FINAL7),
 }
 
 

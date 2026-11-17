@@ -7,7 +7,7 @@ same methods as `round6/analysis/`). Scoring: **quadratic PS rule as always**; t
 ## Unchanged
 
 - Rules engine, demo, starter bot, exchange code: identical to R6 except names (`r6` -> `r7`, `A` -> `K`) and the RFQ cap.
-- 50 independent + 250 formula products, 400 intervals, 1,000 sessions, 10 breaches, settle 1 interval after close.
+- 50 independent + 250 formula products, 400 intervals, 1,000 sessions in the kit (**live: 100 sessions**, organisers via the user 2026-11-17), 10 breaches, settle 1 interval after close.
 - Prices: Gaussian random walks, 10 rows (0.5 s) per interval, interval sd ~105 bps (indep), no momentum (lag-1 ≈ 0,
   variance ratios ≤ 1), cross-correlation ≈ 0. The R6 history had a common downtrend (t = -2.8); R7 has none (t = +0.5).
 - Formula gap 1.7 bps mean |gap| (R6 1.8), same AR structure (lag-1 row 0.93, lag-1 interval 0.48): still below the fee.
@@ -50,3 +50,33 @@ same methods as `round6/analysis/`). Scoring: **quadratic PS rule as always**; t
 3. Sim: load `r7` kit/history (`kit6.load_kit(folder, prefix)`), `rfq_max=280`, new roster and horizon; re-tune flow share / budgets.
 4. Pre-flight of the unchanged R6 bot on the R7 demo passes (334 quote-through-fair warnings by design, R6 gave 348), so the
    plumbing works; the losses come from points 1-2.
+
+## Short and long windows (2026-11-17, `python round7/analysis/multiscale.py [--round r6]`)
+
+Tick (0.5 s) to half a session, R7 history (R6 in brackets where it differs). Smart = VE4H/XC0Y/YW1W, dumb = GW3U/VS9Y/GN9K.
+
+- **Prices are a random walk at every scale.** Tick-return autocorrelation |ρ| < 0.01 at lags 1-10; variance spread evenly
+  over the 10 ticks of an interval (0.097-0.102 each). Variance ratios fall at long horizons (0.79 at 40 intervals, 0.24 at 150)
+  but a random-walk null with the same estimator gives the same numbers (0.78, 0.24): **no trend and no mean reversion.**
+  Whole-history drift z: mean +0.07, sd 0.94; first-half vs second-half return correlation +0.02.
+- **Customer information is a linear ramp over the horizon, then flat.** Signed markout after an RFQ (bps, se in brackets):
+
+  | ticks (intervals) | 1 (0.1) | 5 (0.5) | 10 (1) | 20 (2) | 30 (3) | 40 (4) | 60 (6) | 100 (10) | 300 (30) |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | smart | +0.2 | +1.1 | +2.4 | +6.2 | +9.1 | **+12.3** (1.6) | +12.5 | +11.8 | +6.9 (4.7) |
+  | dumb | −0.7 | −1.5 | −2.6 | −7.3 | −10.3 | **−13.8** (1.6) | −15.1 | −13.7 | −17.9 (4.6) |
+  | neutral | −0.2 | 0.0 | +1.0 | +0.3 | 0.0 | +0.3 (1.1) | +0.8 | +0.2 | −3.0 (3.3) |
+
+  Only ~20 % of the move has happened one interval after the RFQ. Nothing reverses afterwards (R6: the same shape over 5 intervals,
+  smart +16, dumb −16). Customers do not chase past moves (pre-RFQ return within 1-2 se of 0). Edge is larger on independents
+  (+26 / −23 bps) than on formula products (+9.5 / −12), and roughly the same across sizes 4 and 10 (q2 smaller, noisy).
+- **Aggregated flow signal** (smart +1, dumb −1, × size): correlation with the forward return peaks at h = 4 (0.077); the slope rises to
+  1.8 bps/unit at h = 4 and stays there (increment after h = 4: +0.05 at h5-8, −0.2 at h15-30, noise). Stacking lags for the next-4
+  return: lag 0 +1.81 (t 9.6), lag 1 +1.58 (t 8.3), lags 2-3 +0.85 (t 6.4), lags 4+ ≈ 0. That is exactly what the ramp implies
+  (an RFQ from k intervals ago has (4 − k)/4 of its move left) and what the bot's flat 4-lag profile prior assumes. The R7 lag 16-31
+  coefficient (+0.15, t 3.2) does not replicate in R6 (+0.04), so it is noise.
+- **Stable over the session.** By quarter, smart agreement 0.541-0.559, dumb 0.439-0.451, type shares 25/25/50 %; each customer's
+  agreement in 75-interval windows stays on its side of 0.5. RFQ counts per interval are iid (lag-1 autocorr −0.05, no trend).
+- Consequence for flow: at the horizon a dumb fill is worth ≈ +14 bps to the dealer, a neutral fill ≈ 0, a smart fill ≈ −12 bps,
+  against customer limits of 3-25 bps of fair and a 2 bps exchange fee. Neutral flow at a zero margin is free volume in expectation
+  (it only adds variance, and we are far from the eligibility cliff); dumb flow can be priced through fair and still pay.

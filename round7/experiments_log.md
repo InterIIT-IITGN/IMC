@@ -145,3 +145,54 @@ max- and zero-RFQ demos pass (E7). Robustness as R6 (E5).
 ## E42 (2026-11-15): train/holdout split and synthetic test of the candidates
 
 History split at interval 150 (generator and roster fitted on 1-150, holdout 151-289 replayed). Final: holdout 82.7k vs train half 70.5k (generalises); customer accuracies corr 0.973 between halves. ord3_vol10 wins solo, loses in crowds (clone crowd -11.5k z -2.2): rejected. prior 5000 + alpha 1.3: synth +14.6k, clone crowd +16.2k, holdout +4.8k, but train half -1.3k, mixed crowd -0.3k, uninformed -3.1k: reserve candidate if R6 live shows customers keep their demo accuracies. Final unchanged. Details: round7/HOLDOUT_RESULTS.md.
+
+## 2026-11-17: R6 official results (analysis and plan: `R6_RESULTS.md`)
+
+### E43. Sim calibration against live R6
+R6 submission in the R6 sim, mixed6 crowd, per 400 intervals: `informed` field 138k / 7,400 fills, `war` 156k / 5,200, `war` x4
+137k / 2,600; live 106k / 1,757. Exchange side roughly right; live flow far tighter than any field we tuned against.
+
+### E44. Incremental book (`kalp_r7_x.py`, `book_mode="incr"`; solo 11 x 200, seeds 7100): rejected
+port 116.8k; incr −3.9k (se 2.7k); incr γ 1.0 −4.3k (2.5k); γ 2.5 −11.2k (2.4k); incr_w 0.5 −2.7k (2.2k). Inventory PnL unchanged, fees +3k.
+
+### E45. Flow budget in a live-like field (`war` x4, mixed6, 10 x 150, seeds 8300)
+port 45.9k / 887 fills / 1.88M; loss_frac 0.20 + boost_max 10: −7.1k (2.5k) / 1,345 / 3.03M; loss_frac 0.35 + boost_max 20:
+−9.4k (1.8k) / 1,866 / 4.12M; + share_target 0.30: −12.1k / 1,322 / 3.85M; order 0 / vol 30: −9.4k / 1,195 / 4.17M;
+order 30 / vol 0: −9.8k / 1,414 / 3.74M. R6-table what-if for x2.1 flow at −20 % PnL: +399 points. No decision yet.
+
+### E46. Flow budget at short and long windows (`war` x4, mixed6, R7; 22 x 100 int seeds 8500, 11 x 400 int seeds 8600)
+`python -m round6.sim.arena_pair --round r7 --crowd mixed6 --field war --opts '{"field_scale":4}' ...`; F1 = loss_frac 0.35 + boost_max 20,
+F2 = loss_frac 0.6 + boost_max 40, on `kalp_r7_final.py`.
+
+| window | bot | PnL | diff (se) | fills | cust. notional | edge vs fair |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 100 int | final | 16.8k | 0 | 560 | 1.18M | −3.5k |
+| 100 int | F1 | 14.8k | −2.0k (1.6k) | 1,069 | 2.40M | −7.8k |
+| 100 int | F2 | 13.0k | −3.8k (1.4k) | 1,234 | 2.64M | −8.5k |
+| 400 int | final | 101.2k | 0 | 1,647 | 3.96M | −12.5k |
+| 400 int | F1 | 84.8k | −16.4k (5.2k) | 3,263 | 8.97M | −32.1k |
+| 400 int | F2 | 73.0k | −28.2k (3.9k) | 4,722 | 12.31M | −43.8k |
+
+- **Calibration:** at the live length this field reproduces R6 live (final 101k / 1,647 fills vs live 106k / 1,757). Use it for flow decisions.
+- **The window matters:** the cost per extra fill is ~4 in 100-interval sessions and ~10 in 400-interval ones (F1), because the budget
+  is `loss_frac` x the positive running PnL, which grows over the session. Short-session tests understate the price of flow by ~2.5x.
+- Exchange side unchanged (inventory, fees, impact, exchange units all within 1 %); the whole cost is edge given to customers.
+- R6-table points (others fixed; `r6_points_whatif.py`): F1 (x0.84 PnL, x1.98 orders, x2.26 notional) +399, PnL rank 3rd -> 4th;
+  F2 (x0.72, x2.87, x3.10) +496, same PnL rank. Marginal F1 -> F2: +97 points for −11.8k/session. No decision yet; final unchanged.
+
+### E47. Does F1 survive rivals that also buy flow? (R7, `war` x4, 11 x 400 int, seeds 8600; crowds added to `arena_pair.py`)
+Rivals `F1R` / `F2R` = our final's settings with F1's / F2's flow budget, built from `kalp_r7_core.py`.
+
+| crowd | final PnL | F1 PnL | diff (se) | fills final -> F1 | notional final -> F1 | crowd PnL (final / F1 run) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| mixed6 (E46, live-calibrated) | 101.2k | 84.8k | −16.4k (5.2k), −16 % | 1,647 -> 3,263 | 3.96M -> 8.97M | 17.7k / 19.1k |
+| flowbuy6 (3 racers + 3 F1R) | 73.2k | 57.2k | −16.0k (5.9k), −22 % | 1,334 -> 2,173 | 2.89M -> 6.39M | 26.2k / 22.9k |
+| flowbuy6x (3 racers + 3 F2R) | 76.7k | 53.0k | −23.8k (6.3k), −31 % | 1,340 -> 1,946 | 2.78M -> 5.83M | 21.3k / 20.6k |
+| flowclone6 (6 F1R) | 34.9k | 10.2k | −24.7k (8.9k), −71 % | 1,457 -> 1,554 | 2.66M -> 4.03M | 13.4k / 13.5k |
+
+- With half the field buying flow, F1 still takes x1.45-1.6 the fills and x2.1-2.2 the notional, stays clearly positive (53-57k)
+  and still scores +399 on the R6 table. Flow-buying rivals lower everyone's PnL mostly through exchange impact (181k vs 156k).
+- Only a field of six copies of our own engine, all buying flow, breaks it: +7 % fills for −71 % PnL (10k ± 12k, near the cliff).
+  The final itself drops to 35k there. Judged unlikely: live R6 already had six ~10 % share teams, which mixed6 x4 reproduces.
+- **Decision (2026-11-17, user: "if yes, go with F1"): F1 is the R7 final.** `build.py` FINAL7 = FINAL6 + loss_frac 0.35, boost_max 20;
+  previous file kept as `round7/final_submission/candidates/3089_round7_prev_lf008.py`. Pre-flight passed (same 334 through-mid warnings as before).

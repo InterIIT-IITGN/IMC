@@ -142,13 +142,26 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   Earlier recommendation (2026-11-08): `kalp_r6_balanced_hf.py` = balanced + hybrid fair (formula-implied legs) + fade of
   rivals' impact. It ties solo and wins +4k to +110k in crowded arenas. If smart customers know events: `kalp_r6_balanced_hf_ev.py`.
   Rule questions, edges and the version per answer: `round6/EDGES.md`.
+- **R6 official results (Drive 2026-11-17, `r6/scoring.csv`, `cumulative_scores.csv`, `total_pnl.csv`, `timeouts.csv`)**: run on
+  **100 sessions**; we were **3rd, 3,381.4** (mean PnL 106k, PnL 3rd; among the 12 eligible teams volume 9th (496M vs 1.77B), orders 6th (176k vs 625k)); 1st 7882 4,473.1. Cumulative after R6: us 7th,
+  5,432.4 (1st 7669 7,313.5). 11 of 23 teams had negative mean PnL (zero points). `r6/sessions.zip` (per-session logs, 21.5 GB) still to import.
+  **Analysis and R7 plan: `round7/R6_RESULTS.md`**: 7882/2792 = our exchange volume and PnL with 3.4-3.6x our flow (the whole points gap);
+  8511 = pure exchange trader at 2.2x our notional, no flow; penalties are not a PnL source. Live flow was far tighter than our sim fields
+  (3 % share against a 15 % target). Flow x2.1 costs ~20 % PnL in a live-like sim field (+399 points on the R6 table). Experimental bot:
+  `round7/strategies/kalp_r7_x.py` (built by `make_x.py`); the incremental book was rejected (E44).
 
 ## Round 7 (kit 2026-11-15, `r7/`, P = 2,500; diff vs R6 in `round7/EDA.md`)
 
 - Same Round 6-9 rules and code; products `K001`-`K300`, RFQ cap 280, 12 new customer ids.
+- **Live testing is on 100 sessions, not the 1,000 in the kit** (organisers' update via the user, 2026-11-17). The bot does not
+  read `NUM_SESSIONS`; it only raises the variance of the average PnL that gates eligibility (se ~3x the 1,000-session one).
 - **Customer horizon is 4 intervals (R6: 5).** Smart VE4H / XC0Y / YW1W (0.54-0.56), dumb GW3U / VS9Y / GN9K (0.435-0.457), rest ≈ 0.5.
 - Formula tree deeper (depth 8, up to 24 legs), more products at limit 5, max-risk penalty up to 346/unit.
-- **Submission candidate (2026-11-15): `round7/final_submission/3089_round7.py` = `round7/strategies/kalp_r7_final.py`**: the R6
+- **FINAL (2026-11-17): `round7/final_submission/3089_round7.py` = `kalp_r7_final.py` with the flow budget F1 (loss_frac 0.35,
+  boost_max 20; E46-E47)**: x2 fills / x2.3 notional for ~16 % PnL in the live-calibrated field (`war` x4, mixed6, 400 int), +399 points on
+  the R6 table; holds when half the rivals buy flow too, fails only against six clones of itself. Previous (loss_frac 0.08) in
+  `final_submission/candidates/`. Multi-window kit EDA: `round7/EDA.md`.
+- Submission candidate (2026-11-15, superseded): `round7/strategies/kalp_r7_final.py`: the R6
   final body with R7 constants, roster and horizon 4 (`build.py --sync` derives the body from round6). Every R6 setting re-tested
   on R7 holds (`round7/experiments_log.md` E1-E8). Solo 400 int: 274k per session (sd 61k); replay 289 int: 161k (horizon 5 would give 144k);
   mixed crowd: 12k vs 2k for the crowd; uninformed customers ≈ 0. Sim: `round6/sim/` with `--round r7`.
