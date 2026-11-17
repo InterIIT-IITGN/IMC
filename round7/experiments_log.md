@@ -196,3 +196,61 @@ Rivals `F1R` / `F2R` = our final's settings with F1's / F2's flow budget, built 
   The final itself drops to 35k there. Judged unlikely: live R6 already had six ~10 % share teams, which mixed6 x4 reproduces.
 - **Decision (2026-11-17, user: "if yes, go with F1"): F1 is the R7 final.** `build.py` FINAL7 = FINAL6 + loss_frac 0.35, boost_max 20;
   previous file kept as `round7/final_submission/candidates/3089_round7_prev_lf008.py`. Pre-flight passed (same 334 through-mid warnings as before).
+
+### E48. Speed and memory of the final, same outputs (2026-11-17; tools in `round7/perf/`)
+`record.py` records every callback of a bot in a crowded sim session (live message shapes, fake wall clock); `replay.py` replays
+the calls into other versions, times each callback and compares every output; `runner_bench.py` pushes the same calls through the
+organisers' `rfq.runner.Worker` (spawned process, pipe, the runner's validation and JSON), which is what the live runner waits for.
+
+**Same behaviour.** Three recordings (flowbuy6 100 int uniform RFQs, flowbuy6 60 int at 280 RFQs, mixed6 80 int; 52k callbacks):
+every `on_market` / `hedge` output identical, and the same quotes live at the exchange after every `quote()` call. Solo sim
+(6 x 80) and a flowbuy6 arena (6 x 60): identical PnL, fills and notional. Pre-flight passes with the same 334 through-mid
+warnings (same quotes; only the dict order differs).
+
+**BLAS threads are the main lag risk.** numpy's OpenBLAS starts one thread per core unless told otherwise. Our matrices are tiny
+(300 x 50, 50 x 50), so threads only add synchronisation: `hedge` 8.5 ms instead of 0.6 ms. E33's "live is single-threaded"
+was never shown. The bot now sets `OPENBLAS_NUM_THREADS` etc. to 1 at the top of the file, before `import numpy` (the runner's
+worker imports numpy through the bot file, so this takes effect). The kit's pre-flight forbids `ctypes`, so a process that
+imported numpy earlier cannot be fixed from inside the bot.
+
+Round trips through `rfq.runner.Worker` (rec_max, first 9,000 calls, ms):
+
+| callback | BLAS unpinned: before | after | BLAS pinned: before | after |
+| --- | ---: | ---: | ---: | ---: |
+| `on_market` (mean) | 10.7 | **4.0** | 3.8 | 3.8 |
+| `quote` (mean / p99 / max) | 7.9 / 24.3 / 32.7 | **2.8 / 8.3 / 9.6** | 2.8 / 8.3 / 15.4 | 2.7 / 8.2 / 11.2 |
+| `hedge` (mean / p99) | 13.3 / 21.3 | **3.1 / 6.0** | 2.9 / 5.8 | 2.8 / 5.5 |
+
+Real-time demo (`r7_demo.py --rfq-mode max --intervals 14`, BLAS at numpy's default, one run each, indicative only): stale
+price updates skipped 21 -> 8, late messages 3 -> 0, customer trades 2,864 -> 2,876, no slow-call warnings in either run.
+With BLAS pinned, ~2 ms of every round trip is the runner pickling the ~71 KB market (all 300 product specs) into the worker;
+no bot can change that. Bot compute alone (`replay.py`, single-threaded, min of 3 replays):
+
+| | `on_market` | `quote` mean / max | `hedge` | tracemalloc peak |
+| --- | ---: | ---: | ---: | ---: |
+| rec_u before -> after | 0.98 -> 0.86 ms | 0.86 / 20.3 -> 0.66 / 3.2 ms | 0.68 -> 0.65 ms | 11.2 -> 10.4 MB |
+| rec_max before -> after | 1.17 -> 1.11 ms | 1.23 / 17.9 -> 0.89 / 3.6 ms | 0.79 -> 0.74 ms | 13.5 -> 12.6 MB |
+
+What changed (all exact):
+- **GC:** `gc.freeze()` after setup, so the per-interval collections skip the ~100k setup objects (quote's worst case 20 ms -> 3.5 ms).
+- **`quote()`:** the sdk's Decimal `round_quote` (2.1 us x 280) is vectorised. It falls back to the sdk when the quotient is within
+  1e-6 of a tick: 0 mismatches in 1.6M test prices. The limit pass runs on Python floats. `None` is only sent to withdraw an RFQ
+  we quoted earlier in the interval: `set_quote(None)` is a no-op otherwise, and the runner pays for every entry.
+- **`on_market()`:** returns as soon as the items are built. The impact bookkeeping, the in-flight record and the reconciliation
+  state run at the start of the next callback (`_flush`, before anything reads them). Two of the three impact-ring einsums wait
+  until then too. RFQ intake uses C-level field extraction, an `issuperset` check and one vectorised add over the horizon rows.
+- **`hedge()`:** `_trade` / `_allowed` / `_book` / fade on Python floats, with cached group caps and row views (35 trades per call:
+  1.2 s -> 0.37 s profiled). The in-flight record moves to the next callback. The hybrid solve skips its masks when every price
+  is valid, and its regulariser is precomputed.
+- **Memory:** decay tables built in blocks (setup peak 8.6 MB -> 1.4 MB). The seen-RFQ set keeps two intervals (it grew to ~56k
+  ids per 400-interval session). The 300 x 300 blend matrix is only built for `fair_mode="blend"`.
+
+Not done, because each one changes behaviour:
+- **Fewer hybrid passes.** This would save 0.17 ms per `hedge`/`quote`, but the solver does not converge in 3 passes. One call
+  from the same start differs by 0.1-0.2 bps median and up to 27 bps on single products. Over a session the warm start makes the
+  fair path-dependent: 1-pass and 3-pass runs end up ~100 bps apart on the worst product. A strategy question, untested for PnL.
+- **Fewer book chunks.** 480 items cost the runner ~0.7 ms; E36 kept 3 chunks on PnL.
+- **No `on_customer_result`.** Each of the 280 per-interval results is a ~0.08 ms round trip, ~20 ms after every match, but the
+  learner needs them.
+
+`build.py --sync` now needs `--force`: re-deriving the body from R6 would drop this work.
