@@ -70,7 +70,7 @@ def make_session(opts, seed):
                          rfq_mode=opts.get("rfq_mode", "uniform"), n_events=opts.get("n_events", 10),
                          event_mean=tuple(opts.get("event_mean", (0.5, 1.5))), limit_bps=tuple(opts.get("limit_bps", (3.0, 25.0))),
                          acc_mult=opts.get("acc_mult", 1.0),
-                         event_informed=opts.get("event_informed", True))
+                         event_informed=opts.get("event_informed", True), event_window=opts.get("event_window", 3))
 
 
 def job(args):
