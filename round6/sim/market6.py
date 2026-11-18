@@ -70,7 +70,8 @@ def make_events(K, n_int, rng, n_events=10, window=3, mean_pct=(0.5, 1.5), earli
 
 def synth_session(K, n_int, seed, vol_mult=1.0, roster=None, horizon=None, rfq_max=None, rfq_mode="uniform",
                   events=None, n_events=10, event_mean=(0.5, 1.5), event_size="exp", limit_bps=(3.0, 25.0),
-                  close_ticks=4, settle_delay=1, gap_mult=1.0, acc_mult=1.0, level_sd=0.25, event_informed=True):
+                  close_ticks=4, settle_delay=1, gap_mult=1.0, acc_mult=1.0, level_sd=0.25, event_informed=True,
+                  event_window=3):
     """event_informed: customers' sides follow the fair move INCLUDING event jumps (True) or the move without them."""
     name = getattr(K, "name", "r6")
     fit = json.loads((HERE / f"synth_{name}.json").read_text())
@@ -84,7 +85,7 @@ def synth_session(K, n_int, seed, vol_mult=1.0, roster=None, horizon=None, rfq_m
     inc = rng.normal(0, 1, (rows, len(vol))) * vol
     inc[0] = 0
     L = np.log(p0) + np.cumsum(inc, axis=0)
-    ev = make_events(K, n_int, rng, n_events, mean_pct=event_mean, size_dist=event_size) if events is None else events
+    ev = make_events(K, n_int, rng, n_events, window=int(event_window), mean_pct=event_mean, size_dist=event_size) if events is None else events
     L_noev = L.copy() if not event_informed else None
     for e in ev:
         j = K.iidx[e["public"]["product_id"]]
