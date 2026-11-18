@@ -27,3 +27,19 @@ Nothing beats the final. Customer-aware bonuses cut fills ~27 % and PnL: the quo
 
 All within noise, and the PnL sd does not fall either: with ~8 coin-flip events per session the event risk is small next to
 the rest of the book. Agrees with Kalp's IDEAS D1/X4. **Keep the final's event settings (off).**
+
+## End of session (seeds 8800, same realistic events)
+
+Kalp's bot ramps positions over the last `end_intervals` (6) to `end_frac` (0.9) x the session limit. Kalp's C2 (100 int,
+synthetic) had end_frac 1.0 at +326 (t 4.2), not adopted.
+
+| Bot | PnL | vs final (se) | fills | penalties |
+| --- | ---: | ---: | ---: | ---: |
+| Kalp final | 79.9k | | 3,725 | 27 |
+| end_frac 1.0 | 80.2k | +0.26k (0.17k) | 3,726 | 27 |
+| end_intervals 3 | 80.4k | +0.43k (0.39k) | 3,726 | 27 |
+| both | 80.5k | +0.62k (0.44k) | 3,726 | 27 |
+
+Small (+0.8 %), same sign as Kalp's C2, no change in flow or penalties. **Candidate: `raj_r7_kA_end.py`** = Kalp final +
+end_frac 1.0 + end_intervals 3; organisers' pre-flight passes (same 334 warnings). Worth taking only as a free extra: it
+changes no rank on its own.
