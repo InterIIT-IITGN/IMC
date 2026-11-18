@@ -23,6 +23,9 @@ BOTS = {
     "raj_r7_kA_orders.py": (KBODY, "Kalp final, flow bonus moved to orders (order_bonus 12, vol_bonus_bps 3).",
                             {**K.FINAL7, "order_bonus": 12.0, "vol_bonus_bps": 3.0}),
     "raj_r7_kA_cap99.py": (KBODY, "Kalp final, risk caps closer to the limits (cap_frac 0.99).", {**K.FINAL7, "cap_frac": 0.99}),
+    "raj_r7_kA_end.py": (KBODY, "Kalp final + end of session closer to the limits: end_frac 1.0, end_intervals 3 "
+                         "(+0.6k/session in the live-calibrated arena, seeds 8800; Kalp's C2 synthetic +0.3k, t 4.2).",
+                         {**K.FINAL7, "end_frac": 1.0, "end_intervals": 3}),
     # direction B: the new body
     "raj_r7_v1.py": (RBODY, "Raj R7 v1: Kalp's R7 engine + customer-aware flow bonuses (no bonus for customers learned "
                             "smart, x >= 0.53; 1.5x for customers learned dumb, x <= 0.47).",
