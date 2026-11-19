@@ -75,6 +75,8 @@ VARIANTS = {  # name: (path or patch name, params, loader name for the roster sw
     "h_end3": (HF, {"end_intervals": 3}, "sayeed_r7"),           # the close: wind down over 3 intervals, not 4
     "h_stop1": (HF, {"book_stop": 1}, "sayeed_r7"),              # ... book trades until 1 interval before the end
     "h_end3_stop1": (HF, {"end_intervals": 3, "book_stop": 1}, "sayeed_r7"),
+    # E63: the final kalp_harsh_r7 (Harsh fast + skew 20 + end 3 / stop 1 as defaults)
+    "kalp_harsh": ("round7/strategies/kalp_harsh_r7.py", {}, "sayeed_r7"),
     "ks_fade": (KS, {"fade": True}, "sayeed_r7"),
     "ks_bk": (KS, {"bk_from": 40}, "sayeed_r7"),
     "ks_both": (KS, {"fade": True, "bk_from": 40}, "sayeed_r7"),
