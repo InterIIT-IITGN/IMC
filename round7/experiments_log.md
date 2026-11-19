@@ -480,3 +480,44 @@ switch was made: two bots at latency 0.6 / 0.3, and the crowd at latency 0.3 / 0
 `round7/harsh/harsh_r7_v1_fast.py`, docstring without internal paths, code identical from `import math` on). Replay of both of
 Harsh's recordings: 0 mismatches; pre-flight passed (249 warnings, "hedge() beyond a position limit: 1 trades"). Previous final
 (kalp_sayeed_r7) kept as `final_submission/candidates/3089_round7_prev_kalp_sayeed.py`.
+
+## E61 (2026-11-19): guideline ideas on Harsh's bot (the final), alone in the mixed6 crowd, `war` x4, 30 x 400, seeds 87000, paired
+
+Script `round7/analysis/sayeed_vs_kalp.py` (variants `h_*`, `--cust-perm reverse` = the customers' true accuracies reversed vs the
+bot's prior: smart become dumb). Results `round7/results/sayeed_vs_kalp/e61_{normal,reversed}.json`.
+
+| idea | variant | PnL vs base (se, t) | fills | verdict |
+| --- | --- | ---: | ---: | --- |
+| 1 unwind via customers (quote inventory skew; base 6 bps) | 12 bps | +0.5k (2.8k, +0.2) | −39 | noise |
+| | 20 bps | +0.5k (2.5k, +0.2); sd 30.7k vs 34.1k, worst +66.5k vs +72.9k | +32 | noise |
+| 2 prior closer to 50/50 (base 600 RFQs) | 200, kit customers | **−10.2k (2.0k, −5.1)** | +71 | costs PnL |
+| | 200, customers REVERSED | **+60.9k (5.4k, +11.2)**: 124.3k vs 63.4k | +1,811 | insurance |
+| 3 the close (base: wind down over 4, book stops 2 before the end) | wind down over 3 | +0.1k (0.2k, +0.4) | +3 | nothing |
+| | book stops 1 before the end | +0.1k (0.3k, +0.6) | −1 | nothing |
+| | both | +0.3k (0.3k, +0.8) | +1 | nothing (Raj's +0.6k on Kalp's bot does not carry over) |
+
+Base: 118.6k, sd 34.1k, worst +72.9k, 6,418 fills, 0 penalties. Idea 2 is an insurance trade: 200 costs ~10k (9 %) when the
+live customers match the kit and gains ~61k if they are the reverse; break-even at ~14 % probability of a reversal. Evidence for
+the kit customers holding live: in R6 the sim (kit roster) reproduced live PnL (101k vs 106k) and fills. Decision: **no change**.
+
+## E62 (2026-11-19): E61 ideas 1 and 3 over many more sessions (kit customers only; run stopped at 407 of 500 planned)
+
+Same set-up as E61 (Harsh's fast build alone in the mixed6 crowd, `war` x4, 400 intervals, paired) on fresh seeds 88000+;
+`round7/results/sayeed_vs_kalp/e61_long.json`. Stopped by the user once skew 20 passed t +3. Interim t values: 100 sessions
+skew 20 +1.5, close +1.8; 250: +2.2, +2.1; 405: +3.3, +3.8 (E61 itself, 30 sessions, had seen +0.5k and +0.3k).
+(Table: see below, from the 407 saved sessions.)
+407 complete sessions, seeds 88000-88406
+| variant | PnL | sd | worst | vs base (se) | t | 95 % interval | ahead in | fills diff |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| h_base | 125.0k | 39.7k | +36.5k | | | | | |
+| h_skew12 | 126.1k | 41.5k | +35.9k | +1.06k (0.70k) | +1.5 | -0.32k to +2.43k | 51% | -2 |
+| h_skew20 | 127.4k | 41.1k | +37.6k | +2.34k (0.72k) | +3.3 | +0.93k to +3.75k | 58% | +36 |
+| h_end3_stop1 | 125.3k | 39.6k | +35.2k | +0.31k (0.08k) | +3.8 | +0.15k to +0.47k | 56% | +2 |
+
+**Decision (user, 2026-11-19, late evening): stop at 407 sessions; new bot `round7/strategies/kalp_harsh_r7.py` = Harsh's fast build
+with `skew_bps` 20, `end_intervals` 3, `book_stop` 1 as defaults, and it is the R7 final** (`final_submission/3089_round7.py`,
+docstring without internal paths, code identical from `import math` on). Check: a full 400-interval crowd session gives identical
+results to `harsh_r7_v1_fast.py` with those three parameters (PnL to 4 decimals, fills, notional, exchange units). Pre-flight passed
+(233 through-fair warnings, was 249: the stronger skew quotes some RFQs less aggressively). Not tested: skew 20 and the close
+changes together (measured separately; different mechanisms, expected to add). Previous final (Harsh fast) kept as
+`final_submission/candidates/3089_round7_prev_harsh_fast.py`.
