@@ -125,6 +125,37 @@ Updated vs harsh, paired: +8.2k PnL (se 2.4k), -1,148 fills. The two tie on poin
 PnL, harsh first on volume and orders); either one alone is top of this field in every resample (`ptop.py`). A bigger
 flow budget does not close the flow gap and gives up the PnL lead, so the default stays 0.35.
 
+## Update 2026-11-19 (evening): more notional at the same PnL
+
+Where the RFQ notional goes (3 solo sessions): 9 % not worth quoting, 37 % turned away by the limit check, 53 % quoted,
+about 23 % of that won, at an average cost of 24 bps. Reserving limit room for customers did not help (`book_cap` 0.8 /
+0.6: -9.9k / -20.7k PnL, notional flat): the flow budget binds, not the limits. Spending the same budget better did.
+
+New defaults: `book_skew_bps` 5 -> 10, `skew_bps` 6 -> 12 (quotes value freed limit room more), `order_bonus` 6 -> 4 and
+`flow_bonus_bps` 6 -> 8 (budget tilted from order count to notional), `loss_frac` 0.35 -> 0.45.
+
+Team arena, mixed6, 12 x 400, fresh seeds 14100, vs the previous defaults (119.2k, 5,410 fills, 12.92M):
+
+| Setting | PnL diff (se) | Fills | Notional |
+| --- | ---: | ---: | ---: |
+| book skew 10 + quote skew 12 | +9.6k (3.5k) | +9 % | +6 % |
+| + tilt (order bonus 4, notional bonus 8) | +12.1k (2.7k) | +2 % | +5 % |
+| + tilt + `loss_frac` 0.45 (new defaults) | -2.7k (3.4k) | +12 % | +18 % |
+
+The skews and the tilt free about 12k of PnL; the larger budget spends it on flow.
+
+Harsh's 23-team arena, same settings and seeds as above:
+
+| This bot | PnL | Worst session | Fills | Notional | vs harsh_r7_v1, paired |
+| --- | ---: | ---: | ---: | ---: | --- |
+| previous defaults | 67.2k | -9.8k | 4,185 | 13.1M | +8.2k, -1,148 fills, -3.2M |
+| new, `loss_frac` 0.35 | 73.9k | +12.1k | 3,662 | 11.3M | +16.5k, -1,709 fills, -5.1M |
+| new defaults (`loss_frac` 0.45) | 74.2k | +11.4k | 4,218 | 13.2M | +19.6k (se 2.8k), -789 fills, -1.8M |
+
+In this field the larger budget is free (same PnL as 0.35, +16 % notional). Against the previous defaults the gain is
+mostly PnL and the worst session; notional is about level because harsh competes for the same RFQs. Points still tie
+with harsh at 4,787 (he leads volume and orders).
+
 ## What this does not prove
 
 - The crowd's rivals are built from the team's own engine and the field is calibrated to R6. Every earlier round's
