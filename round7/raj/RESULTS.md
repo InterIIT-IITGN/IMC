@@ -43,3 +43,25 @@ synthetic) had end_frac 1.0 at +326 (t 4.2), not adopted.
 Small (+0.8 %), same sign as Kalp's C2, no change in flow or penalties. **Candidate: `raj_r7_kA_end.py`** = Kalp final +
 end_frac 1.0 + end_intervals 3; organisers' pre-flight passes (same 334 warnings). Worth taking only as a free extra: it
 changes no rank on its own.
+
+## Kalp's new final vs Sayeed's bot (2026-11-19)
+
+Kalp's new final `final_submission/3089_round7.py` = `kalp_sayeed_r7` = Sayeed's `round7/sayeed/sayeed_r7.py` plus Kalp's
+parts behind switches, all OFF by default ("with every switch off the bot is Sayeed's"); always on: numpy BLAS pinned to one
+thread, GC pauses at the interval start, caps 5 % tighter per max-risk breach from the 3rd (no effect without breaches).
+
+**Trading: identical.** Paired arena (mixed6, war x4, version_on_trade, 11 x 400, seeds 9100): kalp_new_final, Kalp's faster
+`strategies/kalp_sayeed_r7.py` and sayeed_r7 all 129,208 PnL (se 12.6k), 5,780 fills, 14.3M notional, 0 penalties, 0 breaches.
+Control (2 x 40, seeds 9300): Kalp's previous final F1 -8.0k (se 2.2k) vs both, so the arena does separate bots.
+Replay of one recorded worst-case session (280 RFQs every interval, 60 intervals, 18,423 callbacks): **0 output mismatches**.
+
+**Speed (same replay, ms, BLAS single-threaded in the replay):**
+
+| bot | on_market mean / max | quote mean / max | hedge mean / max |
+| --- | ---: | ---: | ---: |
+| sayeed_r7 | 1.18 / 3.1 | 1.55 / 2.1 | 0.01 / 0.2 |
+| 3089_round7.py (Kalp final) | 1.33 / 3.7 | 1.62 / 2.3 | 0.09 / 0.2 |
+| kalp_sayeed_r7 (fast) | 1.02 / 4.0 | 0.94 / 1.3 | 0.04 / 0.6 |
+
+All far inside the 1 s limit. Live difference: Sayeed's file does not pin numpy's BLAS (E48: threaded BLAS made callbacks
+3-4x slower) and has no breach-tightened caps; Kalp's final has both. Use Kalp's final (or the fast build after its real-time check).
