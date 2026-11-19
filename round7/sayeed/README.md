@@ -75,6 +75,56 @@ No penalties and no breaches in any run. The organisers' pre-flight passes (249 
 which is the flow buying). One real-time session through the organisers' runner, head to head with the final, 60
 intervals: ours 31.9k with 3,300 fills, the final 3.4k with 3,072 fills.
 
+## Update 2026-11-19 (afternoon): the race to the exchange
+
+Kalp's real-time test (round7 E54) showed this file about 0.5 s behind an identical-logic copy and losing because of
+it. Compute time was never the cause (about 1 ms per call in both). At the start of an interval every signal bot wants
+the same lots: the first order to arrive gets them and moves the price, and the others are rejected at their limit
+price. The committed file sent one batch per interval and never tried again.
+
+Changes:
+
+| Change | Why |
+| --- | --- |
+| numpy pinned to one thread (top of the file) | as the team's other bots; threaded BLAS only adds waiting on 300 x 50 matrices |
+| Retry mode (`rebook="retry"`): `hedge()` re-sends, at the current screen, only what the interval-start book wanted and did not get | recovers rejected orders without trading more than planned |
+| Book inventory skew, 5 bps (Harsh's change) | near a limit the book buys less that way, so old positions make way for new signals |
+| Limit repair in `hedge()` (per product) | a position beyond an interval limit is traded back at once |
+| `hedge()` skips the fair-value fit when nothing is missing | CPU 61 s -> 38 s per arena session |
+
+Real-time races through the organisers' runner, 30 intervals each, against the team's final (a copy of this bot's logic):
+
+| This file | First to the exchange | PnL, this file / final |
+| --- | ---: | ---: |
+| committed (7bc3cc3) | 0 of 30 | -1.7k / +17.3k |
+| updated | 24 of 30 | +14.5k / +0.7k |
+| updated, seats swapped | 21 of 30 | +12.5k / +2.7k |
+
+Single short runs; the thread pin and retry mode went in together, so which one flipped the race is not isolated.
+
+Why retry and not a fresh book on every update (team arena, mixed6, 8 x 400):
+
+| Version | Normal | We are the slowest bot (`--order last`, latency 0.6, stale 0.3) |
+| --- | ---: | ---: |
+| once per interval | 129.9k | 87.9k |
+| fresh book every update (`rebook="full"`, gamma 3) | 118.2k | 91.9k |
+| retry only | 127.4k | 92.2k |
+
+A fresh book keeps topping up until the last lot only breaks even: 35 % more units, 39k more impact, 9k more fees.
+
+Harsh's 23-team arena, his final-test settings (`r6like`, `--gen r7`, seeds 90000, 16 x 400; Kalp slot = the old F1):
+
+| Bot | PnL | Worst session | Fills | Notional | Points |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| committed (Harsh's own run) | 63.4k | -12.2k | 4,130 | 14.2M | 4,787 |
+| updated | 67.2k | -9.8k | 4,185 | 13.1M | 4,787 |
+| updated, `loss_frac 0.5`, `boost_max 30` | 61.5k | | 4,367 | 13.9M | 4,787 |
+| harsh_r7_v1 (same sessions as "updated") | 59.0k | -18.1k | 5,332 | 16.3M | 4,787 |
+
+Updated vs harsh, paired: +8.2k PnL (se 2.4k), -1,148 fills. The two tie on points in every resample (this bot first on
+PnL, harsh first on volume and orders); either one alone is top of this field in every resample (`ptop.py`). A bigger
+flow budget does not close the flow gap and gives up the PnL lead, so the default stays 0.35.
+
 ## What this does not prove
 
 - The crowd's rivals are built from the team's own engine and the field is calibrated to R6. Every earlier round's
@@ -93,6 +143,7 @@ intervals: ours 31.9k with 3,300 fills, the final 3.4k with 3,072 fills.
 | `sayeed_r7.py` | the bot |
 | `embed.py` | writes `RULES`, `VOL_BPS` and `ROSTER` from the kit into the bot (bots may not read files) |
 | `points.py` | scores an arena result on the R6 table (no pandas) |
+| `ptop.py` | chance of finishing top, resampled from a saved 23-team arena (`round7/harsh/arena23.py --out`), ties counted as ties |
 
 ```bash
 python round7/sayeed/embed.py                                   # after a kit update
