@@ -458,3 +458,25 @@ reproduced exactly (−8.8k).
 
 **Summary of E57-E59, Harsh vs the final:** PnL ties (23-team arenas +6.0k / −5.5k, holdout +2.8k, real time seat for seat, weak
 customers −3k, all within ~2 se); flow +15-20 % fills and notional everywhere; points 1st in both 23-team arenas; clean live.
+
+## E60 (2026-11-19): final head-to-head, Harsh fast vs kalp_sayeed_r7, and the switch to Harsh's bot
+
+`round7/analysis/final_h2h.py`: both bots in the same 100 synthetic sessions x 400 intervals (full-history generator, RFQs 0-280,
+the 12 R7 customers with their R7 accuracies, horizon 4, customers do not foresee events), random call order,
+`version_on_trade` on, each bot with the customer prior it ships. Seeds 95000-95099. Latency = the round6 E44 model.
+
+| run | harsh PnL (sd, worst) | final PnL (sd, worst) | harsh − final PnL (se, t) | fills diff | notional diff |
+| --- | --- | --- | ---: | ---: | ---: |
+| two bots only | 126.8k (34.9k, +30.6k) | 131.2k (42.0k, +16.6k) | −4.5k (1.7k, −2.6) | +1,180 | +3.14M |
+| + crowd (mixed6, `war` x4) | 82.2k (34.3k, −4.4k) | 80.2k (36.8k, −38.1k) | +2.0k (1.6k, +1.3) | +1,603 (+49 %) | +3.88M (+43 %) |
+| two bots, latency 0.3 / stale 0.2 | 127.8k (35.0k, +30.6k) | 140.4k (41.0k, +42.2k) | −12.6k (2.3k, −5.6) | +1,569 | +4.45M |
+
+No losing sessions in the two-bot runs; 1 % in the crowd for both. No penalties, breaches or errors anywhere. With a crowd,
+Harsh leads all three rankings over the 100 sessions (mean PnL, notional 1,283M vs 895M, orders 488k vs 328k). With only one
+rival his flow controller chases that rival and pays more for flow (the PnL gap grows with latency). Still running when the
+switch was made: two bots at latency 0.6 / 0.3, and the crowd at latency 0.3 / 0.2.
+
+**Decision (user, 2026-11-19): R7 final = Harsh's bot, fast build** (`round7/final_submission/3089_round7.py` =
+`round7/harsh/harsh_r7_v1_fast.py`, docstring without internal paths, code identical from `import math` on). Replay of both of
+Harsh's recordings: 0 mismatches; pre-flight passed (249 warnings, "hedge() beyond a position limit: 1 trades"). Previous final
+(kalp_sayeed_r7) kept as `final_submission/candidates/3089_round7_prev_kalp_sayeed.py`.

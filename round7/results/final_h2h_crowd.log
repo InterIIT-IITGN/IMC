@@ -1,0 +1,137 @@
+session 1/100 (73s, elapsed 76s)
+session 2/100 (69s, elapsed 76s)
+session 3/100 (72s, elapsed 76s)
+session 4/100 (75s, elapsed 78s)
+session 5/100 (75s, elapsed 78s)
+session 6/100 (75s, elapsed 78s)
+session 7/100 (81s, elapsed 84s)
+session 8/100 (76s, elapsed 84s)
+session 9/100 (78s, elapsed 84s)
+session 10/100 (70s, elapsed 84s)
+session 11/100 (69s, elapsed 84s)
+session 12/100 (85s, elapsed 158s)
+session 13/100 (76s, elapsed 158s)
+session 14/100 (86s, elapsed 160s)
+session 15/100 (89s, elapsed 164s)
+session 16/100 (86s, elapsed 164s)
+session 17/100 (89s, elapsed 167s)
+session 18/100 (74s, elapsed 167s)
+session 19/100 (96s, elapsed 175s)
+session 20/100 (78s, elapsed 175s)
+session 21/100 (80s, elapsed 175s)
+session 22/100 (89s, elapsed 175s)
+session 23/100 (78s, elapsed 227s)
+session 24/100 (82s, elapsed 235s)
+session 25/100 (91s, elapsed 249s)
+session 26/100 (78s, elapsed 249s)
+session 27/100 (98s, elapsed 259s)
+session 28/100 (81s, elapsed 259s)
+session 29/100 (87s, elapsed 259s)
+session 30/100 (92s, elapsed 259s)
+session 31/100 (78s, elapsed 259s)
+session 32/100 (91s, elapsed 265s)
+session 33/100 (81s, elapsed 265s)
+session 34/100 (86s, elapsed 314s)
+session 35/100 (76s, elapsed 314s)
+session 36/100 (77s, elapsed 314s)
+session 37/100 (86s, elapsed 330s)
+session 38/100 (95s, elapsed 342s)
+session 39/100 (87s, elapsed 342s)
+session 40/100 (90s, elapsed 342s)
+session 41/100 (92s, elapsed 349s)
+session 42/100 (71s, elapsed 349s)
+session 43/100 (89s, elapsed 349s)
+session 44/100 (85s, elapsed 351s)
+session 45/100 (90s, elapsed 402s)
+session 46/100 (91s, elapsed 406s)
+session 47/100 (85s, elapsed 406s)
+session 48/100 (81s, elapsed 412s)
+session 49/100 (98s, elapsed 429s)
+session 50/100 (88s, elapsed 429s)
+session 51/100 (81s, elapsed 430s)
+session 52/100 (84s, elapsed 430s)
+session 53/100 (88s, elapsed 437s)
+session 54/100 (73s, elapsed 437s)
+session 55/100 (80s, elapsed 437s)
+session 56/100 (91s, elapsed 492s)
+session 57/100 (90s, elapsed 493s)
+session 58/100 (89s, elapsed 495s)
+session 59/100 (89s, elapsed 502s)
+session 60/100 (89s, elapsed 513s)
+session 61/100 (102s, elapsed 526s)
+session 62/100 (92s, elapsed 526s)
+session 63/100 (98s, elapsed 526s)
+session 64/100 (85s, elapsed 526s)
+session 65/100 (96s, elapsed 529s)
+session 66/100 (97s, elapsed 536s)
+session 67/100 (75s, elapsed 568s)
+session 68/100 (79s, elapsed 572s)
+session 69/100 (78s, elapsed 574s)
+session 70/100 (84s, elapsed 587s)
+session 71/100 (85s, elapsed 599s)
+session 72/100 (78s, elapsed 599s)
+session 73/100 (77s, elapsed 599s)
+session 74/100 (79s, elapsed 605s)
+session 75/100 (74s, elapsed 605s)
+session 76/100 (78s, elapsed 608s)
+session 77/100 (77s, elapsed 614s)
+session 78/100 (71s, elapsed 640s)
+session 79/100 (76s, elapsed 649s)
+session 80/100 (81s, elapsed 655s)
+session 81/100 (77s, elapsed 664s)
+session 82/100 (81s, elapsed 675s)
+session 83/100 (87s, elapsed 683s)
+session 84/100 (80s, elapsed 683s)
+session 85/100 (93s, elapsed 694s)
+session 86/100 (85s, elapsed 694s)
+session 87/100 (77s, elapsed 694s)
+session 88/100 (79s, elapsed 694s)
+session 89/100 (76s, elapsed 717s)
+session 90/100 (70s, elapsed 720s)
+session 91/100 (75s, elapsed 731s)
+session 92/100 (71s, elapsed 737s)
+session 93/100 (61s, elapsed 737s)
+session 94/100 (66s, elapsed 746s)
+session 95/100 (61s, elapsed 746s)
+session 96/100 (62s, elapsed 749s)
+session 97/100 (59s, elapsed 751s)
+session 98/100 (59s, elapsed 753s)
+session 99/100 (58s, elapsed 754s)
+session 100/100 (41s, elapsed 760s)
+`round7/results/final_h2h/crowd.json`: 100 sessions x 400 intervals, plus 6 rival bots in the same sessions
+
+| bot | mean PnL | sd | se | median | worst | best | losing sessions | fills | notional | units | flow edge vs fair | exchange PnL (inventory) | fees | impact | exchange notional | penalties | breaches | errors | slowest call |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **harsh** | +82.2k | 34.3k | 3.4k | +80.4k | -4.4k | +177.8k | 1% | 4,883 | 12.83M | 24,721 | -43.7k | +384.7k | -32.7k | -226.1k | 163.3M | 0 | 0.00 | 0 | 0 ms |
+| **final** | +80.2k | 36.8k | 3.7k | +81.0k | -38.1k | +166.7k | 1% | 3,280 | 8.95M | 16,851 | -30.8k | +365.3k | -28.1k | -226.2k | 140.5M | 0 | 0.00 | 0 | 0 ms |
+
+**Paired, harsh minus final (same sessions)**
+
+| measure | mean diff | se | t | harsh ahead in |
+|---|---:|---:|---:|---:|
+| PnL | +2.00k | 1.58k | +1.3 | 57% of sessions |
+| fills | +1,603 | 70 | +22.8 | 99% of sessions |
+| notional | +3.88M | 0.19M | +20.0 | 97% of sessions |
+
+**Rankings over the 100 sessions (what the points rank: mean PnL, total customer notional, total filled orders)**
+
+| ranking | harsh | final | leader |
+|---|---:|---:|---|
+| mean PnL | +82.2k | +80.2k | harsh |
+| customer notional (sum) | 1,283M | 895M | harsh |
+| orders filled (sum) | 488,323 | 328,015 | harsh |
+
+Bootstrap over sessions: harsh has the higher mean PnL in 89% of resamples; P(mean PnL <= 0): harsh 0.00, final 0.00.
+
+**Customer flow by customer type (per session: fills, notional, edge vs fair, 4-interval markout)**
+
+| bot | type | fills | notional | edge vs fair | markout |
+|---|---|---:|---:|---:|---:|
+| harsh | smart | 2,561 | 6.88M | -19.6k | -6.4k |
+| harsh | dumb | 106 | 0.23M | -1.3k | +0.4k |
+| harsh | neutral | 2,216 | 5.72M | -22.8k | -0.0k |
+| final | smart | 1,582 | 4.57M | -12.3k | -3.1k |
+| final | dumb | 104 | 0.22M | -1.3k | +0.4k |
+| final | neutral | 1,594 | 4.17M | -17.2k | +1.1k |
+
+Rival crowd mean PnL per bot: -24.0k (range -64.4k to +16.6k).
