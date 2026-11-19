@@ -1,0 +1,78 @@
+job 1/60 (62s, elapsed 64s)
+job 2/60 (59s, elapsed 64s)
+job 3/60 (58s, elapsed 64s)
+job 4/60 (58s, elapsed 64s)
+job 5/60 (61s, elapsed 64s)
+job 6/60 (60s, elapsed 64s)
+job 7/60 (62s, elapsed 65s)
+job 8/60 (61s, elapsed 65s)
+job 9/60 (62s, elapsed 65s)
+job 10/60 (60s, elapsed 65s)
+job 11/60 (59s, elapsed 65s)
+job 12/60 (54s, elapsed 115s)
+job 13/60 (57s, elapsed 118s)
+job 14/60 (55s, elapsed 118s)
+job 15/60 (56s, elapsed 119s)
+job 16/60 (54s, elapsed 119s)
+job 17/60 (62s, elapsed 126s)
+job 18/60 (60s, elapsed 126s)
+job 19/60 (59s, elapsed 126s)
+job 20/60 (55s, elapsed 126s)
+job 21/60 (56s, elapsed 126s)
+job 22/60 (55s, elapsed 126s)
+job 23/60 (65s, elapsed 182s)
+job 24/60 (62s, elapsed 182s)
+job 25/60 (60s, elapsed 182s)
+job 26/60 (63s, elapsed 182s)
+job 27/60 (65s, elapsed 184s)
+job 28/60 (64s, elapsed 185s)
+job 29/60 (62s, elapsed 185s)
+job 30/60 (60s, elapsed 185s)
+job 31/60 (60s, elapsed 185s)
+job 32/60 (56s, elapsed 185s)
+job 33/60 (61s, elapsed 188s)
+job 34/60 (55s, elapsed 235s)
+job 35/60 (61s, elapsed 241s)
+job 36/60 (61s, elapsed 242s)
+job 37/60 (56s, elapsed 242s)
+job 38/60 (56s, elapsed 242s)
+job 39/60 (56s, elapsed 242s)
+job 40/60 (54s, elapsed 242s)
+job 41/60 (58s, elapsed 242s)
+job 42/60 (56s, elapsed 242s)
+job 43/60 (65s, elapsed 251s)
+job 44/60 (63s, elapsed 252s)
+job 45/60 (58s, elapsed 294s)
+job 46/60 (56s, elapsed 295s)
+job 47/60 (63s, elapsed 303s)
+job 48/60 (63s, elapsed 303s)
+job 49/60 (64s, elapsed 303s)
+job 50/60 (62s, elapsed 304s)
+job 51/60 (60s, elapsed 304s)
+job 52/60 (58s, elapsed 304s)
+job 53/60 (59s, elapsed 304s)
+job 54/60 (54s, elapsed 306s)
+job 55/60 (56s, elapsed 309s)
+job 56/60 (47s, elapsed 341s)
+job 57/60 (49s, elapsed 344s)
+job 58/60 (46s, elapsed 348s)
+job 59/60 (44s, elapsed 348s)
+job 60/60 (44s, elapsed 348s)
+
+## solo: 30 sessions, each variant alone in the mixed6 crowd
+| bot | PnL (se) | vs kalp_final (se) | fills | notional | gross exposure | limit use | crowd PnL | check |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| h_base | 63.4k (4.2k) | +0.0k (0.0k) | 4,524 | 11.53M | 1.28M | 37% | -35.0k | 0 |
+| h_prior200 | 124.3k (8.2k) | +0.0k (0.0k) | 6,336 | 16.32M | 1.53M | 45% | -38.0k | 0 |
+
+Attribution per session (k): units traded, impact/edge at execution, move over the 4-interval horizon, holding beyond it; fees and penalties
+| bot | source | units | at exec | alpha 4 int | hold | net |
+|---|---|---:|---:|---:|---:|---:|
+| h_base | book | 266,780 | -77.1 | 191.6 | -4.8 | 109.7 |
+| h_base | hedge_mkt | 1,444 | -0.1 | -0.6 | -0.2 | -0.8 |
+| h_base | cust | 22,668 | -35.9 | 0.8 | 7.3 | -27.8 |
+| h_base | fees / penalties | | -17.7 | | | -0.0 |
+| h_prior200 | book | 434,207 | -117.8 | 326.7 | 3.2 | 212.0 |
+| h_prior200 | hedge_mkt | 1,641 | -0.1 | -0.7 | -0.2 | -1.0 |
+| h_prior200 | cust | 32,204 | -54.3 | -1.5 | -3.0 | -58.7 |
+| h_prior200 | fees / penalties | | -28.0 | | | -0.0 |
