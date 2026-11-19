@@ -431,7 +431,7 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
                 pending_results[lab].append({"type": "customer_result", "order_id": o["order_id"], "interval_id": k,
                                              "product_id": o["product_id"], "customer_id": o["customer_id"],
                                              "side": o["side"], "quantity": o["quantity"],
-                                             "price": best, "traded": winner == lab,
+                                             "price": best, "traded": winner == lab, "winner": winner,
                                              "status": "filled" if winner is not None else "expired"})
         quotes = {}
         for lab in dealers:
