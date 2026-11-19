@@ -33,12 +33,12 @@ GRID = np.arange(-40.0, 26.0)          # candidate edges in bps of fair; negativ
 
 class Dealer:
     def __init__(self, horizon=4, alpha_scale=1.0, prior_strength=600.0, new_prior_strength=40.0,
-                 skew_bps=6.0, flow_bonus_bps=6.0, order_bonus=6.0, loss_frac=0.35, boost_max=20.0, bonus_budget=5.0,
+                 skew_bps=12.0, flow_bonus_bps=8.0, order_bonus=4.0, loss_frac=0.45, boost_max=20.0, bonus_budget=5.0,
                  cap_frac=0.95,
                  accept_lo=3.0, accept_hi=25.0, rival_prior=20.0, forget=0.995, end_intervals=4, default_vol_bps=105.0,
                  book=True, book_gamma=1.5, book_stop=2, fit_passes=3, fit_bps=2.5,
                  gate_from=15, gate_t0=1.0, gate_w=1.5, rebook="retry", rebook_gamma=1.5, rebook_min_bps=0.0,
-                 book_skew_bps=5.0):
+                 book_skew_bps=10.0):
         self.book_skew = book_skew_bps * 1e-4  # (Harsh) gain given up by a book trade that uses the last of a limit
         self.rebook = rebook                   # hedge() on every price update: "retry" = only what the interval-start book
                                                # wanted and did not get; "full" = a fresh book each time; False = nothing
