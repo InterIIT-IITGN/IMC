@@ -33,12 +33,23 @@ GRID = np.arange(-40.0, 26.0)          # candidate edges in bps of fair; negativ
 
 class Dealer:
     def __init__(self, horizon=4, alpha_scale=1.0, prior_strength=600.0, new_prior_strength=40.0,
-                 skew_bps=12.0, flow_bonus_bps=8.0, order_bonus=4.0, loss_frac=0.45, boost_max=20.0, bonus_budget=5.0,
+                 skew_bps=12.0, flow_bonus_bps=8.0, order_bonus=4.0, loss_frac=0.45, boost_max=20.0, bonus_budget=10.0,
                  cap_frac=0.95,
                  accept_lo=3.0, accept_hi=25.0, rival_prior=20.0, forget=0.995, end_intervals=4, default_vol_bps=105.0,
                  book=True, book_gamma=1.5, book_stop=2, fit_passes=3, fit_bps=2.5,
                  gate_from=15, gate_t0=1.0, gate_w=1.5, rebook="retry", rebook_gamma=1.5, rebook_min_bps=0.0,
-                 book_skew_bps=10.0):
+                 book_skew_bps=10.0,
+                 flow_adapt=False, lf_lo=0.2, lf_hi=None, lf_step=0.01, lead_margin=0.15, kappa=1.5, adapt_from=20,
+                 tilt_max=2.0):
+        # (Harsh's controller) the flow budget follows our standing in the flow rankings: see _adapt. Off by default:
+        # in the 23-team arena it changed nothing beyond noise for this bot (README, evening update)
+        self.flow_adapt = flow_adapt
+        self.lf_lo, self.lf_hi, self.lf_step = lf_lo, (loss_frac if lf_hi is None else lf_hi), lf_step
+        self.lead_margin = lead_margin         # the lead we want over the best rival that may be eligible
+        self.kappa = kappa                     # a rival may earn up to kappa x our non-flow profit outside flow
+        self.adapt_from = adapt_from
+        self.tilt_max = tilt_max               # bounds of the orders / notional emphasis
+        self.lf = loss_frac; self.tilt = 1.0; self.riv = {}; self.my_fills = 0.0; self.my_notional = 0.0
         self.book_skew = book_skew_bps * 1e-4  # (Harsh) gain given up by a book trade that uses the last of a limit
         self.rebook = rebook                   # hedge() on every price update: "retry" = only what the interval-start book
                                                # wanted and did not get; "full" = a fresh book each time; False = nothing
@@ -458,6 +469,17 @@ class Dealer:
                 return
             c, i, sd, fair, mine, alpha, notional = rec
             exact, censored = self._rival(c)
+            px = result.get("price")
+            if px is not None and result.get("status") == "filled":
+                # live, every result names its winner: who wins how much flow, and what that flow is worth to them
+                # (their edge vs our fair + the move we expect against whoever filled it)
+                q = float(result.get("quantity") or 0.0)
+                if result.get("traded"):
+                    self.my_fills += 1; self.my_notional += float(px) * q
+                elif result.get("winner") is not None:
+                    st = self.riv.setdefault(result["winner"], [0.0, 0.0, 0.0])
+                    e = sd * (float(px) / fair - 1.0) * 1e4
+                    st[0] += 1.0; st[1] += float(px) * q; st[2] += (e + alpha) * fair * q / 1e4
             if result.get("traded"):                       # we won: the best rival was somewhere beyond our edge
                 if mine is not None:
                     self.flow_pnl += (mine + alpha) * notional / 1e4      # what this fill should earn (or cost) us
@@ -474,6 +496,34 @@ class Dealer:
     # ----------------------------------------------------------------------------------------------------------
     # 3 + 4 + 5. value each RFQ, pick the edge, keep the worst case inside the limits
     # ----------------------------------------------------------------------------------------------------------
+    def _adapt(self, k, pnl):
+        """Volume and orders are ranked only among teams with a positive average PnL, and only the rank counts. So
+        flow is worth paying for while a rival that may be eligible is ahead of us or close behind, and not once we
+        lead comfortably. A rival counts unless its flow loses more than kappa x what we make outside flow. The share
+        of profit that flow may cost moves between lf_lo and lf_hi; the tilt moves the bonus toward whichever of
+        orders and notional we are weaker on. Without a `winner` in the results nothing here changes."""
+        if k < self.adapt_from or not self.riv:
+            return
+        other = max(0.0, pnl - self.flow_pnl)            # our profit outside customer flow
+        best_f, best_n = 0.0, 0.0
+        for nf, nn, value in self.riv.values():
+            if value + self.kappa * other > 0:
+                best_f = max(best_f, nf); best_n = max(best_n, nn)
+        if best_f <= 0 and best_n <= 0:
+            self.lf = max(self.lf_lo, self.lf - self.lf_step)
+            return
+        rf = self.my_fills / max(best_f, 1.0)
+        rn = self.my_notional / max(best_n, 1.0)
+        r = min(rf, rn)
+        if r < 1.0 + self.lead_margin:
+            self.lf = min(self.lf_hi, self.lf + self.lf_step)
+        elif r > 1.0 + 2.0 * self.lead_margin:
+            self.lf = max(self.lf_lo, self.lf - self.lf_step)
+        if rf < 0.95 * rn:
+            self.tilt = min(self.tilt_max, self.tilt * 1.03)
+        elif rn < 0.95 * rf:
+            self.tilt = max(1.0 / self.tilt_max, self.tilt / 1.03)
+
     def quote(self, orders, market, portfolio):
         try:
             return self._quote(orders, market, portfolio)
@@ -517,12 +567,14 @@ class Dealer:
             pnl = portfolio.get("pnl")
             if pnl is None:
                 pnl = float(portfolio.get("cash", 0.0)) + float(pos @ fair)
-            allowed = self.gate * (self.bonus_budget * k + self.loss_frac * max(0.0, float(pnl)))
+            if self.flow_adapt:
+                self._adapt(k, float(pnl))
+            allowed = self.gate * (self.bonus_budget * k + self.lf * max(0.0, float(pnl)))
             if -self.flow_pnl < allowed:
                 self.lam = min(self.boost_max, max(self.lam, 0.05) * 1.15)
             else:
                 self.lam *= 0.7
-        bonus = self.lam * (self.flow_bonus_bps + self.order_bonus / notional * 1e4)
+        bonus = self.lam * (self.flow_bonus_bps / self.tilt + self.tilt * self.order_bonus / notional * 1e4)
         value = alpha + inventory + bonus
         # edge that maximises (edge + value) x P(win) x P(accept)
         p_accept = np.clip((self.accept_hi - GRID) / (self.accept_hi - self.accept_lo), 0.0, 1.0)
