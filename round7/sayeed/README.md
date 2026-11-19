@@ -156,6 +156,18 @@ In this field the larger budget is free (same PnL as 0.35, +16 % notional). Agai
 mostly PnL and the worst session; notional is about level because harsh competes for the same RFQs. Points still tie
 with harsh at 4,787 (he leads volume and orders).
 
+**Harsh's rival-aware flow controller, ported (`flow_adapt`, off by default).** It tracks each rival's fills and
+notional from the `winner` in every result and moves the budget share between 0.20 and `loss_frac` (0.45; above that
+this bot loses PnL for no flow) and the orders / notional tilt. 12 x 400, seeds 90000, controller on minus off:
+
+| Field | PnL (se) | Fills (se) | Notional (se) |
+| --- | ---: | ---: | ---: |
+| 22 teams, harsh removed (this bot: 97.5k, 6,822 fills, 20.2M, 5,000 points) | +0.3k (3.1k) | +311 (205) | -0.19M (0.37M) |
+| 23 teams, harsh included | -3.8k (2.0k) | +242 (204) | +0.08M (0.46M) |
+
+Nothing beyond noise, so it stays off. Without harsh in the field this bot leads every flow ranking by about 7x and the
+budget is not what limits it; with harsh ahead the controller sits at its cap, which is the fixed setting.
+
 ## What this does not prove
 
 - The crowd's rivals are built from the team's own engine and the field is calibrated to R6. Every earlier round's
@@ -187,3 +199,20 @@ python r7/r7_demo.py --bot round7/sayeed/sayeed_r7.py --opponent round7/final_su
 ```
 
 **Before submitting:** copy to `<team>_round7.py` and remove the internal paths from the file's docstring.
+
+## Update 2026-11-19 (night): flow when PnL is thin
+
+Each team bot was run alone against the same 21 rivals in Harsh's arena. In the field where four rivals copy this
+design, PnL is about zero, the flow budget collapsed to the fixed allowance and the bot nearly stopped bidding
+(1,597 fills against 2,677 for Harsh's bot). `bonus_budget` is therefore raised from 5 to 10 per interval.
+
+Change against `bonus_budget=5`, same seeds (se in brackets):
+
+| Field | PnL | Fills | Notional |
+| --- | ---: | ---: | ---: |
+| Design copied, 8 x 400 | +0.7k (4.1k) | +1,188 (190) | +3.40M (0.51M) |
+| Normal (r6like), 16 x 400 | -2.3k (2.2k) | +1,047 (141) | +3.34M (0.37M) |
+| Crowded, 8 x 400 | +1.0k (4.0k) | +1,059 (356) | +2.97M (0.88M) |
+
+`flow_adapt=True` gives a similar gain in the normal field (+1,110 fills, -0.3k) but about half in the
+design-copied field (+647), and combining the two is no better than either, so it stays off.
