@@ -65,6 +65,7 @@ VARIANTS = {  # name: (path or patch name, params, loader name for the roster sw
     "sayeed_lsfair": (SAY, {"fit_bps": 1e9}, "sayeed_r7"),
     # kalp_sayeed_r7 hybrid (round7/strategies/kalp_sayeed_r7.py): Sayeed's bot + Kalp's fade and/or book controller
     "ks": (KS, {}, "sayeed_r7"),
+    "harsh": ("round7/harsh/harsh_r7_v1_fast.py", {}, "sayeed_r7"),   # Harsh's bot, fast build (identical outputs)
     "ks_fade": (KS, {"fade": True}, "sayeed_r7"),
     "ks_bk": (KS, {"bk_from": 40}, "sayeed_r7"),
     "ks_both": (KS, {"fade": True, "bk_from": 40}, "sayeed_r7"),

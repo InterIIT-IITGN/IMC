@@ -404,3 +404,57 @@ and the other lags ~240 ms whichever version it is: **seat order dominates, the 
 Speed mattered in E54 because Sayeed's file was ~0.5 s slower (unpinned BLAS). Both sessions: 0 late messages, no penalties,
 no errors. Decision: ship the faster version (identical outputs, more headroom); `final_submission/3089_round7.py` updated,
 pre-flight passed. Pre-speed copy: `final_submission/candidates/kalp_sayeed_r7_pre_speed.py`.
+
+## E57 (2026-11-19): speed builds of Harsh's and Kalp's bots, identical outputs
+
+**Harsh (`round7/harsh/harsh_r7_v1_fast.py`, original untouched):** the E56 changes ported to his file (vectorised group sums in member
+order, Python-float limit passes, exact vectorised tick rounding, P(win) cache dropped on every result of that customer, one-pass RFQ
+bookkeeping, GC moved to hedge(), vectorised `_over()`, sdk import fallback). Gap trading (off) left as is.
+`replay.py` on two recordings (Harsh's own): 0 mismatches; sim sessions with real `winner` names (mixed6 crowd, 2 seeds x 100 int):
+identical PnL to 4 decimals, fills, notional, exchange units, flow budget and rival table. Memory flat at ~0.68 MB over 400 intervals.
+Pre-flight passed (249 warnings, "beyond a position limit: 1 trades").
+
+| callback, each bot in its own process (280 RFQs / uniform) | original | fast |
+| --- | ---: | ---: |
+| on_market | 1.30 / 1.17 ms | 0.94 / 0.87 ms |
+| quote | 1.60 / 1.07 ms | 0.75 / 0.59 ms |
+| hedge | 0.08 ms | 0.04 ms |
+
+Timing note: a bot that calls `gc.disable()` changes the whole process, so replaying two such builds in one process mixes their
+timings; time each in its own process.
+
+**Kalp's F1 final:** no build. Its compute is already tight (E48): on_market 0.85 ms, quote 0.66, hedge 0.67 per update. The rest is
+the hybrid fair's IRLS (path-dependent, a strategy change) and its traffic: ~2,300 small exchange batches per 100 intervals (fades and
+book re-targets) against ~107 for the Sayeed-design bots, each costing the exchange a broadcast to every dealer.
+
+## E58: real-time runner, four bots, seats rotated (held-out rows 1511+, seed 7, 100 intervals, + 2 example dealers)
+
+| bot | S1 | S2 | S3 | S4 | mean | as race winner | behind the winner | fills behind |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| final (kalp_sayeed_r7) | +56.3k (slot 1) | +3.2k | +11.3k | −0.8k | 17.5k | 56.3k | 4.6k | 1,766 |
+| harsh_r7_v1_fast | +8.0k | +55.1k (slot 1) | −3.2k | +9.8k | 17.4k | 55.1k | 4.9k | 2,155 |
+| final + Kalp features (fade, bk 40) | +2.1k | +5.9k | +60.3k | +57.4k (slot 1) | 31.4k | 58.9k | 4.0k | 1,494 |
+| Kalp F1 | −24.4k | −20.6k | −6.9k (slot 1) | −24.1k | −19.0k | never | | |
+
+The first Sayeed-design bot in connection order wins the race (55-60k); the others make 4-5k. The "features" row's mean is seat luck
+(it sat right after Kalp's slow bot, so it was effectively first twice). Seat for seat the three Sayeed-design bots tie; Harsh's wins
+~20 % more fills when behind (his flow controller). Kalp's F1 loses in every seat, slot 1 included. No penalties or errors anywhere.
+
+Paired diffs from Raj's 23-team arena (`round7/raj/results/arena23_main.json`, 12 x 400, seeds 93000), vs harsh: final −6.0k (se 2.9k),
+−1,017 fills, −1.20M notional; Sayeed −11.2k (2.0k); final + Kalp features −25.1k (6.8k). Harsh's own final test (16 x 400, seeds
+90000): Sayeed −5.5k (4.7k), −1,074 fills, −1.26M notional; held-out half +2.8k (2.2k) for harsh. **Kalp's features: rejected again.**
+
+## E59: eligibility of Harsh's bot under weaker customers (as E55: 20 x 400, seeds 83000, each alone in mixed6, `war` x4)
+
+| customers | final (kalp_sayeed_r7) | harsh_r7_v1_fast | harsh − final (se) |
+| --- | ---: | ---: | ---: |
+| uninformed (acc_mult 0) | −8.8k, 70 % losing, worst −34.9k | −11.7k, 85 % losing, worst −30.0k | −2.9k (2.7k) |
+| half as informed (0.5) | +30.4k, fills 3,012, worst −22.3k | +27.3k, fills 3,552, worst −15.6k | −3.1k (3.1k) |
+
+Same cliff profile: both lose with uninformed customers, both safe (P(100-session mean <= 0) = 0.00) at half informedness; Harsh
+buys ~18 % more fills there. Caveat: this harness's stand-in rival field wins RFQs as one dealer (`__field__`), which Harsh's flow
+controller counts as a single large rival, so it spends more on flow here than in a field of separate teams. E55's final result
+reproduced exactly (−8.8k).
+
+**Summary of E57-E59, Harsh vs the final:** PnL ties (23-team arenas +6.0k / −5.5k, holdout +2.8k, real time seat for seat, weak
+customers −3k, all within ~2 se); flow +15-20 % fills and notional everywhere; points 1st in both 23-team arenas; clean live.
