@@ -1,0 +1,4 @@
+f2_holdout: field=r6like gen=holdout 8 x 139 int, seeds 96000+, opts {} drop [] (98 s)
+variant                       pnl     se   worst  fills  notl M  impact   pen | points  boot P(el) |   d pnl   (se) d fills d notl  d pts best rival pnl
+harsh                       -6275   1332  -11678   1001    2.96   67598     0 |      0     0  0.00 |     ref                              x_starte     0
+claude                       3543   1579   -2162   1988    5.21   41741     0 |   5000  4975  0.99 |   +9817   2367    +988  +2.25  +5000 x_starte   135

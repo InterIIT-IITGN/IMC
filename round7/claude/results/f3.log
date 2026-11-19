@@ -1,0 +1,4 @@
+f3_crowded: field=crowded gen=r7 10 x 400 int, seeds 97000+, opts {} drop [] (530 s)
+variant                       pnl     se   worst  fills  notl M  impact   pen | points  boot P(el) |   d pnl   (se) d fills d notl  d pts best rival pnl
+harsh                       34467  12065   -1584   3715   12.14  231716     0 |   5000  4967  1.00 |     ref                                  kalp 27357
+claude                      58784   9525   27561   4924   15.24  148895     0 |   5000  5000  1.00 |  +24317   6633   +1209  +3.10     +0     kalp 29332

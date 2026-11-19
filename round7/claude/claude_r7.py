@@ -1,4 +1,6 @@
-"""harsh_r7_v1: Round 7 dealer (team 3089).
+"""claude_r7: Round 7 dealer (team 3089). harsh_r7_v1 with four settings changed after paired tests in the 23-team arena
+(round7/claude/bench.py): book inventory skew 20 bps (was 5), fair-vs-screen gap weighted 1.5x in the book's edge (gap_w),
+book limit price at 0.8 of the net gain (was 0.5), limits used to 99 % (was 95 %).
 
 One idea: a customer's side is a noisy forecast of its product's fair move over the next `horizon` intervals. Every RFQ we
 see (won or not) is evidence about the 50 independent legs that all 300 products settle on.
@@ -51,13 +53,13 @@ GRID = np.arange(-40.0, 26.0)          # candidate edges in bps of fair; negativ
 class Dealer:
     def __init__(self, horizon=4, alpha_scale=1.0, prior_strength=600.0, new_prior_strength=40.0,
                  skew_bps=6.0, flow_bonus_bps=6.0, order_bonus=6.0, loss_frac=0.35, boost_max=20.0, bonus_budget=5.0,
-                 cap_frac=0.95,
+                 cap_frac=0.99,
                  accept_lo=3.0, accept_hi=25.0, rival_prior=20.0, forget=0.995, end_intervals=4, default_vol_bps=105.0,
                  book=True, book_gamma=1.5, book_stop=2, fit_passes=3, fit_bps=2.5,
                  gate_from=15, gate_t0=1.0, gate_w=1.5,
-                 gap_k=0.0, gap_margin_bps=1.0, gap_min=2, book_lim=0.5, book_chunks=1, book_skew_bps=5.0, safety=True,
+                 gap_k=0.0, gap_margin_bps=1.0, gap_min=2, book_lim=0.8, book_chunks=1, book_skew_bps=20.0, safety=True,
                  flow_adapt=True, lf_lo=0.2, lf_hi=0.6, lf_step=0.01, lead_margin=0.15, kappa=1.5, adapt_from=20,
-                 tilt_max=2.0, skew_pow=1.0, gap_w=1.0, calib_tau=0.0, calib_from=20, calib_max=1.3):
+                 tilt_max=2.0, skew_pow=1.0, gap_w=1.5, calib_tau=0.0, calib_from=20, calib_max=1.3):
         # signal calibration: slope of realised leg moves on predicted ones, shrunk to 1 with prior precision calib_tau (0 = off)
         self.calib_tau, self.calib_from, self.calib_max = calib_tau, calib_from, calib_max
         self.cal_num = 0.0; self.cal_den = 0.0; self.cal = 1.0
