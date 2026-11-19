@@ -32,3 +32,6 @@ r4/sessions/
 # Synthetic price files from round6/sim/export_synth.py (~130 MB, regenerable)
 round6/results/synth_data/
 round7/results/synth_data/
+
+# Bhavay: local-only strategy notes
+round7/bhavay_strategy_plan.md
