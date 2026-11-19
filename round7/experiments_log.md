@@ -376,3 +376,31 @@ Previous final (Kalp F1) kept as `final_submission/candidates/3089_round7_prev_k
 
 Both lose with uninformed customers (known cliff: ~15 intervals before the signal gate closes); kalp_sayeed_r7 loses less and is
 far safer when customers are only half as informed.
+
+## E56 (2026-11-19): speed work on kalp_sayeed_r7, identical outputs (tools: `round7/perf/`)
+
+Recordings (`record.py`, crowd mixed6, `war` field): 100 intervals uniform RFQs and 40 intervals at 280 RFQs. Changes:
+vectorised group-limit sums that add the members in their original order (bit-identical; the group weights 1.62, 2.41, ...
+are not exact binary fractions, so a plain matrix product could change the last bit), the sequential limit passes of
+quote() and the book on Python floats, Kalp's exact vectorised tick rounding (`round_quotes`), P(win) curves cached per
+customer (dropped on a result or the per-interval forgetting), RFQ bookkeeping in one pass with customers as small ints
+(scoring by bincount: integer counts, exact), GC moved from on_market() to the next hedge(), a vectorised fast path for
+the limit repair, `np.fromiter` for prices and positions, constants precomputed.
+
+| callback (replay, single-thread BLAS) | before | after |
+| --- | ---: | ---: |
+| on_market, 280 RFQs / uniform | 1.25 / 1.09 ms | 0.94 / 0.82 ms |
+| quote, 280 RFQs / uniform | 1.61 / 1.03 ms | 0.82 / 0.60 ms |
+| hedge | 0.09 ms | 0.04 ms |
+| round trip through rfq.runner.Worker: on_market / quote (median) | 3.54 / 3.58 ms | 3.15 / 2.69 ms |
+
+`replay.py`: 0 mismatches on both recordings (~28k calls). Memory: the bot's own allocations stay at ~0.75 MB from interval
+50 to 399 of a 400-interval session; every per-interval container is bounded. The runner's floor (~1.4 ms per round trip,
+pickling the 300-product market) and a few us per book trade it validates and encodes are now most of the time.
+
+Real-time race, new vs pre-speed (identical strategies), seats swapped: A (rows 1-1014) new in slot 1 +31.3k, old −1.0k;
+B (held-out rows, seed 7) old in slot 1 +55.3k, new +28.7k. The slot-1 bot is first to the exchange in 86-92 % of intervals
+and the other lags ~240 ms whichever version it is: **seat order dominates, the 0.4 ms saved is not measurable as PnL** here.
+Speed mattered in E54 because Sayeed's file was ~0.5 s slower (unpinned BLAS). Both sessions: 0 late messages, no penalties,
+no errors. Decision: ship the faster version (identical outputs, more headroom); `final_submission/3089_round7.py` updated,
+pre-flight passed. Pre-speed copy: `final_submission/candidates/kalp_sayeed_r7_pre_speed.py`.
