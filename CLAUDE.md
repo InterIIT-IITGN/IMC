@@ -164,6 +164,7 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   seats) and +58.5k vs +1.3k on held-out rows; first to the exchange in 75-93 % of intervals. Kalp's fade / book controller and
   paying penalties for flow were tested and rejected (E52-E53). Both lose with uninformed customers (−8.8k vs −14.4k).
   Tests: `round7/analysis/h2h_teammates.py` (shared arena + points), `round7/analysis/sayeed_vs_kalp.py` (attribution, ablations).
+  Speed work E56 (identical outputs, on_market ~0.9 ms, quote 2x faster); in the real-time runner the seat order (~240 ms) dominates.
 - Previous final (2026-11-17, now `final_submission/candidates/3089_round7_prev_kalp_F1.py`): `kalp_r7_final.py` with the flow budget F1 (loss_frac 0.35,
   boost_max 20; E46-E47): x2 fills / x2.3 notional for ~16 % PnL in the live-calibrated field (`war` x4, mixed6, 400 int), +399 points on
   the R6 table; holds when half the rivals buy flow too, fails only against six clones of itself. Previous (loss_frac 0.08) in
