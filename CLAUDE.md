@@ -160,6 +160,10 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
 - **FINAL (2026-11-19, late evening; user's decision): `round7/final_submission/3089_round7.py` = `round7/strategies/kalp_harsh_r7.py`**
   = Harsh's fast build with `skew_bps` 20 (+2.34k / session, t +3.3), `end_intervals` 3 and `book_stop` 1 (+0.31k, t +3.8); E61-E62,
   407 paired sessions. Pre-flight passed. Previous final (Harsh fast) in `final_submission/candidates/3089_round7_prev_harsh_fast.py`.
+- **Speed build (2026-11-19, E64): `round7/strategies/kalp_harsh_r7_fast.py`** = kalp_harsh_r7 with identical outputs
+  (replays, live-shaped and perturbed differential tests, solo sim and a 400-interval crowd arena all exact).
+  on_market 0.89 -> 0.59 ms compute (round trip ~2.97 -> ~2.65 ms), quote 0.75 -> 0.52 ms. Not the submission
+  yet. Tools: `round7/perf/ab.py`, `liveshape.py`, `difftest.py`. Opt-in `limit_sig=6` (not exact) saves ~80 us more.
 - Earlier final (2026-11-19, evening): `round7/final_submission/3089_round7.py` = Harsh's bot, fast build
   (`round7/harsh/harsh_r7_v1_fast.py`: identical outputs to `harsh_r7_v1.py`, on_market ~0.9 ms, quote 2x faster; E57). Ties
   kalp_sayeed_r7 on PnL in crowded fields and wins 15-49 % more flow (23-team arenas 1st on points; E60 crowd: +2.0k PnL, +49 %
