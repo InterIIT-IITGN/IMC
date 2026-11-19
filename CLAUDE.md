@@ -157,8 +157,15 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   read `NUM_SESSIONS`; it only raises the variance of the average PnL that gates eligibility (se ~3x the 1,000-session one).
 - **Customer horizon is 4 intervals (R6: 5).** Smart VE4H / XC0Y / YW1W (0.54-0.56), dumb GW3U / VS9Y / GN9K (0.435-0.457), rest ≈ 0.5.
 - Formula tree deeper (depth 8, up to 24 legs), more products at limit 5, max-risk penalty up to 346/unit.
-- **FINAL (2026-11-17): `round7/final_submission/3089_round7.py` = `kalp_r7_final.py` with the flow budget F1 (loss_frac 0.35,
-  boost_max 20; E46-E47)**: x2 fills / x2.3 notional for ~16 % PnL in the live-calibrated field (`war` x4, mixed6, 400 int), +399 points on
+- **FINAL (2026-11-19): `round7/final_submission/3089_round7.py` = `round7/strategies/kalp_sayeed_r7.py` (defaults)** = Sayeed's
+  bot (`round7/sayeed/sayeed_r7.py`: book adds fresh lots every interval, gain measured from the screen) + Kalp's live engineering
+  (BLAS pin, GC, limit repair, breach-tightened caps, sdk fallback). Beat Kalp's final everywhere (E50-E55): alone in the crowd
+  126.7k vs 75.6k, shared 300-session arena 107.4k vs 31.0k, holdout +17.9k vs −2.2k, real-time runner +37.9k vs −10.4k (3 rotated
+  seats) and +58.5k vs +1.3k on held-out rows; first to the exchange in 75-93 % of intervals. Kalp's fade / book controller and
+  paying penalties for flow were tested and rejected (E52-E53). Both lose with uninformed customers (−8.8k vs −14.4k).
+  Tests: `round7/analysis/h2h_teammates.py` (shared arena + points), `round7/analysis/sayeed_vs_kalp.py` (attribution, ablations).
+- Previous final (2026-11-17, now `final_submission/candidates/3089_round7_prev_kalp_F1.py`): `kalp_r7_final.py` with the flow budget F1 (loss_frac 0.35,
+  boost_max 20; E46-E47): x2 fills / x2.3 notional for ~16 % PnL in the live-calibrated field (`war` x4, mixed6, 400 int), +399 points on
   the R6 table; holds when half the rivals buy flow too, fails only against six clones of itself. Previous (loss_frac 0.08) in
   `final_submission/candidates/`. Multi-window kit EDA: `round7/EDA.md`.
 - **Speed work (2026-11-17, E48, same outputs):** the bot pins numpy's BLAS to one thread before `import numpy`. Threaded

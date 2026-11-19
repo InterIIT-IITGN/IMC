@@ -278,3 +278,101 @@ Paired: new - pre_speed -165 (se 577, t -0.29): **noise, the speed work is neutr
 Caveats: this field holds five of our own near-clones, the known clone-crowd failure, so absolute PnL is negative for all of them and
 is not a live forecast (the 400-interval solo / mixed6 runs remain the guide; 100 intervals also understate the flow budget).
 Decision: **keep F1 (`3089_round7.py` = `kalp_r7_final.py`) as the final**. More flow (F2/F3) costs PnL without a rank gain here.
+
+## E50 (2026-11-19): team bots in one shared arena (Kalp final, Raj kA_end, Sayeed), 300 synthetic + 300 holdout sessions
+
+`round7/analysis/h2h_teammates.py`: the three team candidates plus the mixed6 crowd in the SAME sessions, `war` x4, R7 customer ids,
+random call order, `version_on_trade` on. Synthetic = generator fitted on the train half (intervals 1-150) with train-half
+accuracies; holdout = real intervals 151-289 replayed. Every bot gets the TRAIN roster as its prior (Sayeed's module ROSTER is
+overwritten per instance). Reports: `round7/results/h2h_team/{synth,holdout}_report.md`.
+
+| | Kalp final | Raj kA_end | Sayeed |
+| --- | ---: | ---: | ---: |
+| synth 300 x 400: PnL (se) | 31.0k (2.1k) | 31.8k (2.1k) | **107.4k (2.2k)** |
+| synth: fills / notional | 1,141 / 3.94M | 1,142 / 3.97M | 4,699 / 11.54M |
+| synth: penalties / breaches per session | 541 / 0.49 | 505 / 0.48 | 0 / 0 |
+| holdout 300 x 139: PnL (se), losing sessions | −2.2k (0.4k), 58 % | −0.7k (0.4k), 54 % | **+17.9k (0.3k), 0 %** |
+
+Sayeed first on PnL in 100 % (synth) / 96 % (holdout) of sessions. Per unit: impact per exchange unit 0.43-0.46 (Sayeed) vs 0.55
+(final); edge given per customer fill 5.7-7.8 vs 18.7-21.1. Caveat: Raj's bot is a near-clone of the final (clone crowding).
+
+## E51: why Sayeed's bot wins (attribution + ablations; `round7/analysis/sayeed_vs_kalp.py`, 30 x 400, seeds 81000, each alone in mixed6)
+
+A recorder wraps each bot and tags every execution by callback (row-0 book / hedge limit / hedge market / close / customer fill);
+each unit is split into impact or edge at execution, the move over 4 intervals and holding beyond (sums to PnL exactly).
+Report: `round7/results/sayeed_vs_kalp/report.md`.
+
+| variant | PnL | vs Sayeed (se) |
+| --- | ---: | ---: |
+| Kalp final | 75.6k | −51.1k (4.2k) |
+| Sayeed | 126.7k | |
+| Sayeed, book only up to Kalp-style targets | 32.8k | −93.9k (4.7k) |
+| Sayeed, book gain without the fair-vs-screen gap | 36.7k | −90.0k (3.3k) |
+| Sayeed, plain least-squares fair | 120.7k | −6.0k (2.2k) |
+| Sayeed, no flow bonuses | 174.1k (310 fills) | +47.4k (3.2k) |
+| Kalp final with fresh book lots every interval | 77.1k | +1.5k vs final (2.9k) |
+
+The edge is the book: **fresh lots every interval while the remaining move beats the price at the SCREEN** (which includes our own
+undecayed impact and rivals'). Both halves are needed; either alone collapses below Kalp's final. Sayeed's book captures 406k of
+4-interval alpha for 198k impact (net 191k) vs Kalp's book + hedge trades 297k for 155k (net 130k). Flow: 5,400 fills for ~30k vs
+1,900 for ~28k. Shared (both in the crowd): final 42.2k, Sayeed 116.6k (+74.4k). R6-table points: final 3,781, Sayeed 5,000.
+
+## E52: kalp_sayeed_r7 = Sayeed + Kalp's features, each behind a switch (`round7/strategies/kalp_sayeed_r7.py`)
+
+All switches off reproduces Sayeed's bot to the cent (4 seeds checked). Same 30 seeds, paired with Sayeed:
+
+| Kalp feature | vs Sayeed (se) | note |
+| --- | ---: | --- |
+| mid-interval fade (fee + 5 bps, fade_k 0.5) | −4.0k (2.4k) | fade trades +22k but the row-0 book −22k and −338 fills: redundant with the screen-relative book |
+| fade at fee + 2 bps | −1.1k (1.8k) | |
+| book controller (bk_from 40) | −0.9k (2.5k) | never shrinks the book in this crowd |
+| fade + controller | −4.1k (2.4k) | |
+
+First fade run had a bug (`thr` array in the limit price; every fade call raised and was swallowed); fixed and rerun.
+Kept, always on (no effect in the sim): limit repair (a position beyond 0.99 x its interval limit is traded back at once; the
+organisers' pre-flight "hedge() beyond a position limit" now trades), caps 5 % tighter per breach from the 3rd, BLAS on one thread,
+GC moved to the interval start. Pre-flight passes (249 through-fair warnings, as Sayeed's file).
+
+## E53: paying penalties for flow (limit_mode "expected": interval limit on expected fills, worst case only vs 0.9 x max_risk)
+
+R7 costs: ~100 bps of price per unit beyond an interval limit per checkpoint; ~500 bps + a breach beyond max_risk (halt at 10).
+
+| variant (30 x 400, vs Sayeed) | PnL diff (se) | fills | notional | penalties |
+| --- | ---: | ---: | ---: | ---: |
+| cap_frac 1.0 (worst case) | −0.6k (2.5k) | −22 | +0.01M | 0 |
+| expected fills | −7.8k (1.6k) | −62 | +0.53M | 3,530 |
+| expected, fill prob x 1.5 | −3.0k (2.4k) | −84 | +0.52M | 2,494 |
+| expected + cap 1.0 | −5.5k (2.0k) | +150 | +0.93M | 6,269 |
+
+Rejected: ~37 PnL per extra fill vs ~9 through the flow budget; limit use only 56 % -> 58 %. Default stays "worst".
+
+## E54: real-time head-to-head through the organisers' runner (`r7/r7_demo.py`, 100 intervals, 5 s each, + 2 example dealers)
+
+Same rows (1-1014, seed 42), seats rotated so each bot sits once in slot 1 (the runner publishes to dealers in connection order):
+
+| bot | slot 1 | slot 4 | slot 5 | mean | orders | first to the exchange | median lag |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| kalp_sayeed_r7 | +38.7k | +36.9k | +38.2k | **+37.9k** | 3,361 | 75-93 % of intervals | 0 ms |
+| Kalp final | −16.5k | −6.1k | −8.6k | −10.4k | 5,539 | 4-9 % | 257-302 ms |
+| Sayeed | −21.8k | −20.8k | −10.8k | −17.8k | 1,978 | 0 % | 462-524 ms |
+
+No penalties, breaches or errors for any of them; rejected items are limit-priced book orders the price had moved past.
+**Speed decides the race**: kalp_sayeed_r7 and Sayeed's bot are identical in the sim; the BLAS pin / GC (E48) put kalp_sayeed_r7
+~0.5 s ahead of Sayeed's file, and its light on_market() ~0.26 s ahead of Kalp's final.
+Held-out rows (start-row 1510 = intervals 151+, seed 7): kalp_sayeed_r7 **+58.5k** (4,777 orders, first in 85 %), Sayeed +2.7k
+(first in 1 %, lag 490 ms), Kalp final +1.3k (first in 6 %, lag 281 ms); no penalties. The runner flagged 6 late messages for
+kalp_sayeed_r7 ("calls may be too slow for 0.5-second updates"): the target of the speed work.
+
+**Decision (2026-11-19): R7 final = kalp_sayeed_r7 with default settings** (`round7/final_submission/3089_round7.py`, docstring
+without internal paths; code identical to `round7/strategies/kalp_sayeed_r7.py`). Pre-flight passed (249 through-fair warnings).
+Previous final (Kalp F1) kept as `final_submission/candidates/3089_round7_prev_kalp_F1.py`.
+
+## E55: eligibility under weaker customers (20 x 400, seeds 83000, each alone in mixed6)
+
+| customers | Kalp final | kalp_sayeed_r7 | diff (se) |
+| --- | ---: | ---: | ---: |
+| uninformed (acc_mult 0) | −14.4k, 80 % losing | −8.8k, 70 % losing | +5.6k (4.6k) |
+| half as informed (0.5) | +1.4k, P(100-session mean <= 0) 0.29 | +30.4k, P = 0.00 | +29.0k (3.7k) |
+
+Both lose with uninformed customers (known cliff: ~15 intervals before the signal gate closes); kalp_sayeed_r7 loses less and is
+far safer when customers are only half as informed.
