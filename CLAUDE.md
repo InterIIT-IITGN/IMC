@@ -157,7 +157,13 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   read `NUM_SESSIONS`; it only raises the variance of the average PnL that gates eligibility (se ~3x the 1,000-session one).
 - **Customer horizon is 4 intervals (R6: 5).** Smart VE4H / XC0Y / YW1W (0.54-0.56), dumb GW3U / VS9Y / GN9K (0.435-0.457), rest ≈ 0.5.
 - Formula tree deeper (depth 8, up to 24 legs), more products at limit 5, max-risk penalty up to 346/unit.
-- **FINAL (2026-11-19): `round7/final_submission/3089_round7.py` = `round7/strategies/kalp_sayeed_r7.py` (defaults)** = Sayeed's
+- **FINAL (2026-11-19, evening; user's decision): `round7/final_submission/3089_round7.py` = Harsh's bot, fast build**
+  (`round7/harsh/harsh_r7_v1_fast.py`: identical outputs to `harsh_r7_v1.py`, on_market ~0.9 ms, quote 2x faster; E57). Ties
+  kalp_sayeed_r7 on PnL in crowded fields and wins 15-49 % more flow (23-team arenas 1st on points; E60 crowd: +2.0k PnL, +49 %
+  fills); with only one rival it trails by 4.5-12.6k (its flow controller chases that rival). All results:
+  `round7/results/R7_CANDIDATE_TABLES.md`; final head-to-head `round7/analysis/final_h2h.py` (E60). Previous final below kept as
+  `final_submission/candidates/3089_round7_prev_kalp_sayeed.py`.
+- Previous final (2026-11-19, afternoon): `round7/strategies/kalp_sayeed_r7.py` (defaults) = Sayeed's
   bot (`round7/sayeed/sayeed_r7.py`: book adds fresh lots every interval, gain measured from the screen) + Kalp's live engineering
   (BLAS pin, GC, limit repair, breach-tightened caps, sdk fallback). Beat Kalp's final everywhere (E50-E55): alone in the crowd
   126.7k vs 75.6k, shared 300-session arena 107.4k vs 31.0k, holdout +17.9k vs −2.2k, real-time runner +37.9k vs −10.4k (3 rotated
