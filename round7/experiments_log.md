@@ -521,3 +521,108 @@ results to `harsh_r7_v1_fast.py` with those three parameters (PnL to 4 decimals,
 (233 through-fair warnings, was 249: the stronger skew quotes some RFQs less aggressively). Not tested: skew 20 and the close
 changes together (measured separately; different mechanisms, expected to add). Previous final (Harsh fast) kept as
 `final_submission/candidates/3089_round7_prev_harsh_fast.py`.
+
+## E63 (2026-11-19): the combination kalp_harsh_r7, 100 paired sessions on fresh seeds (89000-89099; mixed6 crowd, `war` x4, 400 int)
+
+`round7/results/sayeed_vs_kalp/e63_combo.json`. Bots alone in the crowd, paired: Harsh fast (base), skew 20 alone, kalp_harsh_r7.
+
+| bot | PnL | sd | median | worst | fills | notional | penalties |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Harsh fast | 121.5k | 44.7k | 115.8k | +5.0k | 6,363 | 15.88M | 0 |
+| skew 20 alone | 122.3k | 43.3k | 119.8k | +19.8k | 6,451 | 15.94M | 0 |
+| kalp_harsh_r7 | 122.4k | 43.4k | 120.3k | +20.5k | 6,453 | 15.96M | 0 |
+
+Paired: skew 20 − base +0.85k (se 1.47k, t +0.6); kalp_harsh_r7 − base **+0.93k (1.47k, t +0.6)**, 51 % of sessions;
+kalp_harsh_r7 − skew 20 alone +0.08k (0.18k, t +0.4). No interaction (the close changes add ~0 to skew 20 as expected: +0.08k vs
++0.31k measured alone, within noise). 100 sessions cannot confirm a ~2k gain (se 1.5k); this run's +0.9k is consistent with E62's
++2.3k (diff 1.5k, one se). Pooled with E62 (inverse variance): skew 20 +2.05k, se 0.65k, t +3.2. Decision: keep kalp_harsh_r7.
+
+## E64 (2026-11-19): speed build of the final, `round7/strategies/kalp_harsh_r7_fast.py` (same decisions as kalp_harsh_r7)
+
+New copy of the final with every callback rewritten for speed and the strategy untouched. Defaults give identical outputs:
+every `on_market()` / `hedge()` output equal, and the same quotes live at the exchange after every `quote()`.
+
+**Tests (all 0 mismatches).** New tools in `round7/perf/`:
+- `ab.py`: interleaved per-call A/B timing.
+- `liveshape.py`: live-shaped variants of a recording (wall clock, `price_before` / `price_after` fills, duplicate and unknown
+  products in acks, repeated markets, breach counts, empty RFQ lists).
+- `difftest.py`: random perturbations applied identically to both bots (thinned RFQ lists, nothing worth quoting, positions
+  beyond limits, no `pnl`, reordered positions and prices).
+
+Checks, all passed:
+- Replay into the fast build of 5 recordings of kalp_harsh_r7 (`out/perf_khf/`): mixed6 `war` uniform 100 int, 280 RFQs 40 int,
+  `book_chunks` 3, `gap_k` 0.5, flowbuy6 informed.
+- 2 live-shaped variants (`--vs-first` against the original).
+- 9 perturbed differential runs.
+- Solo sim (8 x 100 int): paired difference exactly 0.
+- Crowded arena at the live length (`arena_pair`, mixed6, `war` x4, 8 x 400 int): PnL 130,710 both; fills, notional, edge,
+  fees, impact, exchange units and the crowd's PnL identical.
+- Pre-flight passed, with the same 233 through-fair warnings as the original (as a set; listing order differs).
+- Real-time demo (`r7_demo.py --rfq-mode max`, 12 intervals): clean, 0 late messages, 3 stale updates skipped (original in the
+  same setting: 6; one run each).
+
+**Bot compute** (`ab.py`, one process, interleaved, min of 5; ms per call, mean):
+
+| callback | 280 RFQs: original | fast | uniform RFQs: original | fast |
+| --- | ---: | ---: | ---: | ---: |
+| on_market | 0.889 | **0.588** | 0.874 | **0.566** |
+| quote | 0.754 | **0.521** | 0.595 | **0.427** |
+| hedge | 0.038 | 0.019 | 0.037 | 0.018 |
+| on_customer_result | 0.005 | 0.001 | 0.005 | 0.002 |
+
+**Round trips through `rfq.runner.Worker`** (BLAS pinned, medians of two runs in alternating order):
+
+| callback | original | fast |
+| --- | ---: | ---: |
+| on_market | 2.95 / 2.99 ms | **2.71 / 2.58 ms** |
+| quote | 2.60 / 2.72 ms | **2.25 / 2.15 ms** |
+| on_customer_result | 66 / 70 us | 58 / 53 us |
+
+quote saves more per round trip than in compute because its output is smaller (202 entries per call instead of 280).
+
+**What changed:**
+- **on_market.**
+  - Work nothing reads before the trades leave waits for the next callback: M for quote(), the quote reset, rival forgetting,
+    clean-up.
+  - The book's sequential pass runs only over grouped products (about 70 of 236 wanted); the rest is one vectorised step.
+  - The fit's design matrix and the sensitivities are written only at W's 1,286 non-zeros into preallocated arrays.
+  - LAPACK's solver is called without `np.linalg.solve`'s Python checks (same gufunc and error object, self-tested, falls back
+    on other numpy versions). The fit's unused last re-weighting is skipped.
+  - Group sums are one 2-D step (an axis-0 sum is strictly sequential, so the result is the Python sum's).
+  - The gate's `np.clip` on a float is replaced by an exact Python equivalent.
+- **quote.**
+  - The interval's RFQs are parsed once, reused while the order-id tuple matches. The expected move per RFQ and its P(win) rows
+    are kept until the signal or a rival record changes.
+  - The limit pass is one tight Python loop over the candidates.
+  - Only quotes that changed are sent, and None only to withdraw one of ours. RFQs a call does not list are left alone. After a
+    repeated market in one interval (start, reconnect) everything is resent.
+  - Rival-learner records are built once per interval, from the last quote.
+- **hedge / on_ack / on_customer_result.**
+  - Precomputed thresholds. The closing trim checks all groups at once.
+  - Live fills are read in one pass and applied vectorised.
+  - Plain-Python bin index instead of numpy scalar clipping.
+
+**Tried and dropped:**
+- **Slack-group routing.** Groups that cannot bind skip the sequential pass (about 70 % of grouped RFQs). Exact, but the bound
+  costs as much as it saves (+2 % on_market). A vectorised per-product acceptance in quote was slower than the loop (80 us
+  against about 50 us): at 200 elements each numpy call costs about 1 us.
+- **Sparse per-RFQ signal sum** (bincount over non-zeros). Exact up to the sign of zero, but 2 % slower.
+- **syrk for the normal matrix.** Not exact, and no faster with this OpenBLAS (40.1 against 39.8 us). The fit's 3 x (gemm
+  39.5 + solve 17.8 us) is the floor.
+
+**Where the on_market round trip goes:**
+- Pickling the 129 KB market into the worker: about 0.88 ms, the same for every bot.
+- Our compute: 0.59 ms.
+- The worker's NaN walk and JSON check of our ~200 book orders: 0.47 ms, plus the runner's own encode, about 0.2 ms. That is
+  about 3.4 us per book order for the whole batch.
+
+**Opt-in, off by default (changes outputs):**
+- `limit_sig=6` rounds book limit prices to 6 significant digits, buys down and sells up, so a limit never gets worse. The
+  change is at most 1e-5 (0.1 bp).
+- Short floats JSON-encode faster: about 40 us per encode, twice per interval.
+- Arena (same 8 x 400): 127,958 against 130,710, diff −2.8k (se 4.0k). The tiny change makes sessions diverge; the sim has no
+  latency benefit to show.
+
+**Strategy questions left to the team:**
+- Fewer book orders (dropping the least profitable ones): saves about 3.4 us each on the batch's arrival.
+- Splitting the batch (the top orders from on_market, the rest from a later callback).
