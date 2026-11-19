@@ -172,6 +172,19 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   on R7 holds (`round7/experiments_log.md` E1-E8). Solo 400 int: 274k per session (sd 61k); replay 289 int: 161k (horizon 5 would give 144k);
   mixed crowd: 12k vs 2k for the crowd; uninformed customers ≈ 0. Sim: `round6/sim/` with `--round r7`.
 - Scoring: quadratic PS rule; ignore the linear table in `PARTICIPANTS.md` (re-confirmed by the user 2026-11-15).
+- **Harsh's R7 work (2026-11-19, branch `harsh_r7` = kalp_r7 + raj_r7 + sayeed_r7 + this): start at `round7/harsh/README.md`.**
+  - **Arena.** A 23-team shared arena (`round7/harsh/arena23.py`, PS points, rivals modelled on the R6 live table).
+    - It replaces each bot's clock with the session clock: Kalp's bot reads `time.monotonic()`.
+    - The sim engine now sends `winner` in customer results, as the live runner does.
+  - **Kalp's engine fails in a crowd.** Every bot on it pays ~237k impact a session and is near or below the eligibility
+    cliff. Sayeed's screen-priced book led every field.
+  - **`round7/harsh/harsh_r7_v1.py`** = Sayeed's architecture plus three changes:
+    - a book inventory skew (+6k / +18k a session);
+    - a rival-aware flow budget (live results name the winner);
+    - an interval-limit safety in `hedge()`.
+    - All constants come from the training half only (intervals 1-150).
+  - **Final test, fresh seeds:** 57.9k a session, 1st on volume and orders, 2nd on PnL; P(1st on points) 0.97. On the real
+    held-out half, every book bot loses in the 23-crowd; harsh the least (-1.4k).
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 
