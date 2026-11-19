@@ -47,6 +47,7 @@ from h2h_teammates import load  # noqa: E402
 
 KALP = "round7/final_submission/3089_round7.py"
 SAY = "round7/sayeed/sayeed_r7.py"
+HF = "round7/harsh/harsh_r7_v1_fast.py"
 KS = "round7/strategies/kalp_sayeed_r7.py"
 PATCHES = {
     "sayeed_target": (SAY, [("        closing = left is not None and left < self.end_intervals\n",
@@ -66,6 +67,14 @@ VARIANTS = {  # name: (path or patch name, params, loader name for the roster sw
     # kalp_sayeed_r7 hybrid (round7/strategies/kalp_sayeed_r7.py): Sayeed's bot + Kalp's fade and/or book controller
     "ks": (KS, {}, "sayeed_r7"),
     "harsh": ("round7/harsh/harsh_r7_v1_fast.py", {}, "sayeed_r7"),   # Harsh's bot, fast build (identical outputs)
+    # E61: guideline ideas on Harsh's bot (the final since 2026-11-19)
+    "h_base": (HF, {}, "sayeed_r7"),
+    "h_skew12": (HF, {"skew_bps": 12.0}, "sayeed_r7"),          # use customers to unwind: stronger quote inventory skew
+    "h_skew20": (HF, {"skew_bps": 20.0}, "sayeed_r7"),
+    "h_prior200": (HF, {"prior_strength": 200.0}, "sayeed_r7"),  # customer prior closer to 50/50: learn live 3x faster
+    "h_end3": (HF, {"end_intervals": 3}, "sayeed_r7"),           # the close: wind down over 3 intervals, not 4
+    "h_stop1": (HF, {"book_stop": 1}, "sayeed_r7"),              # ... book trades until 1 interval before the end
+    "h_end3_stop1": (HF, {"end_intervals": 3, "book_stop": 1}, "sayeed_r7"),
     "ks_fade": (KS, {"fade": True}, "sayeed_r7"),
     "ks_bk": (KS, {"bk_from": 40}, "sayeed_r7"),
     "ks_both": (KS, {"fade": True, "bk_from": 40}, "sayeed_r7"),
@@ -167,10 +176,17 @@ def attribute(K, S, rec, fills, res, row_of):
 
 
 def job(a):
-    mode, seed, n_int, names, acc_mult = a
+    mode, seed, n_int, names, acc_mult = a[:5]
+    perm = a[5] if len(a) > 5 else None
     K, Kt, H, roster = HO.setup()
+    # the customers' TRUE accuracies; the bots keep `roster` as their prior. perm "reverse": the most accurate id gets the
+    # least accurate value and so on (smart <-> dumb), the worst case for a prior taken from the history
+    true_roster = roster
+    if perm == "reverse":
+        ids = sorted(roster, key=lambda c: roster[c])
+        true_roster = {c: roster[d] for c, d in zip(ids, reversed(ids))}
     # acc_mult scales every customer's edge over 50 %: 1 = as in the history, 0.5 = half as informed, 0 = uninformed
-    S = synth_session(Kt, n_int, seed, roster=roster, horizon=HO.HOR, rfq_max=K.rfq_max, event_informed=False,
+    S = synth_session(Kt, n_int, seed, roster=true_roster, horizon=HO.HOR, rfq_max=K.rfq_max, event_informed=False,
                       acc_mult=acc_mult)
     types = R.customer_types(ROSTER_R7)
 
@@ -260,6 +276,7 @@ if __name__ == "__main__":
     ap.add_argument("--only", default=",".join(VARIANTS)); ap.add_argument("--shared", type=int, default=1)
     ap.add_argument("--out"); ap.add_argument("--report")
     ap.add_argument("--acc-mult", type=float, default=1.0, help="customers' informedness (0 = uninformed)")
+    ap.add_argument("--cust-perm", default=None, help="'reverse': customers' true accuracies reversed vs the bots' prior")
     a = ap.parse_args()
     if a.report:
         report(a.report); sys.exit()
@@ -267,7 +284,7 @@ if __name__ == "__main__":
     names = a.only.split(",")
     for n in names:
         variant_path(VARIANTS[n][0])             # write the patched files once, before the workers start
-    jobs = [("solo", a.seed + s, a.intervals, [n], a.acc_mult) for s in range(a.sessions) for n in names]
+    jobs = [("solo", a.seed + s, a.intervals, [n], a.acc_mult, a.cust_perm) for s in range(a.sessions) for n in names]
     if a.shared:
         jobs += [("shared", a.seed + s, a.intervals, ["kalp_final", "sayeed"], a.acc_mult) for s in range(a.sessions)]
     out = []

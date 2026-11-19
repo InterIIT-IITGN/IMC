@@ -157,7 +157,10 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   read `NUM_SESSIONS`; it only raises the variance of the average PnL that gates eligibility (se ~3x the 1,000-session one).
 - **Customer horizon is 4 intervals (R6: 5).** Smart VE4H / XC0Y / YW1W (0.54-0.56), dumb GW3U / VS9Y / GN9K (0.435-0.457), rest ≈ 0.5.
 - Formula tree deeper (depth 8, up to 24 legs), more products at limit 5, max-risk penalty up to 346/unit.
-- **FINAL (2026-11-19, evening; user's decision): `round7/final_submission/3089_round7.py` = Harsh's bot, fast build**
+- **FINAL (2026-11-19, late evening; user's decision): `round7/final_submission/3089_round7.py` = `round7/strategies/kalp_harsh_r7.py`**
+  = Harsh's fast build with `skew_bps` 20 (+2.34k / session, t +3.3), `end_intervals` 3 and `book_stop` 1 (+0.31k, t +3.8); E61-E62,
+  407 paired sessions. Pre-flight passed. Previous final (Harsh fast) in `final_submission/candidates/3089_round7_prev_harsh_fast.py`.
+- Earlier final (2026-11-19, evening): `round7/final_submission/3089_round7.py` = Harsh's bot, fast build
   (`round7/harsh/harsh_r7_v1_fast.py`: identical outputs to `harsh_r7_v1.py`, on_market ~0.9 ms, quote 2x faster; E57). Ties
   kalp_sayeed_r7 on PnL in crowded fields and wins 15-49 % more flow (23-team arenas 1st on points; E60 crowd: +2.0k PnL, +49 %
   fills); with only one rival it trails by 4.5-12.6k (its flow controller chases that rival). All results:
