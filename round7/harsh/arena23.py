@@ -216,12 +216,17 @@ def job(args):
         if mod is not None and getattr(mod, "time", None) is time:
             mod.time = clock
         dealers.append((lab, Timed(d)))
+    # order_mode "fixed": dealers trade in list order every interval (the first is always first to the exchange);
+    # seat_of / seat move one dealer to that 1-based seat. Default "random": a new random order every row.
+    if opts.get("seat_of") is not None:
+        j = [lab for lab, _ in dealers].index(opts["seat_of"])
+        dealers.insert(int(opts.get("seat", 1)) - 1, dealers.pop(j))
     types = R.customer_types(roster)
     field = R.Field(opts.get("field", "none"), types, seed, opts.get("field_scale", 1.0))
     t0 = time.time()
     res = R.run_session(K, S, dealers, field=field, seed=seed, quote_every="last", cap=(0.003, 0.012),
                         cap_mult=opts.get("cap_mult", 1.0), hl_sigma=0.4, damping=0.01, horizon=4,
-                        version_on_trade=opts.get("version_on_trade", True), order_mode="random",
+                        version_on_trade=opts.get("version_on_trade", True), order_mode=opts.get("order_mode", "random"),
                         latency=opts.get("latency", 0.0), stale=opts.get("stale", 0.0),
                         time_calls=opts.get("time_calls", False),
                         rival_impact=lambda book, S_, row, k, rng: clock.set(row))

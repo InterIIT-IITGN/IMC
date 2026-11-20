@@ -1,0 +1,5 @@
+a1_gate: field=r6like gen=r7train 12 x 400 int, seeds 64000+, opts {} drop [] (2659 s)
+variant                       pnl     se   worst  fills  notl M  impact   pen | points  boot P(el) |   d pnl   (se) d fills d notl  d pts best rival pnl
+b2                          66302   7020   40331   6020   16.23  197234     0 |   5000  5000  1.00 |     ref                                sayeed 37803
+ratio                       62958   5622   42648   5134   14.35  115308     0 |   5000  5000  1.00 |   -3344   3164    -886  -1.88     +0   sayeed 43735
+ratio_gbook                 57576   9121   20295   4646   13.20  165478     0 |   5000  4995  1.00 |   -8726   4422   -1374  -3.02     +0   sayeed 47740

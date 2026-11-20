@@ -1,0 +1,35 @@
+TRACE seat? k 25 gate 0.11 t -0.87 b_raw -0.36 spp 7.7
+TRACE seat? k 25 gate 0.69 t 1.73 b_raw 0.54 spp 8.8
+TRACE seat? k 25 gate 0.00 t -1.73 b_raw -0.70 spp 7.1
+TRACE seat? k 25 gate 0.33 t 0.14 b_raw 0.01 spp 8.3
+TRACE seat? k 50 gate 0.19 t -0.12 b_raw -0.07 spp 12.8
+TRACE seat? k 50 gate 0.75 t 2.87 b_raw 0.69 spp 16.4
+TRACE seat? k 50 gate 0.06 t -0.82 b_raw -0.27 spp 11.3
+TRACE seat? k 50 gate 0.34 t 0.64 b_raw 0.15 spp 13.9
+TRACE seat? k 75 gate 0.75 t 3.71 b_raw 0.71 spp 26.9
+TRACE seat? k 75 gate 0.22 t 0.29 b_raw 0.05 spp 18.7
+TRACE seat? k 75 gate 0.12 t -0.31 b_raw -0.09 spp 16.4
+TRACE seat? k 75 gate 0.31 t 0.81 b_raw 0.17 spp 20.3
+TRACE seat? k 100 gate 0.77 t 4.54 b_raw 0.75 spp 36.3
+TRACE seat? k 100 gate 0.22 t 0.51 b_raw 0.09 spp 23.6
+TRACE seat? k 100 gate 0.16 t 0.07 b_raw -0.00 spp 20.8
+TRACE seat? k 100 gate 0.30 t 1.00 b_raw 0.19 spp 25.3
+TRACE seat? k 125 gate 0.88 t 6.09 b_raw 0.87 spp 46.8
+TRACE seat? k 125 gate 0.31 t 1.33 b_raw 0.21 spp 28.7
+TRACE seat? k 125 gate 0.40 t 1.94 b_raw 0.32 spp 30.5
+TRACE seat? k 125 gate 0.28 t 1.06 b_raw 0.17 spp 25.6
+TRACE seat? k 150 gate 0.90 t 6.81 b_raw 0.89 spp 56.6
+TRACE seat? k 150 gate 0.29 t 1.36 b_raw 0.21 spp 33.2
+TRACE seat? k 150 gate 0.41 t 2.18 b_raw 0.35 spp 35.5
+TRACE seat? k 175 gate 0.85 t 6.86 b_raw 0.84 spp 65.1
+TRACE seat? k 150 gate 0.26 t 1.05 b_raw 0.17 spp 29.7
+TRACE seat? k 175 gate 0.22 t 1.00 b_raw 0.14 spp 36.8
+TRACE seat? k 200 gate 0.88 t 7.62 b_raw 0.87 spp 75.1
+TRACE seat? k 175 gate 0.35 t 1.94 b_raw 0.29 spp 39.8
+TRACE seat? k 175 gate 0.19 t 0.69 b_raw 0.09 spp 33.0
+TRACE seat? k 200 gate 0.24 t 1.18 b_raw 0.16 spp 40.8
+TRACE seat? k 200 gate 0.38 t 2.30 b_raw 0.33 spp 44.7
+TRACE seat? k 200 gate 0.21 t 0.89 b_raw 0.12 spp 36.8
+trace: variants in slot 'bhavay', 4 bots fixed order, seats rotated, gen r7, 1 x 200 int, seeds 99000+ (88 s)
+variant             seat 1    seat 2    seat 3    seat 4     mean   d mean   (se)  impact  fills | others' mean
+ratio               +70.9k     -8.3k    -13.2k    -20.6k    +7.2k      ref            46k   7609 | kalp_fast +11.2k akshit +10.4k sayeed_new +7.8k

@@ -1,0 +1,3 @@
+trace: variants in slot 'bhavay', 4 bots fixed order, seats rotated, gen r7, 1 x 200 int, seeds 99000+ (88 s)
+variant             seat 1    seat 2    seat 3    seat 4     mean   d mean   (se)  impact  fills | others' mean
+ratio               +70.9k     -8.3k    -13.2k    -20.6k    +7.2k      ref            46k   7609 | kalp_fast +11.2k akshit +10.4k sayeed_new +7.8k

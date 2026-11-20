@@ -206,6 +206,15 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
     - All constants come from the training half only (intervals 1-150).
   - **Final test, fresh seeds:** 57.9k a session, 1st on volume and orders, 2nd on PnL; P(1st on points) 0.97. On the real
     held-out half, every book bot loses in the 23-crowd; harsh the least (-1.4k).
+- **Harsh's `round7/harsh/harsh_r7_v2.py` (2026-11-20) = Bhavay_r7_v2 + a ratio signal gate (`gate_mode="ratio"`); README section v2.**
+  - Kalp's seat claim checked with a fixed-exchange-order seat test (`round7/harsh/seats.py`, 4 team bots, seats rotated,
+    8 x 400): Bhavay_r7_v2 collapses behind other bots (seats 3-4 −24k / −34k, 16.5k below kalp_harsh_r7_fast, se 3.0k);
+    Akshit's ties Kalp's; Sayeed's is as stable and +5.0k (1.1k). Ablation: the cause is the signal gate switched off.
+  - The gate measures the share b of the predicted move still earned from the price we saw (~0.8 in seat 1, 0.1-0.3 behind
+    three same-signal bots). The ratio gate = posterior mean of b (prior 1), so it starts open and follows crowding.
+  - v2 vs Bhavay_r7_v2: seat test +25.3k (se 2.2k, 8/8, better in every seat, half the impact); 23-team random-order arena
+    (training generator, 12 x 400) −3.3k (3.2k), still 1st x3. Not run (stopped by the user): held-out half, fresh-seed
+    arena, real-time runner (`round7/harsh/confirm_v2.sh`).
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 
