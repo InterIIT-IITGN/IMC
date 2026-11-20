@@ -14,6 +14,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 R6 = ROOT / "r6"
+# Rounds 6-9 share the rules; each has its own kit folder, customer horizon (from the history, round7/EDA.md) and RFQ cap.
+ROUNDS = {
+    "r6": {"folder": ROOT / "r6", "prefix": "r6", "horizon": 5},
+    "r7": {"folder": ROOT / "r7", "prefix": "r7", "horizon": 4},
+}
 
 
 def _literal(src, name):
@@ -62,6 +67,9 @@ def load_kit(folder=R6, prefix="r6"):
     K.specs = _literal(src, "PRODUCT_SPECS")
     K.groups = _literal(src, "PRODUCT_GROUPS")
     K.round = _constants(src)
+    K.name = prefix
+    K.horizon = ROUNDS.get(prefix, {}).get("horizon", 5)
+    K.rfq_max = K.round["MAX_RFQS_PER_INTERVAL"]
     K.products = list(K.specs)
     K.idx = {p: i for i, p in enumerate(K.products)}
     n = len(K.products)
@@ -121,6 +129,13 @@ class History:
     pass
 
 
+def load_round(name="r6"):
+    """(kit, history) of a round by name ('r6', 'r7')."""
+    c = ROUNDS[name]
+    K = load_kit(c["folder"], c["prefix"])
+    return K, load_history(K, c["folder"], c["prefix"])
+
+
 def load_history(K, folder=R6, prefix="r6"):
     import pandas as pd
     H = History()
@@ -148,7 +163,8 @@ def fit_synth(K, H, rows=slice(None)):
 
 if __name__ == "__main__":
     import json
-    K = load_kit(); H = load_history(K)
+    import sys
+    K, H = load_round(sys.argv[1] if len(sys.argv) > 1 else "r6")
     print(len(K.products), "products,", K.indep.sum(), "independent,", len(K.groups), "groups; round", K.round)
     print("depth counts", np.bincount(K.depth))
     # check: the expanded formula reproduces the history's formula prices to within the gap
@@ -156,6 +172,6 @@ if __name__ == "__main__":
     rel = np.abs(H.P / imp - 1)
     print("history |price/expanded formula - 1| bps: median %.2f max %.2f" % (np.median(rel[:, ~K.indep]) * 1e4, rel[:, ~K.indep].max() * 1e4))
     fit = fit_synth(K, H)
-    (Path(__file__).with_name("synth_r6.json")).write_text(json.dumps(fit))
-    print("wrote synth_r6.json; formula gap phi median %.3f sd median %.2f bps" % (np.median(np.array(fit["phi"])[~K.indep]),
+    (Path(__file__).with_name(f"synth_{K.name}.json")).write_text(json.dumps(fit))
+    print(f"wrote synth_{K.name}.json; formula gap phi median %.3f sd median %.2f bps" % (np.median(np.array(fit["phi"])[~K.indep]),
                                                                             np.median(np.array(fit["gap_sd"])[~K.indep]) * 1e4))

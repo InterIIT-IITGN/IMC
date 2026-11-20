@@ -1,0 +1,10 @@
+# E1_hedgers
+$ python -m round6.sim.arena_pair --round r7 --sessions 8 --intervals 100 --seed 7300 --workers 11 --crowd hedgers6 --order last --cands '{"base": ["round7/strategies/kalp_r7_port.py", {}], "m10": ["round7/strategies/kalp_r7_port.py", {"fade_margin_bps":10.0}], "k1": ["round7/strategies/kalp_r7_port.py", {"fade_k":1.0}], "k025": ["round7/strategies/kalp_r7_port.py", {"fade_k":0.25}], "nofade": ["round7/strategies/kalp_r7_port.py", {"fade":false}]}'
+crowd hedgers6 order last sessions 8 x 100 intervals opts {} (92 s)
+candidate                      pnl      se     diff      se   fills   notional     edge       inv    fees   impact ex_units    pen  brch    crowd
+base                         57837    5558        0       0    2168    4438135    -3510     96378    6503    28528   102112      0   0.0    -4543
+m10                          58278    5643      441     711    2124    4397405    -3321     96570    6469    28502   101316      0   0.0    -4017
+k1                           58002    6225      166    1426    2235    4648051    -3844     97260    6579    28834   104154      0   0.0    -4000
+k025                         58662    5968      825    1122    2322    4869979    -4296     97708    6417    28335   100389      0   0.0    -4117
+nofade                       58295    5679      458     735    2124    4438836    -3998     96660    6371    27996    99510      0   0.0    -4140
+# exit 0 in 92 s

@@ -1,0 +1,60 @@
+job 1/40 (72s, elapsed 75s)
+job 2/40 (57s, elapsed 75s)
+job 3/40 (72s, elapsed 75s)
+job 4/40 (55s, elapsed 75s)
+job 5/40 (73s, elapsed 76s)
+job 6/40 (57s, elapsed 76s)
+job 7/40 (73s, elapsed 76s)
+job 8/40 (57s, elapsed 76s)
+job 9/40 (73s, elapsed 76s)
+job 10/40 (56s, elapsed 76s)
+job 11/40 (74s, elapsed 77s)
+job 12/40 (58s, elapsed 117s)
+job 13/40 (75s, elapsed 135s)
+job 14/40 (58s, elapsed 135s)
+job 15/40 (76s, elapsed 136s)
+job 16/40 (59s, elapsed 136s)
+job 17/40 (75s, elapsed 150s)
+job 18/40 (59s, elapsed 150s)
+job 19/40 (75s, elapsed 151s)
+job 20/40 (58s, elapsed 151s)
+job 21/40 (75s, elapsed 152s)
+job 22/40 (59s, elapsed 152s)
+job 23/40 (77s, elapsed 194s)
+job 24/40 (59s, elapsed 194s)
+job 25/40 (78s, elapsed 198s)
+job 26/40 (59s, elapsed 198s)
+job 27/40 (77s, elapsed 213s)
+job 28/40 (60s, elapsed 213s)
+job 29/40 (77s, elapsed 214s)
+job 30/40 (60s, elapsed 214s)
+job 31/40 (74s, elapsed 226s)
+job 32/40 (59s, elapsed 226s)
+job 33/40 (73s, elapsed 226s)
+job 34/40 (53s, elapsed 232s)
+job 35/40 (54s, elapsed 249s)
+job 36/40 (45s, elapsed 249s)
+job 37/40 (54s, elapsed 251s)
+job 38/40 (46s, elapsed 251s)
+job 39/40 (52s, elapsed 251s)
+job 40/40 (38s, elapsed 251s)
+
+## solo: 20 sessions, each variant alone in the mixed6 crowd
+| bot | PnL (se) | vs kalp_final (se) | fills | notional | gross exposure | limit use | crowd PnL | check |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| kalp_final | -14.4k (6.9k) | +0.0k (0.0k) | 612 | 2.03M | 1.48M | 44% | -21.6k | 0 |
+| ks | -8.8k (4.6k) | +5.6k (4.6k) | 943 | 2.33M | 1.39M | 41% | -50.9k | 0 |
+
+Attribution per session (k): units traded, impact/edge at execution, move over the 4-interval horizon, holding beyond it; fees and penalties
+| bot | source | units | at exec | alpha 4 int | hold | net |
+|---|---|---:|---:|---:|---:|---:|
+| kalp_final | book | 10,169 | -6.4 | -0.5 | 8.7 | 1.9 |
+| kalp_final | hedge_lim | 13,039 | 0.8 | 0.9 | -11.8 | -10.1 |
+| kalp_final | hedge_mkt | 1,845 | -0.4 | -0.3 | -0.1 | -0.8 |
+| kalp_final | close | 13 | -0.0 | 0.0 | -0.0 | -0.0 |
+| kalp_final | cust | 3,419 | -7.7 | 0.6 | 3.0 | -4.1 |
+| kalp_final | fees / penalties | | -1.2 | | | -0.1 |
+| ks | book | 32,354 | -9.4 | -1.0 | 5.9 | -4.4 |
+| ks | hedge_mkt | 780 | -0.2 | -0.4 | 0.1 | -0.5 |
+| ks | cust | 4,429 | -0.4 | 0.1 | -1.5 | -1.7 |
+| ks | fees / penalties | | -2.2 | | | -0.0 |

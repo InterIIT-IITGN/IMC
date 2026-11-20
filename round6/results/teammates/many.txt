@@ -1,0 +1,33 @@
+  batch 1/3 done (276s)
+  batch 2/3 done (557s)
+  batch 3/3 done (838s)
+
+21 official demo sessions x 100 intervals (838s)
+bot                                 pnl     orders   notional    m5_cust   m5_smart    m5_dumb m5_neutral    m5_exch    m1_cust    m1_exch       fees
+impact_dealer.py                 -3,246        541  1,378,107      3,276     -1,543      2,175      2,644     -3,798      2,262     -3,162        272
+kalp_final.py                    -5,129      4,819 10,601,236       -802      1,101     -1,897         -6       -347        145    -11,115      1,321
+sayeed_sub.py                    -9,724      5,923 11,281,916     -5,712    -11,201      6,578     -1,090    -10,507     -9,918    -29,875      1,847
+starter.py                         -787        387  1,022,433      1,417        438         90        888     -1,787        820     -1,314        204
+
+per session PnL:
+       seed301:0 seed 51: impact_dealer.py=-2,496  kalp_final.py=9,473  sayeed_sub.py=7,500  starter.py=-798
+    seed301:1000 seed 51: impact_dealer.py=-4,780  kalp_final.py=-7,153  sayeed_sub.py=-5,006  starter.py=-770
+    seed301:1900 seed 51: impact_dealer.py=-3,437  kalp_final.py=-15,594  sayeed_sub.py=-16,892  starter.py=-1,124
+       seed302:0 seed 51: impact_dealer.py=-1,736  kalp_final.py=-23,177  sayeed_sub.py=-8,388  starter.py=-175
+    seed302:1000 seed 51: impact_dealer.py=362  kalp_final.py=6,482  sayeed_sub.py=1,455  starter.py=-492
+    seed302:1900 seed 51: impact_dealer.py=-384  kalp_final.py=-15,851  sayeed_sub.py=-22,663  starter.py=-360
+       seed303:0 seed 51: impact_dealer.py=-2,265  kalp_final.py=-11,884  sayeed_sub.py=-12,934  starter.py=-1,095
+    seed303:1000 seed 51: impact_dealer.py=155  kalp_final.py=7,093  sayeed_sub.py=648  starter.py=-779
+    seed303:1900 seed 51: impact_dealer.py=-3,274  kalp_final.py=-1,513  sayeed_sub.py=-13,326  starter.py=-1,805
+       seed304:0 seed 51: impact_dealer.py=-972  kalp_final.py=-654  sayeed_sub.py=-4,010  starter.py=267
+    seed304:1000 seed 51: impact_dealer.py=-500  kalp_final.py=-9,584  sayeed_sub.py=-23,952  starter.py=15
+    seed304:1900 seed 51: impact_dealer.py=-1,965  kalp_final.py=-10,776  sayeed_sub.py=-7,596  starter.py=-1,031
+       seed305:0 seed 51: impact_dealer.py=-4,991  kalp_final.py=-6,444  sayeed_sub.py=-5,015  starter.py=-931
+    seed305:1000 seed 51: impact_dealer.py=-927  kalp_final.py=-3,676  sayeed_sub.py=-6,597  starter.py=-771
+    seed305:1900 seed 51: impact_dealer.py=-15,090  kalp_final.py=4,991  sayeed_sub.py=-3,575  starter.py=-2,277
+       seed306:0 seed 51: impact_dealer.py=-2,306  kalp_final.py=-3,025  sayeed_sub.py=-37,575  starter.py=-1,526
+    seed306:1000 seed 51: impact_dealer.py=-4,079  kalp_final.py=-10,352  sayeed_sub.py=-18,170  starter.py=-796
+    seed306:1900 seed 51: impact_dealer.py=-1,964  kalp_final.py=-11,877  sayeed_sub.py=-18,462  starter.py=-1,338
+       seed307:0 seed 51: impact_dealer.py=-14,851  kalp_final.py=4,655  sayeed_sub.py=2,200  starter.py=-586
+    seed307:1000 seed 51: impact_dealer.py=-1,749  kalp_final.py=-10,638  sayeed_sub.py=-12,162  starter.py=-41
+    seed307:1900 seed 51: impact_dealer.py=-908  kalp_final.py=1,787  sayeed_sub.py=306  starter.py=-122

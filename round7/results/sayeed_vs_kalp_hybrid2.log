@@ -1,0 +1,116 @@
+job 1/90 (87s, elapsed 89s)
+job 2/90 (89s, elapsed 92s)
+job 3/90 (89s, elapsed 92s)
+job 4/90 (85s, elapsed 92s)
+job 5/90 (87s, elapsed 92s)
+job 6/90 (90s, elapsed 93s)
+job 7/90 (85s, elapsed 93s)
+job 8/90 (87s, elapsed 93s)
+job 9/90 (88s, elapsed 93s)
+job 10/90 (87s, elapsed 93s)
+job 11/90 (87s, elapsed 93s)
+job 12/90 (94s, elapsed 183s)
+job 13/90 (99s, elapsed 188s)
+job 14/90 (96s, elapsed 188s)
+job 15/90 (99s, elapsed 189s)
+job 16/90 (89s, elapsed 189s)
+job 17/90 (91s, elapsed 189s)
+job 18/90 (94s, elapsed 189s)
+job 19/90 (92s, elapsed 189s)
+job 20/90 (94s, elapsed 189s)
+job 21/90 (96s, elapsed 189s)
+job 22/90 (90s, elapsed 189s)
+job 23/90 (91s, elapsed 271s)
+job 24/90 (93s, elapsed 274s)
+job 25/90 (94s, elapsed 277s)
+job 26/90 (93s, elapsed 277s)
+job 27/90 (96s, elapsed 279s)
+job 28/90 (90s, elapsed 279s)
+job 29/90 (92s, elapsed 279s)
+job 30/90 (92s, elapsed 279s)
+job 31/90 (87s, elapsed 279s)
+job 32/90 (90s, elapsed 279s)
+job 33/90 (93s, elapsed 282s)
+job 34/90 (111s, elapsed 382s)
+job 35/90 (114s, elapsed 389s)
+job 36/90 (108s, elapsed 389s)
+job 37/90 (109s, elapsed 389s)
+job 38/90 (110s, elapsed 389s)
+job 39/90 (110s, elapsed 389s)
+job 40/90 (106s, elapsed 389s)
+job 41/90 (110s, elapsed 389s)
+job 42/90 (110s, elapsed 390s)
+job 43/90 (105s, elapsed 390s)
+job 44/90 (110s, elapsed 393s)
+job 45/90 (117s, elapsed 501s)
+job 46/90 (111s, elapsed 501s)
+job 47/90 (112s, elapsed 501s)
+job 48/90 (114s, elapsed 501s)
+job 49/90 (112s, elapsed 501s)
+job 50/90 (114s, elapsed 503s)
+job 51/90 (112s, elapsed 503s)
+job 52/90 (116s, elapsed 506s)
+job 53/90 (108s, elapsed 506s)
+job 54/90 (115s, elapsed 506s)
+job 55/90 (111s, elapsed 506s)
+job 56/90 (114s, elapsed 611s)
+job 57/90 (121s, elapsed 621s)
+job 58/90 (105s, elapsed 621s)
+job 59/90 (108s, elapsed 621s)
+job 60/90 (110s, elapsed 621s)
+job 61/90 (104s, elapsed 621s)
+job 62/90 (105s, elapsed 621s)
+job 63/90 (110s, elapsed 621s)
+job 64/90 (102s, elapsed 621s)
+job 65/90 (105s, elapsed 621s)
+job 66/90 (112s, elapsed 621s)
+job 67/90 (114s, elapsed 720s)
+job 68/90 (114s, elapsed 721s)
+job 69/90 (121s, elapsed 728s)
+job 70/90 (117s, elapsed 728s)
+job 71/90 (115s, elapsed 728s)
+job 72/90 (123s, elapsed 734s)
+job 73/90 (112s, elapsed 734s)
+job 74/90 (110s, elapsed 734s)
+job 75/90 (108s, elapsed 734s)
+job 76/90 (120s, elapsed 738s)
+job 77/90 (115s, elapsed 738s)
+job 78/90 (105s, elapsed 826s)
+job 79/90 (109s, elapsed 831s)
+job 80/90 (106s, elapsed 831s)
+job 81/90 (104s, elapsed 831s)
+job 82/90 (111s, elapsed 836s)
+job 83/90 (110s, elapsed 836s)
+job 84/90 (115s, elapsed 841s)
+job 85/90 (103s, elapsed 841s)
+job 86/90 (100s, elapsed 841s)
+job 87/90 (97s, elapsed 841s)
+job 88/90 (96s, elapsed 841s)
+job 89/90 (63s, elapsed 890s)
+job 90/90 (62s, elapsed 891s)
+
+## solo: 30 sessions, each variant alone in the mixed6 crowd
+| bot | PnL (se) | vs kalp_final (se) | fills | notional | gross exposure | limit use | crowd PnL | check |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ks_fade | 122.7k (7.2k) | +0.0k (0.0k) | 5,064 | 12.44M | 1.97M | 58% | -9.1k | 0 |
+| ks_both | 122.6k (7.7k) | +0.0k (0.0k) | 5,043 | 12.39M | 1.97M | 58% | -9.8k | 0 |
+| ks_fade_m2 | 125.6k (6.5k) | +0.0k (0.0k) | 5,236 | 12.75M | 1.98M | 58% | -10.1k | 0 |
+
+Attribution per session (k): units traded, impact/edge at execution, move over the 4-interval horizon, holding beyond it; fees and penalties
+| bot | source | units | at exec | alpha 4 int | hold | net |
+|---|---|---:|---:|---:|---:|---:|
+| ks_fade | book | 431,567 | -174.5 | 363.3 | -20.5 | 168.3 |
+| ks_fade | hedge_lim | 91,796 | -33.6 | 51.2 | 4.5 | 22.1 |
+| ks_fade | hedge_mkt | 2,368 | -0.3 | -0.9 | -0.1 | -1.4 |
+| ks_fade | cust | 25,263 | -37.5 | -5.6 | 11.1 | -32.0 |
+| ks_fade | fees / penalties | | -34.3 | | | -0.0 |
+| ks_both | book | 427,039 | -172.4 | 360.0 | -14.3 | 173.3 |
+| ks_both | hedge_lim | 93,362 | -34.1 | 52.6 | 0.0 | 18.5 |
+| ks_both | hedge_mkt | 2,346 | -0.3 | -0.9 | -0.2 | -1.4 |
+| ks_both | cust | 25,123 | -37.3 | -6.2 | 9.8 | -33.6 |
+| ks_both | fees / penalties | | -34.1 | | | -0.0 |
+| ks_fade_m2 | book | 424,668 | -173.7 | 361.4 | -8.0 | 179.8 |
+| ks_fade_m2 | hedge_lim | 123,047 | -34.6 | 54.3 | -4.1 | 15.6 |
+| ks_fade_m2 | hedge_mkt | 2,378 | -0.3 | -0.9 | -0.1 | -1.4 |
+| ks_fade_m2 | cust | 26,050 | -38.2 | -5.7 | 11.2 | -32.7 |
+| ks_fade_m2 | fees / penalties | | -35.7 | | | -0.0 |

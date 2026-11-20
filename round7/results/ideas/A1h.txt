@@ -1,0 +1,10 @@
+# A1h
+$ python -m round6.sim.grid round7/strategies/kalp_r7_port.py --round r7 --sessions 16 --intervals 200 --seed 7100 --workers 11 --opts '{"acc_mult":0.5}' --list '[{}, {"prior_strength":200.0}, {"prior_strength":1500.0}, {"prior_strength":5000.0}, {"learn":false}]'
+round7/strategies/kalp_r7_port.py round=r7 source=synth field=informed sessions=16 intervals=200 opts={"acc_mult":0.5} base={} (108s)
+  # config                                                          pnl     se    diff    dse ploss  fills  notional     edge      inv  impact   fees    pen  brch  dumb  neut smart
+  0 {}                                                            26288   7527       0      0  0.19  20704  42964912     1674    50160   20035   5511      0   0.0  4752 10574  5378
+  1 {"prior_strength": 200.0}                                     20822   7004   -5466   1291  0.25  20340  42541218     2286    40677   17283   4858      0   0.0  4600 10418  5322
+  2 {"prior_strength": 1500.0}                                    29692   7161    3404   1461  0.06  20436  42232302     1714    56370   22352   6040      1   0.0  4672 10449  5315
+  3 {"prior_strength": 5000.0}                                    32331   7524    6043   2661  0.12  20135  41376988     1677    61932   24722   6557      0   0.0  4606 10291  5238
+  4 {"learn": false}                                              33252   7480    6964   3333  0.06  19987  40850125     1579    65429   26777   6979      0   0.0  4573 10222  5192
+# exit 0 in 109 s

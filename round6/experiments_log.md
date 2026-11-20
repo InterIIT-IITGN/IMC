@@ -387,3 +387,164 @@ Real runner, 7 bots on 2 CPUs, 40 intervals:
 - So 3 ms of compute moves the arrival order only a little: the exchange's random send order and the OS scheduler
   dominate. The large step was moving the book to `on_market` (E29-E30).
 
+
+## 2026-11-13 (evening): kit re-check, robustness grid, the no-information cliff, signal gate
+
+The Drive folder of 2026-11-13 was re-downloaded: `r6/` and `kit/` are byte-identical to the repo. New: `kit/impact_explorer.py`,
+`examples/impact_dealer.py`, the R5 official results (`r5/scoring.csv`, `cumulative_scores.csv`, `timeouts.csv`). Round constants
+confirmed: 400 intervals, 1,000 sessions, 0-300 RFQs per interval (history: 159 per interval on average), 10 breaches, settlement 1
+interval after the close.
+
+### E37. Robustness grid of the final bot (solo, 12 x 400 intervals, fierce field unless stated; PnL per session)
+
+| scenario | PnL | se | p(loss) | fills | notional | note |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| baseline | 307k | 15k | 0 | 37.4k | 58.2M | edge −22k, inventory +470k, fees 25k, impact 116k |
+| **accuracy x0 (customers carry no information)** | **−34.7k** | 5.6k | **1.00** | 40.3k | 74.8M | edge −16.6k, inventory −6.7k, fees+impact 11.4k |
+| accuracy x0.5 | 62.5k | 10k | 0.08 | 42.3k | 72.9M | |
+| accuracy x1.5 | 586k | 20k | 0 | 31.2k | 44.9M | |
+| horizon 3 / 8 | 179k / 367k | 15k / 17k | 0 / 0 | | | |
+| field war / brutal / none | 282k / 294k / 358k | | 0 | 29.3k / 35.4k / 40.7k | | |
+| customer limits 1-10 bps | 307k | 16k | 0 | 34.7k | 51.5M | |
+| impact cap x0.5 / x2 | 320k / 304k | | 0 | | | |
+| vol x1.5 / x0.7 | 607k / 157k | | 0 | | | |
+| unknown customer ids (learned from 0.5) | 275k | 15k | 0 | 37.9k | 59.9M | |
+| 300 RFQs every interval | 554k | 17k | 0 | 64.4k | 90.9M | |
+| 30 events of 1-3 % | 311k | 14k | 0 | | | |
+| history replay (289 int, 6 sessions) | 228k | 0.6k | 0 | 28.8k | 41.3M | |
+| price_version moves on trades | 284k | 14k | 0 | | | interval penalties 82 |
+| shared crowd of 6 (alpha_hf, balanced_hf, volume_hf, flow, starter), 8 x 400 | 126k | 12k | 0 | 6.3k | 13.8M | alpha_hf 152k (+26k, se 9k) with 4.3k fills / 5.4M; balanced_hf 135k; volume_hf 110k; flow −24k |
+
+- No halts anywhere; at most 0.2 breaches per session.
+- **The one cliff is customers without information.** The flow-loss budget never triggered because its fixed allowance
+  (50 per interval = 20k per session) covered the loss from the through-fair bonuses, and the exchange book trades noise
+  until the profile learner has shrunk the signal.
+- In the crowd the book's impact cost doubles (253k vs 116k solo) while the alpha stays ~437k: with 22 rivals on the same
+  public signal the book is the part of the PnL at risk.
+
+### E38. Flow-loss allowance and profile prior (paired, solo, 12 x 400; diff vs the final of E35, se in brackets)
+
+| variant | normal | accuracy x0 | accuracy x0.5 |
+| --- | ---: | ---: | ---: |
+| final (budget 50, prior 60, loss_frac 0.05) | 307k | −34.7k | 62.5k |
+| budget 10 | +2.4k (1.5k), fills −5 % | +12.4k (1.9k) | +7.2k (2.3k) |
+| budget 10, prior 30 | +2.7k (2.0k) | +18.4k (2.6k) | +5.0k (3.5k) |
+| budget 10, prior 30, loss_frac 0.08 | +0.0k (1.9k) | +17.6k (2.5k) | +4.2k (2.1k) |
+| budget ~0, prior 30, loss_frac 0.08 | +2.9k (1.7k) | +20.6k (3.2k), p(loss) 0.75 | +8.1k (2.9k) |
+
+- The fixed allowance buys nothing in the normal world (realised flow PnL is positive there: fills carry alpha) and costs 12-20k
+  when there is no alpha. Residual at x0: −14k = the book trading noise (fees 2.3k, impact 6.8k) plus −5k of flow.
+
+### E39. Crowd variants in the shared arena of E37 (6 x 400, same seeds, rivals fixed)
+
+| candidate | PnL | fills | notional |
+| --- | ---: | ---: | ---: |
+| final | 115.7k | 6.4k | 13.9M |
+| crowd_w 1 | 105.4k | 7.4k | 15.7M |
+| book_gamma 2.5 | 115.4k | 7.9k | 16.3M |
+| crowd_w 1 + gamma 2.5 | 99.9k | 7.1k | 16.3M |
+
+- Crowd adaptation loses, as in E18. A smaller book ties on PnL with 24 % more fills; tested in a heavier crowd in E40.
+
+### E40. Signal gate (paired, solo, 12 x 400 unless stated): old final (v1) / new final (gate) / new without gate
+
+New final = v1 with bonus_budget 5 (band 100), loss_frac 0.08, profile_prior 30 and the **signal gate**: from interval 15 the
+expected move is scaled by clip((t − 1) / 1.5, 0, 1), t = cumulative t-statistic of realised one-interval returns on the RFQ
+signal (the profile learner's sums over the horizon lags). Under pure noise t ~ N(0, 1); with the history's accuracies t ≈ 2.6
+after 10 intervals and ≈ 5 after 40.
+
+| scenario | v1 | new (gate) | new, no gate |
+| --- | ---: | ---: | ---: |
+| normal | 306.9k | 307.8k | 308.6k |
+| accuracy x0 | −34.7k (p(loss) 1.00) | **−1.2k** (0.42) | −15.0k (0.75) |
+| accuracy x0.25 | −11.3k (0.75) | **+7.0k** (0.33) | +2.2k (0.42) |
+| accuracy x0.5 | 62.5k | 64.1k | 70.1k |
+| horizon 3 | 178.7k | 182.2k | 182.3k |
+| unknown ids, accuracy x0.5 | 39.5k | 43.5k | 47.6k |
+| history replay (6 x 289) | 227.5k | 227.5k | 228.2k |
+| war field | 281.7k | 285.1k | 284.3k |
+
+- The gate costs nothing with informed customers and closes the cliff. It gives back ~6k of 70k at half accuracy (partial
+  closures early in a session). Adopted.
+- A 10-bot crowd (candidate + 4 alpha_hf + 2 balanced_hf + volume_hf + flow + starter, 8 x 200): **everyone ≈ 0**: final −0.3k
+  (p(loss) 0.5), alpha_hf clones −3.6k to +7.7k, balanced_hf −10k, volume_hf −20k, flow −12k. Each book bot pays ~142k impact +
+  19k fees for ~165k of alpha. book_gamma 2.5 / 2.0: +0.1k / −1.4k (no help).
+
+### E41. Book controller (row-0 executions marked at fair `horizon` intervals later, net of price and fee; book scaled by
+clip(t / 2, 0.25, 1) from interval 20)
+
+| scenario | without | with |
+| --- | ---: | ---: |
+| solo normal | 307.8k | 304.5k |
+| solo accuracy x0 | −1.2k | −0.5k |
+| solo accuracy x0.5 | 64.1k | 59.8k |
+| replay | 227.5k | 227.4k |
+| crowd of 6 (6 x 400) | 124.0k | 128.7k |
+| crowd of 10 (8 x 200) | −4.0k | −6.7k (impact 136k vs 137k: the controller did not fire) |
+
+- Diagnostic (`scratchpad diag_bk.py`, one crowd-10 session of 120 intervals, executions logged): the bot's own mark of its
+  row-0 book is **+29.4k**, the true-fair mark 5 intervals later **+30.3k** (20 intervals later +18.3k). So the measure is
+  unbiased in a crowd, and **the row-0 book is still profitable (~+100k per 400 intervals) in the 10-bot crowd**; the
+  controller was right to leave it open. The candidate's total was only +4.9k: the loss is in the other exchange trading of
+  `hedge()` (fades, post-fill re-targets, limit trades) under crowd impact. Attribution in E42.
+
+### E42. Where the crowd loss comes from (clone crowd of 10, 6 x 150, seeds 7300; alpha_hf clones for reference)
+
+| candidate | PnL | p(loss) | fees | impact | inventory |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| final (fade on, k 0.5) | 12.6k | 0.33 | 14.1k | 102k | 132k |
+| **fade off** | **21.4k** | 0.17 | 4.9k | 69k | 102k |
+| fade k 1.0 | −13.5k | 0.83 | 18.9k | 114k | 123k |
+| book off (flow + fade) | −13.3k | 0.83 | 12.0k | 59k | 64k |
+
+- Against nine clones that fade each other there is no overshoot left: the fade earns ~30k of inventory but pays 33k of
+  impact and 9k of fees. Against naive racers (E27) it earned +5k to +110k per 60 intervals, with margin 10 bps as good as
+  margin 5. E43 tests a wider margin as the compromise.
+- The book is needed in every crowd (book off: −13k).
+- Controller early-closure sensitivity, solo normal, paired with no controller (307.8k): default (from 20, w 2, floor 0.25)
+  304.5k; from 30, w 1: 306.5k; **from 40, w 1, floor 0.4: 307.6k** (adopted: free solo, a backstop for crowds in which the
+  row-0 book itself loses).
+
+### E43. Fade margin in the clone crowds (same seeds as E42 for the 10-crowd)
+
+| candidate | clone crowd of 10 (6 x 150) | clone crowd of 6 (6 x 200) |
+| --- | ---: | ---: |
+| final (margin 5) | 12.6k (se 8.3k) | 56.5k (4.9k) |
+| margin 10 | 6.1k (6.5k) | 52.2k (9.3k) |
+| margin 15 | 14.6k (6.1k) | |
+| fade off | 21.4k (7.4k) | 55.3k (4.0k) |
+
+- A wider margin does not rescue the clone crowd and the 6-crowd is a tie. **Decision: fade stays on at margin 5, k 0.5.** Its
+  only losing case is a crowd of bots that fade each other (−9k per 150 intervals, 1.3 se); against racers without limit prices
+  or fades it is the largest edge (E27: +5k to +110k per 60 intervals), and that is the likelier live rival.
+
+### Final (2026-11-13 evening): `kalp_r6_final.py` -> `final_submission/3089_round6.py`
+
+= the morning's final + signal gate (E40) + bonus_budget 5 / band 100 / loss_frac 0.08 / profile_prior 30 (E38) + book
+controller from 40, w 1, floor 0.4 (E41-E42) + impact-decay tables from the live `interval_seconds` + rejected-batch ack
+handling. Solo 12 x 400 fierce: 307.6k (v1 306.9k); accuracy x0: ≈ −0.5k (v1 −34.7k). Pre-flight and the zero / max demos
+re-run on the submission file.
+
+### E44. Penalties on the official engine: in-flight trades (2026-11-13, ~1 h before the deadline)
+- 28 official demo sessions (7-bot arenas): the old final paid 1,430 penalties per session, mostly one halted session
+  (32.3k). Cause: on_market() traded from a portfolio that did not include our own unacknowledged hedge batch (live
+  latency; the fast sim executes trades synchronously). Both batches filled: A041 +99 -> -168 (max_risk 150), 7 breaches
+  in one batch, halted. Same race in quote(): sized against a position missing in-flight trades (customer-fill breaches).
+- Fix: FIFO of sent-but-unacked trade batches (`infl`). on_market() targets assume they fill, caps assume the worst case
+  either way. quote() limit checks include them. on_ack() pops them in order. on_market()'s pending fills = every quote
+  of the interval (a cancel can arrive after the match). The sim now acks every trade batch, as live.
+- Official arena, all 6 real windows (starts 300/1100/1900, seeds 11/12), old -> new: penalties per session 6,417 -> 318,
+  max-risk breaches 25 -> 6, halted sessions 1 -> 0, PnL per session +951 -> -3,492, average rank of 7 3.7 -> 4.2. The halted
+  session (1100, seed 12) went from last (-11,013) to first (+3,888). First 3 windows alone: penalties 4,262 -> 1,008, breaches 9 -> 3. PnL is not comparable
+  (every unchanged bot also moved by -1k to -17k in the rerun). Fast sim: identical / +2.7k (se 1.0k). Pre-flight passed.
+- Not fixed: 19 % of our trade batches are rejected whole as STALE_PRICE (lag > 2 versions), so corrective hedges can
+  miss checkpoints (carried interval penalties). Lag is wall-clock (3 sessions x 7 bots on 12 cores), not bot compute.
+- More official-engine sessions (synthetic seed104; uninformed customers L0 seed201; 3 each, paired with the old runs):
+  over all 12, penalties per session 3,276 -> 160, breaches 28 -> 6, halts 1 -> 0, PnL -6,049 -> -7,238 (noise).
+- Fast sim with a latency model (new `latency` / `stale` options in engine6: the on_market() batch lands after quote();
+  a hedge batch is late by one row with probability `latency`; a late batch is rejected whole with probability `stale`),
+  paired, 110 x 400 intervals each: A (0.3 / 0.2, fierce) new - old -5,313 (se 864); B (0.6 / 0.3, informed) -11,052
+  (se 1,043). The model does not reproduce the live failure (old bot 0.03 breaches per session, no halts, vs 4.2 per
+  session on the official engine), so it measures the fix's cost (1.7-3.4 % of PnL), not its benefit.
+- Decision (2026-11-13 23:45): keep the new file. A halt (1 in 28 official sessions) forfeits most of a 400-interval
+  session; expected cost ~10-15k per session (estimate) > the 5-11k cost of the fix.

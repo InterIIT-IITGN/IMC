@@ -1,0 +1,58 @@
+job 1/40 (56s, elapsed 59s)
+job 2/40 (56s, elapsed 59s)
+job 3/40 (56s, elapsed 59s)
+job 4/40 (55s, elapsed 59s)
+job 5/40 (57s, elapsed 60s)
+job 6/40 (57s, elapsed 60s)
+job 7/40 (57s, elapsed 60s)
+job 8/40 (57s, elapsed 60s)
+job 9/40 (56s, elapsed 60s)
+job 10/40 (56s, elapsed 60s)
+job 11/40 (57s, elapsed 60s)
+job 12/40 (55s, elapsed 115s)
+job 13/40 (58s, elapsed 118s)
+job 14/40 (56s, elapsed 118s)
+job 15/40 (58s, elapsed 118s)
+job 16/40 (56s, elapsed 118s)
+job 17/40 (57s, elapsed 118s)
+job 18/40 (56s, elapsed 118s)
+job 19/40 (57s, elapsed 118s)
+job 20/40 (57s, elapsed 118s)
+job 21/40 (57s, elapsed 118s)
+job 22/40 (56s, elapsed 118s)
+job 23/40 (60s, elapsed 175s)
+job 24/40 (59s, elapsed 176s)
+job 25/40 (59s, elapsed 176s)
+job 26/40 (59s, elapsed 176s)
+job 27/40 (59s, elapsed 177s)
+job 28/40 (60s, elapsed 177s)
+job 29/40 (61s, elapsed 179s)
+job 30/40 (60s, elapsed 179s)
+job 31/40 (61s, elapsed 179s)
+job 32/40 (60s, elapsed 179s)
+job 33/40 (59s, elapsed 179s)
+job 34/40 (41s, elapsed 217s)
+job 35/40 (41s, elapsed 218s)
+job 36/40 (41s, elapsed 218s)
+job 37/40 (41s, elapsed 218s)
+job 38/40 (40s, elapsed 218s)
+job 39/40 (40s, elapsed 219s)
+job 40/40 (39s, elapsed 219s)
+
+## solo: 20 sessions, each variant alone in the mixed6 crowd
+| bot | PnL (se) | vs kalp_final (se) | fills | notional | gross exposure | limit use | crowd PnL | check |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ks | -8.8k (4.6k) | +0.0k (0.0k) | 943 | 2.33M | 1.39M | 41% | -50.9k | 0 |
+| harsh | -11.7k (3.2k) | +0.0k (0.0k) | 1,017 | 2.15M | 0.77M | 22% | -49.4k | 0 |
+
+Attribution per session (k): units traded, impact/edge at execution, move over the 4-interval horizon, holding beyond it; fees and penalties
+| bot | source | units | at exec | alpha 4 int | hold | net |
+|---|---|---:|---:|---:|---:|---:|
+| ks | book | 32,354 | -9.4 | -1.0 | 5.9 | -4.4 |
+| ks | hedge_mkt | 780 | -0.2 | -0.4 | 0.1 | -0.5 |
+| ks | cust | 4,429 | -0.4 | 0.1 | -1.5 | -1.7 |
+| ks | fees / penalties | | -2.2 | | | -0.0 |
+| harsh | book | 36,276 | -9.3 | -0.8 | 1.2 | -8.9 |
+| harsh | hedge_mkt | 68 | -0.0 | -0.0 | 0.0 | -0.0 |
+| harsh | cust | 4,525 | -0.3 | 0.3 | -0.3 | -0.3 |
+| harsh | fees / penalties | | -2.4 | | | -0.0 |

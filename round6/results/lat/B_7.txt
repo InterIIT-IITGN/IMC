@@ -1,0 +1,9 @@
+source=synth field=informed sessions=11 intervals=400 shared=False opts={"latency":0.6,"stale":0.3} (65s)
+bot                                              pnl      se       sd ploss   fills   notional     edge       inv    fees   impact   pen_i  pen_e  pen_mr  brch halt
+round6/final_submission/candidates/3089_ro    309181   13141    43585  0.00   38454   60789932     -600    454443   25143   119516       2      0       0   0.0 0.00
+round6/final_submission/3089_round6.py        298772   14728    48848  0.00   35835   57745292   -10740    465710   26075   130120       3      0       0   0.0 0.00
+  flow by customer type: fills / notional / edge vs fair / 5-interval markout (per session)
+  round6/final_submission/candid smart:   9941  16434502    9640    -9935  dumb:   8788  12584582  -11824    15997  neutral:  19724  31770847    1584     4845
+  round6/final_submission/3089_r smart:   9020  15391883    8351    -8912  dumb:   8424  12539786  -14488    15790  neutral:  18391  29813623   -4602     4927
+  paired differences vs first bot:
+  round6/final_submission/3089_round6.py     diff    -10409 se    3670

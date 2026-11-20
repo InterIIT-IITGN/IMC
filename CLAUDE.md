@@ -132,13 +132,80 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
 - Sim PnL per 400-interval session: alpha 348k / balanced 329k / volume 299k / flow-only 61k / starter 7k. Replay: 251k / 242k
   / 222k / 56k / 5k.
 - Crowding: exchange alpha goes to whoever trades first. Flow-only goes negative against alpha-aware rivals.
-  **FINAL (2026-11-13): `round6/final_submission/3089_round6.py` = `kalp_r6_final.py`** (balanced_hf + the early book in
-  `on_market`, ack reconciliation, worst-case limit sizing, setup in `Dealer()`, flow-share controller at 15 %). Full kit
-  imported. Live facts and the event test (customers do not foresee events) are in `round6/LIVE_FACTS.md`. R5 lesson: 1
-  customer order in 1,000 sessions (rank 18).
+  **FINAL (2026-11-13 evening): `round6/final_submission/3089_round6.py` = `kalp_r6_final.py`** (balanced_hf + the early book in
+  `on_market`, ack reconciliation, worst-case limit sizing, setup in `Dealer()`, flow-share controller at 15 %, **signal gate**,
+  lean flow-loss budget, book controller, live tick seconds; E37-E43). Only cliff found: customers with no information, now
+  ≈ 0 instead of −35k/session. Clone crowds: 6 bots fine, 10 bots everyone ≈ 0 (the fade is the loser there, kept for its
+  edge against naive racers). Full kit imported (Drive 2026-11-13 identical). Live facts and the event test (customers do not
+  foresee events) are in `round6/LIVE_FACTS.md`. R5 lesson: 1 customer order in 1,000 sessions (rank 18); R5 official points
+  in `round5/results_official/`.
   Earlier recommendation (2026-11-08): `kalp_r6_balanced_hf.py` = balanced + hybrid fair (formula-implied legs) + fade of
   rivals' impact. It ties solo and wins +4k to +110k in crowded arenas. If smart customers know events: `kalp_r6_balanced_hf_ev.py`.
   Rule questions, edges and the version per answer: `round6/EDGES.md`.
+- **R6 official results (Drive 2026-11-17, `r6/scoring.csv`, `cumulative_scores.csv`, `total_pnl.csv`, `timeouts.csv`)**: run on
+  **100 sessions**; we were **3rd, 3,381.4** (mean PnL 106k, PnL 3rd; among the 12 eligible teams volume 9th (496M vs 1.77B), orders 6th (176k vs 625k)); 1st 7882 4,473.1. Cumulative after R6: us 7th,
+  5,432.4 (1st 7669 7,313.5). 11 of 23 teams had negative mean PnL (zero points). `r6/sessions.zip` (per-session logs, 21.5 GB) still to import.
+  **Analysis and R7 plan: `round7/R6_RESULTS.md`**: 7882/2792 = our exchange volume and PnL with 3.4-3.6x our flow (the whole points gap);
+  8511 = pure exchange trader at 2.2x our notional, no flow; penalties are not a PnL source. Live flow was far tighter than our sim fields
+  (3 % share against a 15 % target). Flow x2.1 costs ~20 % PnL in a live-like sim field (+399 points on the R6 table). Experimental bot:
+  `round7/strategies/kalp_r7_x.py` (built by `make_x.py`); the incremental book was rejected (E44).
+
+## Round 7 (kit 2026-11-15, `r7/`, P = 2,500; diff vs R6 in `round7/EDA.md`)
+
+- Same Round 6-9 rules and code; products `K001`-`K300`, RFQ cap 280, 12 new customer ids.
+- **Live testing is on 100 sessions, not the 1,000 in the kit** (organisers' update via the user, 2026-11-17). The bot does not
+  read `NUM_SESSIONS`; it only raises the variance of the average PnL that gates eligibility (se ~3x the 1,000-session one).
+- **Customer horizon is 4 intervals (R6: 5).** Smart VE4H / XC0Y / YW1W (0.54-0.56), dumb GW3U / VS9Y / GN9K (0.435-0.457), rest ≈ 0.5.
+- Formula tree deeper (depth 8, up to 24 legs), more products at limit 5, max-risk penalty up to 346/unit.
+- **FINAL (2026-11-19, late evening; user's decision): `round7/final_submission/3089_round7.py` = `round7/strategies/kalp_harsh_r7.py`**
+  = Harsh's fast build with `skew_bps` 20 (+2.34k / session, t +3.3), `end_intervals` 3 and `book_stop` 1 (+0.31k, t +3.8); E61-E62,
+  407 paired sessions. Pre-flight passed. Previous final (Harsh fast) in `final_submission/candidates/3089_round7_prev_harsh_fast.py`.
+- **Speed build (2026-11-19, E64): `round7/strategies/kalp_harsh_r7_fast.py`** = kalp_harsh_r7 with identical outputs
+  (replays, live-shaped and perturbed differential tests, solo sim and a 400-interval crowd arena all exact).
+  on_market 0.89 -> 0.59 ms compute (round trip ~2.97 -> ~2.65 ms), quote 0.75 -> 0.52 ms. Not the submission
+  yet. Tools: `round7/perf/ab.py`, `liveshape.py`, `difftest.py`. Opt-in `limit_sig=6` (not exact) saves ~80 us more.
+- Earlier final (2026-11-19, evening): `round7/final_submission/3089_round7.py` = Harsh's bot, fast build
+  (`round7/harsh/harsh_r7_v1_fast.py`: identical outputs to `harsh_r7_v1.py`, on_market ~0.9 ms, quote 2x faster; E57). Ties
+  kalp_sayeed_r7 on PnL in crowded fields and wins 15-49 % more flow (23-team arenas 1st on points; E60 crowd: +2.0k PnL, +49 %
+  fills); with only one rival it trails by 4.5-12.6k (its flow controller chases that rival). All results:
+  `round7/results/R7_CANDIDATE_TABLES.md`; final head-to-head `round7/analysis/final_h2h.py` (E60). Previous final below kept as
+  `final_submission/candidates/3089_round7_prev_kalp_sayeed.py`.
+- Previous final (2026-11-19, afternoon): `round7/strategies/kalp_sayeed_r7.py` (defaults) = Sayeed's
+  bot (`round7/sayeed/sayeed_r7.py`: book adds fresh lots every interval, gain measured from the screen) + Kalp's live engineering
+  (BLAS pin, GC, limit repair, breach-tightened caps, sdk fallback). Beat Kalp's final everywhere (E50-E55): alone in the crowd
+  126.7k vs 75.6k, shared 300-session arena 107.4k vs 31.0k, holdout +17.9k vs −2.2k, real-time runner +37.9k vs −10.4k (3 rotated
+  seats) and +58.5k vs +1.3k on held-out rows; first to the exchange in 75-93 % of intervals. Kalp's fade / book controller and
+  paying penalties for flow were tested and rejected (E52-E53). Both lose with uninformed customers (−8.8k vs −14.4k).
+  Tests: `round7/analysis/h2h_teammates.py` (shared arena + points), `round7/analysis/sayeed_vs_kalp.py` (attribution, ablations).
+  Speed work E56 (identical outputs, on_market ~0.9 ms, quote 2x faster); in the real-time runner the seat order (~240 ms) dominates.
+- Previous final (2026-11-17, now `final_submission/candidates/3089_round7_prev_kalp_F1.py`): `kalp_r7_final.py` with the flow budget F1 (loss_frac 0.35,
+  boost_max 20; E46-E47): x2 fills / x2.3 notional for ~16 % PnL in the live-calibrated field (`war` x4, mixed6, 400 int), +399 points on
+  the R6 table; holds when half the rivals buy flow too, fails only against six clones of itself. Previous (loss_frac 0.08) in
+  `final_submission/candidates/`. Multi-window kit EDA: `round7/EDA.md`.
+- **Speed work (2026-11-17, E48, same outputs):** the bot pins numpy's BLAS to one thread before `import numpy`. Threaded
+  OpenBLAS made every callback 3-4x slower as a round trip (hedge 13.3 vs 3.1 ms), and E33's "live is single-threaded" was
+  never shown. Also: GC freeze, vectorised quote rounding, race-path bookkeeping deferred to the next callback. Verified with
+  `round7/perf/` (record / replay / runner_bench): 52k replayed callbacks identical. With BLAS pinned, ~2 ms per round trip is
+  the runner pickling the market, more than our compute. The kit forbids `ctypes` (pre-flight). The R7 body now differs from R6's,
+  so `build.py --sync` needs `--force`.
+- Submission candidate (2026-11-15, superseded): `round7/strategies/kalp_r7_final.py`: the R6
+  final body with R7 constants, roster and horizon 4 (`build.py --sync` derives the body from round6). Every R6 setting re-tested
+  on R7 holds (`round7/experiments_log.md` E1-E8). Solo 400 int: 274k per session (sd 61k); replay 289 int: 161k (horizon 5 would give 144k);
+  mixed crowd: 12k vs 2k for the crowd; uninformed customers ≈ 0. Sim: `round6/sim/` with `--round r7`.
+- Scoring: quadratic PS rule; ignore the linear table in `PARTICIPANTS.md` (re-confirmed by the user 2026-11-15).
+- **Harsh's R7 work (2026-11-19, branch `harsh_r7` = kalp_r7 + raj_r7 + sayeed_r7 + this): start at `round7/harsh/README.md`.**
+  - **Arena.** A 23-team shared arena (`round7/harsh/arena23.py`, PS points, rivals modelled on the R6 live table).
+    - It replaces each bot's clock with the session clock: Kalp's bot reads `time.monotonic()`.
+    - The sim engine now sends `winner` in customer results, as the live runner does.
+  - **Kalp's engine fails in a crowd.** Every bot on it pays ~237k impact a session and is near or below the eligibility
+    cliff. Sayeed's screen-priced book led every field.
+  - **`round7/harsh/harsh_r7_v1.py`** = Sayeed's architecture plus three changes:
+    - a book inventory skew (+6k / +18k a session);
+    - a rival-aware flow budget (live results name the winner);
+    - an interval-limit safety in `hedge()`.
+    - All constants come from the training half only (intervals 1-150).
+  - **Final test, fresh seeds:** 57.9k a session, 1st on volume and orders, 2nd on PnL; P(1st on points) 0.97. On the real
+    held-out half, every book bot loses in the 23-crowd; harsh the least (-1.4k).
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 

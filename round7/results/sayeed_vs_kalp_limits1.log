@@ -1,0 +1,148 @@
+job 1/120 (77s, elapsed 80s)
+job 2/120 (73s, elapsed 80s)
+job 3/120 (73s, elapsed 80s)
+job 4/120 (76s, elapsed 80s)
+job 5/120 (78s, elapsed 81s)
+job 6/120 (74s, elapsed 81s)
+job 7/120 (74s, elapsed 81s)
+job 8/120 (78s, elapsed 81s)
+job 9/120 (77s, elapsed 81s)
+job 10/120 (73s, elapsed 81s)
+job 11/120 (72s, elapsed 81s)
+job 12/120 (74s, elapsed 150s)
+job 13/120 (74s, elapsed 150s)
+job 14/120 (71s, elapsed 150s)
+job 15/120 (70s, elapsed 150s)
+job 16/120 (74s, elapsed 151s)
+job 17/120 (77s, elapsed 154s)
+job 18/120 (75s, elapsed 155s)
+job 19/120 (73s, elapsed 155s)
+job 20/120 (77s, elapsed 158s)
+job 21/120 (74s, elapsed 158s)
+job 22/120 (69s, elapsed 158s)
+job 23/120 (69s, elapsed 217s)
+job 24/120 (71s, elapsed 219s)
+job 25/120 (76s, elapsed 226s)
+job 26/120 (73s, elapsed 226s)
+job 27/120 (73s, elapsed 226s)
+job 28/120 (76s, elapsed 228s)
+job 29/120 (75s, elapsed 229s)
+job 30/120 (69s, elapsed 229s)
+job 31/120 (70s, elapsed 229s)
+job 32/120 (74s, elapsed 231s)
+job 33/120 (78s, elapsed 237s)
+job 34/120 (73s, elapsed 290s)
+job 35/120 (74s, elapsed 293s)
+job 36/120 (77s, elapsed 302s)
+job 37/120 (77s, elapsed 302s)
+job 38/120 (74s, elapsed 302s)
+job 39/120 (73s, elapsed 302s)
+job 40/120 (78s, elapsed 305s)
+job 41/120 (75s, elapsed 305s)
+job 42/120 (70s, elapsed 305s)
+job 43/120 (70s, elapsed 305s)
+job 44/120 (73s, elapsed 311s)
+job 45/120 (76s, elapsed 367s)
+job 46/120 (73s, elapsed 367s)
+job 47/120 (71s, elapsed 371s)
+job 48/120 (76s, elapsed 376s)
+job 49/120 (78s, elapsed 379s)
+job 50/120 (75s, elapsed 379s)
+job 51/120 (75s, elapsed 379s)
+job 52/120 (78s, elapsed 380s)
+job 53/120 (78s, elapsed 382s)
+job 54/120 (73s, elapsed 382s)
+job 55/120 (75s, elapsed 386s)
+job 56/120 (76s, elapsed 444s)
+job 57/120 (75s, elapsed 444s)
+job 58/120 (71s, elapsed 444s)
+job 59/120 (72s, elapsed 448s)
+job 60/120 (75s, elapsed 453s)
+job 61/120 (75s, elapsed 454s)
+job 62/120 (72s, elapsed 454s)
+job 63/120 (71s, elapsed 454s)
+job 64/120 (74s, elapsed 456s)
+job 65/120 (77s, elapsed 461s)
+job 66/120 (73s, elapsed 461s)
+job 67/120 (73s, elapsed 517s)
+job 68/120 (77s, elapsed 521s)
+job 69/120 (76s, elapsed 521s)
+job 70/120 (73s, elapsed 522s)
+job 71/120 (73s, elapsed 525s)
+job 72/120 (78s, elapsed 530s)
+job 73/120 (76s, elapsed 530s)
+job 74/120 (74s, elapsed 530s)
+job 75/120 (75s, elapsed 532s)
+job 76/120 (77s, elapsed 538s)
+job 77/120 (70s, elapsed 538s)
+job 78/120 (68s, elapsed 585s)
+job 79/120 (69s, elapsed 590s)
+job 80/120 (71s, elapsed 593s)
+job 81/120 (70s, elapsed 593s)
+job 82/120 (67s, elapsed 593s)
+job 83/120 (67s, elapsed 597s)
+job 84/120 (71s, elapsed 601s)
+job 85/120 (70s, elapsed 601s)
+job 86/120 (67s, elapsed 601s)
+job 87/120 (64s, elapsed 601s)
+job 88/120 (68s, elapsed 607s)
+job 89/120 (75s, elapsed 661s)
+job 90/120 (71s, elapsed 662s)
+job 91/120 (69s, elapsed 663s)
+job 92/120 (74s, elapsed 668s)
+job 93/120 (76s, elapsed 669s)
+job 94/120 (71s, elapsed 669s)
+job 95/120 (71s, elapsed 669s)
+job 96/120 (76s, elapsed 675s)
+job 97/120 (71s, elapsed 675s)
+job 98/120 (68s, elapsed 675s)
+job 99/120 (67s, elapsed 675s)
+job 100/120 (70s, elapsed 732s)
+job 101/120 (74s, elapsed 738s)
+job 102/120 (72s, elapsed 738s)
+job 103/120 (71s, elapsed 739s)
+job 104/120 (75s, elapsed 744s)
+job 105/120 (71s, elapsed 744s)
+job 106/120 (68s, elapsed 744s)
+job 107/120 (68s, elapsed 744s)
+job 108/120 (73s, elapsed 746s)
+job 109/120 (78s, elapsed 752s)
+job 110/120 (74s, elapsed 752s)
+job 111/120 (71s, elapsed 804s)
+job 112/120 (71s, elapsed 807s)
+job 113/120 (65s, elapsed 807s)
+job 114/120 (62s, elapsed 807s)
+job 115/120 (63s, elapsed 807s)
+job 116/120 (65s, elapsed 807s)
+job 117/120 (64s, elapsed 807s)
+job 118/120 (60s, elapsed 807s)
+job 119/120 (59s, elapsed 807s)
+job 120/120 (58s, elapsed 808s)
+
+## solo: 30 sessions, each variant alone in the mixed6 crowd
+| bot | PnL (se) | vs kalp_final (se) | fills | notional | gross exposure | limit use | crowd PnL | check |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ks_cap1 | 126.1k (7.4k) | +0.0k (0.0k) | 5,380 | 13.24M | 1.95M | 57% | -10.4k | 0 |
+| ks_exp | 118.9k (6.8k) | +0.0k (0.0k) | 5,339 | 13.76M | 1.93M | 56% | -10.8k | 0 |
+| ks_exp_m15 | 123.6k (7.3k) | +0.0k (0.0k) | 5,317 | 13.75M | 1.93M | 56% | -11.2k | 0 |
+| ks_exp_cap1 | 121.2k (6.9k) | +0.0k (0.0k) | 5,552 | 14.15M | 1.97M | 58% | -10.3k | 0 |
+
+Attribution per session (k): units traded, impact/edge at execution, move over the 4-interval horizon, holding beyond it; fees and penalties
+| bot | source | units | at exec | alpha 4 int | hold | net |
+|---|---|---:|---:|---:|---:|---:|
+| ks_cap1 | book | 509,955 | -215.7 | 438.8 | -38.7 | 184.4 |
+| ks_cap1 | hedge_mkt | 24,083 | 13.5 | -27.6 | 26.7 | 12.6 |
+| ks_cap1 | cust | 26,895 | -40.4 | -4.7 | 11.0 | -34.1 |
+| ks_cap1 | fees / penalties | | -36.9 | | | -0.0 |
+| ks_exp | book | 483,386 | -201.6 | 406.9 | -17.8 | 187.5 |
+| ks_exp | hedge_mkt | 3,328 | 0.5 | -2.3 | 2.2 | 0.4 |
+| ks_exp | cust | 26,974 | -40.8 | -3.2 | 11.2 | -32.8 |
+| ks_exp | fees / penalties | | -32.7 | | | -3.5 |
+| ks_exp_m15 | book | 483,729 | -199.0 | 406.0 | -8.8 | 198.1 |
+| ks_exp_m15 | hedge_mkt | 2,938 | 0.3 | -1.7 | 1.2 | -0.2 |
+| ks_exp_m15 | cust | 26,850 | -41.0 | -4.2 | 6.0 | -39.1 |
+| ks_exp_m15 | fees / penalties | | -32.7 | | | -2.5 |
+| ks_exp_cap1 | book | 510,661 | -213.9 | 439.4 | -34.6 | 190.9 |
+| ks_exp_cap1 | hedge_mkt | 23,548 | 12.9 | -26.7 | 24.4 | 10.6 |
+| ks_exp_cap1 | cust | 27,676 | -42.4 | -2.6 | 7.8 | -37.2 |
+| ks_exp_cap1 | fees / penalties | | -36.9 | | | -6.3 |

@@ -145,7 +145,8 @@ class ImpactBook:
 
 def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 0.012), cap_mult=1.0, hl_sigma=0.4,
                 damping=0.01, max_breaches=10, roster_types=None, record=False, horizon=5, rival_impact=None,
-                time_calls=False, broadcast=True, cheat=False, version_on_trade=False, order_mode="random"):
+                time_calls=False, broadcast=True, cheat=False, version_on_trade=False, order_mode="random",
+                latency=0.0, stale=0.0):
     """bots: list of (label, dealer). Returns {label: summary dict}.
     order_mode: 'random' = dealers are called and their trades arrive in a random order each row; 'fixed' = in the
     order of `bots` (the first is the fastest), e.g. to test a bot that is always last."""
@@ -269,6 +270,9 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
             screen[0] = None
             if version_on_trade:
                 version[0] += 1
+        # live, every trade batch is acknowledged with its executions (the runner then calls on_ack)
+        if hasattr(dealers[lab], "on_ack") and not a.halted:
+            call(lab, "on_ack", {"type": "ack", "status": "accepted", "executions": done})
         return done
 
     def checkpoint(lab, final):
@@ -284,6 +288,23 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
         gc = float(gex @ K.g_pen)
         setattr(a, pen_attr, getattr(a, pen_attr) + c); setattr(a, gpen_attr, getattr(a, gpen_attr) + gc)
         a.cash -= c + gc
+
+    # latency model (live runner): the row-0 batch from on_market() lands after quote(); a hedge batch is late with
+    # probability `latency` (lands on the next row, after that row's on_market()/quote(), before its hedge()); a late batch
+    # is rejected whole (STALE_PRICE) with probability `stale`
+    lat_rng = np.random.default_rng(seed + 424242)
+    om_items = {}; deferred = {}
+
+    def land_late(lab, row, k):
+        if om_items.get(lab):
+            do_trades(lab, om_items.pop(lab), row, k)
+        if deferred.get(lab):
+            tr = deferred.pop(lab)
+            if lat_rng.random() < stale:
+                if hasattr(dealers[lab], "on_ack") and not acc[lab].halted:
+                    call(lab, "on_ack", {"type": "ack", "status": "rejected", "code": "STALE_PRICE"})
+            else:
+                do_trades(lab, tr, row, k)
 
     trace = [] if record else None
     for k in range(1, S.n_int + 1):
@@ -312,9 +333,10 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
                     for act in out or []:
                         if isinstance(act, dict) and act.get("type") == "trades":
                             items += list(act.get("trades") or [])
-                    done = do_trades(lab, items, row, k)
-                    if items and hasattr(dealers[lab], "on_ack"):
-                        call(lab, "on_ack", {"type": "ack", "status": "accepted", "executions": done})
+                    if latency > 0:
+                        om_items[lab] = items
+                    else:
+                        do_trades(lab, items, row, k)
                     pre_pos[lab] = None
             for lab in order_labs:
                 if acc[lab].halted:
@@ -339,6 +361,8 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
                                         d[lab] = px
                                 except Exception:
                                     pass
+                if latency > 0:
+                    land_late(lab, row, k)
                 m = market(row, k, public, False)
                 collected.append((lab, call(lab, "hedge", m, portfolio(lab, k))))
             # phase B: trades arrive in random order; after each batch every other dealer gets the price update
@@ -347,6 +371,9 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
             missed = set()          # in-flight dealers that saw an update they could not act on (runner: hedge_wanted)
             for lab, trades in collected:
                 if not trades:
+                    continue
+                if latency > 0 and lat_rng.random() < latency:
+                    deferred[lab] = trades; inflight.discard(lab)
                     continue
                 do_trades(lab, trades, row, k)
                 inflight.discard(lab)
@@ -404,7 +431,7 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
                 pending_results[lab].append({"type": "customer_result", "order_id": o["order_id"], "interval_id": k,
                                              "product_id": o["product_id"], "customer_id": o["customer_id"],
                                              "side": o["side"], "quantity": o["quantity"],
-                                             "price": best, "traded": winner == lab,
+                                             "price": best, "traded": winner == lab, "winner": winner,
                                              "status": "filled" if winner is not None else "expired"})
         quotes = {}
         for lab in dealers:
@@ -422,6 +449,8 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
                 for res in pending_results[lab]:
                     call(lab, "on_customer_result", res)
                 pending_results[lab] = []
+                if latency > 0:
+                    land_late(lab, row, S.n_int)
             m = market(row, S.n_int, [], True)
             do_trades(lab, call(lab, "hedge", m, portfolio(lab, S.n_int)), row, S.n_int)
     srow = min(last + S.close_ticks - 1 + TICKS * S.settle_delay, S.rows - 1)

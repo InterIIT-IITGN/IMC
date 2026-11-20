@@ -21,12 +21,12 @@ from round6.sim import run as R
 
 def job(args):
     path, configs, opts, seed = args
-    K, H = R.kit()
+    K, H, roster, horizon, _ = R.round_cfg(opts)
     S = R.make_session(opts, seed)
-    types = R.customer_types(opts.get("roster") or R.ROSTER_R6)
+    types = R.customer_types(roster)
     eng = dict(seed=seed, quote_every=opts.get("quote_every", "last"), cap=tuple(opts.get("cap", (0.003, 0.012))),
                cap_mult=opts.get("cap_mult", 1.0), hl_sigma=opts.get("hl_sigma", 0.4), damping=opts.get("damping", 0.01),
-               horizon=opts.get("horizon", 5), version_on_trade=opts.get("version_on_trade", False),
+               horizon=horizon, version_on_trade=opts.get("version_on_trade", False),
                order_mode=opts.get("order_mode", "random"))
     out = []
     for cfg in configs:
@@ -51,6 +51,7 @@ def main(argv=None):
     ap.add_argument("--intervals", type=int, default=200)
     ap.add_argument("--seed", type=int, default=5000)
     ap.add_argument("--field", default="informed")
+    ap.add_argument("--round", default="r6")
     ap.add_argument("--opts", default="{}")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--out", default=None)
@@ -65,13 +66,13 @@ def main(argv=None):
     else:
         configs = [{}]
     configs = [{**base, **c} for c in configs]
-    opts = {"source": a.source, "intervals": a.intervals, "field": a.field, **json.loads(a.opts)}
+    opts = {"source": a.source, "intervals": a.intervals, "field": a.field, "round": a.round, **json.loads(a.opts)}
     t0 = time.time()
     jobs = [(a.bot, configs, opts, a.seed + s) for s in range(a.sessions)]
     with ProcessPoolExecutor(a.workers) as ex:
         results = list(ex.map(job, jobs))
     P = np.array([[r["pnl"] for r in out] for _, out in results])        # sessions x configs
-    print(f"{a.bot} source={a.source} field={a.field} sessions={a.sessions} intervals={a.intervals} opts={a.opts} "
+    print(f"{a.bot} round={a.round} source={a.source} field={a.field} sessions={a.sessions} intervals={a.intervals} opts={a.opts} "
           f"base={a.base} ({time.time() - t0:.0f}s)")
     hdr = f"{'#':>3s} {'config':58s} {'pnl':>8s} {'se':>6s} {'diff':>7s} {'dse':>6s} {'ploss':>5s} {'fills':>6s} {'notional':>9s} " \
           f"{'edge':>8s} {'inv':>8s} {'impact':>7s} {'fees':>6s} {'pen':>6s} {'brch':>5s} {'dumb':>5s} {'neut':>5s} {'smart':>5s}"
