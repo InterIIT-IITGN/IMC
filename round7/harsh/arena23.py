@@ -221,7 +221,7 @@ def job(args):
     t0 = time.time()
     res = R.run_session(K, S, dealers, field=field, seed=seed, quote_every="last", cap=(0.003, 0.012),
                         cap_mult=opts.get("cap_mult", 1.0), hl_sigma=0.4, damping=0.01, horizon=4,
-                        version_on_trade=opts.get("version_on_trade", True), order_mode="random",
+                        version_on_trade=opts.get("version_on_trade", True), order_mode=opts.get("order_mode", "random"),
                         latency=opts.get("latency", 0.0), stale=opts.get("stale", 0.0),
                         time_calls=opts.get("time_calls", False),
                         rival_impact=lambda book, S_, row, k, rng: clock.set(row))

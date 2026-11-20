@@ -70,3 +70,52 @@ python -m round7.claude.bench --name NAME --variants '{"harsh": ["round7/harsh/h
 round7/claude/final_test.sh                                                    # the four final tests
 PYTHONIOENCODING=utf-8 python r7/r7_demo.py --bot round7/claude/claude_r7.py --check-only
 ```
+
+## v2 (2026-11-20): `claude_r7_v2.py`, the stable build
+
+Question from the team: the bots "assume they are first at the exchange"; behind a faster dealer they go negative.
+
+**Bot.** `claude_r7_v2.py` = `round7/strategies/kalp_harsh_r7_fast.py` (the fastest build) with four constructor values
+changed: `book_skew_bps` 15, `gap_w` 1.25 (new parameter), `book_lim` 0.8, `cap_frac` 0.99. The signal gate stays ON
+(Harsh's values). With Kalp's four values it reproduces kalp_harsh_r7_fast exactly (same session results, md5 of the result
+file). Pre-flight passed (233 warnings, as Kalp's).
+
+**New tools.** `seats.py`: the same bots in one session called in a FIXED order (first = fastest), `rotate` or `pair` mode,
+paired differences. `bench.py --opts '{"order_mode":"fixed"}'` (and `"seat":"first"`): the 23-team arena with our seat always
+last / always first (`arena23.py` now passes `order_mode` through; default unchanged). `rt_race.sh`: two bots through the
+organisers' real-time runner in both connection orders.
+
+**Results (PnL per session; 400 intervals unless said; d = paired difference to v2, se in brackets).**
+
+| test | v2 | kalp_harsh_r7_fast | Bhavay_r7_v2 | claude_r7 settings on the fast build |
+| --- | ---: | ---: | ---: | ---: |
+| 23-team arena, our seat always LAST (g3, 8 sessions) | 22.7k, worst +9.9k | 23.2k, worst +11.8k | 7.7k, worst −33.8k, P(eligible) 0.85 | 18.9k |
+| 23-team arena, our seat always FIRST (g3, 6 sessions) | 208.1k | 203.0k | 191.9k | 195.0k |
+| 23-team arena, random order, fresh seeds (h1, 10 sessions) | 43.4k | 17.3k, worst −55.7k | 63.9k | 46.2k (claude_r7 itself) |
+| same, real held-out history, 10 x 139 (h2) | −3.0k | −11.3k | +12.4k | +2.4k |
+| held-out history, our seat always last, 10 x 139 (g4) | +6.9k | +4.0k | | |
+| seat race, first of 3 (2 rivals = Kalp's bot; s5, 12 sessions) | 238.8k | | 226.0k | 228.6k |
+| seat race, behind 2 of Kalp's bots (s5) | 14.2k | | 7.1k, worst −56.3k | 13.0k |
+
+**What decides stability: the signal gate.** With the gate off (Bhavay_r7_v2's change) or half open (`gate_t0` 0 or 0.5), on v2:
+
+| gate | random order (g2) | held-out, random order (g2) | always last (g3 / g4) | behind 2 rivals (s5) |
+| --- | ---: | ---: | ---: | ---: |
+| off | +11.8k (6.0k) | +10.7k (1.4k) | −15.2k (6.5k), worst −31.9k | −9.4k (4.7k), worst −62.7k |
+| t0 0, w 1.5 | +3.9k (3.8k) | +8.1k (1.8k) | −4.5k (3.8k); −9.1k (1.9k) | −8.2k (3.8k) |
+| t0 0.5, w 1.0 | +5.5k (4.0k) | +5.6k (0.9k) | −8.8k (2.2k) | |
+
+An open gate earns more when the bot sometimes reaches the exchange first and loses when it never does. Kept ON: the
+choice that cannot go badly wrong. If the team believes we will often be first, Bhavay_r7_v2 has the higher mean.
+
+**Book settings.** In the seat race (s3, s4: 14 + 16 sessions, paired vs skew 20 / gap 1.5): skew 15 + gap 1.25 +18.6k (2.8k)
+first, −0.5k (1.3k) behind; skew 10 + gap 1.25 +21.8k (3.7k) first, +1.0k behind, but −6.6k (4.7k) in the 23-team
+arena (g1); skew 15 + gap 1.25 −3.0k (3.7k) there. `book_lim` 0.5 vs 0.8: no difference in the seat race.
+
+**Real time** (organisers' runner, 100 intervals of 2 s, two bots, both connection orders, two data windows; 8 runs, four
+at a time on one laptop, so the race winner was partly luck): the winner of the race made 42-62k and the other −8k to
++12k, whichever bot it was. No errors, penalties or late messages. Too few runs to rank the settings.
+
+**Limits.** Same simulator and rival models as before. Always-last and always-first are the two extremes; live is somewhere
+between and depends on connection order and speed, which nobody can test from here. Kalp's `rt_race.py` was not in the repo, so his exact
+test was not rerun. In random order v2 is below the eligibility line on the held-out history (−3.0k), as is Kalp's.

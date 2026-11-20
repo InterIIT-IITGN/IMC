@@ -1,0 +1,6 @@
+s1_rotate_crowd: mode=rotate 5 x 400 int, seeds 70000+, crowd=mixed6 field=warx4 acc_mult=1 (97 s)
+bot               seat 1    seat 2    seat 3    seat 4      mean      se  worst seat   fills    pen
+kalp              178158     11777     11660     14170     53941   12338       11660    2506      0
+akshit            205448     38080      2725      1336     61897   10702        1336    3078      0
+bhavay            207776     -7717    -34226    -41561     31068   16346      -41561    2802      0
+sayeed            183031      7820     18529     20226     57402    9828        7820    2577      0

@@ -57,7 +57,7 @@ def main():
     base = [list(x) for x in A.FIELDS[a.field] if x[0] != "harsh" and x[0] not in a.drop.split(",")]
     jobs = []
     for vn, (path, prm) in variants.items():
-        spec = tuple(tuple(x) for x in base + [["me", path, prm]])
+        spec = tuple(tuple(x) for x in (([["me", path, prm]] + base) if opts.get("seat") == "first" else (base + [["me", path, prm]])))  # with order_mode "fixed": seat first / last
         jobs += [(vn, spec, a.gen, a.intervals, a.seed + s, opts) for s in range(a.sessions)]
     jobs.sort(key=lambda j: j[4])
     labels = [x[0] for x in base] + ["me"]

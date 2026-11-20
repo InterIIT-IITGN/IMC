@@ -1,0 +1,12 @@
+{"kalp":"round7/strategies/kalp_harsh_r7_fast.py",
+ "claude":"round7/claude/claude_r7.py",
+ "lim05":["round7/claude/claude_r7.py",{"book_lim":0.5}],
+ "gap1":["round7/claude/claude_r7.py",{"gap_w":1.0}],
+ "skew5":["round7/claude/claude_r7.py",{"book_skew_bps":5.0}],
+ "cap95":["round7/claude/claude_r7.py",{"cap_frac":0.95}],
+ "lim05_gap1":["round7/claude/claude_r7.py",{"book_lim":0.5,"gap_w":1.0}],
+ "harshdef":["round7/claude/claude_r7.py",{"book_lim":0.5,"gap_w":1.0,"book_skew_bps":5.0,"cap_frac":0.95}],
+ "qskew20":["round7/claude/claude_r7.py",{"skew_bps":20.0}],
+ "bhavay":"round7/bhavay/Bhavay_r7_v2.py",
+ "bhav_noretry":["round7/bhavay/Bhavay_r7_v2.py",{"rebook":""}],
+ "sayeed":"round7/sayeed/sayeed_r7.py"}
