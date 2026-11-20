@@ -1,16 +1,16 @@
-"""Bhavay_r7_v2: Round 7 dealer (team 3089). Plan and tests: round7/bhavay_strategy_plan.md.
+"""Bhavay_r7_v2: Round 7 dealer (team 3089).
 
-v2 = Bhavay_r7 + gate_book (default on): the book's fair-vs-screen gap and its inventory skew are scaled by the signal
-gate, as the customer signal and the flow budget already are. While the gate is open (informed customers) v2 trades
-exactly as Bhavay_r7; when the gate closes (customers carry no information) the book stops trading on gaps and skew
-alone, which is where an uninformed session loses its money (impact and fees). With gate_book=False v2 = Bhavay_r7.
+v2 = Bhavay_r7 with the signal gate switched off (gate_from=100000). The gate shrank the customer signal and the flow
+budget whenever its t-statistic was below 2.5; with these customers that takes ~50 intervals even when they ARE informed, and
+it shut the bot down for long stretches of informed sessions. Paired tests in the 23-team arena (same 22 rivals), v2 vs
+Bhavay_r7: informed +8.3k / session (se 4.3k); half-informed +12.6k (4.9k), P(eligible) 0.03 -> 0.87; real held-out half
++8.9k (1.5k), every session positive; customers a quarter informed +2.0k (6.9k), both ineligible; uninformed -16.7k (4.3k),
+both ineligible (every team bot scores zero there). gate_from=15 restores Bhavay_r7 exactly.
+gate_book (off): scales the book's gap and skew by the gate; tested and rejected.
 
-= Harsh's fast build (harsh_r7_v1_fast.py) with claude_r7's four settings (book_skew_bps 20, gap_w 1.5, book_lim 0.8,
-cap_frac 0.99; with rebook=False the outputs are identical to round7/claude/claude_r7.py, 0 / 25,982 replay mismatches),
-plus two switches:
-    - rebook="retry" (default, Sayeed's): hedge() re-sends the book lots the interval-start book wanted and did not get
-      (a faster dealer moved the price past our limit), never more than was missing, sized on the move still to come
-    - warm_book (default 1.0 = off): book size multiplier until the signal gate has gate_from scored intervals
+Bhavay_r7 = Harsh's fast build (harsh_r7_v1_fast.py) with claude_r7's four settings (book_skew_bps 20, gap_w 1.5, book_lim 0.8,
+cap_frac 0.99; with rebook=False identical to claude_r7) plus Sayeed's rebook="retry" (hedge() re-sends book lots wanted at the
+open and not filled). warm_book (off) was tested and rejected.
 
 The original description of the base follows.
 
@@ -123,10 +123,10 @@ class Dealer:
                  cap_frac=0.99,
                  accept_lo=3.0, accept_hi=25.0, rival_prior=20.0, forget=0.995, end_intervals=4, default_vol_bps=105.0,
                  book=True, book_gamma=1.5, book_stop=2, fit_passes=3, fit_bps=2.5,
-                 gate_from=15, gate_t0=1.0, gate_w=1.5,
+                 gate_from=100000, gate_t0=1.0, gate_w=1.5,
                  gap_k=0.0, gap_margin_bps=1.0, gap_min=2, book_lim=0.8, book_chunks=1, book_skew_bps=20.0, safety=True,
                  flow_adapt=True, lf_lo=0.2, lf_hi=0.6, lf_step=0.01, lead_margin=0.15, kappa=1.5, adapt_from=20,
-                 tilt_max=2.0, gap_w=1.5, rebook="retry", rebook_gamma=1.5, rebook_min_bps=0.0, warm_book=1.0, gate_book=True):
+                 tilt_max=2.0, gap_w=1.5, rebook="retry", rebook_gamma=1.5, rebook_min_bps=0.0, warm_book=1.0, gate_book=False):
         self.gate_book = gate_book             # v2: the book's gap and skew terms follow the signal gate
         self.gap_w = gap_w                     # weight of the fair-vs-screen gap in the book's edge (claude_r7)
         self.rebook = rebook                   # "retry": hedge() re-sends book lots wanted at the open and not filled
