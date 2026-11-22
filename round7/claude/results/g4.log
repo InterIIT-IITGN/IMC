@@ -1,0 +1,12 @@
+g4_last: field=r6like gen=r7train 10 x 400 int, seeds 65000+, opts {"order_mode":"fixed"} drop [] (635 s)
+variant                       pnl     se   worst  fills  notl M  impact   pen | points  boot P(el) |   d pnl   (se) d fills d notl  d pts best rival pnl
+v2                          22599   2728   10951   2831    7.47   54174     0 |   3974  4007  1.00 |     ref                                  kalp 186866
+v2_gate_t05                 13838   3567   -6068   2655    7.16  116503     0 |   3974  3967  1.00 |   -8761   2161    -176  -0.31     +0     kalp 183747
+v2_softgate                 13508   2880   -2852   2633    7.09  133276     0 |   3974  3984  1.00 |   -9091   1912    -198  -0.38     +0     kalp 183528
+kalp                        22843   3175    6908   3095    9.11   55875     0 |   3974  4063  1.00 |    +244   2745    +264  +1.64     +0     kalp 186910
+g4_holdout_last: field=r6like gen=holdout 10 x 139 int, seeds 96900+, opts {"order_mode":"fixed"} drop [] (210 s)
+variant                       pnl     se   worst  fills  notl M  impact   pen | points  boot P(el) |   d pnl   (se) d fills d notl  d pts best rival pnl
+v2                           6944    586    3810    654    1.75   11778     0 |   4473  4478  1.00 |     ref                                  kalp 46078
+v2_gate_t05                  5712    760    2301    729    1.83   14083     0 |   4473  4486  1.00 |   -1232    280     +76  +0.08     +0     kalp 45833
+v2_softgate                  2065    598    -918    917    2.28   22493     0 |   4575  4573  1.00 |   -4879    379    +264  +0.52   +102     kalp 45668
+kalp                         4034    935     162    903    3.14   16589     0 |   4575  4560  1.00 |   -2910   1127    +249  +1.38   +102     kalp 47097

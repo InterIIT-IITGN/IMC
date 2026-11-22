@@ -1,0 +1,6 @@
+h1_fresh: field=r6like gen=r7 10 x 400 int, seeds 99000+, opts {} drop [] (731 s)
+variant                       pnl     se   worst  fills  notl M  impact   pen | points  boot P(el) |   d pnl   (se) d fills d notl  d pts best rival pnl
+kalp                        17294  12551  -55686   3589   11.53  240243     0 |   4478  4005  0.92 |     ref                                sayeed 32053
+v2final                     43401   8564    7822   4011   11.45  198726     0 |   4894  4847  1.00 |  +26107   6811    +421  -0.09   +416   sayeed 25065
+claude_r7                   46240   8885     295   5411   15.47  170408     0 |   5000  5000  1.00 |  +28946   5362   +1822  +3.94   +522   sayeed 27570
+bhavay_v2                   63874   9154   28819   5914   16.63  191949     0 |   5000  5000  1.00 |  +46581   6013   +2325  +5.09   +522   sayeed 28896
