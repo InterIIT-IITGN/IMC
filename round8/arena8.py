@@ -150,6 +150,13 @@ def job(args):
         if mod is not None and getattr(mod, "time", None) is time:
             mod.time = clock
         dealers.append((lab, Timed(d)))
+    order_mode = opts.get("order_mode", "random")
+    if order_mode == "session":
+        # live-like race: the exchange broadcasts to dealers in connection order (random per session), so the order is
+        # fixed within a session and reshuffled between sessions (same permutation for every variant of a bench)
+        perm = np.random.default_rng(seed + 7770).permutation(len(dealers))
+        dealers = [dealers[i] for i in perm]
+        order_mode = "fixed"
     if opts.get("seat_of") is not None:
         j = [lab for lab, _ in dealers].index(opts["seat_of"])
         seat = int(opts.get("seat", 1))
@@ -160,7 +167,7 @@ def job(args):
     res = R.run_session(K, S, dealers, field=field, seed=seed, quote_every="last", cap=tuple(opts.get("cap", (0.003, 0.012))),
                         cap_mult=opts.get("cap_mult", 1.0), hl_sigma=opts.get("hl_sigma", 0.4),
                         damping=opts.get("damping", 0.01), horizon=HORIZON,
-                        version_on_trade=opts.get("version_on_trade", True), order_mode=opts.get("order_mode", "random"),
+                        version_on_trade=opts.get("version_on_trade", True), order_mode=order_mode,
                         latency=opts.get("latency", 0.0), stale=opts.get("stale", 0.0),
                         time_calls=opts.get("time_calls", False),
                         rival_impact=lambda book, S_, row, k, rng: clock.set(row))

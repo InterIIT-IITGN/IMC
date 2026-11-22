@@ -1,0 +1,8 @@
+{"h2_qs20_end3": ["round8/raj/raj_r8.py", {"skew_bps": 20.0, "end_intervals": 3, "book_stop": 1}],
+ "h2_gate_t": ["round8/raj/raj_r8.py", {"gate_mode": "t", "gate_from": 15}],
+ "h2_noretry": ["round8/raj/raj_r8.py", {"rebook": null}],
+ "h2_gap125": ["round8/raj/raj_r8.py", {"gap_w": 1.25}],
+ "h2_band": ["round8/raj/raj_r8.py", {"roster_band": 0.03}],
+ "h2_g1.2": ["round8/raj/raj_r8.py", {"book_gamma": 1.2}],
+ "h2_g2.0": ["round8/raj/raj_r8.py", {"book_gamma": 2.0}],
+ "h2_bskew15": ["round8/raj/raj_r8.py", {"book_skew_bps": 15.0}]}
