@@ -157,6 +157,11 @@ def job(args):
         perm = np.random.default_rng(seed + 7770).permutation(len(dealers))
         dealers = [dealers[i] for i in perm]
         order_mode = "fixed"
+        # balanced seats: {seed: seat} puts `ours` at that seat (1 = first to the exchange) in that session
+        smap = opts.get("seat_map") or {}
+        if str(seed) in smap:
+            j = [lab for lab, _ in dealers].index("ours")
+            dealers.insert(int(smap[str(seed)]) - 1, dealers.pop(j))
     if opts.get("seat_of") is not None:
         j = [lab for lab, _ in dealers].index(opts["seat_of"])
         seat = int(opts.get("seat", 1))
