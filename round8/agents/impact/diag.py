@@ -205,6 +205,11 @@ def main():
         print(f"{nm}: impact left in the fit's input, rms (signed by move): baseline T-I {np.sqrt(((t - i) ** 2).mean()):.1f} "
               f"({((t - i) * sg).mean():+.1f}), tracker T-I-Rv {np.sqrt(((t - i - rr) ** 2).mean()):.1f} "
               f"({((t - i - rr) * sg).mean():+.1f}); T {np.sqrt((t ** 2).mean()):.1f} ({(t * sg).mean():+.1f})")
+    g = np.array([d["gate"] for d in ours.d_om]); kk = np.array([d["k"] for d in ours.d_om])
+    q = [(lo, hi) for lo, hi in ((1, 25), (26, 50), (51, 100), (101, 150), (151, 200), (201, 300)) if (kk >= lo).any() and lo <= kk.max()]
+    print("gate by interval range: " + "  ".join(f"{lo}-{hi}: {g[(kk >= lo) & (kk <= hi)].mean():.2f}" for lo, hi in q
+                                                 if ((kk >= lo) & (kk <= hi)).any()) +
+          f"  | b_info at the end {getattr(ours, 'b_info', float('nan')):.2f}")
     if a.out:
         np.savez_compressed(a.out, eb=eb, er=er, T=T, own=own, I=I, Rv=Rv, mv=mv, ind=ind)
 

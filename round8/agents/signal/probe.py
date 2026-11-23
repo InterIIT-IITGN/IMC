@@ -21,6 +21,7 @@ def main():
     ap.add_argument("--intervals", type=int, default=200); ap.add_argument("--seed", type=int, default=64000)
     ap.add_argument("--seat", type=int, default=0, help="1 = first to the exchange; 0 = the session's random order")
     ap.add_argument("--opts", default="{}"); ap.add_argument("--every", type=int, default=25)
+    ap.add_argument("--live_open", action="store_true", help="every on_market() sees the boundary prices (impact agent's bench_x wrapper)")
     a = ap.parse_args()
     if "r8" == a.gen or "holdout" == a.gen:
         raise SystemExit("tuning data only")
@@ -41,12 +42,16 @@ def main():
     if a.seat > 0:
         j = [lab for lab, _ in dealers].index("ours")
         dealers.insert(a.seat - 1, dealers.pop(j))
+    if a.live_open:
+        from round8.agents.impact.bench_x import BoundaryOpen   # read-only use of the impact agent's wrapper
+        boundary = {}
+        dealers = [(lab, BoundaryOpen(d, boundary)) for lab, d in dealers]
     t0 = time.time()
     res = R.run_session(K, S, dealers, field=R.Field("none", R.customer_types(roster), a.seed, 1.0), seed=a.seed,
                         quote_every="last", cap=(0.003, 0.012), hl_sigma=0.4, damping=0.01, horizon=A.HORIZON,
                         version_on_trade=True, order_mode="fixed", rival_impact=lambda b, S_, row, k, rng: clock.set(row))
     seat = [lab for lab, _ in dealers].index("ours") + 1
-    print(f"seed {a.seed} seat {seat} opts {a.opts} params {a.params} ({time.time() - t0:.0f} s)")
+    print(f"seed {a.seed} seat {seat} live_open {a.live_open} opts {a.opts} params {a.params} ({time.time() - t0:.0f} s)")
     print("  k  th_lag0 th_lag1  w_alt th_eff  gate b_info")
     for row in getattr(ours, "trace_log", []):
         k = row[0]

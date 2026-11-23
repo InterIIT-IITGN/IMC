@@ -158,7 +158,7 @@ class Dealer:
                  gate_mode="ratio", gate_tau=0.5, gate_b0=1.0, gate_scale=1.0, gate_floor=0.5, roster_band=0.0,
                  floor_info=True, floor_z=0.0,
                  gamma_crowd=0.0, gamma_ref=0.8, gamma_src="gate", gamma_lo=1.0, gamma_hi=2.0, gamma_from=0,
-                 own_w=None, book_floor=None, diag=False):
+                 own_w=None, book_floor=None, slip_w=0.0, slip_alpha=0.1, slip_max=0.9, diag=False):
         self.gap_w = gap_w                     # weight of the fair-vs-screen gap in the book's edge
         # ---- book sizing switches (agents/book). Defaults reproduce the baseline exactly.
         # gamma_crowd p > 0: crowding-adaptive book size. gamma_eff = book_gamma x clip((gamma_ref / g)^p, gamma_lo,
@@ -172,6 +172,15 @@ class Dealer:
         # book_floor: the BOOK's signal gate uses this floor (x b_info as the gate's) instead of gate_floor; the quotes and
         # the flow budget keep the floored gate. None = the gate itself (baseline). 0 = the book follows the raw estimate.
         self.book_floor = book_floor; self.gate_bk = 1.0
+        # slip_w > 0: crowding measured from our OWN book executions (works live and with a live-like open). For each book
+        # order we keep the screen it was sized on; its execution says how far faster dealers had already pushed that
+        # price ("push", log, in our direction: price_before live, the average fill less our own walk otherwise; an
+        # order rejected by its limit counts as a push of book_lim x net minus its walk). pi = EWMA(sum lots x push x S) /
+        # EWMA(sum lots x net x S), separately for independent and formula products. The best size given an expected
+        # push pi x net is k x net x (1 - pi) / gamma, so book sizes are multiplied by 1 - slip_w x clip(pi, 0, slip_max).
+        # With the simulator's default open our screens already include earlier seats' trades: pi ~ 0, no change.
+        self.slip_w = float(slip_w); self.slip_alpha = float(slip_alpha); self.slip_max = float(slip_max)
+        self._slip_sent = None; self._slip_num = np.zeros(2); self._slip_den = np.zeros(2); self.slip_pi = np.zeros(2)
         self.gate_raw = 1.0                    # the ratio gate's posterior mean before clipping (diagnostic / sizing)
         self.gamma_eff = book_gamma
         self.diag = bool(diag); self.diag_log = []
@@ -262,6 +271,7 @@ class Dealer:
         self.legs = [p for p in self.ids if p not in rules]
         lcol = {p: j for j, p in enumerate(self.legs)}
         self.leg_idx = np.array([self.idx[p] for p in self.legs])
+        self.is_formula = np.array([p in rules for p in self.ids], dtype=bool)
         # W[p, j] = units of leg j that one unit of product p settles on (formulas of formulas are expanded)
         W = np.zeros((n, len(self.legs)))
         memo = {}
@@ -482,6 +492,11 @@ class Dealer:
             exs = (ack or {}).get("executions") or []
             if not exs:
                 return
+            if self.slip_w and self._slip_sent is not None:
+                try:
+                    self._slip_ack(exs)
+                except Exception:
+                    pass
             idx = self.idx; liq = self.liq_l
             try:
                 # live executions carry every field: read them in one pass (missing keys fall back to the loop)
@@ -580,19 +595,26 @@ class Dealer:
         sgn = np.sign(edge)
         net = np.abs(edge) - self.fee                 # ... after the fee
         # lot i costs i/k more than the first: the n-th lot stops paying at n = k x net
+        if self.slip_w:
+            self._slip_finalize()
         gamma = self.book_gamma
         if self.gamma_crowd and k >= self.gamma_from:
             g = self.gate if self.gamma_src == "gate" else min(1.0, max(0.05, float(self.gate_raw)))
             mult = (self.gamma_ref / max(g, 0.05)) ** self.gamma_crowd
             gamma = self.book_gamma * min(self.gamma_hi, max(self.gamma_lo, mult))
         self.gamma_eff = gamma
-        size = np.floor(self.liq * net / gamma)
+        if self.slip_w:
+            pi = np.minimum(np.maximum(self.slip_pi, 0.0), self.slip_max)
+            mult = 1.0 - self.slip_w * np.where(self.is_formula, pi[1], pi[0])
+            size = np.floor(self.liq * net * mult / gamma)
+        else:
+            size = np.floor(self.liq * net / gamma)
         want = np.nonzero(size >= 1)[0]
         if self.diag:
             self.diag_log.append([k, float(self.gate), float(self.gate_raw), float(self.b_info), float(gamma),
                                   float(size[want].sum()) if len(want) else 0.0,
                                   float((size[want] * S[want]).sum()) if len(want) else 0.0, 0.0, 0.0,
-                                  float(self.gate_bk)])
+                                  float(self.gate_bk), float(self.slip_pi[0]), float(self.slip_pi[1])])
         if not len(want):
             return []
         closing = left is not None and left < self.end_intervals
@@ -658,7 +680,68 @@ class Dealer:
                   for p, b, qq, lp in zip(self.ids_arr[oi].tolist(), bs.tolist(), q.tolist(), limit.tolist())]
         if self.diag and self.diag_log:
             self.diag_log[-1][7] = float(q.sum()); self.diag_log[-1][8] = float((q * S[oi]).sum())
+        if self.slip_w:
+            self._slip_record(k, oi, q, s[sel], S, net)
         return [{"type": "trades", "trades": trades}]
+
+    def _slip_record(self, k, oi, q, sg, S, net):
+        """Remember each book order: screen it was sized on, side, lots, net edge, our own walk (log of the average
+        fill over the screen when nobody trades first: mean of e^(s i / k), i = 1..q), product class."""
+        try:
+            x = sg / self.liq[oi]
+            qf = q.astype(float)
+            logm = x + np.log(np.expm1(x * qf) / (qf * np.expm1(x)))
+            self._slip_sent = [k, {int(i): [float(S[i]), float(sgi), float(qq), float(net[i]), float(lm),
+                                            int(self.is_formula[i]), False, 0.0]
+                                   for i, sgi, qq, lm in zip(oi.tolist(), sg.tolist(), qf.tolist(), logm.tolist())},
+                               False]
+        except Exception:
+            self._slip_sent = None
+
+    def _slip_ack(self, exs):
+        """The book's ack (the first ack with executions after the book went out; one batch, 300 orders < the
+        runner's 500 per action): how far each order's price had been pushed before our own walk."""
+        if self._slip_sent[2]:
+            return
+        self._slip_sent[2] = True
+        sent = self._slip_sent[1]
+        for ex in exs:
+            i = self.idx.get(ex.get("product_id"))
+            rec = sent.get(i) if i is not None else None
+            if rec is None or rec[6]:
+                continue
+            sg = 1.0 if ex.get("side") == "BUY" else -1.0
+            if sg != rec[1]:
+                continue
+            S0 = rec[0]
+            pb = ex.get("price_before")
+            if pb:
+                push = sg * math.log(float(pb) / S0)
+            else:
+                px = ex.get("price")
+                if not px:
+                    continue
+                push = sg * (math.log(float(px) / S0) - rec[4])
+            rec[6] = True; rec[7] = push
+
+    def _slip_finalize(self):
+        """Fold the last book's executions (and limit rejections) into the push-share EWMAs."""
+        sent = self._slip_sent
+        self._slip_sent = None
+        if sent is None:
+            return
+        num = np.zeros(2); den = np.zeros(2)
+        lim = self.book_lim
+        for S0, sg, q, nt, lm, c, done, push in sent[1].values():
+            if not done:                           # rejected by its limit: pushed at least lim x net past our walk
+                push = lim * nt - sg * lm
+            w = q * S0
+            num[c] += w * push; den[c] += w * nt
+        a = self.slip_alpha
+        self._slip_num = (1 - a) * self._slip_num + a * num
+        self._slip_den = (1 - a) * self._slip_den + a * den
+        ok = self._slip_den > 0
+        self.slip_pi = np.where(ok, self._slip_num / np.where(ok, self._slip_den, 1.0), 0.0)
 
     def _round_limits(self, limit, buy):
         """limit_sig significant digits, buys rounded down and sells up (decimal scale 10^k: the result prints short)."""

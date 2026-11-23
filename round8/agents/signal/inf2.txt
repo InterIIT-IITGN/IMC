@@ -1,0 +1,2 @@
+variant base                   pnl    183284 se  93358 fills   5119 notional  20.84M pts  4371 boot  4439 ranks (2, 1, 1) ploss 0.00 impact  122738 pen     0 brch 0.0 cpu 2s
+variant bridge                 pnl    195409 se  97787 fills   5455 notional  22.86M pts  5000 boot  4555 ranks (0, 0, 0) ploss 0.00 impact  119006 pen     0 brch 0.0 cpu 2s

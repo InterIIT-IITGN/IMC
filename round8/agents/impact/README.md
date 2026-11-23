@@ -116,3 +116,66 @@ edge in the signal direction.
   is small and net against the signal.
 - **With the live open, it sees nearly all of it** (slope 0.94-1.01), the fair error falls by 2/3 (formulas by 3/4) and
   the gap bias disappears.
+
+## 4. The oracle: is a better fair worth anything? (`x1_oracle`, arena8 default, 3 x 300, seats 14 / 5 / 19)
+
+`oracle_bot.py` (diagnostic only: reads the simulator's true fair through `bench_x`) puts the TRUE fair in the book's
+gap term (`gap_w` 1). It is not a ceiling the bot can simply collect:
+
+| | PnL | book (inventory - impact) | exchange impact cost | flow edge vs fair | fees | fills | points (ranks PnL/vol/ord) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| baseline | 86.5k | 145k | 159k | -31k | 26k | 2,788 | 4,168 (3/3/3) |
+| oracle gap, gap_w 1 | 44.8k (-41.7k; 1 of 3 ahead) | 184k | -369k | -101k | 38k | 6,705 | 4,206 (5/1/1) |
+
+With the exact gap the book fades the rivals' pushes (trades 369k better than fair, gives back 269k on inventory) and
+makes more (+39k), but its fade inventories drive the flow side (fills x2.4, flow cost -70k, fees +11k): the bot is
+tuned as a system around its biased fair. Part of that coupling is the sim's PnL mark (the flow budget scales with
+`cash + pos @ our fair`; a fader marked at a cleaner fair looks richer than it is; live marks at the screen, section 1).
+In points the oracle ties (+38): it loses the PnL rank and wins volume and orders.
+
+## 5. Results
+
+### 5a. Live open (`bench_x` with `"live_open": true`), session order, balanced seats, r8train, 6 x 300 (`x2_live`)
+
+| variant | PnL | vs baseline (se) | ahead | fills | notional | exch. impact | points (ranks PnL/vol/ord, 0 = 1st) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| baseline | 109.2k | | | 3,664 | 15.5M | 303k | 4,178 (3, 1, 1) |
+| **trk_split** (`rival_track`, `gap_split`) | **230.9k** | **+121.8k (27.6k)** | **6/6** | 8,318 | 26.9M | -19k | **5,000 (0, 0, 0)** |
+
+| seed (seat) | baseline | trk_split | diff | book: base -> trk | impact: base -> trk | flow edge: base -> trk | fills |
+| --- | ---: | ---: | ---: | --- | --- | --- | --- |
+| 60000 (14) | -42.1k | 197.2k | +239.4k | 12k -> 287k | 421k -> 8k | -21k -> -49k | 1,511 -> 8,377 |
+| 60001 (5) | 78.3k | 235.5k | +157.3k | 147k -> 337k | 364k -> 35k | -35k -> -57k | 2,895 -> 8,343 |
+| 60002 (19) | 49.6k | 139.0k | +89.5k | 116k -> 199k | 278k -> -75k | -43k -> -28k | 2,635 -> 6,753 |
+| 60003 (23) | 94.2k | 154.0k | +59.8k | 180k -> 240k | 366k -> 105k | -61k -> -57k | 3,185 -> 6,864 |
+| 60004 (10) | 54.2k | 170.6k | +116.4k | 124k -> 249k | 425k -> 97k | -39k -> -41k | 2,336 -> 6,610 |
+| 60005 (1) | 421.0k | 489.3k | +68.3k | 594k -> 716k | -33k -> -281k | -119k -> -160k | 9,420 -> 12,961 |
+
+With the live open, every dealer sizes its book on the boundary screens; those carry the decayed pushes of all
+earlier intervals, which the baseline's fit has two-thirds absorbed. So it over-buys along the signal into screens
+that are about to revert, and then executes behind the seats ahead of it: its exchange impact cost is 278-425k a
+session at seats 5-23 (arena8: 124-181k). The tracker has seen every one of those pushes arrive (section 3: slope
+0.95) and removes them, so the gap is right at the boundary: the book stops paying for them (impact -75k to +105k)
+and keeps its inventory gains.
+
+## How to run
+
+```bash
+# the protocol bench (arena8 default open); variants take the `ours` slot
+nice -n 5 .venv-r4/bin/python -m round8.arena8 --bench @round8/agents/impact/vars2.json --field r6like --gen r8train \
+  --sessions 6 --intervals 300 --seed 60000 --workers 1 --quiet \
+  --opts '{"order_mode": "session", "seat_map": {"60000": 14, "60001": 5, "60002": 19, "60003": 23, "60004": 10, "60005": 1}}' \
+  --out round8/agents/impact/b1.json
+# the same sessions with the live open: bench_x = arena8 + opts "live_open" (bit-identical to arena8 without it)
+nice -n 5 .venv-r4/bin/python -m round8.agents.impact.bench_x --bench @round8/agents/impact/vars2.json ... \
+  --opts '{"order_mode": "session", "seat_map": {...}, "live_open": true}' --out round8/agents/impact/x2_live.json
+python -m round8.pair8 round8/agents/impact/x2_live.json --base x2_live:baseline
+# diagnostics: classification vs the true row, fair / gap errors vs the true fair, gate by interval range
+nice -n 5 .venv-r4/bin/python -m round8.agents.impact.diag --intervals 60 --seed 60000 --seat 12 [--live-open] \
+  --params '{"rival_track": true, "rival_w": 0.0}'     # rival_w 0: the bot trades as the baseline, the tracker watches
+.venv-r4/bin/python -m round8.agents.impact.test_live_path   # live code path (closes_at, clock skew) with a fake clock
+```
+
+Bench bots are frozen copies (`bots/impact_b1.py`, same md5 as `impact_bot.py` when the benches ran) because a running
+bench re-reads the bot file every session. `seed_ck.py` copied the 3 baseline sessions of `x1_oracle` into the `b1`
+checkpoint (same sessions; `bench_x` = arena8 checked bit for bit).

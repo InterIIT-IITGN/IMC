@@ -158,7 +158,7 @@ class Dealer:
                  gate_mode="ratio", gate_tau=0.5, gate_b0=1.0, gate_scale=1.0, gate_floor=0.5, roster_band=0.0,
                  floor_info=True, floor_z=0.0,
                  cust_mix=False, mix_pi=0.9, mix_tau1=None, mix_mu2=0.0, mix_tau2=1.0, theta_lag=0, theta_dil=0.753,
-                 bridge=False, cust_lag=0, trace=False):
+                 bridge=False, cust_lag=0, mix_clip=False, mix_min_prec=0.0, mix_mode="center", trace=False):
         # cust_lag 1 (signal agent, R8): score each customer against the fair one interval BEFORE its RFQs arrived and
         # undo the dilution (theta_dil): faster dealers' book trades on those RFQs are in the fair of the RFQ interval's
         # own open, which makes every customer look ~0.4x as informed as it is from a late seat (probe_inf_s23.txt).
@@ -179,6 +179,13 @@ class Dealer:
         self.cust_mix = bool(cust_mix); self.mix_pi = float(mix_pi); self.mix_tau1 = mix_tau1
         self.mix_mu2 = float(mix_mu2); self.mix_tau2 = float(mix_tau2)
         self.theta_lag = int(theta_lag); self.theta_dil = float(theta_dil)
+        # conservative form (arena probes: theta_hat from our own fair is pushed around by the crowd's book trades,
+        # most early in a session): theta_eff kept in [0, 1] (never reverses or amplifies the signal) and left at 1
+        # until theta_hat has precision mix_min_prec (8 = sd 0.35, ~12 scored intervals at lag 1)
+        self.mix_clip = bool(mix_clip); self.mix_min_prec = float(mix_min_prec)
+        # mix_mode "center": theta_eff moves the per-customer prior centre (live hits still pull each customer to its own
+        # rate); "scale": x = 0.5 + theta_eff (x_baseline - 0.5), i.e. theta_eff scales the whole signal (0 = off)
+        self.mix_mode = mix_mode
         self.th = [0.0, 0.0, 0.0, 0.0]          # sum d (hit - 1/2) and sum d^2, at lag 0 and at lag 1
         self.theta_eff = 1.0; self.w_alt = None; self.theta_hat = None; self.cd = []
         self.trace = bool(trace); self.trace_log = []
@@ -769,6 +776,8 @@ class Dealer:
         x0 = self.roster.get(c)
         s = self.prior_strength if x0 is not None else self.new_prior_strength
         if self.cust_mix and x0 is not None:
+            if self.mix_mode == "scale":
+                return 0.5 + self.theta_eff * ((x0 * s + hits) / (s + n) - 0.5)
             x0 = 0.5 + self.theta_eff * (x0 - 0.5)
         return ((0.5 if x0 is None else x0) * s + hits) / (s + n)
 
@@ -815,8 +824,11 @@ class Dealer:
         p2 = 1.0 / (self.mix_tau2 * self.mix_tau2)
         m2 = (self.mix_mu2 * p2 + prec * th) / (p2 + prec)
         self.w_alt = w2
-        if self.cust_mix:
-            self.theta_eff = (1.0 - w2) + w2 * m2
+        if self.cust_mix and prec >= self.mix_min_prec:
+            te = (1.0 - w2) + w2 * m2
+            if self.mix_clip:
+                te = min(1.0, max(0.0, te))
+            self.theta_eff = te
 
     def _new_interval(self, k, market, fair):
         """What the book needs from a new interval: sensitivities, the customers scored, this interval's signal, the

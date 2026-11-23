@@ -57,4 +57,25 @@ predicted remaining move:
 | next 3 intervals | 3.185 % | 3.497 % | 1.10 |
 | next interval, 3 bps noise on our fair | 1.150 % | 1.346 % | 1.17 |
 
+## 4. Arena probes: the theta statistic from our own fair is pushed around by the crowd
+
+One arena session each (`probe.py`, r6like field, trace every 5-10 intervals; seeds 64000-64002, not the bench seeds):
+
+| setting | seat | theta_hat lag 0 | theta_hat lag 1 (/0.753) | what the first mixture (`cust_mix`, lag 1, pi 0.8, N(0, 1)) did |
+| --- | ---: | --- | --- | --- |
+| kit customers | 23 | 0.33-0.44 from interval 40 | 0.07 at 10, 0.58 at 20, 0.90-1.04 from 40 | (trace only) |
+| kit customers | 10 | -0.33 at 10, +0.25 at 25 | **-1.11 at 10**, -0.64 at 15, +0.37 at 20 | **theta_eff -0.36 at intervals 10-15**: the signal reversed in an informed session, back to 0.85 at 20 |
+| acc_mult 0 | 10 | -0.5 to -0.6 | -0.2 to -0.36 | theta_eff -0.02 at 15, then **-0.2 to -0.3**: a reversed noise signal |
+
+Offline (true fair) the same statistic is unbiased with sd 1.05 / sqrt(intervals). From our robust fair in a crowd it is
+biased low, most early in a session: the rival books trade the same roster signal, their pushes are in the fair of the
+RFQ interval's open (lag 0: start point pushed the customers' way) and their unwinding when an RFQ's horizon expires is
+in the end point (both lags: end point pushed against the expiring signal); our fit cannot tell a push that is
+consistent across products from a leg move. Early in a session every gate is open and the books trade hardest.
+
+So the first mixture is unsafe in a crowd. Conservative form tested in the arena (`cmix`): theta_eff clipped to [0, 1]
+(never reverses or amplifies), alternative N(0, 0.5^2), pi 0.9, no action until theta_hat has precision 8 (sd 0.35,
+~12 scored intervals at lag 1), and `mix_mode` "scale": x = 0.5 + theta_eff (x_baseline - 0.5), so theta_eff = 0 switches
+the whole signal off (in "center" mode the crowd-biased lag-0 hits would rebuild a reversed signal after the switch).
+
 (arena results below)
