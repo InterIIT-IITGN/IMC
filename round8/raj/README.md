@@ -145,6 +145,20 @@ held-out half +3.4k, sayclone +1.0k, tighter limits +4.5k, uninformed +9.5k with
 longer-lasting impact. `round8/final_submission/3089_round8.py` is now v2 (pre-flight passed); v1 kept as
 `round8/final_submission/candidates/3089_round8_v1_gamma1.5.py`.
 
+## Agents at work (2026-11-23, from v2)
+
+Three agents, each in its own folder with its own seeds and one core, tuning on the training generator only
+(`--gen r8train`, 6 x 300, session order with balanced seats); the coordinator confirms winners on unseen data
+(`--gen r8` fresh seeds, the held-out half) before anything enters the baseline.
+
+| agent | folder | direction |
+| --- | --- | --- |
+| impact | `round8/agents/impact/` | rival-impact-aware fair value: track pushes that linger (R8 half-lives 1.5x R7) and remove them from the fit |
+| book | `round8/agents/book/` | book sizing: crowding-adaptive size, own impact persisting across intervals, close |
+| signal | `round8/agents/signal/` | the eligibility cliff: faster no-information detection, customer learning, reversed / half-informed customers |
+
+Coordinator meanwhile: v2 vs v1 with our seat always last on fresh seeds (`c5_last_fresh`).
+
 ### Building on it
 
 - Every switch is a constructor parameter of `raj_r8_fast.py` (fast build) or `raj_r8.py` (Harsh's build, has `rebook`,
