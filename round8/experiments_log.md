@@ -20,3 +20,20 @@ Results: `round8/results/arena_v1/synth.json`.
 The R7 ranking holds in R8. The Kalp lineage pays as much impact as Bhavay for a quarter of the gain (crowd failure, as in
 R7). PnL levels are ~7x R7's arena (more informed customers, horizon 6, more RFQs). Harsh pays half the impact of Bhavay for
 88 % of its PnL and more flow.
+
+## E2 (2026-11-23): one-lever variants of bhavay_r8 (`round8/fields/arena_v2.json`, 100 synth sessions, same seeds as E1)
+
+Seven Bhavay copies share one signal in every session (clone crowding), so absolute PnL falls (bhavay_r8 107k vs 236k in E1);
+the paired differences are what count. Points proxy = our R7 row scaled by the ratios to bhavay_r8, re-scored (PS rule).
+
+| variant | PnL vs bhavay_r8 (t) | x fills | x notional | impact | R7 points proxy |
+|---|---:|---:|---:|---:|---:|
+| harsh_r8 (ratio gate) | -7.8k (-1.8) | 1.82 | 1.43 | 132k vs 501k | 3,497 (3rd); worst session +18k |
+| book_small (book_gamma 2.2) | +1.0k (+0.4) | 1.47 | 1.43 | 447k | 3,396 (4th) |
+| close_late (end_intervals 6, book_stop 3) | +7.2k (+2.2) | 1.02 | 1.01 | 497k | 3,164 |
+| flow_more (loss_frac 0.5, boost 30) | -1.0k (-0.4) | 1.06 | 1.10 | 504k | 3,105 |
+| pnl_first (loss_frac 0.15, bonuses 3) | +13.2k (+5.3) | 0.88 | 0.74 | 499k | 3,062 |
+| book_big (book_gamma 1.0) | -35.3k (-8.9) | 1.44 | 1.13 | 544k | 2,883 |
+| alpha_up (alpha_scale 1.25) | -28.9k (-8.6) | 1.04 | 0.87 | 639k | 2,505 |
+
+Rejected: book_big, alpha_up. Kept for combination: ratio gate, book_gamma 2.2, close_late, and the flow budget both ways.
