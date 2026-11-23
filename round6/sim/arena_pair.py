@@ -21,7 +21,8 @@ import numpy as np
 
 from round6.sim import run as R
 
-CORES = {"r6": "round6/strategies/kalp_r6_core.py", "r7": "round7/strategies/kalp_r7_core.py"}
+CORES = {"r6": "round6/strategies/kalp_r6_core.py", "r7": "round7/strategies/kalp_r7_core.py",
+         "r8": "round8/strategies/kalp_r8_core.py"}
 RACER = {"book_lambda": None, "book_gamma": 0.75, "book_formula": False, "book_vs_screen": False, "book_frac": 1.0,
          "cap_frac": 0.97, "order_bonus": 3.0}
 RACER_F = {**RACER, "book_formula": True}
