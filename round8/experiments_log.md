@@ -73,3 +73,17 @@ Rivals: bhavay_r8, harsh_r8, akshit_r8, sayeed_r8 (stand-ins for strong teams) +
 The PnL gains come mostly from the smaller flow budget, which costs 27 % of notional: on the R7 table +7-10 % PnL buys no PnL
 rank but loses volume rank, so the proxy rates them below the anchor. Aim: more PnL at the full flow budget. The ratio gate
 at 1.5 adds ~+6.7k on top of close + pnl_first (B_ratio_gate vs B_close_pnl).
+
+## E5 (2026-11-24): gate strength and flow budget at late close (`solo_v2.json`, same 50 seeds as E4; deterministic: repeated candidates identical)
+
+| candidate (harsh base, end_intervals 6, book_stop 3) | PnL vs bhavay_r8 (t) | x fills | x notional |
+|---|---:|---:|---:|
+| gate 1.5, loss_frac 0.15 (B_ratio_gate) | +19.4k (+4.7) | 0.84 | 0.73 |
+| gate 1.5, loss_frac 0.25 | +8.2k (+1.9) | 0.94 | 0.93 |
+| gate 1.5, default flow (0.35) | +1.1k (+0.3) | 0.98 | 0.99 |
+| gate 2.0, default flow | -3.3k (-0.7) | 0.99 | 0.99 |
+| gate 1.5, loss_frac 0.5, boost 30 | -4.7k (-1.1) | 1.01 | 1.07 |
+
+At the full flow budget the levers give nothing: the family sits on a PnL-vs-flow frontier and these parameters only slide
+along it (R7-table proxy 2,900-3,100 for all, within noise). Moving the frontier needs better execution (impact 446k is the
+largest cost against 756k inventory gain) or real-time speed. Next: E6, real-time 23-bot backtester with four frontier points.
