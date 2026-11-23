@@ -54,6 +54,20 @@ Paired vs F1 (= the baseline without the floor, 171.2k, never negative):
 None is significant alone; book size has a monotone trend (bigger worse, smaller better: impact lasts 1.5x longer in R8),
 so gamma 2.0 goes into the unseen-data confirmation next to the baseline.
 
+### Bench 8: uninformed customers (every customer at 0.5: `acc_mult` 0; `b8_uninformed`)
+
+| variant | PnL | vs no floor (se) | losing sessions |
+|---|---:|---:|---:|
+| no floor (F1) | −6.8k | | 7/8 |
+| plain floor 0.5 | −38.4k | −31.6k (7.8k) | 8/8 |
+| **baseline (floor 0.5, information-aware)** | −12.8k | −5.9k (2.7k) | 7/8 |
+| R7 final (ported) | −42.6k | −35.7k (7.2k) | 8/8 |
+
+A plain floor is dangerous if live customers carry no information; the information-aware floor costs 6k there, the
+R7 final would lose 43k. Every R6/R7 history matched live customers, so this is the unlikely case. Option `floor_z`
+(floor on the confident part of the information estimate) is in the confirmation queue; the ratio gate itself also
+closes slowly (gate 0.45 at interval 50, 0.25 at 100 with no information).
+
 ### Building on it
 
 - Every switch is a constructor parameter of `raj_r8_fast.py` (fast build) or `raj_r8.py` (Harsh's build, has `rebook`,
