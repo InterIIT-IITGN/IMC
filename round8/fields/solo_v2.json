@@ -1,0 +1,8 @@
+{
+ "bhavay_r8": "round8/strategies/bhavay_r8.py",
+ "B_ratio_gate": ["round8/strategies/harsh_r8.py", {"gate_scale": 1.5, "end_intervals": 6, "book_stop": 3, "loss_frac": 0.15, "lf_lo": 0.1, "lf_hi": 0.3, "flow_bonus_bps": 3.0, "order_bonus": 3.0}],
+ "G15_close": ["round8/strategies/harsh_r8.py", {"gate_scale": 1.5, "end_intervals": 6, "book_stop": 3}],
+ "G20_close": ["round8/strategies/harsh_r8.py", {"gate_scale": 2.0, "end_intervals": 6, "book_stop": 3}],
+ "G15_close_lf25": ["round8/strategies/harsh_r8.py", {"gate_scale": 1.5, "end_intervals": 6, "book_stop": 3, "loss_frac": 0.25, "lf_lo": 0.15, "lf_hi": 0.45}],
+ "G15_close_flow": ["round8/strategies/harsh_r8.py", {"gate_scale": 1.5, "end_intervals": 6, "book_stop": 3, "loss_frac": 0.5, "lf_lo": 0.3, "lf_hi": 0.8, "boost_max": 30.0}]
+}

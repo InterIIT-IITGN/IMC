@@ -54,3 +54,22 @@ Lesson: in a shared arena our variants are each other's main rivals, and the res
 (cheapest flow among Harsh variants) took 3,870 fills, so every flow-based proxy favours it; in E2 the same harsh_r8 had 1.82x
 bhavay's fills. book_gamma 2.2 helps Bhavay but hurts the Harsh family. Next: solo mode (each candidate alone against fixed
 rivals, same seeds), E4.
+
+## E4 (2026-11-23/24): solo arena, 8 candidates (`solo_v1.json` vs `rivals_v1.json`, 50 seeds, each candidate alone)
+
+Rivals: bhavay_r8, harsh_r8, akshit_r8, sayeed_r8 (stand-ins for strong teams) + mixed6 crowd. Results `round8/results/solo_v1/`.
+
+| candidate | PnL vs bhavay_r8 (t) | worst | x fills | x notional | R7 points proxy |
+|---|---:|---:|---:|---:|---:|
+| B_ratio_gate (harsh gate x1.5 + close_late + pnl_first) | +19.4k (+4.7) | 105k | 0.84 | 0.73 | 2,897 |
+| B_combo | +13.1k (+2.9) | 81k | 0.81 | 0.73 | 2,814 |
+| B_close_pnl | +12.8k (+3.0) | 79k | 0.88 | 0.73 | 2,897 |
+| H_soft_close | +3.2k (+0.7) | 98k | 0.95 | 0.96 | 2,921 |
+| H_soft | +3.1k (+0.7) | 97k | 0.94 | 0.96 | 2,921 |
+| B_close_small | +2.5k (+0.6) | 74k | 0.93 | 0.96 | 2,921 |
+| harsh_r8 | -10.9k (-2.4) | 98k | 1.05 | 1.04 | 3,008 |
+| bhavay_r8 (anchor, 195.8k) | | 68k | 3,318 | 13.8M | 3,008 |
+
+The PnL gains come mostly from the smaller flow budget, which costs 27 % of notional: on the R7 table +7-10 % PnL buys no PnL
+rank but loses volume rank, so the proxy rates them below the anchor. Aim: more PnL at the full flow budget. The ratio gate
+at 1.5 adds ~+6.7k on top of close + pnl_first (B_ratio_gate vs B_close_pnl).
