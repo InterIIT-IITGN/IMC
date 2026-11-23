@@ -68,6 +68,20 @@ R7 final would lose 43k. Every R6/R7 history matched live customers, so this is 
 (floor on the confident part of the information estimate) is in the confirmation queue; the ratio gate itself also
 closes slowly (gate 0.45 at interval 50, 0.25 at 100 with no information).
 
+### Confirmation 1: fresh seeds, full-history generator, balanced seats (never used for tuning; `c1_fresh`, 12 x 400)
+
+| variant | PnL | vs baseline (se) | fills | notional | ranks (PnL / vol / ord) |
+|---|---:|---:|---:|---:|---|
+| **baseline** | **195.8k** | | 6,021 | 22.3M | 1 / 1 / 1 (5,000 points; bootstrap 4,664) |
+| no floor | 194.6k | −1.2k (3.2k) | 5,948 | 22.3M | 1 / 1 / 1 |
+| R7 final (ported) | 155.5k | **−40.3k (10.2k)** | 5,575 | 22.1M | 2 / 1 / 1; one losing session |
+| harsh_v2 (ported) | 195.6k | −0.2k (3.4k) | 6,128 | 23.1M | 1 / 1 / 1 |
+| book gamma 2.0 | 196.5k | +0.8k (4.6k) | 5,719 | 21.6M | 1 / 1 / 1 |
+| floor_z 1 | 193.2k | −2.6k (1.9k) | 5,914 | 21.8M | 1 / 1 / 1 |
+
+The baseline holds on unseen data, never negative, no penalties. Gamma 2.0's balanced-seat gain did not carry over
+(+0.8k, fewer fills): not adopted. With balanced seats the ratio-gate bots tie; the floor's value is when we sit late.
+
 ### Building on it
 
 - Every switch is a constructor parameter of `raj_r8_fast.py` (fast build) or `raj_r8.py` (Harsh's build, has `rebook`,
