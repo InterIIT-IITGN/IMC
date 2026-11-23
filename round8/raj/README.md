@@ -108,6 +108,27 @@ ratio-gate bot beats the R7 final on unseen data (−40k fresh seeds, −17k hel
 
 A field that copied our design costs ~65k a session and the top rank; the floor does not make it worse.
 
+### Stress: customers' hidden limits 1-10 bps instead of the demo's 3-25 (the bot assumes 3-25; `c4_limits`)
+
+| variant | PnL | vs baseline (se) | fills | notional | ranks (PnL / vol / ord) |
+|---|---:|---:|---:|---:|---|
+| **baseline** | **165.5k** | | 5,361 | 19.0M | 2 / 1 / 1 (4,371); 1 losing session of 8 |
+| no floor | 163.9k | −1.6k (2.2k) | 5,492 | 19.4M | 2 / 1 / 1 |
+| book gamma 2.0 | 170.0k | +4.5k (7.3k) | 5,657 | 19.8M | 2 / 1 / 1 |
+| floor_z 1 | 167.4k | +1.9k (1.9k) | 5,518 | 19.4M | 2 / 1 / 1 |
+
+A wrong guess of the customers' limits does not cost the flow rankings.
+
+### Summary of the open options (none significant on its own; candidates for a v2)
+
+| option | balanced seats | fresh seeds | held-out half | sayclone | tighter limits | uninformed |
+|---|---:|---:|---:|---:|---:|---:|
+| book gamma 2.0 | +9.3k | +0.8k | +3.4k | +1.0k | +4.5k | (b9) |
+| floor_z 1 | | −2.6k | +2.7k | +1.5k | +1.9k | (b9) |
+| no floor | −1.0k | −1.2k | +2.4k | −0.9k | −1.6k | +5.9k |
+
+Gamma 2.0 is ahead in every test (never significantly): the first change to try for a v2, with more sessions.
+
 ### Building on it
 
 - Every switch is a constructor parameter of `raj_r8_fast.py` (fast build) or `raj_r8.py` (Harsh's build, has `rebook`,
