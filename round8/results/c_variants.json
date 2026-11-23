@@ -1,4 +1,26 @@
-{"BASE": ["round8/final_submission/3089_round8.py", {}],
- "nofloor": ["round8/final_submission/3089_round8.py", {"gate_floor": 0.0}],
- "R7final": ["round8/ports/kalp_harsh_r8.py", {}],
- "harsh_v2": ["round8/ports/harsh_v2_r8.py", {}]}
+{
+ "BASE": [
+  "round8/final_submission/3089_round8.py",
+  {}
+ ],
+ "nofloor": [
+  "round8/final_submission/3089_round8.py",
+  {
+   "gate_floor": 0.0
+  }
+ ],
+ "R7final": [
+  "round8/ports/kalp_harsh_r8.py",
+  {}
+ ],
+ "harsh_v2": [
+  "round8/ports/harsh_v2_r8.py",
+  {}
+ ],
+ "BASE_g2": [
+  "round8/final_submission/3089_round8.py",
+  {
+   "book_gamma": 2.0
+  }
+ ]
+}

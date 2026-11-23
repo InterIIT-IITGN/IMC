@@ -1,2 +1,18 @@
-{"BASE": ["round8/final_submission/3089_round8.py", {}],
- "nofloor": ["round8/final_submission/3089_round8.py", {"gate_floor": 0.0}]}
+{
+ "BASE": [
+  "round8/final_submission/3089_round8.py",
+  {}
+ ],
+ "nofloor": [
+  "round8/final_submission/3089_round8.py",
+  {
+   "gate_floor": 0.0
+  }
+ ],
+ "BASE_g2": [
+  "round8/final_submission/3089_round8.py",
+  {
+   "book_gamma": 2.0
+  }
+ ]
+}

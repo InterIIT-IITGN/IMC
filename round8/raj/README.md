@@ -36,6 +36,24 @@ Still running / to do (append results here): balanced-seat knobs (retry, roster 
 uninformed customers (acc_mult 0: the floor must die with the information), confirmation on data never used for tuning
 (fresh seeds of the full-history generator, the real held-out half), `sayclone` field, other customer-limit ranges.
 
+### Bench 7: settings with balanced seats (session order, our seat spread 1..23; fast build; `b7_knobs_bal`)
+
+Paired vs F1 (= the baseline without the floor, 171.2k, never negative):
+
+| change | PnL diff (se) | ahead | fills | notional |
+|---|---:|---:|---:|---:|
+| gate floor 0.5 | +4.2k (5.1k) | 5/8 | −230 | −0.18M |
+| gate floor 0.7 | +2.0k (4.9k) | 7/8 | −354 | −0.43M |
+| **gate floor 0.5, information-aware (baseline)** | +1.0k (3.4k) | 4/8 | +157 | +1.17M |
+| retry of missed book lots (Harsh's build) | +2.3k (3.0k) | 5/8 | −182 | −0.44M |
+| roster band 0.03 (biased against here: this generator's truth IS the train roster) | −2.5k (3.7k) | 3/8 | −119 | +0.26M |
+| book gamma 1.2 (bigger book) | −6.1k (3.7k) | 3/8 | −399 | −1.10M |
+| book gamma 2.0 (smaller book) | +9.3k (7.3k) | 5/8 | +261 | +1.24M |
+| book skew 15 | +1.6k (3.9k) | 5/8 | −298 | +0.94M |
+
+None is significant alone; book size has a monotone trend (bigger worse, smaller better: impact lasts 1.5x longer in R8),
+so gamma 2.0 goes into the unseen-data confirmation next to the baseline.
+
 ### Building on it
 
 - Every switch is a constructor parameter of `raj_r8_fast.py` (fast build) or `raj_r8.py` (Harsh's build, has `rebook`,
