@@ -97,6 +97,17 @@ On the real path with balanced seats the floor costs ~2k of PnL and buys flow (+
 volume and orders); its value is when we sit late in the race (+10.8k / +12.4k, benches 5-6). Baseline kept. Every
 ratio-gate bot beats the R7 final on unseen data (−40k fresh seeds, −17k held-out half).
 
+### Stress: every book rival a Sayeed-design bot (`sayclone`: 10 screen-priced books in 23; fresh seeds, balanced seats; `c3_sayclone`)
+
+| variant | PnL | vs baseline (se) | fills | ranks (PnL / vol / ord) |
+|---|---:|---:|---:|---|
+| **baseline** | **131.3k** | | 4,400 | 2 / 3 / 2 (4,473); 1 losing session of 8 |
+| no floor | 130.4k | −0.9k (3.0k) | 4,243 | 2 / 3 / 2 |
+| book gamma 2.0 | 132.3k | +1.0k (8.5k) | 4,403 | 2 / 2 / 2 |
+| floor_z 1 | 132.8k | +1.5k (1.6k) | 4,399 | 2 / 3 / 2 |
+
+A field that copied our design costs ~65k a session and the top rank; the floor does not make it worse.
+
 ### Building on it
 
 - Every switch is a constructor parameter of `raj_r8_fast.py` (fast build) or `raj_r8.py` (Harsh's build, has `rebook`,
