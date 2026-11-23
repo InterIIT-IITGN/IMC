@@ -1,35 +1,26 @@
-"""R7 FINAL (team 3089): kalp_harsh_r7 = Harsh's harsh_r7_v1 (fast build) with three defaults changed after paired tests
-on 407 x 400-interval sessions:
-    skew_bps 6 -> 20      quotes reward reducing inventory more ("use customers to unwind"): +2.34k / session, t +3.3
-    end_intervals 4 -> 3  and book_stop 2 -> 1: the book trades one interval longer before the close: +0.31k, t +3.8
-Everything else is Harsh's bot unchanged.
+"""IIT 3089, Round 7 dealer.
 
-One idea: a customer's side is a noisy forecast of its product's fair move over the next `horizon` intervals. Every RFQ we
-see (won or not) is evidence about the 50 independent legs that all 300 products settle on.
+Idea: a customer's side is a noisy forecast of its product's fair move over the next few intervals. Every request we see,
+won or not, is evidence about the 50 independent legs that all 300 products settle on.
 
-    1. FAIR      robust fit of the 50 leg prices to all 300 screens (our own impact removed, screens that disagree with
-                 the rest down-weighted: they carry some dealer's impact).
-    2. SIGNAL    each RFQ adds (2x - 1) x side x typical move to its product, shared among its legs; x is the customer's
-                 accuracy (training-half roster prior, updated live). A t-statistic gate switches it off if live
-                 customers turn out to carry no information.
-    3. BOOK      at the start of each interval (on_market, the first callback) every product is traded by
-                 liquidity x (expected gain from the SCREEN - fee) / gamma lots, limit-priced: the gain is measured
-                 from the screen, so the bot never chases a price the crowd already pushed, and sells into overshoots.
-    4. QUOTES    a fill is worth edge + the move we expect in our favour + inventory relief + a points bonus; the edge
-                 maximises value x P(beat the rivals) x P(customer accepts). The bonus is scaled by a controller that
-                 keeps the cost of flow inside a budget (a share of the profit made so far).
-    5. SAFETY    every quote of an interval may fill at once and book orders may be in flight: both are counted
-                 against the interval / session limits of products and groups before anything is sent. hedge() trades
-                 back anything already beyond an interval limit (a late batch, a surprise fill).
+    1. FAIR      robust fit of the 50 leg prices to all 300 screens, with our own impact removed and screens that disagree
+                 with the rest down-weighted (they carry another dealer's impact).
+    2. SIGNAL    each request adds (2x - 1) x side x typical move to its product, shared among its legs; x is the
+                 customer's accuracy: a prior from the first half of the history, updated live.
+    3. BOOK      at the start of every interval each product is traded by liquidity x (expected gain from the screen -
+                 fee) / gamma lots, limit-priced, with an inventory skew. The gain is measured from the screen, so the
+                 bot does not chase prices that others already pushed. Lots wanted but not filled are re-sent once at
+                 the current screen, never more than was missing.
+    4. QUOTES    a fill is worth edge + the move we expect in our favour + inventory relief + a bonus for the order and
+                 volume rankings. The edge maximises value x P(beat the rivals) x P(customer accepts), both learned
+                 online from the results. The bonus is scaled by a controller that keeps the cost of flow inside a share
+                 of the profit made so far.
+    5. SAFETY    all quotes of an interval are counted against the interval and session limits of products and groups as
+                 if they might all fill at once, together with orders in flight. Anything beyond an interval limit is
+                 traded back; near the end the book moves to the session limits and stops; two breaches before a halt,
+                 it stops taking risk.
 
-Architecture from Sayeed's R7 dealer, which led the 23-team arena. Harsh's changes:
-    - book inventory skew (book_skew_bps 5): near a limit the book buys less that way and frees room sooner; limits bind
-      for a third of the products, so stale positions were blocking new signals (+6k / +18k a session in crowded arenas)
-    - rival-aware flow budget (flow_adapt): every customer result names its winner, so the bot keeps a table of each
-      rival's fills, notional and flow value; the share of profit that flow may cost moves between 20 % and 60 % with our
-      lead over the best rival that is plausibly eligible (points rank volume and orders among positive-PnL teams only)
-    - interval-limit safety in hedge(), BLAS pinned to one thread, constants from the training half of the history.
-Constants are embedded from the TRAINING half of the R7 history only (intervals 1-150). Bots may not read files.
+Standard library and numpy only. No file reads: constants estimated from the first half of the history are embedded.
 """
 import math
 import operator
@@ -38,7 +29,7 @@ import time
 import traceback
 
 for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS"):
-    os.environ[_v] = "1"               # tiny matrices: a threaded BLAS only adds lag on a shared CPU (round7 E48)
+    os.environ[_v] = "1"               # tiny matrices: a threaded BLAS only adds lag on a shared CPU
 
 import numpy as np
 
@@ -76,7 +67,7 @@ def tick_fraction(tick):
 
 
 def round_quotes(px, tick, tnum, tden, buy):
-    """round_quote over arrays (Kalp's final, E48), the same values as the sdk's Decimal rounding; near-integer
+    """round_quote over arrays, the same values as the sdk's Decimal rounding; near-integer
     quotients (and anything non-finite) go through round_quote itself."""
     if _sdk_round_quote is not None:
         try:
@@ -108,14 +99,20 @@ GRID = np.arange(-40.0, 26.0)          # candidate edges in bps of fair; negativ
 
 class Dealer:
     def __init__(self, horizon=4, alpha_scale=1.0, prior_strength=600.0, new_prior_strength=40.0,
-                 skew_bps=20.0, flow_bonus_bps=6.0, order_bonus=6.0, loss_frac=0.35, boost_max=20.0, bonus_budget=5.0,
-                 cap_frac=0.95,
-                 accept_lo=3.0, accept_hi=25.0, rival_prior=20.0, forget=0.995, end_intervals=3, default_vol_bps=105.0,
-                 book=True, book_gamma=1.5, book_stop=1, fit_passes=3, fit_bps=2.5,
-                 gate_from=15, gate_t0=1.0, gate_w=1.5,
-                 gap_k=0.0, gap_margin_bps=1.0, gap_min=2, book_lim=0.5, book_chunks=1, book_skew_bps=5.0, safety=True,
+                 skew_bps=6.0, flow_bonus_bps=6.0, order_bonus=6.0, loss_frac=0.35, boost_max=20.0, bonus_budget=5.0,
+                 cap_frac=0.99,
+                 accept_lo=3.0, accept_hi=25.0, rival_prior=20.0, forget=0.995, end_intervals=4, default_vol_bps=105.0,
+                 book=True, book_gamma=1.5, book_stop=2, fit_passes=3, fit_bps=2.5,
+                 gate_from=100000, gate_t0=1.0, gate_w=1.5,
+                 gap_k=0.0, gap_margin_bps=1.0, gap_min=2, book_lim=0.8, book_chunks=1, book_skew_bps=20.0, safety=True,
                  flow_adapt=True, lf_lo=0.2, lf_hi=0.6, lf_step=0.01, lead_margin=0.15, kappa=1.5, adapt_from=20,
-                 tilt_max=2.0):
+                 tilt_max=2.0, gap_w=1.5, rebook="retry", rebook_gamma=1.5, rebook_min_bps=0.0, warm_book=1.0, gate_book=False):
+        self.gate_book = gate_book             # the book's gap and skew terms follow the signal gate
+        self.gap_w = gap_w                     # weight of the fair-vs-screen gap in the book's edge
+        self.rebook = rebook                   # "retry": hedge() re-sends book lots wanted at the open and not filled
+        self.rebook_gamma = rebook_gamma
+        self.rebook_min = rebook_min_bps * 1e-4
+        self.warm_book = warm_book             # book size multiplier until the signal gate has gate_from scored intervals
         self.flow_adapt = flow_adapt           # flow budget share follows our standing in the flow rankings
         self.lf_lo, self.lf_hi, self.lf_step = lf_lo, lf_hi, lf_step
         self.lead_margin = lead_margin         # wanted lead over the best plausibly eligible rival
@@ -212,6 +209,7 @@ class Dealer:
         self.screen = None
         self.book_k = None
         self.infl_up = np.zeros(n); self.infl_dn = np.zeros(n)      # book orders sent and not yet confirmed
+        self.tgt = None; self.done = None; self.wanted = np.zeros(n); self.t_open = None
         self.q_up = np.zeros(n); self.q_dn = np.zeros(n)            # quotes that may have filled at the last match
         self.M_now = np.zeros(len(self.legs))
         big = 1e12
@@ -354,6 +352,8 @@ class Dealer:
                     self.I[i] += math.log(float(after) / float(before))
                 else:
                     self.I[i] += s * q / self.liq[i]
+                if self.done is not None:
+                    self.done[i] += s * q
                 if s > 0:
                     self.infl_up[i] = max(0.0, self.infl_up[i] - q)
                 else:
@@ -388,27 +388,43 @@ class Dealer:
             return []
         if int(portfolio.get("breach_count", portfolio.get("breaches", 0)) or 0) >= self.max_breaches - 2:
             return []
+        pos = self._pos(portfolio)
+        self.tgt = None
+        closing = left is not None and left < self.end_intervals
+        # this portfolio does not include the last match yet: assume every quote we had out filled (worst case)
+        trades = self._orders(fair, self.M_now, pos, pos + q_up, pos - q_dn, closing, self.book_gamma, 0.0, None)
+        if self.rebook:
+            self.tgt = self.wanted.copy(); self.done = np.zeros(len(self.ids))
+        return [{"type": "trades", "trades": trades}] if trades else []
+
+    def _orders(self, fair, move, pos, up, dn, closing, gamma, min_net, cap_lots):
         S = self.screen
         # log gain we expect from one unit bought at the screen: the move still to come + any gap to fair
-        edge = self.beta @ self.M_now + np.log(fair / S)
-        pos = self._pos(portfolio)
+        sig = self.beta @ move
+        edge = sig + self.gap_w * np.log(fair / S)
         if self.book_skew:
             # capacity is worth something: near the long limit a buy uses the last room and a sell frees it
             lim = np.where(pos > 0, self.ilong, self.ishort)
             edge = edge - self.book_skew * np.clip(pos / np.maximum(lim, 1.0), -1.0, 1.0)
+        if self.gate_book and self.gate < 1.0:
+            # without customer information the gap and skew terms alone only pay impact and fees
+            edge = sig + self.gate * (edge - sig)
         sgn = np.sign(edge)
         net = np.abs(edge) - self.fee                 # ... after the fee
         # lot i costs i/k more than the first: the n-th lot stops paying at n = k x net
-        size = np.floor(self.liq * net / self.book_gamma)
-        want = np.nonzero(size >= 1)[0]
+        size = np.floor(self.liq * net / gamma)
+        if self.warm_book != 1.0 and self.gate_n < self.gate_from:
+            size = np.floor(size * self.warm_book)       # the gate cannot tell yet whether the customers are informed
+        if cap_lots is None:
+            self.wanted = sgn * np.maximum(size, 0.0)
+        else:                                         # only in the direction, and up to the amount, still missing
+            size = np.minimum(size, np.floor(np.maximum(sgn * cap_lots, 0.0)))
+        want = np.nonzero((size >= 1) & (net >= min_net))[0]
         if not len(want):
             return []
-        closing = left is not None and left < self.end_intervals
         llong, lshort = (self.slong, self.sshort) if closing else (self.ilong, self.ishort)
         glim = self.g_slim if closing else self.g_ilim
         cap = self.cap_frac
-        # this portfolio does not include the last match yet: assume every quote we had out filled (worst case)
-        up, dn = pos + q_up, pos - q_dn
         gup, gdn = self._gsum(up, dn)
         profit = size * net - size ** 2 / (2 * self.liq)
         # the sequential pass on Python floats (the same IEEE arithmetic as numpy scalars, several times cheaper)
@@ -449,7 +465,28 @@ class Dealer:
                 q = base + (1 if c < rem else 0)
                 if q > 0:
                     trades.append({"product_id": ids[i], "side": side, "quantity": q, "limit_price": limit})
-        return [{"type": "trades", "trades": trades}] if trades else []
+        return trades
+
+    def _frac(self, market):
+        """How far through the interval we are (0 at the open, 1 at the match)."""
+        try:
+            if market.get("closes_at") is not None and self.t_open is not None:
+                return min(1.0, max(0.0, (time.time() - self.t_open) / float(market.get("interval_seconds") or 5.0)))
+            return min(1.0, max(0.0, (int(market["price_version"]) - self.ver_open) * self.ticks_per_version / 10.0))
+        except Exception:
+            return 0.0
+
+    def _rebook(self, market, portfolio):
+        """Retry: lots the interval-start book wanted and did not get (a faster dealer moved the price past our
+        limit) are re-sent at the current screen, never more than was missing. hedge() runs with nothing in flight."""
+        if int(portfolio.get("breach_count", portfolio.get("breaches", 0)) or 0) >= self.max_breaches - 2:
+            return []
+        fair = self._fair(market)
+        self.infl_up[:] = 0.0; self.infl_dn[:] = 0.0
+        pos = self._pos(portfolio)
+        rem = self.M_now - self._frac(market) * (self.M_now - self.M)      # the move still to come shrinks to M
+        return self._orders(fair, rem, pos, pos + self.q_up, pos - self.q_dn, False, self.rebook_gamma, self.rebook_min,
+                            self.tgt - self.done)
 
     def _gap(self, market, portfolio):
         """Between books: trade a screen that some dealer pushed past where the signal says the product is going.
@@ -520,6 +557,7 @@ class Dealer:
         except Exception:
             pass
         self.k = k
+        self.t_open = time.time()
         self.fair_open[k] = fair
         # sensitivities: a 1% move of leg j moves product p by beta[p, j] %
         self.beta = self.W * fair[self.leg_idx][None, :] / fair[:, None]
@@ -854,6 +892,9 @@ class Dealer:
                     step = pos - want
                     return [(self.ids[i], "SELL" if step[i] > 0 else "BUY", int(abs(step[i])))
                             for i in np.nonzero(step)[0]]
+                if (self.rebook and self.book_on and self.tgt is not None and self.book_k == self.k
+                        and bool((np.abs(self.tgt - self.done) >= 1).any())):
+                    return self._rebook(market, portfolio)
                 if self.gap_k > 0 and self.book_k == self.k:
                     return self._gap(market, portfolio)
                 return []

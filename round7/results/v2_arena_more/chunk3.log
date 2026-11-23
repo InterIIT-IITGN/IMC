@@ -1,0 +1,162 @@
+synth session 1/50 (306s, elapsed 309s)
+synth session 2/50 (318s, elapsed 321s)
+synth session 3/50 (324s, elapsed 327s)
+synth session 4/50 (300s, elapsed 327s)
+synth session 5/50 (315s, elapsed 327s)
+synth session 6/50 (308s, elapsed 327s)
+synth session 7/50 (288s, elapsed 327s)
+synth session 8/50 (291s, elapsed 327s)
+synth session 9/50 (290s, elapsed 327s)
+synth session 10/50 (307s, elapsed 327s)
+synth session 11/50 (316s, elapsed 327s)
+synth session 12/50 (307s, elapsed 600s)
+synth session 13/50 (335s, elapsed 629s)
+synth session 14/50 (318s, elapsed 629s)
+synth session 15/50 (309s, elapsed 629s)
+synth session 16/50 (321s, elapsed 630s)
+synth session 17/50 (326s, elapsed 637s)
+synth session 18/50 (318s, elapsed 637s)
+synth session 19/50 (308s, elapsed 637s)
+synth session 20/50 (295s, elapsed 637s)
+synth session 21/50 (315s, elapsed 637s)
+synth session 22/50 (307s, elapsed 637s)
+synth session 23/50 (292s, elapsed 893s)
+synth session 24/50 (320s, elapsed 934s)
+synth session 25/50 (325s, elapsed 939s)
+synth session 26/50 (309s, elapsed 939s)
+synth session 27/50 (302s, elapsed 939s)
+synth session 28/50 (318s, elapsed 947s)
+synth session 29/50 (323s, elapsed 954s)
+synth session 30/50 (319s, elapsed 954s)
+synth session 31/50 (315s, elapsed 954s)
+synth session 32/50 (315s, elapsed 954s)
+synth session 33/50 (322s, elapsed 959s)
+synth session 34/50 (312s, elapsed 1206s)
+synth session 35/50 (293s, elapsed 1218s)
+synth session 36/50 (332s, elapsed 1263s)
+synth session 37/50 (314s, elapsed 1263s)
+synth session 38/50 (315s, elapsed 1263s)
+synth session 39/50 (310s, elapsed 1263s)
+synth session 40/50 (303s, elapsed 1263s)
+synth session 41/50 (303s, elapsed 1263s)
+synth session 42/50 (309s, elapsed 1263s)
+synth session 43/50 (298s, elapsed 1263s)
+synth session 44/50 (313s, elapsed 1273s)
+synth session 45/50 (211s, elapsed 1417s)
+synth session 46/50 (212s, elapsed 1431s)
+synth session 47/50 (182s, elapsed 1432s)
+synth session 48/50 (186s, elapsed 1440s)
+synth session 49/50 (187s, elapsed 1442s)
+synth session 50/50 (191s, elapsed 1446s)
+C:\Users\shahk\OneDrive\Documents\Competitions\InterIIT_2026\IMC\IMC\round7\results\v2_arena_more\chunk3.json: 50 sessions, 17 dealers in each
+| bot | mean PnL | se | P(loss) | fills | notional | edge vs fair | inventory | fees | impact | penalties | breaches | errors | mean PnL rank |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| kalp_final | 7,961 | 3,636 | 0.32 | 1,075 | 3.03M | -11,398 | 239,923 | 15,098 | 205,466 | 0 | 0.00 | 0 | 6.68 |
+| harsh | 8,124 | 3,381 | 0.36 | 879 | 2.57M | -10,837 | 216,981 | 13,207 | 184,813 | 0 | 0.00 | 0 | 6.70 |
+| akshit | 19,071 | 2,544 | 0.14 | 1,306 | 3.72M | -13,665 | 247,917 | 24,115 | 191,066 | 0 | 0.00 | 0 | 4.56 |
+| bhavay | 17,352 | 2,643 | 0.14 | 1,184 | 3.37M | -12,681 | 236,861 | 22,976 | 183,852 | 0 | 0.00 | 0 | 4.92 |
+| bhavay_close | 16,465 | 2,299 | 0.16 | 1,117 | 3.21M | -12,125 | 235,045 | 22,742 | 183,714 | 0 | 0.00 | 0 | 5.30 |
+| sayeed_new | 4,409 | 3,392 | 0.42 | 802 | 2.27M | -8,423 | 241,910 | 16,587 | 212,491 | 0 | 0.00 | 0 | 7.98 |
+| sayeed_old | 9,432 | 4,541 | 0.34 | 1,017 | 3.06M | -12,092 | 217,276 | 12,685 | 183,067 | 0 | 0.00 | 0 | 6.12 |
+| raj_v1 | -27,950 | 4,377 | 0.82 | 569 | 2.31M | -16,458 | 207,698 | 14,335 | 203,974 | 881 | 0.58 | 0 | 12.06 |
+| raj_kA_end | -25,633 | 4,931 | 0.76 | 598 | 2.35M | -16,490 | 212,340 | 13,188 | 207,444 | 850 | 0.58 | 0 | 11.42 |
+| harsh_v2 | 25,327 | 1,944 | 0.02 | 1,089 | 2.66M | -12,172 | 164,753 | 15,761 | 111,492 | 0 | 0.00 | 0 | 3.56 |
+| bhavay_v2 | 34,685 | 3,027 | 0.06 | 2,241 | 5.91M | -19,725 | 327,988 | 33,248 | 240,329 | 0 | 0.00 | 0 | 1.80 |
+| r0 | -60,626 | 1,955 | 1.00 | 4,772 | 7.94M | -60,820 | 13,246 | 518 | 12,534 | 0 | 0.00 | 0 | 15.46 |
+| r1 | -60,445 | 1,918 | 1.00 | 4,786 | 7.96M | -60,893 | 13,968 | 540 | 12,979 | 0 | 0.00 | 0 | 15.60 |
+| r2 | -61,331 | 1,948 | 1.00 | 4,785 | 7.98M | -61,258 | 13,589 | 550 | 13,112 | 0 | 0.00 | 0 | 15.80 |
+| r3 | -24,211 | 2,113 | 0.96 | 1,206 | 3.64M | -24,746 | 50,409 | 2,339 | 47,529 | 6 | 0.02 | 0 | 11.44 |
+| r4 | -24,743 | 2,309 | 0.92 | 1,170 | 3.58M | -24,180 | 48,980 | 2,296 | 47,242 | 5 | 0.00 | 0 | 11.80 |
+| r5 | -25,289 | 2,172 | 0.96 | 1,172 | 3.57M | -24,338 | 52,594 | 2,551 | 50,988 | 7 | 0.02 | 0 | 11.80 |
+
+Paired differences (row - column), PnL mean (se, t):
+  kalp_final - sayeed_new: 3,552 (1,423, t 2.5); kalp_final ahead in 68% of sessions
+  kalp_final - sayeed_old: -1,471 (2,459, t -0.6); kalp_final ahead in 42% of sessions
+  kalp_final - raj_v1: 35,911 (3,858, t 9.3); kalp_final ahead in 92% of sessions
+  kalp_final - raj_kA_end: 33,594 (4,067, t 8.3); kalp_final ahead in 90% of sessions
+  harsh - kalp_final: 163 (1,406, t 0.1); harsh ahead in 52% of sessions
+  harsh - sayeed_new: 3,715 (1,477, t 2.5); harsh ahead in 74% of sessions
+  harsh - sayeed_old: -1,309 (2,337, t -0.6); harsh ahead in 38% of sessions
+  harsh - raj_v1: 36,074 (3,735, t 9.7); harsh ahead in 90% of sessions
+  harsh - raj_kA_end: 33,757 (3,936, t 8.6); harsh ahead in 92% of sessions
+  harsh - harsh_v2: -17,203 (2,762, t -6.2); harsh ahead in 22% of sessions
+  akshit - kalp_final: 11,110 (2,051, t 5.4); akshit ahead in 70% of sessions
+  akshit - harsh: 10,947 (1,943, t 5.6); akshit ahead in 80% of sessions
+  akshit - bhavay: 1,719 (1,496, t 1.1); akshit ahead in 62% of sessions
+  akshit - bhavay_close: 2,607 (1,485, t 1.8); akshit ahead in 58% of sessions
+  akshit - sayeed_new: 14,663 (1,839, t 8.0); akshit ahead in 86% of sessions
+  akshit - sayeed_old: 9,639 (3,338, t 2.9); akshit ahead in 62% of sessions
+  akshit - raj_v1: 47,022 (4,010, t 11.7); akshit ahead in 96% of sessions
+  akshit - raj_kA_end: 44,704 (4,071, t 11.0); akshit ahead in 92% of sessions
+  akshit - harsh_v2: -6,256 (1,870, t -3.3); akshit ahead in 30% of sessions
+  akshit - bhavay_v2: -15,614 (2,005, t -7.8); akshit ahead in 10% of sessions
+  bhavay - kalp_final: 9,391 (1,953, t 4.8); bhavay ahead in 74% of sessions
+  bhavay - harsh: 9,228 (1,875, t 4.9); bhavay ahead in 78% of sessions
+  bhavay - bhavay_close: 888 (1,638, t 0.5); bhavay ahead in 52% of sessions
+  bhavay - sayeed_new: 12,943 (1,894, t 6.8); bhavay ahead in 86% of sessions
+  bhavay - sayeed_old: 7,920 (3,266, t 2.4); bhavay ahead in 54% of sessions
+  bhavay - raj_v1: 45,302 (3,850, t 11.8); bhavay ahead in 94% of sessions
+  bhavay - raj_kA_end: 42,985 (4,368, t 9.8); bhavay ahead in 88% of sessions
+  bhavay - harsh_v2: -7,975 (1,999, t -4.0); bhavay ahead in 32% of sessions
+  bhavay - bhavay_v2: -17,333 (2,281, t -7.6); bhavay ahead in 16% of sessions
+  bhavay_close - kalp_final: 8,503 (2,197, t 3.9); bhavay_close ahead in 66% of sessions
+  bhavay_close - harsh: 8,341 (2,032, t 4.1); bhavay_close ahead in 70% of sessions
+  bhavay_close - sayeed_new: 12,056 (2,026, t 6.0); bhavay_close ahead in 76% of sessions
+  bhavay_close - sayeed_old: 7,032 (3,474, t 2.0); bhavay_close ahead in 54% of sessions
+  bhavay_close - raj_v1: 44,415 (3,946, t 11.3); bhavay_close ahead in 94% of sessions
+  bhavay_close - raj_kA_end: 42,098 (4,284, t 9.8); bhavay_close ahead in 88% of sessions
+  bhavay_close - harsh_v2: -8,862 (1,925, t -4.6); bhavay_close ahead in 24% of sessions
+  bhavay_close - bhavay_v2: -18,221 (2,019, t -9.0); bhavay_close ahead in 10% of sessions
+  sayeed_new - sayeed_old: -5,024 (2,486, t -2.0); sayeed_new ahead in 32% of sessions
+  raj_v1 - sayeed_new: -32,359 (3,405, t -9.5); raj_v1 ahead in 10% of sessions
+  raj_v1 - sayeed_old: -37,383 (4,303, t -8.7); raj_v1 ahead in 12% of sessions
+  raj_kA_end - sayeed_new: -30,042 (3,661, t -8.2); raj_kA_end ahead in 16% of sessions
+  raj_kA_end - sayeed_old: -35,066 (4,450, t -7.9); raj_kA_end ahead in 12% of sessions
+  raj_kA_end - raj_v1: 2,317 (2,675, t 0.9); raj_kA_end ahead in 60% of sessions
+  harsh_v2 - kalp_final: 17,366 (2,847, t 6.1); harsh_v2 ahead in 82% of sessions
+  harsh_v2 - sayeed_new: 20,918 (2,542, t 8.2); harsh_v2 ahead in 92% of sessions
+  harsh_v2 - sayeed_old: 15,895 (3,819, t 4.2); harsh_v2 ahead in 70% of sessions
+  harsh_v2 - raj_v1: 53,277 (4,094, t 13.0); harsh_v2 ahead in 94% of sessions
+  harsh_v2 - raj_kA_end: 50,960 (4,531, t 11.2); harsh_v2 ahead in 90% of sessions
+  bhavay_v2 - kalp_final: 26,724 (2,423, t 11.0); bhavay_v2 ahead in 98% of sessions
+  bhavay_v2 - harsh: 26,561 (2,137, t 12.4); bhavay_v2 ahead in 98% of sessions
+  bhavay_v2 - sayeed_new: 30,276 (2,030, t 14.9); bhavay_v2 ahead in 98% of sessions
+  bhavay_v2 - sayeed_old: 25,253 (3,061, t 8.2); bhavay_v2 ahead in 88% of sessions
+  bhavay_v2 - raj_v1: 62,636 (4,018, t 15.6); bhavay_v2 ahead in 100% of sessions
+  bhavay_v2 - raj_kA_end: 60,318 (4,056, t 14.9); bhavay_v2 ahead in 98% of sessions
+  bhavay_v2 - harsh_v2: 9,358 (2,242, t 4.2); bhavay_v2 ahead in 76% of sessions
+
+Among the three candidates: share of sessions ranked 1st on PnL / notional / fills
+  pnl       kalp_final 0%, harsh 0%, akshit 6%, bhavay 4%, bhavay_close 6%, sayeed_new 0%, sayeed_old 10%, raj_v1 0%, raj_kA_end 0%, harsh_v2 16%, bhavay_v2 58%
+  notional  kalp_final 0%, harsh 0%, akshit 14%, bhavay 4%, bhavay_close 6%, sayeed_new 0%, sayeed_old 2%, raj_v1 0%, raj_kA_end 0%, harsh_v2 0%, bhavay_v2 74%
+  n_fill    kalp_final 2%, harsh 0%, akshit 10%, bhavay 2%, bhavay_close 2%, sayeed_new 0%, sayeed_old 0%, raj_v1 0%, raj_kA_end 0%, harsh_v2 2%, bhavay_v2 82%
+
+Expected points, anchor relative (kalp_final = E46 F1): baseline PnL 9,477, fills 543, notional 1.34M (R6 table, others fixed, quadratic rule; R6 actual 3,381). Bootstrap: 4000 draws of 100 sessions.
+| bot | x PnL | x fills | x notional | PnL pts | volume pts | orders pts | **total** | bootstrap mean | 5-95 % | P(0 points) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| kalp_final | 0.84 | 1.98 | 2.26 | 1,890 | 945 | 945 | **3,781** | 3,905 | 3,781-4,275 | 0.001 |
+| harsh | 0.86 | 1.62 | 1.92 | 1,890 | 945 | 945 | **3,781** | 3,909 | 3,781-4,178 | 0.000 |
+| akshit | 2.01 | 2.41 | 2.78 | 2,500 | 1,042 | 945 | **4,487** | 4,487 | 4,487-4,487 | 0.000 |
+| bhavay | 1.83 | 2.18 | 2.51 | 2,500 | 1,042 | 945 | **4,487** | 4,470 | 4,390-4,487 | 0.000 |
+| bhavay_close | 1.74 | 2.06 | 2.40 | 2,500 | 1,042 | 945 | **4,487** | 4,438 | 4,390-4,487 | 0.000 |
+| sayeed_new | 0.47 | 1.48 | 1.70 | 1,890 | 945 | 945 | **3,781** | 3,442 | 2,597-3,974 | 0.035 |
+| sayeed_old | 1.00 | 1.87 | 2.29 | 2,084 | 945 | 945 | **3,974** | 4,025 | 3,781-4,487 | 0.001 |
+| raj_v1 | -2.95 | 1.05 | 1.72 | 0 | 0 | 0 | **0** | 0 | 0-0 | 1.000 |
+| raj_kA_end | -2.70 | 1.10 | 1.76 | 0 | 0 | 0 | **0** | 0 | 0-0 | 1.000 |
+| harsh_v2 | 2.67 | 2.01 | 1.99 | 2,500 | 945 | 945 | **4,390** | 4,390 | 4,390-4,390 | 0.000 |
+| bhavay_v2 | 3.66 | 4.13 | 4.41 | 2,500 | 1,250 | 1,250 | **5,000** | 5,000 | 5,000-5,000 | 0.000 |
+
+Expected points, anchor absolute (E46 R6-settings bot, 400 int): baseline PnL 101,200, fills 1,647, notional 3.96M (R6 table, others fixed, quadratic rule; R6 actual 3,381). Bootstrap: 4000 draws of 100 sessions.
+| bot | x PnL | x fills | x notional | PnL pts | volume pts | orders pts | **total** | bootstrap mean | 5-95 % | P(0 points) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| kalp_final | 0.08 | 0.65 | 0.76 | 926 | 532 | 683 | **2,141** | 2,130 | 2,013-2,278 | 0.001 |
+| harsh | 0.08 | 0.53 | 0.65 | 926 | 532 | 683 | **2,141** | 2,133 | 2,013-2,278 | 0.000 |
+| akshit | 0.19 | 0.79 | 0.94 | 1,063 | 532 | 683 | **2,278** | 2,285 | 2,278-2,361 | 0.000 |
+| bhavay | 0.17 | 0.72 | 0.85 | 1,063 | 532 | 683 | **2,278** | 2,278 | 2,278-2,278 | 0.000 |
+| bhavay_close | 0.16 | 0.68 | 0.81 | 1,063 | 532 | 683 | **2,278** | 2,278 | 2,278-2,278 | 0.000 |
+| sayeed_new | 0.04 | 0.49 | 0.57 | 799 | 532 | 683 | **2,013** | 1,933 | 1,945-2,141 | 0.035 |
+| sayeed_old | 0.09 | 0.62 | 0.77 | 926 | 532 | 683 | **2,141** | 2,178 | 2,013-2,278 | 0.001 |
+| raj_v1 | -0.28 | 0.35 | 0.58 | 0 | 0 | 0 | **0** | 0 | 0-0 | 1.000 |
+| raj_kA_end | -0.25 | 0.36 | 0.59 | 0 | 0 | 0 | **0** | 0 | 0-0 | 1.000 |
+| harsh_v2 | 0.25 | 0.66 | 0.67 | 1,063 | 532 | 683 | **2,278** | 2,310 | 2,278-2,424 | 0.000 |
+| bhavay_v2 | 0.34 | 1.36 | 1.49 | 1,706 | 766 | 945 | **3,417** | 3,435 | 3,325-3,601 | 0.000 |
