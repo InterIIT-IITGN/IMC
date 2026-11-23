@@ -145,6 +145,33 @@ held-out half +3.4k, sayclone +1.0k, tighter limits +4.5k, uninformed +9.5k with
 longer-lasting impact. `round8/final_submission/3089_round8.py` is now v2 (pre-flight passed); v1 kept as
 `round8/final_submission/candidates/3089_round8_v1_gamma1.5.py`.
 
+## Submission file: Harsh's lineage (2026-11-23)
+
+`round8/final_submission/3089_round8.py` is now built by `round8/freeze_r8.py` from `round8/raj/raj_r8.py` (Harsh's R7
+lineage + the R8 switches, retry off), not from the fast build: its code is **111 lines** away from the R7 final that ran
+live (`round7/final_submission/3089_round7.py`), against 823 for Kalp's speed build (never submitted live).
+The fast-build v2 is kept as `round8/final_submission/candidates/3089_round8_v2_fastbuild.py`.
+
+Checks that the two are the same bot:
+- arena (always last; uninformed customers): identical PnL, fills, notional.
+- call by call (`round8/perf_record8.py` records a 100-interval crowded R8 session with live shapes; `round8/difftest8.py`
+  compares two bots ignoring trade order inside a batch): plain recording, the live-shaped variant
+  (`round7/perf/liveshape.py`: closes_at clock path, re-sent markets, odd acks, missing fields, breach count near the halt,
+  empty quote calls) and two random perturbation sets (`round7/perf/difftest.perturb`: thinned RFQs, positions reordered
+  or missing, prices reordered, no pnl, products beyond their interval limit): **0 differences** beyond the order of the
+  book trades and last-digit floats in limit prices (np.exp vs math.exp), **0 exceptions** inside either bot, ~18.8k
+  calls each.
+- speed (replay, best of 3, live-shaped): on_market 1.11 ms (fast build 0.77), quote 0.88 ms (0.61). Real-time runs in R7
+  showed the exchange race decided by connection order (~240 ms between seats), so 0.3 ms does not matter.
+- pre-flight passed; real-time demo at 320 RFQs / interval under full CPU load: whole session, 0 late messages, 0 penalties.
+
+### v2 vs v1, our seat always last, fresh seeds (`c5_last_fresh`, unseen data, 8 x 400)
+
+| bot | PnL | fills | notional | vs v2 (se) |
+|---|---:|---:|---:|---:|
+| **v2 (gamma 2.0)** | **90.7k** | 5,044 | 16.0M | |
+| v1 (gamma 1.5) | 76.9k | 4,425 | 14.4M | −13.8k (3.2k), v2 ahead 7/8 |
+
 ## Agents at work (2026-11-23, from v2)
 
 Three agents, each in its own folder with its own seeds and one core, tuning on the training generator only

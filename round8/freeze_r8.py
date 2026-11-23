@@ -2,20 +2,22 @@
 
     python round8/freeze_r8.py            # -> round8/final_submission/3089_round8.py
 
-The code from `import math` on is round8/raj/raj_r8_fast.py byte for byte except the constructor defaults listed in
+The code from `import math` on is round8/raj/raj_r8.py byte for byte except the constructor defaults listed in
 FINAL (each replaced exactly once in the `def __init__` signature; the script fails otherwise).
 """
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "round8" / "raj" / "raj_r8_fast.py"
+SRC = ROOT / "round8" / "raj" / "raj_r8.py"   # Harsh's lineage: 111 lines from the R7 final that ran live
 OUT = ROOT / "round8" / "final_submission" / "3089_round8.py"
 
 # chosen settings (round8/raj/README.md); every other default is the fast build's (= the R7 final with claude_r7_v2's
 # book settings ported to R8)
-FINAL = {"gate_mode": '"ratio"', "gap_w": "1.5", "book_skew_bps": "20.0", "gate_floor": "0.5", "floor_info": "True",
-         "book_gamma": "2.0"}   # v2 (2026-11-23): gamma 2.0 ahead in all six tests, +9.5k (se 3.1k) with uninformed customers
+FINAL = {"skew_bps": "20.0", "end_intervals": "3", "book_stop": "1", "book_gamma": "2.0", "gate_floor": "0.5",
+         "floor_info": "True", "rebook": "None"}
+# = v2: gate_mode "ratio", gap_w 1.5, book_skew_bps 20, book_lim 0.8, cap_frac 0.99 are raj_r8.py defaults already;
+# rebook None: no hedge-time re-booking (never ran live; +0.7k / +2.3k, noise). Same decisions as the fast build's v2.
 
 DOC = '''"""Round 8 dealer, team 3089.
 

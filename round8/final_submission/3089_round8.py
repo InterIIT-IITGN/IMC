@@ -87,52 +87,8 @@ def round_quotes(px, tick, tnum, tden, buy):
     return [round_quote(p, t, "BUY" if b else "SELL") for p, t, b in zip(px.tolist(), tick.tolist(), buy.tolist())]
 
 
-def _make_solve():
-    """np.linalg.solve(a, b) for one float64 matrix and one vector, minus its Python argument checks: the same LAPACK
-    gufunc (solve1) with the same error object (a singular matrix raises LinAlgError), so the same result bit for bit.
-    numpy 1.x only; anything else, or a failed self-test, falls back to np.linalg.solve."""
-    try:
-        import warnings
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            from numpy.linalg import _umath_linalg
-            from numpy.linalg import linalg as _la
-            ext = _la.get_linalg_error_extobj(_la._raise_linalgerror_singular)
-            g = _umath_linalg.solve1
-
-        def solve(a, b, _g=g, _e=ext):
-            return _g(a, b, signature="dd->d", extobj=_e)
-
-        rng = np.random.default_rng(5)
-        for n in (2, 7, 50):
-            a = rng.standard_normal((n, n)); a = a @ a.T + np.eye(n); b = rng.standard_normal(n)
-            if not np.array_equal(solve(a, b), np.linalg.solve(a, b)):
-                return np.linalg.solve
-        try:
-            solve(np.zeros((2, 2)), np.ones(2))
-            return np.linalg.solve                     # must raise on a singular matrix, as np.linalg.solve does
-        except np.linalg.LinAlgError:
-            pass
-        return solve
-    except Exception:
-        return np.linalg.solve
-
-
-_solve = _make_solve()
-
-
-class _Sign(dict):
-    """side -> +1.0 for "BUY", -1.0 for anything else (the rule `1.0 if s == "BUY" else -1.0`), at dict-lookup speed."""
-
-    def __missing__(self, key):
-        return -1.0
-
-
-_SIGN = _Sign(BUY=1.0, SELL=-1.0)
-_GET_CPSQO = operator.itemgetter("customer_id", "product_id", "side", "quantity", "order_id")
+_GET_CPSQ = operator.itemgetter("customer_id", "product_id", "side", "quantity")
 _GET_CPS = operator.itemgetter("customer_id", "product_id", "side")
-_GET_OID = operator.itemgetter("order_id")
-_GET_EXEC = operator.itemgetter("product_id", "quantity", "side", "price_before", "price_after")
 
 # <<< CONSTANTS
 RULES = {'M051': {'M033': 1.0, 'M032': 0.25, 'M042': 2.0}, 'M052': {'M051': 1.5, 'M015': 0.5}, 'M053': {'M012': 1.5, 'M038': 2.0, 'M003': 1.0, 'M027': 0.25}, 'M054': {'M052': 1.5, 'M051': 1.5}, 'M055': {'M034': 1.5}, 'M056': {'M054': 2.0, 'M001': 1.0, 'M052': 2.0, 'M055': 0.5, 'M018': 2.0}, 'M057': {'M022': 2.0, 'M006': 1.0, 'M024': 0.5, 'M042': 0.5}, 'M058': {'M051': 1.5, 'M048': 0.5}, 'M059': {'M042': 1.5, 'M032': 1.5, 'M045': 1.5, 'M014': 0.5}, 'M060': {'M053': 2.0}, 'M061': {'M055': 2.0}, 'M062': {'M027': 3.0}, 'M063': {'M010': 0.25, 'M037': 0.25, 'M021': 0.25}, 'M064': {'M016': 0.5, 'M052': 2.0, 'M049': 0.25}, 'M065': {'M040': 0.5}, 'M066': {'M021': 0.25, 'M012': 1.0, 'M001': 0.25}, 'M067': {'M041': 1.5, 'M016': 1.5, 'M025': 1.0, 'M034': 2.0, 'M038': 1.5}, 'M068': {'M003': 1.0, 'M032': 0.25}, 'M069': {'M032': 2.0, 'M037': 1.5, 'M025': 0.25, 'M053': 1.0}, 'M070': {'M041': 1.0, 'M022': 1.5}, 'M071': {'M063': 3.0}, 'M072': {'M046': 1.0, 'M019': 0.25, 'M011': 1.0, 'M018': 0.5}, 'M073': {'M022': 1.5}, 'M074': {'M044': 1.0, 'M060': 2.0, 'M054': 0.5, 'M066': 0.5}, 'M075': {'M029': 0.25, 'M003': 1.0, 'M025': 1.5}, 'M076': {'M067': 0.5, 'M026': 0.25, 'M042': 2.0}, 'M077': {'M036': 0.5}, 'M078': {'M008': 2.0, 'M053': 2.0}, 'M079': {'M076': 0.5}, 'M080': {'M068': 0.5, 'M006': 0.5, 'M050': 1.5, 'M023': 0.5, 'M035': 1.0}, 'M081': {'M003': 0.5}, 'M082': {'M008': 1.5, 'M014': 1.5, 'M056': 0.25, 'M068': 1.0}, 'M083': {'M008': 2.0, 'M058': 0.25, 'M029': 2.0, 'M015': 0.25, 'M028': 2.0}, 'M084': {'M035': 1.5}, 'M085': {'M011': 1.0, 'M046': 0.25, 'M045': 0.5, 'M055': 2.0, 'M076': 2.0}, 'M086': {'M014': 0.25, 'M068': 1.0, 'M038': 0.25}, 'M087': {'M023': 1.0, 'M080': 0.25, 'M018': 1.0, 'M062': 1.5}, 'M088': {'M039': 1.0, 'M055': 0.25, 'M006': 1.0, 'M068': 1.5}, 'M089': {'M012': 0.5}, 'M090': {'M040': 1.5}, 'M091': {'M056': 0.25, 'M010': 0.5, 'M077': 2.0, 'M015': 2.0}, 'M092': {'M010': 1.0, 'M022': 0.25, 'M075': 1.0, 'M015': 0.25}, 'M093': {'M012': 0.25, 'M015': 0.5}, 'M094': {'M041': 2.0}, 'M095': {'M001': 1.0, 'M031': 0.5, 'M087': 0.5}, 'M096': {'M053': 3.0}, 'M097': {'M030': 1.5}, 'M098': {'M072': 1.0, 'M006': 0.25}, 'M099': {'M061': 0.5, 'M048': 1.0, 'M070': 1.0, 'M047': 0.25, 'M052': 2.0}, 'M100': {'M047': 2.0}, 'M101': {'M007': 1.5}, 'M102': {'M031': 3.0}, 'M103': {'M021': 0.5}, 'M104': {'M011': 0.5}, 'M105': {'M008': 1.0, 'M060': 0.5, 'M010': 1.5, 'M091': 2.0, 'M031': 0.25}, 'M106': {'M011': 0.5}, 'M107': {'M029': 2.0, 'M028': 1.5, 'M074': 1.0, 'M027': 0.5, 'M022': 0.5}, 'M108': {'M007': 0.5, 'M006': 0.5, 'M004': 0.5}, 'M109': {'M033': 0.5}, 'M110': {'M076': 0.5, 'M097': 0.25, 'M016': 1.0}, 'M111': {'M026': 0.25, 'M042': 1.0, 'M009': 0.25, 'M085': 1.5, 'M024': 0.25}, 'M112': {'M041': 3.0}, 'M113': {'M036': 0.5, 'M043': 1.0, 'M091': 2.0}, 'M114': {'M016': 1.0, 'M048': 0.25, 'M026': 2.0}, 'M115': {'M044': 3.0}, 'M116': {'M041': 2.0}, 'M117': {'M064': 2.0}, 'M118': {'M046': 1.5, 'M005': 0.5, 'M020': 1.0}, 'M119': {'M112': 1.5, 'M004': 1.5, 'M009': 1.5, 'M092': 2.0}, 'M120': {'M102': 0.5, 'M009': 0.25, 'M047': 0.5, 'M054': 1.5, 'M036': 2.0}, 'M121': {'M051': 1.0, 'M008': 2.0}, 'M122': {'M046': 2.0}, 'M123': {'M049': 0.5, 'M059': 1.5, 'M066': 2.0}, 'M124': {'M003': 1.0, 'M048': 1.0, 'M034': 0.25, 'M040': 1.0}, 'M125': {'M048': 2.0, 'M093': 1.5, 'M002': 1.5, 'M040': 1.5}, 'M126': {'M020': 0.25, 'M093': 2.0}, 'M127': {'M004': 1.5, 'M007': 2.0, 'M022': 0.25, 'M037': 0.5}, 'M128': {'M021': 1.0, 'M027': 2.0, 'M023': 1.5}, 'M129': {'M012': 0.5, 'M017': 2.0, 'M001': 0.5}, 'M130': {'M004': 2.0}, 'M131': {'M021': 1.0, 'M050': 1.0, 'M022': 0.25}, 'M132': {'M024': 2.0, 'M007': 0.5, 'M096': 1.0}, 'M133': {'M044': 1.0, 'M030': 0.5}, 'M134': {'M010': 0.5, 'M048': 2.0, 'M101': 2.0, 'M045': 1.5}, 'M135': {'M003': 0.5, 'M024': 2.0, 'M118': 1.5}, 'M136': {'M095': 0.5}, 'M137': {'M063': 0.25, 'M112': 1.0, 'M005': 0.25, 'M042': 1.5, 'M039': 0.5}, 'M138': {'M001': 0.5}, 'M139': {'M043': 0.5, 'M036': 0.25}, 'M140': {'M018': 1.5, 'M013': 0.25, 'M029': 1.0}, 'M141': {'M025': 1.5}, 'M142': {'M097': 2.0}, 'M143': {'M120': 1.5}, 'M144': {'M029': 0.5, 'M004': 0.5, 'M050': 0.5, 'M072': 0.25}, 'M145': {'M020': 0.5}, 'M146': {'M119': 1.5, 'M087': 2.0, 'M042': 0.5, 'M028': 0.5, 'M122': 2.0}, 'M147': {'M013': 0.5, 'M024': 1.0, 'M031': 2.0, 'M003': 0.5, 'M036': 0.5}, 'M148': {'M066': 2.0, 'M029': 1.5, 'M016': 1.0, 'M043': 1.0}, 'M149': {'M022': 1.0, 'M050': 1.0, 'M051': 0.5}, 'M150': {'M047': 1.5, 'M091': 0.25, 'M031': 1.0, 'M123': 1.5}, 'M151': {'M056': 2.0, 'M076': 0.5, 'M036': 0.5}, 'M152': {'M004': 2.0, 'M038': 2.0}, 'M153': {'M001': 2.0, 'M025': 0.25}, 'M154': {'M033': 2.0}, 'M155': {'M013': 1.5, 'M024': 0.25, 'M026': 0.5, 'M044': 1.0}, 'M156': {'M018': 2.0, 'M029': 2.0}, 'M157': {'M152': 1.5, 'M117': 1.5, 'M031': 0.5, 'M005': 1.0, 'M012': 0.25}, 'M158': {'M038': 1.0, 'M097': 1.0, 'M022': 1.0, 'M031': 0.5}, 'M159': {'M045': 0.25, 'M024': 0.25, 'M009': 0.5}, 'M160': {'M146': 2.0, 'M134': 1.0, 'M032': 1.5, 'M002': 0.25, 'M033': 1.0}, 'M161': {'M013': 3.0}, 'M162': {'M041': 3.0}, 'M163': {'M005': 1.5}, 'M164': {'M043': 1.5}, 'M165': {'M002': 1.0, 'M005': 0.25}, 'M166': {'M044': 1.5}, 'M167': {'M047': 0.25, 'M021': 1.0}, 'M168': {'M002': 0.25, 'M016': 0.25, 'M006': 1.5, 'M125': 0.25, 'M060': 2.0}, 'M169': {'M157': 1.0, 'M094': 1.0, 'M025': 0.5}, 'M170': {'M112': 2.0}, 'M171': {'M044': 0.5}, 'M172': {'M067': 2.0}, 'M173': {'M043': 3.0}, 'M174': {'M007': 0.25, 'M128': 1.0}, 'M175': {'M038': 2.0}, 'M176': {'M027': 1.5, 'M044': 2.0, 'M031': 1.5}, 'M177': {'M050': 0.5}, 'M178': {'M044': 2.0, 'M087': 2.0, 'M004': 0.25, 'M001': 2.0, 'M046': 0.25}, 'M179': {'M014': 1.5, 'M012': 0.5, 'M015': 1.0, 'M003': 0.25}, 'M180': {'M025': 0.5, 'M040': 1.0, 'M045': 1.0, 'M026': 1.5}, 'M181': {'M102': 0.25, 'M047': 0.25}, 'M182': {'M009': 0.5}, 'M183': {'M005': 1.5, 'M125': 0.25}, 'M184': {'M022': 2.0}, 'M185': {'M023': 1.5}, 'M186': {'M018': 1.5, 'M108': 2.0}, 'M187': {'M038': 2.0, 'M049': 0.25}, 'M188': {'M029': 1.5, 'M162': 2.0, 'M031': 2.0}, 'M189': {'M001': 0.5, 'M154': 0.25, 'M029': 2.0, 'M033': 0.5}, 'M190': {'M019': 2.0, 'M004': 0.25, 'M122': 0.25}, 'M191': {'M041': 0.5, 'M051': 1.5}, 'M192': {'M034': 1.0, 'M048': 1.0, 'M029': 1.0}, 'M193': {'M041': 2.0}, 'M194': {'M003': 1.5}, 'M195': {'M030': 2.0, 'M017': 2.0, 'M042': 1.0, 'M165': 0.25}, 'M196': {'M043': 1.5, 'M159': 2.0}, 'M197': {'M017': 0.5}, 'M198': {'M030': 1.5}, 'M199': {'M025': 1.5}, 'M200': {'M129': 1.5, 'M084': 0.5}, 'M201': {'M046': 0.5, 'M045': 1.0}, 'M202': {'M098': 0.25, 'M020': 1.5, 'M018': 0.25}, 'M203': {'M044': 1.5}, 'M204': {'M009': 3.0}, 'M205': {'M011': 1.5, 'M202': 1.0}, 'M206': {'M203': 2.0, 'M012': 2.0}, 'M207': {'M007': 2.0, 'M004': 1.5, 'M062': 0.25, 'M047': 0.5, 'M114': 0.25}, 'M208': {'M061': 2.0}, 'M209': {'M082': 0.5, 'M049': 1.5, 'M171': 1.0}, 'M210': {'M018': 2.0, 'M006': 0.5, 'M026': 0.5, 'M015': 1.0, 'M159': 0.5}, 'M211': {'M002': 2.0, 'M019': 1.5}, 'M212': {'M057': 2.0, 'M023': 1.5, 'M050': 0.25, 'M013': 1.0, 'M200': 0.5}, 'M213': {'M018': 0.5, 'M010': 0.25, 'M027': 0.5, 'M043': 1.0, 'M030': 1.0}, 'M214': {'M105': 1.5}, 'M215': {'M012': 2.0, 'M137': 2.0}, 'M216': {'M020': 0.5}, 'M217': {'M003': 0.25, 'M208': 2.0, 'M114': 2.0, 'M018': 1.5}, 'M218': {'M108': 2.0}, 'M219': {'M015': 0.5}, 'M220': {'M003': 1.5, 'M095': 0.5}, 'M221': {'M046': 3.0}, 'M222': {'M002': 1.5}, 'M223': {'M032': 2.0, 'M034': 0.25}, 'M224': {'M207': 1.5, 'M067': 2.0, 'M019': 0.5}, 'M225': {'M018': 1.5, 'M149': 1.5}, 'M226': {'M016': 2.0}, 'M227': {'M142': 0.5, 'M052': 0.5, 'M032': 2.0, 'M049': 0.25}, 'M228': {'M005': 0.5}, 'M229': {'M035': 0.5}, 'M230': {'M009': 0.25, 'M122': 1.0, 'M013': 1.5, 'M012': 2.0, 'M002': 1.5}, 'M231': {'M003': 3.0}, 'M232': {'M182': 2.0, 'M075': 0.5, 'M037': 0.25}, 'M233': {'M043': 2.0, 'M013': 2.0, 'M003': 0.5, 'M229': 2.0, 'M022': 1.0}, 'M234': {'M134': 1.0, 'M164': 1.0, 'M029': 0.25, 'M219': 1.0}, 'M235': {'M022': 1.5}, 'M236': {'M001': 0.5, 'M024': 1.5, 'M020': 1.0}, 'M237': {'M075': 1.5, 'M035': 1.5, 'M180': 0.25, 'M025': 1.5, 'M013': 1.5}, 'M238': {'M074': 1.0, 'M050': 1.5}, 'M239': {'M035': 0.5, 'M143': 2.0, 'M014': 0.25, 'M004': 0.5}, 'M240': {'M026': 3.0}, 'M241': {'M003': 2.0, 'M018': 2.0, 'M028': 1.0}, 'M242': {'M006': 0.5, 'M033': 1.0, 'M020': 1.5}, 'M243': {'M001': 0.5}, 'M244': {'M016': 1.5, 'M040': 0.5}, 'M245': {'M039': 1.0, 'M001': 0.5, 'M021': 2.0, 'M031': 0.25}, 'M246': {'M015': 0.25, 'M041': 0.25}, 'M247': {'M037': 1.5}, 'M248': {'M018': 1.5, 'M039': 0.25}, 'M249': {'M026': 1.0, 'M034': 1.0, 'M075': 0.25, 'M027': 2.0}, 'M250': {'M035': 2.0, 'M164': 0.5, 'M176': 1.0}, 'M251': {'M012': 3.0}, 'M252': {'M026': 0.5, 'M002': 1.5, 'M189': 1.0}, 'M253': {'M044': 0.25, 'M010': 0.25, 'M012': 1.0}, 'M254': {'M009': 1.0, 'M033': 0.25, 'M002': 1.0, 'M005': 1.0}, 'M255': {'M058': 2.0, 'M039': 0.5}, 'M256': {'M038': 0.5, 'M036': 0.25, 'M198': 0.5}, 'M257': {'M069': 1.0, 'M182': 1.0, 'M047': 2.0}, 'M258': {'M001': 2.0, 'M023': 1.5, 'M034': 1.5}, 'M259': {'M021': 0.25, 'M092': 0.5, 'M041': 1.0, 'M048': 1.0, 'M027': 1.0}, 'M260': {'M042': 0.5}, 'M261': {'M207': 1.5, 'M037': 1.0, 'M112': 2.0, 'M010': 0.5}, 'M262': {'M020': 1.5}, 'M263': {'M190': 3.0}, 'M264': {'M019': 0.5}, 'M265': {'M046': 1.5}, 'M266': {'M029': 1.5, 'M016': 2.0}, 'M267': {'M193': 0.25, 'M007': 1.0, 'M219': 0.5}, 'M268': {'M020': 0.5, 'M015': 2.0, 'M010': 0.25}, 'M269': {'M019': 1.0, 'M183': 0.25, 'M141': 0.25}, 'M270': {'M012': 0.5}, 'M271': {'M026': 0.5, 'M015': 1.5, 'M234': 0.25, 'M003': 2.0}, 'M272': {'M191': 0.5, 'M028': 1.0}, 'M273': {'M123': 1.5, 'M018': 2.0}, 'M274': {'M049': 1.5, 'M043': 1.5, 'M083': 1.5, 'M016': 2.0, 'M023': 2.0}, 'M275': {'M007': 0.5, 'M015': 1.0, 'M005': 1.0, 'M026': 2.0, 'M011': 1.0}, 'M276': {'M112': 0.5, 'M249': 1.0}, 'M277': {'M048': 1.5, 'M023': 2.0, 'M011': 2.0, 'M018': 1.0}, 'M278': {'M008': 1.5}, 'M279': {'M166': 0.5, 'M038': 0.25, 'M008': 0.5, 'M165': 1.5, 'M270': 1.0}, 'M280': {'M030': 0.5, 'M117': 2.0, 'M198': 1.5, 'M003': 2.0, 'M028': 0.25}, 'M281': {'M027': 0.5}, 'M282': {'M023': 2.0, 'M046': 2.0, 'M008': 1.5, 'M223': 2.0}, 'M283': {'M008': 1.0, 'M028': 0.5, 'M013': 1.5}, 'M284': {'M018': 1.0, 'M015': 2.0}, 'M285': {'M008': 1.0, 'M027': 1.0, 'M040': 2.0, 'M017': 2.0, 'M009': 2.0}, 'M286': {'M171': 2.0}, 'M287': {'M037': 0.5, 'M002': 1.5, 'M014': 0.25}, 'M288': {'M013': 2.0}, 'M289': {'M032': 0.25, 'M046': 0.5, 'M045': 0.25}, 'M290': {'M048': 1.5, 'M015': 0.25}, 'M291': {'M007': 1.0, 'M028': 1.5, 'M027': 2.0, 'M071': 0.5}, 'M292': {'M086': 1.0, 'M242': 1.0, 'M040': 1.5, 'M031': 0.25}, 'M293': {'M011': 0.25, 'M179': 0.25}, 'M294': {'M031': 1.5, 'M036': 1.5, 'M029': 1.5, 'M009': 1.5}, 'M295': {'M045': 0.5}, 'M296': {'M020': 1.5}, 'M297': {'M042': 1.0, 'M197': 1.0, 'M116': 0.25, 'M020': 2.0, 'M188': 0.25}, 'M298': {'M018': 1.5, 'M100': 1.0, 'M171': 0.25}, 'M299': {'M021': 2.0, 'M009': 1.5, 'M005': 0.25, 'M087': 0.5}, 'M300': {'M007': 0.25, 'M014': 0.25, 'M080': 1.0, 'M006': 1.0}}
@@ -141,8 +97,6 @@ ROSTER = {'EL5P': 0.576, 'WL2X': 0.567, 'HL4I': 0.547, 'KY0S': 0.522, 'XA9V': 0.
 # >>> CONSTANTS
 
 GRID = np.arange(-40.0, 26.0)          # candidate edges in bps of fair; negative = through fair (we pay the customer)
-_G0 = int(GRID[0]); _G1 = int(GRID[-1])
-_SQ2PI = math.sqrt(2 / math.pi)
 
 
 class Dealer:
@@ -151,42 +105,42 @@ class Dealer:
                  cap_frac=0.99,
                  accept_lo=3.0, accept_hi=25.0, rival_prior=20.0, forget=0.995, end_intervals=3, default_vol_bps=105.0,
                  book=True, book_gamma=2.0, book_stop=1, fit_passes=3, fit_bps=2.5,
-                 gate_from=15, gate_t0=1.0, gate_w=1.5,
+                 gate_from=100000, gate_t0=1.0, gate_w=1.5, gate_mode="ratio", gate_tau=0.5, gate_b0=1.0, gate_scale=1.0,
+                 gate_floor=0.5,
                  gap_k=0.0, gap_margin_bps=1.0, gap_min=2, book_lim=0.8, book_chunks=1, book_skew_bps=20.0, safety=True,
                  flow_adapt=True, lf_lo=0.2, lf_hi=0.6, lf_step=0.01, lead_margin=0.15, kappa=1.5, adapt_from=20,
-                 tilt_max=2.0, limit_sig=None, gap_w=1.5,
-                 gate_mode="ratio", gate_tau=0.5, gate_b0=1.0, gate_scale=1.0, gate_floor=0.5, roster_band=0.0,
-                 floor_info=True, floor_z=0.0):
-        self.gap_w = gap_w                     # weight of the fair-vs-screen gap in the book's edge
-        # gate_mode "ratio" (harsh_r7_v2): the gate is the posterior mean of b = (leg move that happened from the price
-        # we saw) / (move the signal predicted), prior N(gate_b0, gate_tau^2), clipped to [gate_floor, 1]: open from the
-        # start, it shrinks the signal when faster dealers have already taken the move. "t": the R7 t-statistic gate.
-        self.gate_mode, self.gate_tau, self.gate_b0, self.gate_scale = gate_mode, gate_tau, gate_b0, gate_scale
-        self.gate_floor = gate_floor
-        self.g_spp = 0.0; self.g_spr = 0.0
-        # floor_info: the floor is scaled by how much the signal predicts the legs at all, measured from the fair one
-        # interval BEFORE the RFQs arrived (no dealer could have traded on them yet): crowding leaves this near 1,
-        # uninformed customers take it to 0 (and the floor with it)
-        self.floor_info = floor_info; self.gi_spp = 0.0; self.gi_spr = 0.0; self.b_info = 1.0
-        self.floor_z = floor_z                 # floor_info uses (posterior mean - floor_z x posterior sd), 0 = the mean
-        # roster_band: embedded accuracies within this distance of 0.5 are treated as 0.5 (uninformed)
+                 tilt_max=2.0, gap_w=1.5, rebook=None, rebook_gamma=1.5, rebook_min_bps=0.0, warm_book=1.0, gate_book=False,
+                 roster_band=0.0, floor_info=True, floor_z=0.0):
+        # roster_band (R8): embedded accuracies within this distance of 0.5 are treated as 0.5 (uninformed). Every
+        # round so far had 3 smart, 3 dumb and 6 uninformed customers; train-half estimates of the uninformed are noise.
         self.roster = {c: (0.5 if abs(x - 0.5) < roster_band else x) for c, x in ROSTER.items()}
+        self.gate_book = gate_book             # v2: the book's gap and skew terms follow the signal gate
+        self.gap_w = gap_w                     # weight of the fair-vs-screen gap in the book's edge (claude_r7)
+        self.rebook = rebook                   # "retry": hedge() re-sends book lots wanted at the open and not filled
+        self.rebook_gamma = rebook_gamma
+        self.rebook_min = rebook_min_bps * 1e-4
+        self.warm_book = warm_book             # book size multiplier until the signal gate has gate_from scored intervals
         self.flow_adapt = flow_adapt           # flow budget share follows our standing in the flow rankings
         self.lf_lo, self.lf_hi, self.lf_step = lf_lo, lf_hi, lf_step
         self.lead_margin = lead_margin         # wanted lead over the best plausibly eligible rival
         self.kappa = kappa                     # a rival may earn up to kappa x our non-flow profit elsewhere
         self.adapt_from = adapt_from
         self.tilt_max = tilt_max               # orders / volume emphasis bounds
-        # OPT-IN, changes outputs: book limit prices rounded to this many significant digits, buys down and sells up
-        # (never a worse limit). Short numbers JSON-encode faster: with 6 digits (at most 1e-5 = 0.1 bp of the limit) the
-        # worker's check and the runner's send of ~200 book orders take ~80 us less per interval. None = exact.
-        self.limit_sig = None if limit_sig is None else int(limit_sig)
         self.lf = None; self.tilt = 1.0; self.riv = {}; self.my_fills = 0.0; self.my_notional = 0.0
         self.lead = (None, None)
         self.safety = safety                   # mid-session: trade back anything beyond an interval limit
         self.book_skew = book_skew_bps * 1e-4  # book inventory skew: log-gain removed at the full limit
         self.book_chunks = int(book_chunks)    # book orders split into this many same-limit chunks
         self.gate_from, self.gate_t0, self.gate_w = gate_from, gate_t0, gate_w   # signal gate (see _new_interval)
+        # gate_mode "ratio": the gate is the posterior mean of b = (move that happened) / (move predicted), measured
+        # from the price we saw at each open, with a prior N(gate_b0, gate_tau^2); clipped to [0, 1]
+        self.gate_mode, self.gate_tau, self.gate_b0, self.gate_scale = gate_mode, gate_tau, gate_b0, gate_scale
+        self.gate_floor = gate_floor           # R8: the gate never goes below this (0 = as harsh_r7_v2)
+        # floor_info (R8): the floor is scaled by how much the signal predicts the legs at all, measured from the fair one
+        # interval BEFORE the RFQs arrived (no dealer could have traded on them yet): crowding leaves it near 1, uninformed
+        # customers take it to 0 (and the floor with it). floor_z: use (posterior mean - floor_z x sd) instead of the mean
+        self.floor_info = floor_info; self.floor_z = floor_z
+        self.gi_spp = 0.0; self.gi_spr = 0.0; self.b_info = 1.0
         self.gap_k = gap_k                     # intra-interval gap trades: lots = gap_k x liquidity x (gain - fee - margin)
         self.gap_margin = gap_margin_bps * 1e-4
         self.gap_min = gap_min                 # smallest gap trade (lots)
@@ -217,14 +171,6 @@ class Dealer:
         self.quoted_k = None; self.max_breaches = 10
         self.ready = False
         self.failed = 0
-        # ---- speed bookkeeping (no effect on decisions)
-        self._post_due = False                 # the deferred half of _new_interval() is waiting (see _post)
-        self._qrec = None                      # the last quote()'s per-RFQ arrays; turned into self.open records lazily
-        self._live = {}; self._live_k = None   # quotes of ours live at the exchange this interval (what we last sent)
-        self._q_full = False                   # next quote() sends every RFQ (prices and None), as the original did
-        self._rq = None                        # this interval's parsed RFQs (quote)
-        self._sigv = 0                         # bumped whenever beta or M change
-        self._pwv = 0                          # bumped whenever a P(win) curve is recomputed
         self._gc = None
         try:                                   # no collector pauses between a market and our book: collect per interval
             import gc
@@ -279,6 +225,7 @@ class Dealer:
         self.screen = None
         self.book_k = None
         self.infl_up = np.zeros(n); self.infl_dn = np.zeros(n)      # book orders sent and not yet confirmed
+        self.tgt = None; self.done = None; self.wanted = np.zeros(n); self.t_open = None
         self.q_up = np.zeros(n); self.q_dn = np.zeros(n)            # quotes that may have filled at the last match
         self.M_now = np.zeros(len(self.legs))
         big = 1e12
@@ -304,60 +251,27 @@ class Dealer:
         self.seen = {}                 # interval -> (customers, product numbers, sides) for scoring customers later
         self.open = {}                 # interval -> {order_id: [customer, product number, side, fair, our edge]}
         self.cust = {}                 # customer -> [hits, n] measured live
-        self.rival = {}                # customer -> [exact rival edges per bin, censored per bin] (views into _R)
+        self.rival = {}                # customer -> [exact rival edges per bin, censored per bin]
         self.M = np.zeros(len(self.legs))
         self.L_open = {}               # interval -> leg fair prices when it opened
         self.gate = 1.0; self.gate_num = 0.0; self.gate_den = 0.0; self.gate_n = 0
+        self.g_spp = 0.0; self.g_spr = 0.0
         # ---- speed (same outputs): constants computed once, padded group tables for vectorised group sums that add the
         # members in their original order (bit-identical to the Python sums), tick fractions for vectorised rounding
-        nl = len(self.legs)
-        self.n = n
-        self.eye_reg = 1e-9 * np.eye(nl)
+        self.eye_reg = 1e-9 * np.eye(len(self.legs))
         self.p_accept = np.clip((self.accept_hi - GRID) / (self.accept_hi - self.accept_lo), 0.0, 1.0)
         ng = len(self.g_members)
-        self.ng = ng
         mcol = max((len(mem) for mem in self.g_members), default=0)
         self.g_idx = np.zeros((ng, mcol), dtype=int); self.g_w = np.zeros((ng, mcol))
         for g, mem in enumerate(self.g_members):
             for c, (i, w) in enumerate(mem):
                 self.g_idx[g, c] = i; self.g_w[g, c] = w
         self.g_wpos = self.g_w > 0
-        # member slot x group (C order): a sum over axis 0 adds the slots in member order, one row at a time
-        self.g_idxT = np.ascontiguousarray(self.g_idx.T); self.g_wT = np.ascontiguousarray(self.g_w.T)
-        self.g_wposT = np.ascontiguousarray(self.g_wpos.T)
         tf = [tick_fraction(t) for t in self.tick.tolist()]
         self.tnum = np.array([a for a, _ in tf]); self.tden = np.array([b for _, b in tf])
+        self.pw_cache = {}             # customer -> P(win) curve, dropped when its rival record changes
         self._gc_due = 0
         self.cix = {}; self.cnames = []                # customer id -> small int (RFQ bookkeeping)
-        # W is 8.6 % non-zero: the fit's design matrix and the sensitivities are written only at its non-zeros, into
-        # arrays whose zeros never change (elementwise the same products and quotients as the dense expressions)
-        nzi, nzj = np.nonzero(W)
-        self.nzi, self.nzj = nzi, nzj
-        self.nzf = nzi * nl + nzj
-        self.Wnz = W[nzi, nzj]
-        self.Bm = np.zeros((n, nl)); self.Bm_f = self.Bm.reshape(-1)
-        self.Bwm = np.zeros((n, nl)); self.Bwm_f = self.Bwm.reshape(-1)       # a separate buffer: B.T @ B is syrk
-        self.beta = np.zeros((n, nl)); self.beta_f = self.beta.reshape(-1)
-        self.thr = self.fit_bps * 1e-4
-        cap = self.cap_frac
-        self.capL_i = cap * self.ilong; self.capS_i = cap * self.ishort; self.capG_i = cap * self.g_ilim
-        self.capL_s = cap * self.slong; self.capS_s = cap * self.sshort; self.capG_s = cap * self.g_slim
-        self.cap_l = {False: (self.capL_i.tolist(), self.capS_i.tolist(), self.capG_i.tolist()),
-                      True: (self.capL_s.tolist(), self.capS_s.tolist(), self.capG_s.tolist())}
-        self.ncap_l = {False: (-self.capS_i).tolist(), True: (-self.capS_s).tolist()}
-        self.ilong1 = np.maximum(self.ilong, 1.0); self.ishort1 = np.maximum(self.ishort, 1.0)
-        self.liq2 = 2 * self.liq
-        self.liq_l = self.liq.tolist()
-        self.ilong_e = self.ilong + 1e-9; self.ishort_e = -self.ishort - 1e-9; self.g_ilim_e = self.g_ilim + 1e-9
-        self.ids_arr = np.array(self.ids, dtype=object)
-        self.has_g = np.array([bool(x) for x in self.g_of], dtype=bool)
-        # per product and book side: [(group, |w|, counts against the group's long side)]; w x s > 0 for s = +-1
-        self.g_buy = [[(g, abs(w), w > 0) for g, w in self.g_of[i]] for i in range(n)]
-        self.g_sell = [[(g, abs(w), w < 0) for g, w in self.g_of[i]] for i in range(n)]
-        # rival records of all customers in one array (row = customer): one multiply forgets them all, one 2-D step
-        # computes every stale P(win) curve
-        self._R = np.zeros((16, 2, len(GRID))); self._nR = 0; self._rrow = {}
-        self._PW = np.zeros((16, len(GRID))); self._pw_dirty = np.ones(16, dtype=bool)
         self.ready = True
         if self._gc is not None:
             try:                               # everything alive now is permanent: later collections skip it
@@ -370,18 +284,21 @@ class Dealer:
     # ----------------------------------------------------------------------------------------------------------
     def _gsum(self, up, dn):
         """Per group: sum over its members of (w x up[i] if w > 0 else w x dn[i]), and the same with up / dn swapped.
-        Member slots are the rows of a 2-D array; a numpy sum over axis 0 adds them one row at a time in member order,
-        so the result is the Python sum's (only the sign of an all-zero sum may differ, which no comparison sees)."""
-        if not self.ng:
-            return np.zeros(0), np.zeros(0)
-        w = self.g_wT; ii = self.g_idxT; p = self.g_wposT
-        a = w * up[ii]; b = w * dn[ii]
-        return np.where(p, a, b).sum(0), np.where(p, b, a).sum(0)
+        One numpy step per member slot, members in their original order: bit-identical to the Python sums it replaces
+        (padding slots add +-0.0)."""
+        ng = len(self.g_members)
+        gu = np.zeros(ng); gd = np.zeros(ng)
+        for c in range(self.g_idx.shape[1]):
+            ii = self.g_idx[:, c]; w = self.g_w[:, c]; p = self.g_wpos[:, c]
+            a = w * up[ii]; b = w * dn[ii]
+            gu = gu + np.where(p, a, b)
+            gd = gd + np.where(p, b, a)
+        return gu, gd
 
     def _pos(self, portfolio):
         """Positions as an array in product order (live portfolios list every product in that order: one fromiter)."""
         P = portfolio.get("positions") or {}
-        n = self.n
+        n = len(self.ids)
         if len(P) == n:
             try:
                 if list(P) == self.ids:
@@ -395,18 +312,6 @@ class Dealer:
                 pos[j] = float(v)
         return pos
 
-    def _prices(self, px):
-        """Screen prices in product order: the exchange lists them in that order, so after one key check the values are
-        read in a single pass (the same numbers as looking up every product)."""
-        n = self.n
-        if len(px) == n:
-            try:
-                if list(px) == self.ids:
-                    return np.fromiter(px.values(), dtype=float, count=n)
-            except Exception:
-                pass
-        return np.fromiter(map(px.__getitem__, self.ids), dtype=float, count=n)
-
     def _fair(self, market):
         """Fair price of every product, without trusting any single screen price.
 
@@ -414,29 +319,22 @@ class Dealer:
         each leg is priced ~25 times over: by its own screen and by every formula product that contains it, and a
         rival's trade moves only the product it traded. So we fit the 50 leg prices to all 300 screens and give
         little weight to the screens that disagree with the rest (those carry somebody's impact)."""
-        S = self._prices(market["prices"])
+        px = market["prices"]
+        S = np.fromiter(map(px.__getitem__, self.ids), dtype=float, count=len(self.ids))
         self.screen = S
         self._decay(market)
         y = np.log(S) - self.I
         L = self.L if self.L is not None else np.exp(y[self.leg_idx])
         F = self.W @ L
         r = y - np.log(F)                             # how far each screen is from the last fit
-        nzi = self.nzi; nzf = self.nzf
-        Bv = (self.Wnz * L[self.nzj]) / F[nzi]        # B = W x L / F (how each screen responds to each leg), non-zeros
-        B = self.Bm
-        self.Bm_f[nzf] = Bv
-        Bw = self.Bwm; Bw_f = self.Bwm_f
+        B = self.W * L[None, :] / F[:, None]          # how each screen responds to each leg
+        w = np.ones(len(S))
         step = np.zeros(len(L))
-        passes = self.fit_passes
-        for it in range(passes):
-            # B x w: the first pass has w = 1 (x 1.0 is exact), later ones the screens' weights
-            Bw_f[nzf] = Bv if it == 0 else Bv * w[nzi]
-            G = B.T @ Bw
-            G += self.eye_reg
-            step = _solve(G, Bw.T @ r)
-            if it < passes - 1:                       # the last pass's weights were never used
-                miss = np.abs(r - B @ step)
-                w = np.minimum(1.0, self.thr / np.maximum(miss, 1e-12))
+        for _ in range(self.fit_passes):
+            Bw = B * w[:, None]
+            step = np.linalg.solve(B.T @ Bw + self.eye_reg, Bw.T @ r)
+            miss = np.abs(r - B @ step)
+            w = np.minimum(1.0, self.fit_bps * 1e-4 / np.maximum(miss, 1e-12))
         self.L = L * np.exp(step)
         return self.W @ self.L                        # an independent product's row of W is just itself
 
@@ -460,58 +358,23 @@ class Dealer:
     def on_ack(self, ack):
         """Our own exchange trades moved the price by quantity / k: that is impact, not a fair move."""
         try:
-            if self._post_due:
-                self._post()
-            exs = (ack or {}).get("executions") or []
-            if not exs:
-                return
-            idx = self.idx; liq = self.liq_l
-            try:
-                # live executions carry every field: read them in one pass (missing keys fall back to the loop)
-                pids, qs, sides, befores, afters = zip(*map(_GET_EXEC, exs))
-                ii = list(map(idx.__getitem__, pids))
-                qq = list(map(float, qs))
-                bb = [s == "BUY" for s in sides]
-                if all(befores) and all(afters):
-                    dv = [math.log(float(a) / float(b)) for a, b in zip(afters, befores)]
-                else:
-                    dv = [math.log(float(a) / float(b)) if b and a else (1.0 if s else -1.0) * q / liq[i]
-                          for a, b, s, q, i in zip(afters, befores, bb, qq, ii)]
-                exs = ()
-            except Exception:
-                ii = []; dv = []; qq = []; bb = []
-            for ex in exs:
-                i = idx.get(ex.get("product_id"))
+            for ex in (ack or {}).get("executions") or []:
+                i = self.idx.get(ex.get("product_id"))
                 if i is None:
                     continue
                 q = float(ex.get("quantity", 0.0))
                 s = 1.0 if ex.get("side") == "BUY" else -1.0
                 before, after = ex.get("price_before"), ex.get("price_after")
                 if before and after:                   # live fills say exactly where we left the price
-                    v = math.log(float(after) / float(before))
+                    self.I[i] += math.log(float(after) / float(before))
                 else:
-                    v = s * q / liq[i]
-                ii.append(i); dv.append(v); qq.append(q); bb.append(s > 0)
-            if not ii:
-                return
-            if len(set(ii)) == len(ii):
-                # every product once (one book order per product): one add / clamp per product, as the loop did
-                ia = np.array(ii, dtype=np.intp)
-                self.I[ia] += np.array(dv)
-                b = np.array(bb, dtype=bool); qa = np.array(qq)
-                if b.any():
-                    j = ia[b]
-                    self.infl_up[j] = np.maximum(0.0, self.infl_up[j] - qa[b])
-                if not b.all():
-                    j = ia[~b]
-                    self.infl_dn[j] = np.maximum(0.0, self.infl_dn[j] - qa[~b])
-            else:
-                for i, v, q, b in zip(ii, dv, qq, bb):
-                    self.I[i] += v
-                    if b:
-                        self.infl_up[i] = max(0.0, self.infl_up[i] - q)
-                    else:
-                        self.infl_dn[i] = max(0.0, self.infl_dn[i] - q)
+                    self.I[i] += s * q / self.liq[i]
+                if self.done is not None:
+                    self.done[i] += s * q
+                if s > 0:
+                    self.infl_up[i] = max(0.0, self.infl_up[i] - q)
+                else:
+                    self.infl_dn[i] = max(0.0, self.infl_dn[i] - q)
         except Exception:
             self.failed += 1; self.last_error = traceback.format_exc()
 
@@ -520,8 +383,6 @@ class Dealer:
     # ----------------------------------------------------------------------------------------------------------
     def on_market(self, market, portfolio, exchange=None):
         try:
-            if self._post_due:
-                self._post()
             return self._book(market, portfolio)
         except Exception:
             self.failed += 1; self.last_error = traceback.format_exc()
@@ -534,127 +395,63 @@ class Dealer:
             self._setup(market)
         k = int(market.get("interval_id", 0))
         if k == self.book_k:
-            self._q_full = True                       # the same interval's market again (start, reconnect): resend all
             return []
-        # last interval's quotes: we do not know yet which filled. _new_interval() leaves their reset to _post(), so
-        # these are the values the original copied before _tick()
-        q_up, q_dn = self.q_up, self.q_dn
-        fair = self._tick(market, defer=True)         # reads this interval's RFQs into the signal
+        q_up, q_dn = self.q_up.copy(), self.q_dn.copy()      # last interval's quotes: we do not know yet which filled
+        fair = self._tick(market)                     # reads this interval's RFQs into the signal
         self.book_k = k
-        infl_up = self.infl_up; infl_dn = self.infl_dn
-        infl_up.fill(0.0); infl_dn.fill(0.0)          # whatever was not confirmed by now was rejected
+        self.infl_up[:] = 0.0; self.infl_dn[:] = 0.0  # whatever was not confirmed by now was rejected
         left = None if self.n_intervals is None else self.n_intervals - k
         if left is not None and left < self.book_stop:
             return []
         if int(portfolio.get("breach_count", portfolio.get("breaches", 0)) or 0) >= self.max_breaches - 2:
             return []
+        pos = self._pos(portfolio)
+        self.tgt = None
+        closing = left is not None and left < self.end_intervals
+        # this portfolio does not include the last match yet: assume every quote we had out filled (worst case)
+        trades = self._orders(fair, self.M_now, pos, pos + q_up, pos - q_dn, closing, self.book_gamma, 0.0, None)
+        if self.rebook:
+            self.tgt = self.wanted.copy(); self.done = np.zeros(len(self.ids))
+        return [{"type": "trades", "trades": trades}] if trades else []
+
+    def _orders(self, fair, move, pos, up, dn, closing, gamma, min_net, cap_lots):
         S = self.screen
         # log gain we expect from one unit bought at the screen: the move still to come + any gap to fair
-        edge = self.beta @ self.M_now + self.gap_w * np.log(fair / S)
-        pos = self._pos(portfolio)
+        sig = self.beta @ move
+        edge = sig + self.gap_w * np.log(fair / S)
         if self.book_skew:
             # capacity is worth something: near the long limit a buy uses the last room and a sell frees it
-            # (max(limit, 1) precomputed per side; clip(x, -1, 1) = min(max(x, -1), 1))
-            lim = np.where(pos > 0, self.ilong1, self.ishort1)
-            edge = edge - self.book_skew * np.minimum(np.maximum(pos / lim, -1.0), 1.0)
+            lim = np.where(pos > 0, self.ilong, self.ishort)
+            edge = edge - self.book_skew * np.clip(pos / np.maximum(lim, 1.0), -1.0, 1.0)
+        if self.gate_book and self.gate < 1.0:
+            # v2: without customer information the gap and skew terms alone only pay impact and fees
+            edge = sig + self.gate * (edge - sig)
         sgn = np.sign(edge)
         net = np.abs(edge) - self.fee                 # ... after the fee
         # lot i costs i/k more than the first: the n-th lot stops paying at n = k x net
-        size = np.floor(self.liq * net / self.book_gamma)
-        want = np.nonzero(size >= 1)[0]
+        size = np.floor(self.liq * net / gamma)
+        if self.warm_book != 1.0 and self.gate_n < self.gate_from:
+            size = np.floor(size * self.warm_book)       # the gate cannot tell yet whether the customers are informed
+        if cap_lots is None:
+            self.wanted = sgn * np.maximum(size, 0.0)
+        else:                                         # only in the direction, and up to the amount, still missing
+            size = np.minimum(size, np.floor(np.maximum(sgn * cap_lots, 0.0)))
+        want = np.nonzero((size >= 1) & (net >= min_net))[0]
         if not len(want):
             return []
-        closing = left is not None and left < self.end_intervals
-        # this portfolio does not include the last match yet: assume every quote we had out filled (worst case)
-        up, dn = pos + q_up, pos - q_dn
-        gup, gdn = self._gsum(up, dn)
-        profit = size * net - size ** 2 / self.liq2
-        order = want[np.argsort(-(profit * S)[want])]
-        if self.book_chunks != 1:
-            return self._book_seq(order, sgn, net, size, S, up, dn, gup, gdn, closing)
-        if closing:
-            capL, capS = self.capL_s, self.capS_s
-        else:
-            capL, capS = self.capL_i, self.capS_i
-        # Each product is booked once, so only the group sums carry state from one product to the next: products in
-        # no group are sized in one vectorised step; the grouped ones go through the sequential pass in book order.
-        s = sgn[order]
-        buy = s > 0
-        room = np.where(buy, capL[order] - up[order], capS[order] + dn[order])
-        so = size[order]
-        nlot = np.minimum(so, np.floor(room))         # = int(min(size, floor(room))) for every product without groups
-        hg = np.nonzero(self.has_g[order])[0]
-        if len(hg):
-            gb, gs = self.g_buy, self.g_sell
-            gupl = gup.tolist(); gdnl = gdn.tolist(); capG = self.cap_l[closing][2]
-            fl = math.floor
-            res = []
-            for i, b, rm, sz in zip(order[hg].tolist(), buy[hg].tolist(), room[hg].tolist(), so[hg].tolist()):
-                if rm < 1.0:                          # floor(min(rm, ...)) < 1 whatever the groups say: nothing booked
-                    res.append(0)
-                    continue
-                glist = gb[i] if b else gs[i]
-                for g, aw, us in glist:
-                    x = (capG[g] - gupl[g]) / aw if us else (capG[g] + gdnl[g]) / aw
-                    if x < rm:                        # rm = min(rm, x)
-                        rm = x
-                nl = int(min(sz, fl(rm)))
-                if nl < 1:
-                    res.append(0)
-                    continue
-                res.append(nl)
-                for g, aw, us in glist:
-                    if us:
-                        gupl[g] += aw * nl
-                    else:
-                        gdnl[g] -= aw * nl
-            nlot[hg] = res
-        sel = np.nonzero(nlot >= 1)[0]
-        if not len(sel):
-            return []
-        oi = order[sel]
-        q = nlot[sel].astype(np.int64)
-        bs = buy[sel]
-        # never pay, on average, more than half-way to break-even (someone else may have moved the price first)
-        limit = S[oi] * np.exp(s[sel] * self.book_lim * net[oi])
-        if self.limit_sig is not None:
-            limit = self._round_limits(limit, bs)
-        if bs.any():
-            infl_up[oi[bs]] = q[bs]
-        if not bs.all():
-            infl_dn[oi[~bs]] = q[~bs]
-        trades = [{"product_id": p, "side": "BUY" if b else "SELL", "quantity": qq, "limit_price": lp}
-                  for p, b, qq, lp in zip(self.ids_arr[oi].tolist(), bs.tolist(), q.tolist(), limit.tolist())]
-        return [{"type": "trades", "trades": trades}]
-
-    def _round_limits(self, limit, buy):
-        """limit_sig significant digits, buys rounded down and sells up (decimal scale 10^k: the result prints short)."""
-        try:
-            e = np.floor(np.log10(limit)) - (self.limit_sig - 1)
-            up = e < 0
-            k = np.abs(e)
-            sc = 10.0 ** k
-            x = np.where(up, limit * sc, limit / sc)
-            x = np.where(buy, np.floor(x), np.ceil(x))
-            out = np.where(up, x / sc, x * sc)
-            if np.all(np.isfinite(out)) and np.all(out > 0):
-                return out
-        except Exception:
-            pass
-        return limit
-
-    def _book_seq(self, order, sgn, net, size, S, up, dn, gup, gdn, closing):
-        """The book's original sequential pass (needed only when orders are split into chunks, book_chunks > 1)."""
         llong, lshort = (self.slong, self.sshort) if closing else (self.ilong, self.ishort)
         glim = self.g_slim if closing else self.g_ilim
         cap = self.cap_frac
+        gup, gdn = self._gsum(up, dn)
+        profit = size * net - size ** 2 / (2 * self.liq)
+        # the sequential pass on Python floats (the same IEEE arithmetic as numpy scalars, several times cheaper)
         up = up.tolist(); dn = dn.tolist(); gup = gup.tolist(); gdn = gdn.tolist()
         capL = (cap * llong).tolist(); capS = (cap * lshort).tolist(); capG = (cap * glim).tolist()
         sgl = sgn.tolist(); netl = net.tolist(); sizel = size.tolist(); Sl = S.tolist()
         g_of = self.g_of; ids = self.ids; infl_up = self.infl_up; infl_dn = self.infl_dn
         blim = self.book_lim; bch = self.book_chunks
         trades = []
-        for i in order.tolist():
+        for i in want[np.argsort(-(profit * S)[want])].tolist():
             s = sgl[i]
             room = capL[i] - up[i] if s > 0 else capS[i] + dn[i]
             for g, w in g_of[i]:
@@ -674,15 +471,39 @@ class Dealer:
                     gup[g] += abs(w) * nlot
                 else:
                     gdn[g] -= abs(w) * nlot
+            # never pay, on average, more than half-way to break-even (someone else may have moved the price first)
             limit = float(Sl[i] * math.exp(s * blim * netl[i]))
             side = "BUY" if s > 0 else "SELL"
+            # split into chunks with the same limit: alone they cost exactly what one order costs; if a faster dealer
+            # moved the price first, the early chunks still fill while their average stays inside the limit
             nc = max(1, min(bch, nlot // 2))
             base, rem = divmod(nlot, nc)
             for c in range(nc):
                 q = base + (1 if c < rem else 0)
                 if q > 0:
                     trades.append({"product_id": ids[i], "side": side, "quantity": q, "limit_price": limit})
-        return [{"type": "trades", "trades": trades}] if trades else []
+        return trades
+
+    def _frac(self, market):
+        """How far through the interval we are (0 at the open, 1 at the match)."""
+        try:
+            if market.get("closes_at") is not None and self.t_open is not None:
+                return min(1.0, max(0.0, (time.time() - self.t_open) / float(market.get("interval_seconds") or 5.0)))
+            return min(1.0, max(0.0, (int(market["price_version"]) - self.ver_open) * self.ticks_per_version / 10.0))
+        except Exception:
+            return 0.0
+
+    def _rebook(self, market, portfolio):
+        """Retry (Sayeed): lots the interval-start book wanted and did not get (a faster dealer moved the price past our
+        limit) are re-sent at the current screen, never more than was missing. hedge() runs with nothing in flight."""
+        if int(portfolio.get("breach_count", portfolio.get("breaches", 0)) or 0) >= self.max_breaches - 2:
+            return []
+        fair = self._fair(market)
+        self.infl_up[:] = 0.0; self.infl_dn[:] = 0.0
+        pos = self._pos(portfolio)
+        rem = self.M_now - self._frac(market) * (self.M_now - self.M)      # the move still to come shrinks to M
+        return self._orders(fair, rem, pos, pos + self.q_up, pos - self.q_dn, False, self.rebook_gamma, self.rebook_min,
+                            self.tgt - self.done)
 
     def _gap(self, market, portfolio):
         """Between books: trade a screen that some dealer pushed past where the signal says the product is going.
@@ -744,8 +565,6 @@ class Dealer:
         return ((0.5 if x0 is None else x0) * s + hits) / (s + n)
 
     def _new_interval(self, k, market, fair):
-        """What the book needs from a new interval: sensitivities, the customers scored, this interval's signal, the
-        gate. The rest (M for quote(), quote reset, forgetting, clean-up) is _post(), run before anything reads it."""
         try:                                           # versions per interval: 10 if only the clock moves prices
             ver = int(market.get("price_version"))
             if self.ver_open is not None and self.k is not None and k > self.k:
@@ -755,35 +574,26 @@ class Dealer:
         except Exception:
             pass
         self.k = k
+        self.t_open = time.time()
         self.fair_open[k] = fair
-        # sensitivities: a 1% move of leg j moves product p by beta[p, j] %  (W x fair_leg / fair at W's non-zeros)
-        nzi = self.nzi; nzf = self.nzf
-        bv = (self.Wnz * fair[self.leg_idx][self.nzj]) / fair[nzi]
-        beta = self.beta
-        self.beta_f[nzf] = bv
-        self._sigv += 1
-        # beta^2 goes into the fit's scratch matrix (same zero pattern, still in cache; the next fit rewrites it)
-        self.Bm_f[nzf] = bv ** 2
-        self.var_p = var_p = self.Bm @ self.leg_var
+        # sensitivities: a 1% move of leg j moves product p by beta[p, j] %
+        self.beta = self.W * fair[self.leg_idx][None, :] / fair[:, None]
+        self.var_p = (self.beta ** 2) @ self.leg_var
         self._gc_due = 2 if k % 25 == 0 else 1        # collected in hedge(), after the book has gone out
-        h = self.h
         # score the customers of `horizon` intervals ago: was their side right? (customers as small ints: one bincount)
-        old = self.seen.pop(k - h, None)
-        f0 = self.fair_open.get(k - h)
+        old = self.seen.pop(k - self.h, None)
+        f0 = self.fair_open.get(k - self.h)
         if old is not None and f0 is not None:
             ci, pi, sd = old
             right = sd * (fair[pi] - f0[pi]) > 0
             nc = len(self.cnames)
             hits = np.bincount(ci, weights=right, minlength=nc); cnt = np.bincount(ci, minlength=nc)
-            cust = self.cust; names = self.cnames
             for j in np.nonzero(cnt)[0].tolist():
-                rec = cust.get(names[j])
-                if rec is None:
-                    rec = cust[names[j]] = [0.0, 0.0]
+                rec = self.cust.setdefault(self.cnames[j], [0.0, 0.0])
                 rec[0] += float(hits[j]); rec[1] += float(cnt[j])
         # this interval's RFQs: each one says "product p moves `side` by (2x - 1) x the typical |move|"
         orders = market.get("active_orders") or []
-        A = None
+        A = np.zeros(len(self.legs))
         if orders:
             m = len(orders)
             try:
@@ -792,40 +602,32 @@ class Dealer:
                 cs = [o["customer_id"] for o in orders]; ps = [o["product_id"] for o in orders]
                 ss = [o["side"] for o in orders]
             pi = np.fromiter(map(self.idx.__getitem__, ps), dtype=int, count=m)
-            try:
-                sd = np.fromiter(map(_SIGN.__getitem__, ss), dtype=float, count=m)
-            except Exception:
-                sd = np.fromiter((1.0 if s == "BUY" else -1.0 for s in ss), dtype=float, count=m)
+            sd = np.fromiter((1.0 if s == "BUY" else -1.0 for s in ss), dtype=float, count=m)
             cix = self.cix
             for c in set(cs).difference(cix):
                 cix[c] = len(self.cnames); self.cnames.append(c)
             ci = np.fromiter(map(cix.__getitem__, cs), dtype=int, count=m)
             x = np.array([self._accuracy(c) for c in self.cnames])[ci]      # accuracy once per customer
-            vp = var_p[pi]
-            typical = _SQ2PI * np.sqrt(h * vp)                             # E|move of p over the horizon|
+            typical = math.sqrt(2 / math.pi) * np.sqrt(self.h * self.var_p[pi])          # E|move of p over the horizon|
             amp = self.alpha_scale * (2 * x - 1) * sd * typical
             # share the product's expected move among its legs in proportion to how much each leg drives it
-            rows = np.take(beta, pi, axis=0)
-            rows *= (amp / vp)[:, None]
-            A = rows.sum(0) * self.leg_var
+            A = ((amp / self.var_p[pi])[:, None] * self.beta[pi]).sum(0) * self.leg_var
             self.seen[k] = (ci, pi, sd)
-        if A is None:
-            A = np.zeros(len(self.legs))
         self.A[k] = A
-        # expected move of each leg from right now (what an exchange trade now can earn): an RFQ from `a` intervals ago
-        # has (h-a)/h left (M, after this interval's match, is built in _post)
-        M_now = np.zeros(len(self.legs))
-        for a in range(h):
-            Aa = self.A.get(k - a)
-            if Aa is not None:
-                M_now += Aa * (h - a) / h
+        # expected move of each leg AFTER this interval's match: an RFQ from `a` intervals ago has (h-1-a)/h left
+        M = np.zeros(len(self.legs))
+        M_now = np.zeros(len(self.legs))               # ... and from right now (what an exchange trade now can earn)
+        for a in range(self.h):
+            if k - a in self.A:
+                M += self.A[k - a] * (self.h - 1 - a) / self.h
+                M_now += self.A[k - a] * (self.h - a) / self.h
         # signal gate: is the signal actually predicting the legs in THIS session? Compare what the RFQs of `horizon`
         # intervals ago predicted with what the legs then did. With no information t hovers around 0 and we stand down.
-        self.L_open[k] = self.L                        # never changed in place (each fit makes a new array): no copy
-        A_old, L_old = self.A.get(k - h), self.L_open.get(k - h)
+        self.L_open[k] = self.L.copy()
+        A_old, L_old = self.A.get(k - self.h), self.L_open.get(k - self.h)
         if A_old is not None and L_old is not None:
             r = float(A_old @ np.log(self.L / L_old))
-            dd = float((A_old ** 2) @ self.leg_var) * h
+            dd = float((A_old ** 2) @ self.leg_var) * self.h
             self.gate_num += r
             self.gate_den += dd
             self.gate_n += 1
@@ -833,9 +635,9 @@ class Dealer:
                 # R = b x P + noise, P = |A_old|^2 (the predicted projection), var(noise) = dd: weighted least squares
                 pp = float(A_old @ A_old)
                 self.g_spp += pp * pp / dd; self.g_spr += pp * r / dd
-            L_old1 = self.L_open.get(k - h - 1)
+            L_old1 = self.L_open.get(k - self.h - 1)
             if self.floor_info and L_old1 is not None and dd > 0:
-                pp = float(A_old @ A_old); dd1 = dd * (h + 1) / h
+                pp = float(A_old @ A_old); dd1 = dd * (self.h + 1) / self.h
                 self.gi_spp += pp * pp / dd1; self.gi_spr += pp * float(A_old @ np.log(self.L / L_old1)) / dd1
         if self.gate_mode == "ratio":
             w0 = 1.0 / (self.gate_tau * self.gate_tau)
@@ -848,132 +650,60 @@ class Dealer:
             self.gate = float(min(1.0, max(floor, self.gate_scale * (w0 * self.gate_b0 + self.g_spr) / (w0 + self.g_spp))))
         elif self.gate_n >= self.gate_from and self.gate_den > 0:
             t = self.gate_num / math.sqrt(self.gate_den)
-            x = (t - self.gate_t0) / self.gate_w            # np.clip(x, 0, 1) on a float: NaN passes through
-            if not (x != x or x > 0.0):
-                x = 0.0
-            if not (x != x or x < 1.0):
-                x = 1.0
-            if x < self.gate_floor:
-                x = self.gate_floor
-            self.gate = float(x)
-        M_now *= self.gate
-        self.M_now = M_now
-        self._post_due = True
-
-    def _post(self):
-        """The rest of _new_interval(): nothing reads it before on_market() has returned its trades, and every callback
-        runs it first. Same values as the original, which computed it before the book."""
-        self._post_due = False
-        k = self.k; h = self.h
-        M = np.zeros(len(self.legs))
-        for a in range(h):
-            Aa = self.A.get(k - a)
-            if Aa is not None:
-                M += Aa * (h - 1 - a) / h
-        M *= self.gate
-        self.M = M
-        self._sigv += 1
+            self.gate = float(np.clip((t - self.gate_t0) / self.gate_w, self.gate_floor, 1.0))
+        M *= self.gate; M_now *= self.gate
+        self.M = M; self.M_now = M_now
         self.q_up[:] = 0.0; self.q_dn[:] = 0.0
-        lim = k - h - 1
         for d in (self.fair_open, self.A, self.seen, self.open, self.L_open):
-            for kk in [kk for kk in d if kk < lim]:
+            for kk in [kk for kk in d if kk < k - self.h - 1]:
                 del d[kk]
-        if self._qrec is not None and self._qrec[0] < lim:
-            self._qrec = None
-        if self._nR:
-            self._R[:self._nR] *= self.forget
-        self._pw_dirty[:] = True
+        for rec in self.rival.values():
+            rec[0] *= self.forget; rec[1] *= self.forget
+        self.pw_cache = {}
 
-    def _tick(self, market, defer=False):
+    def _tick(self, market):
         if not self.ready:
             self._setup(market)
         fair = self._fair(market)
         k = int(market.get("interval_id", 0))
         if k != self.k:
             self._new_interval(k, market, fair)
-            if not defer:
-                self._post()
         return fair
 
     # ----------------------------------------------------------------------------------------------------------
     # 4a. the rivals: P(the best rival quote is worse than edge e), learned per customer from every result
     # ----------------------------------------------------------------------------------------------------------
     def _rival(self, c):
-        rec = self.rival.get(c)
-        if rec is None:
-            j = self._nR
-            if j == len(self._R):                      # grow; every customer's views move to the new array
-                R = np.zeros((2 * j, 2, len(GRID))); R[:j] = self._R; self._R = R
-                PW = np.zeros((2 * j, len(GRID))); PW[:j] = self._PW; self._PW = PW
-                dirty = np.ones(2 * j, dtype=bool); dirty[:j] = self._pw_dirty; self._pw_dirty = dirty
-                for c2, j2 in self._rrow.items():
-                    self.rival[c2] = [R[j2, 0], R[j2, 1]]
+        if c not in self.rival:
             prior = np.where((GRID >= -5) & (GRID <= 12), 1.0, 0.0)
-            self._R[j, 0] = prior * self.rival_prior / prior.sum()
-            self._rrow[c] = j; self._nR = j + 1
-            self._pw_dirty[j] = True
-            rec = self.rival[c] = [self._R[j, 0], self._R[j, 1]]
-        return rec
+            self.rival[c] = [prior * self.rival_prior / prior.sum(), np.zeros(len(GRID))]
+        return self.rival[c]
 
-    def _p_win_rows(self, cs, m, rq=None):
-        """P(win) curve of each RFQ's customer (m x grid). Stale curves (a result for that customer, or the interval's
-        forgetting) are recomputed together; each row is the same cumsum / cumprod as the per-customer version. The
-        rows for this interval's RFQs are kept (rq[10]) until a curve changes."""
-        dirty = self._pw_dirty
-        if rq is not None and rq[10] is not None and rq[10][0] == self._pwv and not dirty[:self._nR].any():
-            return rq[10][1]
-        rrow = self._rrow
-        for c in set(cs).difference(rrow):
-            self._rival(c)
-        rows = np.fromiter(map(rrow.__getitem__, cs), dtype=np.intp, count=m)
-        dirty = self._pw_dirty
-        if dirty[:self._nR].any():
-            self._pwv += 1
-            J = np.nonzero(dirty[:self._nR])[0]
-            E = self._R[J, 0]; C = self._R[J, 1]
-            at_risk = np.cumsum((E + C)[:, ::-1], axis=1)[:, ::-1]   # rivals not yet known to be tighter than this bin
-            self._PW[J] = np.cumprod(1.0 - E / np.maximum(at_risk, 1e-9), axis=1)
-            dirty[J] = False
-        out = np.take(self._PW, rows, axis=0)
-        if rq is not None:
-            rq[10] = (self._pwv, out)
-        return out
-
-    def _flush_records(self):
-        """The last quote()'s RFQs as the records the rival learner reads ([customer, product, side, fair, our edge or
-        None, alpha, notional] per order), built once instead of on every quote() call."""
-        k, oids, cs, pi, sd, f, al, nl, aj, mine = self._qrec
-        self._qrec = None
-        book = self.open.setdefault(k, {})
-        ml = [None] * len(oids)
-        for j, v in zip(aj.tolist(), mine.tolist()):
-            ml[j] = v
-        book.update(zip(oids, map(list, zip(cs, pi.tolist(), sd.tolist(), f.tolist(), ml, al.tolist(), nl.tolist()))))
+    def _p_win(self, c):
+        pw = self.pw_cache.get(c)                  # unchanged since the last call (no result for c, no forgetting)
+        if pw is not None:
+            return pw
+        exact, censored = self._rival(c)
+        at_risk = np.cumsum((exact + censored)[::-1])[::-1]        # rivals not yet known to be tighter than this bin
+        pw = np.cumprod(1.0 - exact / np.maximum(at_risk, 1e-9))
+        self.pw_cache[c] = pw
+        return pw
 
     def on_customer_result(self, result):
         try:
-            if self._post_due:
-                self._post()
-            if not self.ready:
-                return
-            iid = int(result.get("interval_id", -1))
-            if self._qrec is not None and self._qrec[0] == iid:
-                self._flush_records()
-            book = self.open.get(iid)
+            book = self.open.get(int(result.get("interval_id", -1))) if self.ready else None
             rec = book.pop(result.get("order_id"), None) if book else None
             if rec is None:
                 return
             c, i, sd, fair, mine, alpha, notional = rec
             exact, censored = self._rival(c)
-            self._pw_dirty[self._rrow[c]] = True           # its P(win) curve changes below
+            self.pw_cache.pop(c, None)                     # its P(win) curve changes below
             px = result.get("price")
-            status = result.get("status")
-            traded = result.get("traded")
-            if px is not None and status == "filled":
+            if px is not None and result.get("status") == "filled":
                 # live, every result names its winner: keep a running table of who wins how much flow, and what that
                 # flow is worth (edge vs our fair + the move we expect against the dealer), as the scorer counts it
                 q = float(result.get("quantity") or 0.0)
-                if traded:
+                if result.get("traded"):
                     self.my_fills += 1; self.my_notional += float(px) * q
                 else:
                     w = result.get("winner")
@@ -983,16 +713,14 @@ class Dealer:
                             st = self.riv[w] = [0.0, 0.0, 0.0]
                         e = sd * (float(px) / fair - 1.0) * 1e4
                         st[0] += 1.0; st[1] += float(px) * q; st[2] += (e + alpha) * fair * q / 1e4
-            if traded:                                     # we won: the best rival was somewhere beyond our edge
+            if result.get("traded"):                       # we won: the best rival was somewhere beyond our edge
                 if mine is not None:
                     self.flow_pnl += (mine + alpha) * notional / 1e4      # what this fill should earn (or cost) us
                     self.n_fills += 1
-                    r = round(mine)
-                    censored[(_G0 if r < _G0 else (_G1 if r > _G1 else r)) - _G0] += 1.0
-            elif status == "filled" and px:
-                e = sd * (float(px) / fair - 1.0) * 1e4       # the best rival's edge, seen exactly
-                r = round(e)
-                exact[(_G0 if r < _G0 else (_G1 if r > _G1 else r)) - _G0] += 1.0
+                    censored[int(np.clip(round(mine), GRID[0], GRID[-1]) - GRID[0])] += 1.0
+            elif result.get("status") == "filled" and result.get("price"):
+                e = sd * (float(result["price"]) / fair - 1.0) * 1e4       # the best rival's edge, seen exactly
+                exact[int(np.clip(round(e), GRID[0], GRID[-1]) - GRID[0])] += 1.0
             else:                                          # expired: every quote was beyond the customer's limit (>= accept_lo)
                 censored[int(self.accept_lo - GRID[0])] += 1.0
         except Exception:
@@ -1032,73 +760,43 @@ class Dealer:
 
     def quote(self, orders, market, portfolio):
         try:
-            if self._post_due:
-                self._post()
             return self._quote(orders, market, portfolio)
         except Exception:
             self.failed += 1; self.last_error = traceback.format_exc()
-            try:
-                self._withdraw_all(orders, int(market.get("interval_id", 0)))
-            except Exception:
-                self._live = {}
             return {o["order_id"]: None for o in orders or []}
 
     def _quote(self, orders, market, portfolio):
-        kq = int(market.get("interval_id", 0))
-        first = (not self.ready) or kq != self.quoted_k
+        first = (not self.ready) or int(market.get("interval_id", 0)) != self.quoted_k
         fair = self._tick(market)
         if not orders:
             return {}
         if int(portfolio.get("breach_count", portfolio.get("breaches", 0)) or 0) >= self.max_breaches - 2:
-            self._withdraw_all(orders, kq)
             return {o["order_id"]: None for o in orders}          # two max-risk breaches from a halt: stop taking risk
         if first:
             # The first call of an interval comes before last interval's fills are in `portfolio`. Only the last
             # quote before the match counts, so say nothing now and quote on the next price update (0.5 s later).
-            self.quoted_k = kq
+            self.quoted_k = int(market.get("interval_id", 0))
             return {}
         m = len(orders)
         pos = self._pos(portfolio)
-        # The interval's RFQs are the same on every call (an order id names one RFQ): parsed once, reused while the
-        # order ids match
-        rq = self._rq
-        if rq is not None and rq[0] == kq and rq[2] == m:
-            try:
-                if tuple(map(_GET_OID, orders)) != rq[1]:
-                    rq = None
-            except Exception:
-                rq = None
-        else:
-            rq = None
-        if rq is None:
-            try:
-                cs, ps, ss, qs, oids = zip(*map(_GET_CPSQO, orders))
-            except Exception:
-                cs = [o["customer_id"] for o in orders]; ps = [o["product_id"] for o in orders]
-                ss = [o["side"] for o in orders]; qs = [o["quantity"] for o in orders]
-                oids = tuple(o["order_id"] for o in orders)
-            pi = np.fromiter(map(self.idx.__getitem__, ps), dtype=int, count=m)
-            try:                                                                   # the customer's side
-                sd = np.fromiter(map(_SIGN.__getitem__, ss), dtype=float, count=m)
-            except Exception:
-                sd = np.fromiter((1.0 if s == "BUY" else -1.0 for s in ss), dtype=float, count=m)
-            qty = np.fromiter(map(float, qs), dtype=float, count=m)
-            d = -sd * qty                                                          # what the fill does to OUR position
-            room = np.where(d > 0, self.slong[pi], self.sshort[pi])
-            rq = self._rq = [kq, oids, m, cs, pi, sd, qty, d, room, None, None, np.array(oids, dtype=object),
-                             frozenset(oids)]
-        _, oids, _, cs, pi, sd, qty, d, room, sig, _, oid_arr, cur = rq
+        try:
+            cs, ps, ss, qs = zip(*map(_GET_CPSQ, orders))
+        except Exception:
+            cs = [o["customer_id"] for o in orders]; ps = [o["product_id"] for o in orders]
+            ss = [o["side"] for o in orders]; qs = [o["quantity"] for o in orders]
+        pi = np.fromiter(map(self.idx.__getitem__, ps), dtype=int, count=m)
+        sd = np.fromiter((1.0 if s == "BUY" else -1.0 for s in ss), dtype=float, count=m)   # the customer's side
+        qty = np.fromiter(map(float, qs), dtype=float, count=m)
+        d = -sd * qty                                                              # what the fill does to OUR position
         f = fair[pi]
         notional = qty * f
-        # value of the fill beyond the edge, in bps of notional; beta and M change only with the interval's signal
-        if sig is None or sig[0] != self._sigv:
-            move = np.take(self.beta, pi, axis=0) @ self.M           # expected log move of the product after the match
-            alpha = -sd * move * 1e4                                 # we are short after a customer BUY: a fall pays us
-            rq[9] = sig = (self._sigv, alpha)
-        alpha = sig[1]
+        # value of the fill beyond the edge, in bps of notional
+        move = self.beta[pi] @ self.M                                # expected log move of the product after the match
+        alpha = -sd * move * 1e4                                     # we are short after a customer BUY: a fall pays us
+        room = np.where(d > 0, self.slong[pi], self.sshort[pi])
         inventory = -self.skew_bps * np.sign(d) * (pos[pi] + d / 2) / room      # freeing a limit is worth something
         # stage 3: a fill also earns ranking points. `lam` is how hard we may pay for them right now (budget below)
-        k = kq
+        k = int(market.get("interval_id", 0))
         if k != self.ctrl_k:
             self.ctrl_k = k
             pnl = portfolio.get("pnl")
@@ -1114,128 +812,73 @@ class Dealer:
         bonus = self.lam * (self.flow_bonus_bps / self.tilt + self.tilt * self.order_bonus / notional * 1e4)
         value = alpha + inventory + bonus
         # edge that maximises (edge + value) x P(win) x P(accept)
-        score = GRID[None, :] + value[:, None]
-        score *= self._p_win_rows(cs, m, rq)
-        score *= self.p_accept
+        p_accept = self.p_accept
+        uc = list(dict.fromkeys(cs))                                 # each customer's P(win) curve once
+        cpos = {c: r for r, c in enumerate(uc)}
+        PW = np.array([self._p_win(c) for c in uc])[[cpos[c] for c in cs]]
+        score = (GRID[None, :] + value[:, None]) * PW * p_accept[None, :]
         best = score.argmax(1)
         edge = GRID[best]
         expected = score[np.arange(m), best] * notional / 1e4       # expected gain of the quote, in currency
         # limits: assume every accepted quote fills; take them best-first
-        closing = self.n_intervals is not None and self.n_intervals - kq < self.end_intervals
-        up0, dn0 = pos + self.infl_up, pos - self.infl_dn          # book orders still in flight may fill too
-        order = np.argsort(-expected)
-        npos = int(np.count_nonzero(expected > 0))                  # those come first in `order`; the rest are refused
-        cand = order[:npos]
-        if npos:
-            # the sequential pass of the original, on Python floats, over the candidates only (best-first); at ~200
-            # candidates one tight loop beats any vectorised form (each numpy call costs about a microsecond)
-            cl = self.cap_l[closing]
-            pcl = pi[cand].tolist(); dcl = d[cand].tolist()
-            if self.has_g[pi[cand]].any():
-                gup, gdn = self._gsum(up0, dn0)
-                gup = gup.tolist(); gdn = gdn.tolist()
-            else:
-                gup = gdn = None
-            acc = self._accept(pcl, dcl, up0.tolist(), dn0.tolist(), gup, gdn, cl[0], self.ncap_l[closing], cl[2])
-            aj = cand[np.array(acc, dtype=bool)]
-        else:
-            aj = cand
-        n = self.n
-        if len(aj):
-            ia = pi[aj]; da = d[aj]; b = da > 0
-            # quotes that may fill at the next match, per product and side, summed in accept order
-            self.q_up = np.bincount(ia[b], weights=da[b], minlength=n) if b.any() else np.zeros(n)
-            self.q_dn = np.bincount(ia[~b], weights=-da[~b], minlength=n) if not b.all() else np.zeros(n)
-            sa = sd[aj]; fa = f[aj]
-            pxs = round_quotes(fa * (1 + sa * edge[aj] / 1e4), self.tick[ia], self.tnum[ia], self.tden[ia], sa > 0)
-            mine = sa * (np.array(pxs) / fa - 1) * 1e4
-        else:
-            self.q_up = np.zeros(n); self.q_dn = np.zeros(n)
-            pxs = []; mine = np.zeros(0)
-        # records for the rival learner (built from the last quote of the interval, see _flush_records)
-        prev = self._qrec
-        if prev is not None and (prev[0] != self.k or prev[1] != oids):
-            self._flush_records()
-        self._qrec = (self.k, oids, cs, pi, sd, f, alpha, notional, aj, mine)
-        # output: what changed at the exchange since our last output this interval (the original's full dict leaves
-        # the same quotes live: a price sets ours, None removes it, the runner sends only changes)
-        if self._live_k != kq:
-            self._live = {}; self._live_k = kq
-        live = self._live
-        new = dict(zip(oid_arr[aj].tolist(), pxs))
-        if self._q_full:
-            out = dict.fromkeys(oids)
-            out.update(new)
-            self._q_full = False
-        else:
-            out = dict(new.items() - live.items())                  # new or moved quotes (entries are independent)
-        keep = None
-        for oid in live.keys() - new.keys():
-            if oid in cur:
-                out[oid] = None                                    # withdraw what we no longer quote
-            else:                                                  # an RFQ this call did not list: left as it was
-                if keep is None:
-                    keep = {}
-                keep[oid] = live[oid]
-        self._live = new if keep is None else {**keep, **new}
-        return out
-
-    def _withdraw_all(self, orders, k):
-        """Our live quotes after returning None for every listed RFQ: the unlisted ones stay."""
-        try:
-            if self._live_k != k:
-                self._live = {}; self._live_k = k
-            if self._live:
-                cur = {o["order_id"] for o in orders or []}
-                self._live = {oid: px for oid, px in self._live.items() if oid not in cur}
-        except Exception:
-            self._live = {}
-
-    def _accept(self, pcl, dcl, up, dn, gup, gdn, capL, ncapS, capG):
-        """Accept / refuse candidate RFQs best-first, assuming every accepted quote fills: the original sequential pass
-        (product limit, then each of the product's groups), same comparisons on the same floats."""
+        closing = self.n_intervals is not None and self.n_intervals - int(market.get("interval_id", 0)) < self.end_intervals
+        llong, lshort = (self.slong, self.sshort) if closing else (self.ilong, self.ishort)
+        glim = self.g_slim if closing else self.g_ilim
+        up, dn = pos + self.infl_up, pos - self.infl_dn             # book orders still in flight may fill too
+        gup, gdn = self._gsum(up, dn)
+        cap = self.cap_frac
+        n = len(self.ids)
+        # the sequential pass on Python floats (the same IEEE arithmetic as numpy scalars, several times cheaper)
+        up = up.tolist(); dn = dn.tolist(); gup = gup.tolist(); gdn = gdn.tolist()
+        capL = (cap * llong).tolist(); capS = (cap * lshort).tolist(); capG = (cap * glim).tolist()
+        q_up = [0.0] * n; q_dn = [0.0] * n
+        pil = pi.tolist(); dl = d.tolist(); expl = expected.tolist(); sdl = sd.tolist(); fl = f.tolist()
+        al = alpha.tolist(); nl = notional.tolist()
         g_of = self.g_of
-        res = []
-        app = res.append
-        for i, dj in zip(pcl, dcl):
-            if dj > 0:
-                v = up[i] + dj
-                if not (v <= capL[i] or v <= 0):
-                    app(False)
-                    continue
-            else:
-                v = dn[i] + dj
-                if not (v >= ncapS[i] or v >= 0):
-                    app(False)
-                    continue
-            gl = g_of[i]
-            if gl:
-                ok = True
-                for g, w in gl:
+        book = self.open.setdefault(self.k, {})
+        out = {}
+        acc = []                                                      # accepted RFQs, priced together below
+        for j in np.argsort(-expected).tolist():
+            o = orders[j]; i = pil[j]; dj = dl[j]
+            ok = expl[j] > 0
+            if ok:
+                if dj > 0:
+                    ok = up[i] + dj <= capL[i] or up[i] + dj <= 0
+                else:
+                    ok = dn[i] + dj >= -capS[i] or dn[i] + dj >= 0
+            if ok:
+                for g, w in g_of[i]:
                     x = w * dj
-                    if x > 0:
-                        if gup[g] + x > capG[g] and gup[g] + x > 0:
-                            ok = False
-                            break
-                    elif x < 0:
-                        if gdn[g] + x < -capG[g] and gdn[g] + x < 0:
-                            ok = False
-                            break
-                if not ok:
-                    app(False)
-                    continue
-                for g, w in gl:
-                    x = w * dj
-                    if x > 0:
-                        gup[g] += x
-                    else:
-                        gdn[g] += x
+                    if x > 0 and gup[g] + x > capG[g] and gup[g] + x > 0:
+                        ok = False
+                    elif x < 0 and gdn[g] + x < -capG[g] and gdn[g] + x < 0:
+                        ok = False
+            if not ok:
+                out[o["order_id"]] = None
+                book[o["order_id"]] = [cs[j], i, sdl[j], fl[j], None, al[j], nl[j]]
+                continue
             if dj > 0:
-                up[i] = v
+                up[i] += dj; q_up[i] += dj
             else:
-                dn[i] = v
-            app(True)
-        return res
+                dn[i] += dj; q_dn[i] -= dj
+            for g, w in g_of[i]:
+                if w * dj > 0:
+                    gup[g] += w * dj
+                else:
+                    gdn[g] += w * dj
+            out[o["order_id"]] = None                                 # keeps the key order; the price is set below
+            acc.append(j)
+        if acc:
+            aj = np.array(acc)
+            ia = pi[aj]
+            pxs = round_quotes(f[aj] * (1 + sd[aj] * edge[aj] / 1e4), self.tick[ia], self.tnum[ia], self.tden[ia],
+                               sd[aj] > 0)
+            for r, j in enumerate(acc):
+                px = pxs[r]; oid = orders[j]["order_id"]
+                out[oid] = px
+                book[oid] = [cs[j], pil[j], sdl[j], fl[j], sdl[j] * (px / fl[j] - 1) * 1e4, al[j], nl[j]]
+        self.q_up, self.q_dn = np.array(q_up), np.array(q_dn)    # the next on_market() runs before we learn which filled
+        return out
 
     # ----------------------------------------------------------------------------------------------------------
     # exchange: stage 1 only trades to get inside the END-of-session limits (they are half the interval limits)
@@ -1248,27 +891,10 @@ class Dealer:
         gp, _ = self._gsum(pos, pos)                     # sum of w x pos over each group, members in order
         return bool((np.abs(gp) > glim + 1e-9).any())
 
-    def _over_interval(self, pos):
-        """_over() against the interval limits, thresholds precomputed (the same comparisons)."""
-        if (pos > self.ilong_e).any() or (pos < self.ishort_e).any():
-            return True
-        if not self.ng:
-            return False
-        gp = (self.g_wT * pos[self.g_idxT]).sum(0)
-        return bool((np.abs(gp) > self.g_ilim_e).any())
-
     def _trim(self, pos, llong, lshort, glim, frac):
         """Positions brought inside frac x the given product and group limits, changing as little as possible."""
         want = np.trunc(np.clip(pos, -frac * lshort, frac * llong))
-        if not self.ng:
-            return want
-        # every group's excess at once (|sum| is the loop's first |gp|); a group neither over nor sharing a product cut
-        # for an earlier group would leave the loop at once, so it is skipped
-        over0 = (np.abs((self.g_wT * want[self.g_idxT]).sum(0)) - frac * glim).tolist()
-        cut_set = set()
         for g, mem in enumerate(self.g_members):          # group still over its limit: shrink its biggest member
-            if over0[g] <= 0 and (not cut_set or cut_set.isdisjoint([i for i, _ in mem])):
-                continue
             for _ in range(8):
                 gp = sum(w * want[i] for i, w in mem)
                 over = abs(gp) - frac * glim[g]
@@ -1279,15 +905,11 @@ class Dealer:
                     break
                 cut = min(abs(want[i]), math.ceil(over / abs(w)))
                 want[i] -= np.sign(want[i]) * cut
-                cut_set.add(i)
         return want
 
     def hedge(self, market, portfolio):
         try:
-            if self._post_due:
-                self._post()
-            k = int(market.get("interval_id", 0))
-            if not self.ready or k != self.k:
+            if not self.ready or int(market.get("interval_id", 0)) != self.k:
                 self._tick(market)
             if self._gc_due and self._gc is not None:     # the interval's collection, now that the book has gone out
                 lvl, self._gc_due = self._gc_due, 0
@@ -1295,17 +917,20 @@ class Dealer:
                     self._gc.collect(lvl)
                 except Exception:
                     pass
-            left = None if self.n_intervals is None else self.n_intervals - k
+            left = None if self.n_intervals is None else self.n_intervals - int(market.get("interval_id", 0))
             closing = bool(market.get("closing"))
             pos = self._pos(portfolio)
             if not closing and (left is None or left >= self.end_intervals):
                 # mid-session: only a position already beyond an INTERVAL limit is traded back (a late or rejected
                 # batch, a surprise fill); otherwise the book and the quotes keep everything inside, and hedge() is idle
-                if self.safety and self._over_interval(pos):
+                if self.safety and self._over(pos, self.ilong, self.ishort, self.g_ilim):
                     want = self._trim(pos, self.ilong, self.ishort, self.g_ilim, 1.0)
                     step = pos - want
                     return [(self.ids[i], "SELL" if step[i] > 0 else "BUY", int(abs(step[i])))
                             for i in np.nonzero(step)[0]]
+                if (self.rebook and self.book_on and self.tgt is not None and self.book_k == self.k
+                        and bool((np.abs(self.tgt - self.done) >= 1).any())):
+                    return self._rebook(market, portfolio)
                 if self.gap_k > 0 and self.book_k == self.k:
                     return self._gap(market, portfolio)
                 return []

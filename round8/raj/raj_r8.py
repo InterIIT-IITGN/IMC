@@ -143,7 +143,7 @@ class Dealer:
                  gap_k=0.0, gap_margin_bps=1.0, gap_min=2, book_lim=0.8, book_chunks=1, book_skew_bps=20.0, safety=True,
                  flow_adapt=True, lf_lo=0.2, lf_hi=0.6, lf_step=0.01, lead_margin=0.15, kappa=1.5, adapt_from=20,
                  tilt_max=2.0, gap_w=1.5, rebook="retry", rebook_gamma=1.5, rebook_min_bps=0.0, warm_book=1.0, gate_book=False,
-                 roster_band=0.0):
+                 roster_band=0.0, floor_info=False, floor_z=0.0):
         # roster_band (R8): embedded accuracies within this distance of 0.5 are treated as 0.5 (uninformed). Every
         # round so far had 3 smart, 3 dumb and 6 uninformed customers; train-half estimates of the uninformed are noise.
         self.roster = {c: (0.5 if abs(x - 0.5) < roster_band else x) for c, x in ROSTER.items()}
@@ -169,6 +169,11 @@ class Dealer:
         # from the price we saw at each open, with a prior N(gate_b0, gate_tau^2); clipped to [0, 1]
         self.gate_mode, self.gate_tau, self.gate_b0, self.gate_scale = gate_mode, gate_tau, gate_b0, gate_scale
         self.gate_floor = gate_floor           # R8: the gate never goes below this (0 = as harsh_r7_v2)
+        # floor_info (R8): the floor is scaled by how much the signal predicts the legs at all, measured from the fair one
+        # interval BEFORE the RFQs arrived (no dealer could have traded on them yet): crowding leaves it near 1, uninformed
+        # customers take it to 0 (and the floor with it). floor_z: use (posterior mean - floor_z x sd) instead of the mean
+        self.floor_info = floor_info; self.floor_z = floor_z
+        self.gi_spp = 0.0; self.gi_spr = 0.0; self.b_info = 1.0
         self.gap_k = gap_k                     # intra-interval gap trades: lots = gap_k x liquidity x (gain - fee - margin)
         self.gap_margin = gap_margin_bps * 1e-4
         self.gap_min = gap_min                 # smallest gap trade (lots)
@@ -663,9 +668,19 @@ class Dealer:
                 # R = b x P + noise, P = |A_old|^2 (the predicted projection), var(noise) = dd: weighted least squares
                 pp = float(A_old @ A_old)
                 self.g_spp += pp * pp / dd; self.g_spr += pp * r / dd
+            L_old1 = self.L_open.get(k - self.h - 1)
+            if self.floor_info and L_old1 is not None and dd > 0:
+                pp = float(A_old @ A_old); dd1 = dd * (self.h + 1) / self.h
+                self.gi_spp += pp * pp / dd1; self.gi_spr += pp * float(A_old @ np.log(self.L / L_old1)) / dd1
         if self.gate_mode == "ratio":
             w0 = 1.0 / (self.gate_tau * self.gate_tau)
-            self.gate = float(min(1.0, max(self.gate_floor, self.gate_scale * (w0 * self.gate_b0 + self.g_spr) / (w0 + self.g_spp))))
+            floor = self.gate_floor
+            if self.floor_info:
+                wi = w0 + self.gi_spp
+                bm = (w0 * self.gate_b0 + self.gi_spr) / wi
+                self.b_info = min(1.0, max(0.0, bm))
+                floor = floor * (self.b_info if not self.floor_z else min(1.0, max(0.0, bm - self.floor_z / math.sqrt(wi))))
+            self.gate = float(min(1.0, max(floor, self.gate_scale * (w0 * self.gate_b0 + self.g_spr) / (w0 + self.g_spp))))
         elif self.gate_n >= self.gate_from and self.gate_den > 0:
             t = self.gate_num / math.sqrt(self.gate_den)
             self.gate = float(np.clip((t - self.gate_t0) / self.gate_w, self.gate_floor, 1.0))
