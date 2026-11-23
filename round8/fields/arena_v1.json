@@ -1,0 +1,8 @@
+{
+ "bhavay_r8": "round8/strategies/bhavay_r8.py",
+ "harsh_r8": "round8/strategies/harsh_r8.py",
+ "akshit_r8": "round8/strategies/akshit_r8.py",
+ "sayeed_r8": "round8/strategies/sayeed_r8.py",
+ "kalp_r6set": "round8/strategies/kalp_r8_r6set.py",
+ "kalp_r7set": "round8/strategies/kalp_r8_r7set.py"
+}
