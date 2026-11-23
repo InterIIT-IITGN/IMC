@@ -1,0 +1,368 @@
+Starting demo exchange: 100 intervals (~252 s), seed 51, 0-300 RFQs per interval (replayed from the history).
+Replaying about rows 1-1018 of 3001 in r6_data.csv; settling with r6_settlement_rules.csv.
+Note: the same rows, RFQs (for this seed) and opponents replay every run. If your bot was fitted on this file, this is an in-sample test: also try other --seed values, and --start-row on rows you didn't fit on.
+Note: with 2.5-second intervals the 2-second final window holds more price updates, so settlement prices differ from a 5-second run.
+Your bot is dealer_1; opponents: dealer_2 (sayeed_sub.py), dealer_3 (impact_dealer.py), dealer_4 (starter.py). Interval 1 starts when all 4 have connected.
+
+  [dealer_1] PnL=6.6524 customer_trades=0
+  [dealer_1] PARTIAL REJECT {'10': 'LIMIT', '100': 'LIMIT', '109': 'LIMIT', '112': 'LIMIT', '115': 'LIMIT', '118': 'LIMIT', '122': 'LIMIT', '13': 'LIMIT', '16': 'LIMIT', '19': 'LIMIT', '2': 'LIMIT', '22': 'LIMIT', '25': 'LIMIT', '29': 'LIMIT', '31': 'LIMIT', '33': 'LIMIT', '37': 'LIMIT', '39': 'LIMIT', '44': 'LIMIT', '47': 'LIMIT', '50': 'LIMIT', '53': 'LIMIT', '58': 'LIMIT', '6': 'LIMIT', '61': 'LIMIT', '64': 'LIMIT', '66': 'LIMIT', '70': 'LIMIT', '73': 'LIMIT', '76': 'LIMIT', '79': 'LIMIT', '82': 'LIMIT', '88': 'LIMIT', '90': 'LIMIT', '93': 'LIMIT', '96': 'LIMIT', '98': 'LIMIT'}
+  [dealer_1] PnL=-485.3976 customer_trades=6
+  [dealer_1] PARTIAL REJECT {'102': 'LIMIT', '106': 'LIMIT', '109': 'LIMIT', '11': 'LIMIT', '112': 'LIMIT', '114': 'LIMIT', '117': 'LIMIT', '119': 'LIMIT', '122': 'LIMIT', '123': 'LIMIT', '126': 'LIMIT', '130': 'LIMIT', '133': 'LIMIT', '139': 'LIMIT', '14': 'LIMIT', '144': 'LIMIT', '147': 'LIMIT', '150': 'LIMIT', '154': 'LIMIT', '157': 'LIMIT', '160': 'LIMIT', '163': 'LIMIT', '166': 'LIMIT', '169': 'LIMIT', '17': 'LIMIT', '172': 'LIMIT', '175': 'LIMIT', '181': 'LIMIT', '185': 'LIMIT', '188': 'LIMIT', '191': 'LIMIT', '194': 'LIMIT', '197': 'LIMIT', '198': 'LIMIT', '199': 'LIMIT', '2': 'LIMIT', '20': 'LIMIT', '200': 'LIMIT', '203': 'LIMIT', '206': 'LIMIT', '212': 'LIMIT', '215': 'LIMIT', '218': 'LIMIT', '221': 'LIMIT', '224': 'LIMIT', '226': 'LIMIT', '227': 'LIMIT', '23': 'LIMIT', '230': 'LIMIT', '233': 'LIMIT', '236': 'LIMIT', '239': 'LIMIT', '242': 'LIMIT', '245': 'LIMIT', '252': 'LIMIT', '259': 'LIMIT', '261': 'LIMIT', '265': 'LIMIT', '269': 'LIMIT', '27': 'LIMIT', '275': 'LIMIT', '278': 'LIMIT', '281': 'LIMIT', '288': 'LIMIT', '290': 'LIMIT', '293': 'LIMIT', '296': 'LIMIT', '30': 'LIMIT', '302': 'LIMIT', '305': 'LIMIT', '308': 'LIMIT', '310': 'LIMIT', '313': 'LIMIT', '316': 'LIMIT', '319': 'LIMIT', '323': 'LIMIT', '326': 'LIMIT', '329': 'LIMIT', '33': 'LIMIT', '334': 'LIMIT', '337': 'LIMIT', '340': 'LIMIT', '344': 'LIMIT', '350': 'LIMIT', '353': 'LIMIT', '356': 'LIMIT', '36': 'LIMIT', '361': 'LIMIT', '364': 'LIMIT', '366': 'LIMIT', '369': 'LIMIT', '375': 'LIMIT', '378': 'LIMIT', '379': 'LIMIT', '38': 'LIMIT', '382': 'LIMIT', '385': 'LIMIT', '388': 'LIMIT', '39': 'LIMIT', '391': 'LIMIT', '394': 'LIMIT', '397': 'LIMIT', '402': 'LIMIT', '405': 'LIMIT', '408': 'LIMIT', '412': 'LIMIT', '415': 'LIMIT', '417': 'LIMIT', '42': 'LIMIT', '420': 'LIMIT', '423': 'LIMIT', '426': 'LIMIT', '431': 'LIMIT', '432': 'LIMIT', '433': 'LIMIT', '434': 'LIMIT', '437': 'LIMIT', '440': 'LIMIT', '443': 'LIMIT', '446': 'LIMIT', '449': 'LIMIT', '45': 'LIMIT', '452': 'LIMIT', '453': 'LIMIT', '454': 'LIMIT', '455': 'LIMIT', '458': 'LIMIT', '461': 'LIMIT', '464': 'LIMIT', '467': 'LIMIT', '471': 'LIMIT', '475': 'LIMIT', '48': 'LIMIT', '5': 'LIMIT', '52': 'LIMIT', '55': 'LIMIT', '57': 'LIMIT', '63': 'LIMIT', '66': 'LIMIT', '69': 'LIMIT', '72': 'LIMIT', '73': 'LIMIT', '74': 'LIMIT', '75': 'LIMIT', '78': 'LIMIT', '81': 'LIMIT', '83': 'LIMIT', '86': 'LIMIT', '89': 'LIMIT', '90': 'LIMIT', '93': 'LIMIT', '96': 'LIMIT', '99': 'LIMIT'}
+  [dealer_1] REJECT STALE_PRICE: request the current price snapshot and resubmit
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=-1006.2220 customer_trades=113
+  [dealer_1] PARTIAL REJECT {'10': 'LIMIT', '100': 'LIMIT', '103': 'LIMIT', '108': 'LIMIT', '109': 'LIMIT', '112': 'LIMIT', '116': 'LIMIT', '121': 'LIMIT', '126': 'LIMIT', '130': 'LIMIT', '139': 'LIMIT', '140': 'LIMIT', '141': 'LIMIT', '144': 'LIMIT', '150': 'LIMIT', '152': 'LIMIT', '153': 'LIMIT', '155': 'LIMIT', '157': 'LIMIT', '158': 'LIMIT', '16': 'LIMIT', '166': 'LIMIT', '168': 'LIMIT', '169': 'LIMIT', '173': 'LIMIT', '175': 'LIMIT', '179': 'LIMIT', '180': 'LIMIT', '188': 'LIMIT', '19': 'LIMIT', '194': 'LIMIT', '212': 'LIMIT', '215': 'LIMIT', '217': 'LIMIT', '227': 'LIMIT', '228': 'LIMIT', '229': 'LIMIT', '231': 'LIMIT', '232': 'LIMIT', '239': 'LIMIT', '242': 'LIMIT', '245': 'LIMIT', '247': 'LIMIT', '250': 'LIMIT', '253': 'LIMIT', '254': 'LIMIT', '255': 'LIMIT', '257': 'LIMIT', '26': 'LIMIT', '260': 'LIMIT', '29': 'LIMIT', '32': 'LIMIT', '36': 'LIMIT', '37': 'LIMIT', '39': 'LIMIT', '47': 'LIMIT', '48': 'LIMIT', '49': 'LIMIT', '53': 'LIMIT', '54': 'LIMIT', '57': 'LIMIT', '60': 'LIMIT', '61': 'LIMIT', '64': 'LIMIT', '65': 'LIMIT', '74': 'LIMIT', '77': 'LIMIT', '79': 'LIMIT', '94': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'101': 'LIMIT', '102': 'LIMIT', '106': 'LIMIT', '114': 'LIMIT', '115': 'LIMIT', '117': 'LIMIT', '118': 'LIMIT', '119': 'LIMIT', '120': 'LIMIT', '121': 'LIMIT', '124': 'LIMIT', '125': 'LIMIT', '13': 'LIMIT', '135': 'LIMIT', '136': 'LIMIT', '137': 'LIMIT', '143': 'LIMIT', '144': 'LIMIT', '145': 'LIMIT', '17': 'LIMIT', '18': 'LIMIT', '21': 'LIMIT', '22': 'LIMIT', '3': 'LIMIT', '32': 'LIMIT', '34': 'LIMIT', '37': 'LIMIT', '38': 'LIMIT', '39': 'LIMIT', '4': 'LIMIT', '40': 'LIMIT', '41': 'LIMIT', '43': 'LIMIT', '44': 'LIMIT', '45': 'LIMIT', '46': 'LIMIT', '47': 'LIMIT', '48': 'LIMIT', '49': 'LIMIT', '50': 'LIMIT', '53': 'LIMIT', '54': 'LIMIT', '59': 'LIMIT', '63': 'LIMIT', '64': 'LIMIT', '68': 'LIMIT', '69': 'LIMIT', '7': 'LIMIT', '73': 'LIMIT', '74': 'LIMIT', '75': 'LIMIT', '78': 'LIMIT', '79': 'LIMIT', '8': 'LIMIT', '80': 'LIMIT', '84': 'LIMIT', '85': 'LIMIT', '86': 'LIMIT', '87': 'LIMIT', '9': 'LIMIT', '92': 'LIMIT', '94': 'LIMIT', '96': 'LIMIT', '97': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '13': 'LIMIT', '21': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '11': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=-733.3557 customer_trades=145
+  [dealer_1] PARTIAL REJECT {'105': 'LIMIT', '107': 'LIMIT', '108': 'LIMIT', '116': 'LIMIT', '117': 'LIMIT', '119': 'LIMIT', '12': 'LIMIT', '122': 'LIMIT', '131': 'LIMIT', '134': 'LIMIT', '135': 'LIMIT', '137': 'LIMIT', '142': 'LIMIT', '143': 'LIMIT', '15': 'LIMIT', '151': 'LIMIT', '157': 'LIMIT', '160': 'LIMIT', '163': 'LIMIT', '17': 'LIMIT', '170': 'LIMIT', '171': 'LIMIT', '174': 'LIMIT', '177': 'LIMIT', '18': 'LIMIT', '19': 'LIMIT', '192': 'LIMIT', '20': 'LIMIT', '201': 'LIMIT', '202': 'LIMIT', '208': 'LIMIT', '217': 'LIMIT', '220': 'LIMIT', '222': 'LIMIT', '223': 'LIMIT', '226': 'LIMIT', '227': 'LIMIT', '23': 'LIMIT', '230': 'LIMIT', '237': 'LIMIT', '254': 'LIMIT', '255': 'LIMIT', '258': 'LIMIT', '259': 'LIMIT', '26': 'LIMIT', '264': 'LIMIT', '266': 'LIMIT', '270': 'LIMIT', '271': 'LIMIT', '272': 'LIMIT', '277': 'LIMIT', '280': 'LIMIT', '286': 'LIMIT', '291': 'LIMIT', '298': 'LIMIT', '3': 'LIMIT', '304': 'LIMIT', '306': 'LIMIT', '315': 'LIMIT', '320': 'LIMIT', '331': 'LIMIT', '333': 'LIMIT', '334': 'LIMIT', '339': 'LIMIT', '341': 'LIMIT', '345': 'LIMIT', '346': 'LIMIT', '349': 'LIMIT', '350': 'LIMIT', '354': 'LIMIT', '39': 'LIMIT', '4': 'LIMIT', '40': 'LIMIT', '43': 'LIMIT', '45': 'LIMIT', '46': 'LIMIT', '47': 'LIMIT', '5': 'LIMIT', '53': 'LIMIT', '56': 'LIMIT', '58': 'LIMIT', '64': 'LIMIT', '65': 'LIMIT', '68': 'LIMIT', '69': 'LIMIT', '70': 'LIMIT', '71': 'LIMIT', '73': 'LIMIT', '74': 'LIMIT', '77': 'LIMIT', '87': 'LIMIT', '90': 'LIMIT', '93': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'100': 'LIMIT', '101': 'LIMIT', '11': 'LIMIT', '113': 'LIMIT', '120': 'LIMIT', '121': 'LIMIT', '122': 'LIMIT', '133': 'LIMIT', '134': 'LIMIT', '135': 'LIMIT', '136': 'LIMIT', '137': 'LIMIT', '138': 'LIMIT', '142': 'LIMIT', '146': 'LIMIT', '147': 'LIMIT', '148': 'LIMIT', '15': 'LIMIT', '16': 'LIMIT', '162': 'LIMIT', '171': 'LIMIT', '172': 'LIMIT', '173': 'LIMIT', '175': 'LIMIT', '176': 'LIMIT', '177': 'LIMIT', '20': 'LIMIT', '21': 'LIMIT', '22': 'LIMIT', '26': 'LIMIT', '27': 'LIMIT', '28': 'LIMIT', '3': 'LIMIT', '42': 'LIMIT', '43': 'LIMIT', '44': 'LIMIT', '45': 'LIMIT', '51': 'LIMIT', '53': 'LIMIT', '54': 'LIMIT', '55': 'LIMIT', '56': 'LIMIT', '57': 'LIMIT', '58': 'LIMIT', '60': 'LIMIT', '61': 'LIMIT', '67': 'LIMIT', '68': 'LIMIT', '69': 'LIMIT', '77': 'LIMIT', '78': 'LIMIT', '79': 'LIMIT', '87': 'LIMIT', '88': 'LIMIT', '99': 'LIMIT'}
+  [dealer_1] PENALTY interval 4 A278: 3 units beyond limit, charged 13.0800
+  [dealer_1] PENALTY interval 4 group AG04: 16 units beyond limit, charged 12.0000
+  [dealer_1] PnL=-2800.9311 customer_trades=216
+  [dealer_1] REJECT STALE_PRICE: request the current price snapshot and resubmit
+  [dealer_1] PARTIAL REJECT {'101': 'LIMIT', '102': 'LIMIT', '103': 'LIMIT', '104': 'LIMIT', '105': 'LIMIT', '115': 'LIMIT', '116': 'LIMIT', '117': 'LIMIT', '118': 'LIMIT', '119': 'LIMIT', '12': 'LIMIT', '120': 'LIMIT', '121': 'LIMIT', '128': 'LIMIT', '129': 'LIMIT', '13': 'LIMIT', '130': 'LIMIT', '131': 'LIMIT', '132': 'LIMIT', '133': 'LIMIT', '134': 'LIMIT', '135': 'LIMIT', '136': 'LIMIT', '137': 'LIMIT', '14': 'LIMIT', '15': 'LIMIT', '16': 'LIMIT', '17': 'LIMIT', '27': 'LIMIT', '28': 'LIMIT', '29': 'LIMIT', '30': 'LIMIT', '31': 'LIMIT', '42': 'LIMIT', '43': 'LIMIT', '48': 'LIMIT', '49': 'LIMIT', '50': 'LIMIT', '57': 'LIMIT', '58': 'LIMIT', '59': 'LIMIT', '60': 'LIMIT', '61': 'LIMIT', '62': 'LIMIT', '63': 'LIMIT', '65': 'LIMIT', '66': 'LIMIT', '67': 'LIMIT', '71': 'LIMIT', '72': 'LIMIT', '73': 'LIMIT', '74': 'LIMIT', '75': 'LIMIT', '76': 'LIMIT', '77': 'LIMIT', '78': 'LIMIT', '79': 'LIMIT', '80': 'LIMIT', '84': 'LIMIT', '85': 'LIMIT', '86': 'LIMIT', '87': 'LIMIT', '94': 'LIMIT', '95': 'LIMIT', '96': 'LIMIT', '97': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'10': 'LIMIT', '100': 'LIMIT', '101': 'LIMIT', '102': 'LIMIT', '11': 'LIMIT', '15': 'LIMIT', '16': 'LIMIT', '17': 'LIMIT', '22': 'LIMIT', '23': 'LIMIT', '24': 'LIMIT', '36': 'LIMIT', '37': 'LIMIT', '38': 'LIMIT', '39': 'LIMIT', '40': 'LIMIT', '41': 'LIMIT', '42': 'LIMIT', '52': 'LIMIT', '54': 'LIMIT', '56': 'LIMIT', '57': 'LIMIT', '58': 'LIMIT', '59': 'LIMIT', '60': 'LIMIT', '67': 'LIMIT', '68': 'LIMIT', '69': 'LIMIT', '70': 'LIMIT', '71': 'LIMIT', '72': 'LIMIT', '73': 'LIMIT', '74': 'LIMIT', '75': 'LIMIT', '76': 'LIMIT', '77': 'LIMIT', '78': 'LIMIT', '79': 'LIMIT', '8': 'LIMIT', '80': 'LIMIT', '81': 'LIMIT', '82': 'LIMIT', '83': 'LIMIT', '84': 'LIMIT', '85': 'LIMIT', '86': 'LIMIT', '87': 'LIMIT', '9': 'LIMIT', '93': 'LIMIT', '94': 'LIMIT', '95': 'LIMIT', '96': 'LIMIT', '97': 'LIMIT', '98': 'LIMIT', '99': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '4': 'LIMIT'}
+  [dealer_1] PnL=-2547.8287 customer_trades=219
+  [dealer_1] PARTIAL REJECT {'101': 'LIMIT', '104': 'LIMIT', '105': 'LIMIT', '11': 'LIMIT', '115': 'LIMIT', '116': 'LIMIT', '119': 'LIMIT', '121': 'LIMIT', '122': 'LIMIT', '123': 'LIMIT', '127': 'LIMIT', '128': 'LIMIT', '130': 'LIMIT', '131': 'LIMIT', '133': 'LIMIT', '134': 'LIMIT', '137': 'LIMIT', '140': 'LIMIT', '142': 'LIMIT', '143': 'LIMIT', '145': 'LIMIT', '146': 'LIMIT', '147': 'LIMIT', '148': 'LIMIT', '149': 'LIMIT', '151': 'LIMIT', '152': 'LIMIT', '153': 'LIMIT', '155': 'LIMIT', '16': 'LIMIT', '160': 'LIMIT', '161': 'LIMIT', '164': 'LIMIT', '170': 'LIMIT', '172': 'LIMIT', '173': 'LIMIT', '176': 'LIMIT', '178': 'LIMIT', '179': 'LIMIT', '180': 'LIMIT', '181': 'LIMIT', '182': 'LIMIT', '189': 'LIMIT', '19': 'LIMIT', '190': 'LIMIT', '191': 'LIMIT', '2': 'LIMIT', '20': 'LIMIT', '202': 'LIMIT', '204': 'LIMIT', '205': 'LIMIT', '208': 'LIMIT', '21': 'LIMIT', '210': 'LIMIT', '211': 'LIMIT', '215': 'LIMIT', '217': 'LIMIT', '218': 'LIMIT', '221': 'LIMIT', '227': 'LIMIT', '228': 'LIMIT', '235': 'LIMIT', '239': 'LIMIT', '24': 'LIMIT', '240': 'LIMIT', '241': 'LIMIT', '243': 'LIMIT', '244': 'LIMIT', '247': 'LIMIT', '25': 'LIMIT', '265': 'LIMIT', '266': 'LIMIT', '267': 'LIMIT', '268': 'LIMIT', '272': 'LIMIT', '273': 'LIMIT', '274': 'LIMIT', '278': 'LIMIT', '281': 'LIMIT', '285': 'LIMIT', '287': 'LIMIT', '29': 'LIMIT', '290': 'LIMIT', '291': 'LIMIT', '292': 'LIMIT', '293': 'LIMIT', '294': 'LIMIT', '295': 'LIMIT', '296': 'LIMIT', '297': 'LIMIT', '299': 'LIMIT', '30': 'LIMIT', '300': 'LIMIT', '303': 'LIMIT', '309': 'LIMIT', '31': 'LIMIT', '312': 'LIMIT', '315': 'LIMIT', '316': 'LIMIT', '317': 'LIMIT', '318': 'LIMIT', '321': 'LIMIT', '324': 'LIMIT', '331': 'LIMIT', '332': 'LIMIT', '333': 'LIMIT', '334': 'LIMIT', '337': 'LIMIT', '340': 'LIMIT', '343': 'LIMIT', '346': 'LIMIT', '349': 'LIMIT', '351': 'LIMIT', '352': 'LIMIT', '354': 'LIMIT', '355': 'LIMIT', '356': 'LIMIT', '357': 'LIMIT', '358': 'LIMIT', '369': 'LIMIT', '37': 'LIMIT', '371': 'LIMIT', '373': 'LIMIT', '379': 'LIMIT', '381': 'LIMIT', '382': 'LIMIT', '384': 'LIMIT', '385': 'LIMIT', '386': 'LIMIT', '393': 'LIMIT', '394': 'LIMIT', '395': 'LIMIT', '396': 'LIMIT', '397': 'LIMIT', '401': 'LIMIT', '402': 'LIMIT', '403': 'LIMIT', '406': 'LIMIT', '407': 'LIMIT', '408': 'LIMIT', '409': 'LIMIT', '41': 'LIMIT', '411': 'LIMIT', '414': 'LIMIT', '417': 'LIMIT', '418': 'LIMIT', '42': 'LIMIT', '420': 'LIMIT', '421': 'LIMIT', '422': 'LIMIT', '423': 'LIMIT', '425': 'LIMIT', '426': 'LIMIT', '427': 'LIMIT', '428': 'LIMIT', '429': 'LIMIT', '435': 'LIMIT', '436': 'LIMIT', '439': 'LIMIT', '44': 'LIMIT', '440': 'LIMIT', '441': 'LIMIT', '443': 'LIMIT', '446': 'LIMIT', '449': 'LIMIT', '45': 'LIMIT', '458': 'LIMIT', '459': 'LIMIT', '460': 'LIMIT', '461': 'LIMIT', '469': 'LIMIT', '473': 'LIMIT', '477': 'LIMIT', '49': 'LIMIT', '5': 'LIMIT', '50': 'LIMIT', '53': 'LIMIT', '62': 'LIMIT', '65': 'LIMIT', '68': 'LIMIT', '72': 'LIMIT', '75': 'LIMIT', '76': 'LIMIT', '77': 'LIMIT', '78': 'LIMIT', '8': 'LIMIT', '80': 'LIMIT', '81': 'LIMIT', '85': 'LIMIT', '86': 'LIMIT', '87': 'LIMIT', '88': 'LIMIT', '89': 'LIMIT', '90': 'LIMIT', '98': 'LIMIT'}
+  [dealer_1] PENALTY interval 6 A088: 8 units beyond limit, charged 4.4800
+  [dealer_1] PENALTY interval 6 A149: 6 units beyond limit, charged 16.0800
+  [dealer_1] PENALTY interval 6 A225: 1 units beyond limit, charged 5.4400
+  [dealer_1] PENALTY interval 6 A235: 1 units beyond limit, charged 4.8200
+  [dealer_1] PnL=-3730.5152 customer_trades=318
+  [dealer_1] REJECT STALE_PRICE: request the current price snapshot and resubmit
+  [dealer_1] PARTIAL REJECT {'11': 'LIMIT', '115': 'LIMIT', '116': 'LIMIT', '117': 'LIMIT', '118': 'LIMIT', '12': 'LIMIT', '120': 'LIMIT', '121': 'LIMIT', '122': 'LIMIT', '123': 'LIMIT', '124': 'LIMIT', '129': 'LIMIT', '13': 'LIMIT', '130': 'LIMIT', '131': 'LIMIT', '132': 'LIMIT', '133': 'LIMIT', '134': 'LIMIT', '14': 'LIMIT', '141': 'LIMIT', '142': 'LIMIT', '143': 'LIMIT', '144': 'LIMIT', '145': 'LIMIT', '146': 'LIMIT', '148': 'LIMIT', '149': 'LIMIT', '150': 'LIMIT', '151': 'LIMIT', '152': 'LIMIT', '154': 'LIMIT', '155': 'LIMIT', '158': 'LIMIT', '162': 'LIMIT', '163': 'LIMIT', '164': 'LIMIT', '168': 'LIMIT', '169': 'LIMIT', '170': 'LIMIT', '177': 'LIMIT', '178': 'LIMIT', '179': 'LIMIT', '180': 'LIMIT', '181': 'LIMIT', '182': 'LIMIT', '183': 'LIMIT', '184': 'LIMIT', '185': 'LIMIT', '186': 'LIMIT', '187': 'LIMIT', '188': 'LIMIT', '190': 'LIMIT', '191': 'LIMIT', '197': 'LIMIT', '198': 'LIMIT', '199': 'LIMIT', '20': 'LIMIT', '200': 'LIMIT', '206': 'LIMIT', '207': 'LIMIT', '208': 'LIMIT', '209': 'LIMIT', '21': 'LIMIT', '22': 'LIMIT', '221': 'LIMIT', '222': 'LIMIT', '224': 'LIMIT', '225': 'LIMIT', '228': 'LIMIT', '23': 'LIMIT', '233': 'LIMIT', '234': 'LIMIT', '235': 'LIMIT', '239': 'LIMIT', '240': 'LIMIT', '241': 'LIMIT', '242': 'LIMIT', '243': 'LIMIT', '245': 'LIMIT', '246': 'LIMIT', '247': 'LIMIT', '249': 'LIMIT', '250': 'LIMIT', '251': 'LIMIT', '252': 'LIMIT', '261': 'LIMIT', '262': 'LIMIT', '28': 'LIMIT', '29': 'LIMIT', '292': 'LIMIT', '293': 'LIMIT', '294': 'LIMIT', '30': 'LIMIT', '301': 'LIMIT', '302': 'LIMIT', '303': 'LIMIT', '31': 'LIMIT', '310': 'LIMIT', '311': 'LIMIT', '312': 'LIMIT', '313': 'LIMIT', '314': 'LIMIT', '317': 'LIMIT', '319': 'LIMIT', '32': 'LIMIT', '320': 'LIMIT', '33': 'LIMIT', '330': 'LIMIT', '334': 'LIMIT', '338': 'LIMIT', '339': 'LIMIT', '340': 'LIMIT', '341': 'LIMIT', '348': 'LIMIT', '349': 'LIMIT', '350': 'LIMIT', '354': 'LIMIT', '355': 'LIMIT', '356': 'LIMIT', '357': 'LIMIT', '358': 'LIMIT', '37': 'LIMIT', '38': 'LIMIT', '41': 'LIMIT', '42': 'LIMIT', '43': 'LIMIT', '44': 'LIMIT', '54': 'LIMIT', '56': 'LIMIT', '57': 'LIMIT', '58': 'LIMIT', '59': 'LIMIT', '61': 'LIMIT', '62': 'LIMIT', '68': 'LIMIT', '77': 'LIMIT', '78': 'LIMIT', '79': 'LIMIT', '80': 'LIMIT', '86': 'LIMIT', '87': 'LIMIT', '88': 'LIMIT', '89': 'LIMIT', '9': 'LIMIT', '90': 'LIMIT', '95': 'LIMIT', '96': 'LIMIT', '99': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'100': 'LIMIT', '102': 'LIMIT', '103': 'LIMIT', '104': 'LIMIT', '105': 'LIMIT', '106': 'LIMIT', '107': 'LIMIT', '113': 'LIMIT', '114': 'LIMIT', '115': 'LIMIT', '116': 'LIMIT', '117': 'LIMIT', '118': 'LIMIT', '119': 'LIMIT', '120': 'LIMIT', '121': 'LIMIT', '122': 'LIMIT', '123': 'LIMIT', '124': 'LIMIT', '125': 'LIMIT', '126': 'LIMIT', '127': 'LIMIT', '128': 'LIMIT', '135': 'LIMIT', '136': 'LIMIT', '137': 'LIMIT', '138': 'LIMIT', '139': 'LIMIT', '140': 'LIMIT', '23': 'LIMIT', '24': 'LIMIT', '25': 'LIMIT', '28': 'LIMIT', '29': 'LIMIT', '30': 'LIMIT', '39': 'LIMIT', '40': 'LIMIT', '41': 'LIMIT', '44': 'LIMIT', '45': 'LIMIT', '46': 'LIMIT', '48': 'LIMIT', '49': 'LIMIT', '50': 'LIMIT', '51': 'LIMIT', '62': 'LIMIT', '63': 'LIMIT', '64': 'LIMIT', '65': 'LIMIT', '67': 'LIMIT', '72': 'LIMIT', '73': 'LIMIT', '74': 'LIMIT', '75': 'LIMIT', '85': 'LIMIT', '95': 'LIMIT', '96': 'LIMIT', '97': 'LIMIT'}
+  [dealer_1] PENALTY interval 7 A108: 3 units beyond limit, charged 27.7200
+  [dealer_1] PENALTY interval 7 A260: 2 units beyond limit, charged 14.4000
+  [dealer_1] PENALTY interval 7 A273: 7 units beyond limit, charged 46.8300
+  [dealer_1] PENALTY interval 7 A297: 2 units beyond limit, charged 10.0600
+  [dealer_1] PENALTY interval 7 group AG40: 7 units beyond limit, charged 7.2800
+  [dealer_1] PENALTY interval 7 group AG43: 2 units beyond limit, charged 3.0000
+  [dealer_1] PnL=-3013.2047 customer_trades=405
+  [dealer_1] PARTIAL REJECT {'10': 'LIMIT', '11': 'LIMIT', '12': 'LIMIT', '13': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'100': 'LIMIT', '101': 'LIMIT', '102': 'LIMIT', '103': 'LIMIT', '110': 'LIMIT', '112': 'LIMIT', '113': 'LIMIT', '119': 'LIMIT', '12': 'LIMIT', '120': 'LIMIT', '121': 'LIMIT', '122': 'LIMIT', '123': 'LIMIT', '124': 'LIMIT', '126': 'LIMIT', '127': 'LIMIT', '128': 'LIMIT', '129': 'LIMIT', '13': 'LIMIT', '130': 'LIMIT', '132': 'LIMIT', '133': 'LIMIT', '137': 'LIMIT', '138': 'LIMIT', '139': 'LIMIT', '14': 'LIMIT', '140': 'LIMIT', '141': 'LIMIT', '142': 'LIMIT', '15': 'LIMIT', '151': 'LIMIT', '152': 'LIMIT', '158': 'LIMIT', '16': 'LIMIT', '162': 'LIMIT', '163': 'LIMIT', '164': 'LIMIT', '165': 'LIMIT', '166': 'LIMIT', '167': 'LIMIT', '169': 'LIMIT', '171': 'LIMIT', '172': 'LIMIT', '173': 'LIMIT', '178': 'LIMIT', '179': 'LIMIT', '180': 'LIMIT', '181': 'LIMIT', '185': 'LIMIT', '186': 'LIMIT', '187': 'LIMIT', '189': 'LIMIT', '190': 'LIMIT', '20': 'LIMIT', '200': 'LIMIT', '201': 'LIMIT', '202': 'LIMIT', '205': 'LIMIT', '21': 'LIMIT', '212': 'LIMIT', '213': 'LIMIT', '214': 'LIMIT', '215': 'LIMIT', '216': 'LIMIT', '217': 'LIMIT', '218': 'LIMIT', '219': 'LIMIT', '22': 'LIMIT', '221': 'LIMIT', '222': 'LIMIT', '224': 'LIMIT', '225': 'LIMIT', '227': 'LIMIT', '228': 'LIMIT', '229': 'LIMIT', '231': 'LIMIT', '232': 'LIMIT', '234': 'LIMIT', '235': 'LIMIT', '239': 'LIMIT', '240': 'LIMIT', '241': 'LIMIT', '244': 'LIMIT', '245': 'LIMIT', '246': 'LIMIT', '247': 'LIMIT', '25': 'LIMIT', '256': 'LIMIT', '258': 'LIMIT', '259': 'LIMIT', '260': 'LIMIT', '261': 'LIMIT', '266': 'LIMIT', '277': 'LIMIT', '278': 'LIMIT', '279': 'LIMIT', '285': 'LIMIT', '286': 'LIMIT', '287': 'LIMIT', '289': 'LIMIT', '290': 'LIMIT', '291': 'LIMIT', '292': 'LIMIT', '293': 'LIMIT', '294': 'LIMIT', '295': 'LIMIT', '296': 'LIMIT', '297': 'LIMIT', '298': 'LIMIT', '299': 'LIMIT', '3': 'LIMIT', '300': 'LIMIT', '301': 'LIMIT', '302': 'LIMIT', '303': 'LIMIT', '304': 'LIMIT', '305': 'LIMIT', '306': 'LIMIT', '307': 'LIMIT', '308': 'LIMIT', '309': 'LIMIT', '31': 'LIMIT', '310': 'LIMIT', '311': 'LIMIT', '314': 'LIMIT', '318': 'LIMIT', '319': 'LIMIT', '320': 'LIMIT', '326': 'LIMIT', '33': 'LIMIT', '330': 'LIMIT', '331': 'LIMIT', '332': 'LIMIT', '335': 'LIMIT', '338': 'LIMIT', '34': 'LIMIT', '344': 'LIMIT', '345': 'LIMIT', '346': 'LIMIT', '348': 'LIMIT', '349': 'LIMIT', '35': 'LIMIT', '352': 'LIMIT', '355': 'LIMIT', '356': 'LIMIT', '357': 'LIMIT', '358': 'LIMIT', '359': 'LIMIT', '36': 'LIMIT', '360': 'LIMIT', '361': 'LIMIT', '369': 'LIMIT', '37': 'LIMIT', '370': 'LIMIT', '371': 'LIMIT', '372': 'LIMIT', '373': 'LIMIT', '379': 'LIMIT', '390': 'LIMIT', '391': 'LIMIT', '392': 'LIMIT', '393': 'LIMIT', '394': 'LIMIT', '397': 'LIMIT', '398': 'LIMIT', '399': 'LIMIT', '4': 'LIMIT', '40': 'LIMIT', '400': 'LIMIT', '401': 'LIMIT', '411': 'LIMIT', '418': 'LIMIT', '419': 'LIMIT', '420': 'LIMIT', '43': 'LIMIT', '44': 'LIMIT', '45': 'LIMIT', '46': 'LIMIT', '49': 'LIMIT', '5': 'LIMIT', '51': 'LIMIT', '52': 'LIMIT', '53': 'LIMIT', '54': 'LIMIT', '55': 'LIMIT', '60': 'LIMIT', '61': 'LIMIT', '62': 'LIMIT', '63': 'LIMIT', '64': 'LIMIT', '65': 'LIMIT', '66': 'LIMIT', '67': 'LIMIT', '68': 'LIMIT', '75': 'LIMIT', '76': 'LIMIT', '77': 'LIMIT', '8': 'LIMIT', '84': 'LIMIT', '85': 'LIMIT', '86': 'LIMIT', '87': 'LIMIT', '91': 'LIMIT', '92': 'LIMIT', '93': 'LIMIT', '94': 'LIMIT', '95': 'LIMIT', '96': 'LIMIT', '97': 'LIMIT', '98': 'LIMIT', '99': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'101': 'LIMIT', '105': 'LIMIT', '106': 'LIMIT', '116': 'LIMIT', '117': 'LIMIT', '118': 'LIMIT', '128': 'LIMIT', '129': 'LIMIT', '130': 'LIMIT', '134': 'LIMIT', '135': 'LIMIT', '136': 'LIMIT', '137': 'LIMIT', '138': 'LIMIT', '142': 'LIMIT', '146': 'LIMIT', '147': 'LIMIT', '149': 'LIMIT', '150': 'LIMIT', '151': 'LIMIT', '152': 'LIMIT', '153': 'LIMIT', '154': 'LIMIT', '155': 'LIMIT', '156': 'LIMIT', '157': 'LIMIT', '158': 'LIMIT', '159': 'LIMIT', '160': 'LIMIT', '161': 'LIMIT', '162': 'LIMIT', '163': 'LIMIT', '164': 'LIMIT', '178': 'LIMIT', '179': 'LIMIT', '180': 'LIMIT', '181': 'LIMIT', '182': 'LIMIT', '19': 'LIMIT', '23': 'LIMIT', '24': 'LIMIT', '25': 'LIMIT', '26': 'LIMIT', '30': 'LIMIT', '31': 'LIMIT', '32': 'LIMIT', '33': 'LIMIT', '34': 'LIMIT', '35': 'LIMIT', '37': 'LIMIT', '59': 'LIMIT', '62': 'LIMIT', '63': 'LIMIT', '64': 'LIMIT', '79': 'LIMIT', '80': 'LIMIT', '86': 'LIMIT', '87': 'LIMIT'}
+  [dealer_1] PnL=-3029.8147 customer_trades=500
+  [dealer_1] REJECT STALE_PRICE: request the current price snapshot and resubmit
+  [dealer_1] PARTIAL REJECT {'101': 'LIMIT', '107': 'LIMIT', '109': 'LIMIT', '113': 'LIMIT', '114': 'LIMIT', '120': 'LIMIT', '121': 'LIMIT', '122': 'LIMIT', '123': 'LIMIT', '133': 'LIMIT', '134': 'LIMIT', '135': 'LIMIT', '142': 'LIMIT', '143': 'LIMIT', '144': 'LIMIT', '145': 'LIMIT', '146': 'LIMIT', '15': 'LIMIT', '150': 'LIMIT', '154': 'LIMIT', '155': 'LIMIT', '163': 'LIMIT', '164': 'LIMIT', '165': 'LIMIT', '17': 'LIMIT', '174': 'LIMIT', '175': 'LIMIT', '179': 'LIMIT', '18': 'LIMIT', '19': 'LIMIT', '195': 'LIMIT', '196': 'LIMIT', '197': 'LIMIT', '198': 'LIMIT', '199': 'LIMIT', '20': 'LIMIT', '201': 'LIMIT', '202': 'LIMIT', '206': 'LIMIT', '207': 'LIMIT', '208': 'LIMIT', '21': 'LIMIT', '211': 'LIMIT', '215': 'LIMIT', '216': 'LIMIT', '217': 'LIMIT', '22': 'LIMIT', '222': 'LIMIT', '223': 'LIMIT', '23': 'LIMIT', '233': 'LIMIT', '24': 'LIMIT', '246': 'LIMIT', '28': 'LIMIT', '32': 'LIMIT', '35': 'LIMIT', '36': 'LIMIT', '37': 'LIMIT', '38': 'LIMIT', '41': 'LIMIT', '49': 'LIMIT', '58': 'LIMIT', '59': 'LIMIT', '61': 'LIMIT', '62': 'LIMIT', '64': 'LIMIT', '65': 'LIMIT', '66': 'LIMIT', '7': 'LIMIT', '76': 'LIMIT', '77': 'LIMIT', '78': 'LIMIT', '79': 'LIMIT', '8': 'LIMIT', '80': 'LIMIT', '81': 'LIMIT', '82': 'LIMIT', '83': 'LIMIT', '84': 'LIMIT', '85': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'102': 'LIMIT', '103': 'LIMIT', '104': 'LIMIT', '105': 'LIMIT', '106': 'LIMIT', '107': 'LIMIT', '111': 'LIMIT', '112': 'LIMIT', '113': 'LIMIT', '114': 'LIMIT', '120': 'LIMIT', '121': 'LIMIT', '122': 'LIMIT', '123': 'LIMIT', '124': 'LIMIT', '126': 'LIMIT', '127': 'LIMIT', '128': 'LIMIT', '129': 'LIMIT', '130': 'LIMIT', '131': 'LIMIT', '135': 'LIMIT', '136': 'LIMIT', '137': 'LIMIT', '139': 'LIMIT', '143': 'LIMIT', '145': 'LIMIT', '146': 'LIMIT', '147': 'LIMIT', '150': 'LIMIT', '151': 'LIMIT', '152': 'LIMIT', '153': 'LIMIT', '154': 'LIMIT', '157': 'LIMIT', '158': 'LIMIT', '159': 'LIMIT', '16': 'LIMIT', '160': 'LIMIT', '161': 'LIMIT', '162': 'LIMIT', '17': 'LIMIT', '18': 'LIMIT', '19': 'LIMIT', '20': 'LIMIT', '21': 'LIMIT', '22': 'LIMIT', '23': 'LIMIT', '30': 'LIMIT', '31': 'LIMIT', '32': 'LIMIT', '33': 'LIMIT', '34': 'LIMIT', '35': 'LIMIT', '36': 'LIMIT', '37': 'LIMIT', '38': 'LIMIT', '39': 'LIMIT', '40': 'LIMIT', '44': 'LIMIT', '45': 'LIMIT', '54': 'LIMIT', '55': 'LIMIT', '59': 'LIMIT', '60': 'LIMIT', '69': 'LIMIT', '70': 'LIMIT', '71': 'LIMIT', '75': 'LIMIT', '76': 'LIMIT', '77': 'LIMIT', '78': 'LIMIT', '79': 'LIMIT', '80': 'LIMIT', '81': 'LIMIT', '85': 'LIMIT', '86': 'LIMIT', '89': 'LIMIT', '90': 'LIMIT', '91': 'LIMIT', '92': 'LIMIT', '93': 'LIMIT', '95': 'LIMIT', '96': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '2': 'LIMIT', '6': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '2': 'LIMIT'}
+  [dealer_1] PnL=-2317.4355 customer_trades=528
+  [dealer_1] PARTIAL REJECT {'10': 'LIMIT', '11': 'LIMIT', '12': 'LIMIT', '13': 'LIMIT', '14': 'LIMIT', '15': 'LIMIT', '18': 'LIMIT', '19': 'LIMIT', '2': 'LIMIT', '20': 'LIMIT', '23': 'LIMIT', '24': 'LIMIT', '3': 'LIMIT', '31': 'LIMIT', '35': 'LIMIT', '4': 'LIMIT', '47': 'LIMIT', '48': 'LIMIT', '49': 'LIMIT', '5': 'LIMIT', '50': 'LIMIT', '51': 'LIMIT', '52': 'LIMIT', '54': 'LIMIT', '55': 'LIMIT', '56': 'LIMIT', '57': 'LIMIT', '59': 'LIMIT', '6': 'LIMIT', '60': 'LIMIT', '61': 'LIMIT', '63': 'LIMIT', '64': 'LIMIT', '65': 'LIMIT', '68': 'LIMIT', '69': 'LIMIT', '7': 'LIMIT', '75': 'LIMIT', '77': 'LIMIT', '78': 'LIMIT', '8': 'LIMIT', '81': 'LIMIT', '82': 'LIMIT', '83': 'LIMIT', '84': 'LIMIT', '87': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] REJECT STALE_PRICE: request the current price snapshot and resubmit
+  [dealer_1] PARTIAL REJECT {'11': 'LIMIT', '8': 'LIMIT'}
+  [dealer_1] PnL=-3259.1074 customer_trades=532
+  [dealer_1] PARTIAL REJECT {'2': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT', '10': 'LIMIT', '106': 'LIMIT', '11': 'LIMIT', '110': 'LIMIT', '111': 'LIMIT', '112': 'LIMIT', '113': 'LIMIT', '114': 'LIMIT', '115': 'LIMIT', '118': 'LIMIT', '119': 'LIMIT', '120': 'LIMIT', '124': 'LIMIT', '125': 'LIMIT', '126': 'LIMIT', '136': 'LIMIT', '137': 'LIMIT', '14': 'LIMIT', '142': 'LIMIT', '143': 'LIMIT', '144': 'LIMIT', '145': 'LIMIT', '147': 'LIMIT', '148': 'LIMIT', '150': 'LIMIT', '151': 'LIMIT', '153': 'LIMIT', '154': 'LIMIT', '163': 'LIMIT', '18': 'LIMIT', '183': 'LIMIT', '184': 'LIMIT', '19': 'LIMIT', '191': 'LIMIT', '192': 'LIMIT', '193': 'LIMIT', '197': 'LIMIT', '198': 'LIMIT', '199': 'LIMIT', '20': 'LIMIT', '206': 'LIMIT', '207': 'LIMIT', '208': 'LIMIT', '209': 'LIMIT', '21': 'LIMIT', '210': 'LIMIT', '211': 'LIMIT', '212': 'LIMIT', '213': 'LIMIT', '214': 'LIMIT', '215': 'LIMIT', '216': 'LIMIT', '218': 'LIMIT', '219': 'LIMIT', '22': 'LIMIT', '220': 'LIMIT', '221': 'LIMIT', '222': 'LIMIT', '227': 'LIMIT', '228': 'LIMIT', '23': 'LIMIT', '233': 'LIMIT', '238': 'LIMIT', '24': 'LIMIT', '240': 'LIMIT', '241': 'LIMIT', '244': 'LIMIT', '252': 'LIMIT', '253': 'LIMIT', '254': 'LIMIT', '255': 'LIMIT', '256': 'LIMIT', '257': 'LIMIT', '258': 'LIMIT', '259': 'LIMIT', '262': 'LIMIT', '264': 'LIMIT', '265': 'LIMIT', '266': 'LIMIT', '267': 'LIMIT', '268': 'LIMIT', '269': 'LIMIT', '273': 'LIMIT', '274': 'LIMIT', '275': 'LIMIT', '279': 'LIMIT', '28': 'LIMIT', '280': 'LIMIT', '281': 'LIMIT', '282': 'LIMIT', '283': 'LIMIT', '284': 'LIMIT', '29': 'LIMIT', '3': 'LIMIT', '30': 'LIMIT', '31': 'LIMIT', '32': 'LIMIT', '33': 'LIMIT', '34': 'LIMIT', '35': 'LIMIT', '36': 'LIMIT', '4': 'LIMIT', '42': 'LIMIT', '45': 'LIMIT', '46': 'LIMIT', '47': 'LIMIT', '48': 'LIMIT', '52': 'LIMIT', '59': 'LIMIT', '60': 'LIMIT', '61': 'LIMIT', '67': 'LIMIT', '69': 'LIMIT', '70': 'LIMIT', '75': 'LIMIT', '76': 'LIMIT', '8': 'LIMIT', '80': 'LIMIT', '81': 'LIMIT', '82': 'LIMIT', '83': 'LIMIT', '85': 'LIMIT', '86': 'LIMIT', '87': 'LIMIT', '92': 'LIMIT', '93': 'LIMIT', '94': 'LIMIT', '95': 'LIMIT', '96': 'LIMIT', '97': 'LIMIT', '98': 'LIMIT', '99': 'LIMIT'}
+  [dealer_1] PENALTY interval 11 A212: 1 units beyond limit, charged 5.6000
+  [dealer_1] PnL=-3782.0009 customer_trades=592
+  [dealer_1] PARTIAL REJECT {'16': 'LIMIT', '17': 'LIMIT', '24': 'LIMIT', '25': 'LIMIT', '26': 'LIMIT', '43': 'LIMIT', '44': 'LIMIT', '45': 'LIMIT', '49': 'LIMIT', '50': 'LIMIT', '51': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '100': 'LIMIT', '101': 'LIMIT', '102': 'LIMIT', '103': 'LIMIT', '105': 'LIMIT', '106': 'LIMIT', '107': 'LIMIT', '108': 'LIMIT', '109': 'LIMIT', '110': 'LIMIT', '111': 'LIMIT', '112': 'LIMIT', '113': 'LIMIT', '114': 'LIMIT', '115': 'LIMIT', '116': 'LIMIT', '117': 'LIMIT', '118': 'LIMIT', '119': 'LIMIT', '121': 'LIMIT', '122': 'LIMIT', '126': 'LIMIT', '127': 'LIMIT', '128': 'LIMIT', '129': 'LIMIT', '13': 'LIMIT', '130': 'LIMIT', '131': 'LIMIT', '132': 'LIMIT', '133': 'LIMIT', '134': 'LIMIT', '135': 'LIMIT', '136': 'LIMIT', '137': 'LIMIT', '14': 'LIMIT', '147': 'LIMIT', '148': 'LIMIT', '149': 'LIMIT', '15': 'LIMIT', '150': 'LIMIT', '155': 'LIMIT', '156': 'LIMIT', '157': 'LIMIT', '158': 'LIMIT', '159': 'LIMIT', '16': 'LIMIT', '165': 'LIMIT', '166': 'LIMIT', '167': 'LIMIT', '168': 'LIMIT', '169': 'LIMIT', '17': 'LIMIT', '170': 'LIMIT', '171': 'LIMIT', '173': 'LIMIT', '174': 'LIMIT', '18': 'LIMIT', '181': 'LIMIT', '182': 'LIMIT', '183': 'LIMIT', '184': 'LIMIT', '187': 'LIMIT', '188': 'LIMIT', '189': 'LIMIT', '19': 'LIMIT', '190': 'LIMIT', '191': 'LIMIT', '192': 'LIMIT', '193': 'LIMIT', '194': 'LIMIT', '195': 'LIMIT', '196': 'LIMIT', '197': 'LIMIT', '198': 'LIMIT', '199': 'LIMIT', '2': 'LIMIT', '20': 'LIMIT', '200': 'LIMIT', '201': 'LIMIT', '202': 'LIMIT', '205': 'LIMIT', '208': 'LIMIT', '209': 'LIMIT', '21': 'LIMIT', '210': 'LIMIT', '211': 'LIMIT', '212': 'LIMIT', '213': 'LIMIT', '214': 'LIMIT', '215': 'LIMIT', '216': 'LIMIT', '217': 'LIMIT', '218': 'LIMIT', '219': 'LIMIT', '22': 'LIMIT', '220': 'LIMIT', '221': 'LIMIT', '222': 'LIMIT', '223': 'LIMIT', '224': 'LIMIT', '225': 'LIMIT', '226': 'LIMIT', '227': 'LIMIT', '228': 'LIMIT', '229': 'LIMIT', '23': 'LIMIT', '230': 'LIMIT', '231': 'LIMIT', '232': 'LIMIT', '233': 'LIMIT', '234': 'LIMIT', '235': 'LIMIT', '236': 'LIMIT', '237': 'LIMIT', '238': 'LIMIT', '239': 'LIMIT', '24': 'LIMIT', '240': 'LIMIT', '241': 'LIMIT', '242': 'LIMIT', '243': 'LIMIT', '246': 'LIMIT', '247': 'LIMIT', '248': 'LIMIT', '249': 'LIMIT', '25': 'LIMIT', '250': 'LIMIT', '251': 'LIMIT', '252': 'LIMIT', '253': 'LIMIT', '256': 'LIMIT', '26': 'LIMIT', '261': 'LIMIT', '262': 'LIMIT', '263': 'LIMIT', '264': 'LIMIT', '265': 'LIMIT', '266': 'LIMIT', '267': 'LIMIT', '268': 'LIMIT', '27': 'LIMIT', '273': 'LIMIT', '274': 'LIMIT', '275': 'LIMIT', '276': 'LIMIT', '277': 'LIMIT', '278': 'LIMIT', '279': 'LIMIT', '28': 'LIMIT', '280': 'LIMIT', '281': 'LIMIT', '282': 'LIMIT', '283': 'LIMIT', '284': 'LIMIT', '285': 'LIMIT', '289': 'LIMIT', '29': 'LIMIT', '290': 'LIMIT', '291': 'LIMIT', '292': 'LIMIT', '293': 'LIMIT', '294': 'LIMIT', '298': 'LIMIT', '299': 'LIMIT', '3': 'LIMIT', '30': 'LIMIT', '300': 'LIMIT', '302': 'LIMIT', '303': 'LIMIT', '304': 'LIMIT', '305': 'LIMIT', '306': 'LIMIT', '307': 'LIMIT', '308': 'LIMIT', '309': 'LIMIT', '31': 'LIMIT', '310': 'LIMIT', '314': 'LIMIT', '315': 'LIMIT', '316': 'LIMIT', '317': 'LIMIT', '318': 'LIMIT', '319': 'LIMIT', '32': 'LIMIT', '320': 'LIMIT', '321': 'LIMIT', '324': 'LIMIT', '327': 'LIMIT', '328': 'LIMIT', '329': 'LIMIT', '33': 'LIMIT', '330': 'LIMIT', '331': 'LIMIT', '332': 'LIMIT', '333': 'LIMIT', '335': 'LIMIT', '336': 'LIMIT', '34': 'LIMIT', '340': 'LIMIT', '341': 'LIMIT', '342': 'LIMIT', '343': 'LIMIT', '344': 'LIMIT', '345': 'LIMIT', '346': 'LIMIT', '347': 'LIMIT', '348': 'LIMIT', '349': 'LIMIT', '35': 'LIMIT', '350': 'LIMIT', '351': 'LIMIT', '352': 'LIMIT', '353': 'LIMIT', '354': 'LIMIT', '355': 'LIMIT', '356': 'LIMIT', '357': 'LIMIT', '36': 'LIMIT', '364': 'LIMIT', '365': 'LIMIT', '366': 'LIMIT', '367': 'LIMIT', '368': 'LIMIT', '369': 'LIMIT', '370': 'LIMIT', '371': 'LIMIT', '372': 'LIMIT', '373': 'LIMIT', '377': 'LIMIT', '378': 'LIMIT', '379': 'LIMIT', '381': 'LIMIT', '382': 'LIMIT', '39': 'LIMIT', '4': 'LIMIT', '42': 'LIMIT', '43': 'LIMIT', '44': 'LIMIT', '45': 'LIMIT', '46': 'LIMIT', '47': 'LIMIT', '48': 'LIMIT', '5': 'LIMIT', '52': 'LIMIT', '53': 'LIMIT', '54': 'LIMIT', '55': 'LIMIT', '56': 'LIMIT', '57': 'LIMIT', '6': 'LIMIT', '60': 'LIMIT', '61': 'LIMIT', '62': 'LIMIT', '65': 'LIMIT', '68': 'LIMIT', '69': 'LIMIT', '70': 'LIMIT', '71': 'LIMIT', '72': 'LIMIT', '73': 'LIMIT', '74': 'LIMIT', '75': 'LIMIT', '76': 'LIMIT', '77': 'LIMIT', '78': 'LIMIT', '84': 'LIMIT', '85': 'LIMIT', '86': 'LIMIT', '87': 'LIMIT', '89': 'LIMIT', '90': 'LIMIT', '92': 'LIMIT', '93': 'LIMIT', '94': 'LIMIT', '95': 'LIMIT', '96': 'LIMIT', '97': 'LIMIT', '98': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'10': 'LIMIT', '100': 'LIMIT', '101': 'LIMIT', '105': 'LIMIT', '106': 'LIMIT', '107': 'LIMIT', '11': 'LIMIT', '111': 'LIMIT', '112': 'LIMIT', '113': 'LIMIT', '114': 'LIMIT', '115': 'LIMIT', '121': 'LIMIT', '122': 'LIMIT', '123': 'LIMIT', '127': 'LIMIT', '128': 'LIMIT', '129': 'LIMIT', '130': 'LIMIT', '131': 'LIMIT', '132': 'LIMIT', '133': 'LIMIT', '139': 'LIMIT', '140': 'LIMIT', '141': 'LIMIT', '142': 'LIMIT', '144': 'LIMIT', '145': 'LIMIT', '146': 'LIMIT', '152': 'LIMIT', '153': 'LIMIT', '154': 'LIMIT', '155': 'LIMIT', '156': 'LIMIT', '157': 'LIMIT', '158': 'LIMIT', '160': 'LIMIT', '161': 'LIMIT', '162': 'LIMIT', '163': 'LIMIT', '164': 'LIMIT', '169': 'LIMIT', '170': 'LIMIT', '171': 'LIMIT', '19': 'LIMIT', '20': 'LIMIT', '21': 'LIMIT', '22': 'LIMIT', '23': 'LIMIT', '24': 'LIMIT', '25': 'LIMIT', '28': 'LIMIT', '29': 'LIMIT', '33': 'LIMIT', '36': 'LIMIT', '37': 'LIMIT', '39': 'LIMIT', '40': 'LIMIT', '52': 'LIMIT', '56': 'LIMIT', '60': 'LIMIT', '65': 'LIMIT', '66': 'LIMIT', '67': 'LIMIT', '68': 'LIMIT', '69': 'LIMIT', '74': 'LIMIT', '75': 'LIMIT', '76': 'LIMIT', '86': 'LIMIT', '87': 'LIMIT', '88': 'LIMIT', '89': 'LIMIT', '9': 'LIMIT', '90': 'LIMIT', '91': 'LIMIT', '92': 'LIMIT', '93': 'LIMIT', '94': 'LIMIT', '95': 'LIMIT', '96': 'LIMIT', '97': 'LIMIT', '98': 'LIMIT', '99': 'LIMIT'}
+  [dealer_1] PnL=-1951.4714 customer_trades=622
+  [dealer_1] REJECT STALE_PRICE: request the current price snapshot and resubmit
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '103': 'LIMIT', '104': 'LIMIT', '105': 'LIMIT', '106': 'LIMIT', '107': 'LIMIT', '108': 'LIMIT', '116': 'LIMIT', '117': 'LIMIT', '118': 'LIMIT', '119': 'LIMIT', '120': 'LIMIT', '121': 'LIMIT', '122': 'LIMIT', '123': 'LIMIT', '124': 'LIMIT', '125': 'LIMIT', '127': 'LIMIT', '128': 'LIMIT', '13': 'LIMIT', '130': 'LIMIT', '131': 'LIMIT', '132': 'LIMIT', '139': 'LIMIT', '14': 'LIMIT', '140': 'LIMIT', '142': 'LIMIT', '143': 'LIMIT', '144': 'LIMIT', '148': 'LIMIT', '15': 'LIMIT', '152': 'LIMIT', '153': 'LIMIT', '154': 'LIMIT', '158': 'LIMIT', '159': 'LIMIT', '16': 'LIMIT', '160': 'LIMIT', '167': 'LIMIT', '168': 'LIMIT', '169': 'LIMIT', '17': 'LIMIT', '171': 'LIMIT', '172': 'LIMIT', '173': 'LIMIT', '175': 'LIMIT', '176': 'LIMIT', '177': 'LIMIT', '178': 'LIMIT', '179': 'LIMIT', '18': 'LIMIT', '184': 'LIMIT', '187': 'LIMIT', '188': 'LIMIT', '194': 'LIMIT', '195': 'LIMIT', '196': 'LIMIT', '2': 'LIMIT', '203': 'LIMIT', '204': 'LIMIT', '205': 'LIMIT', '206': 'LIMIT', '207': 'LIMIT', '208': 'LIMIT', '209': 'LIMIT', '210': 'LIMIT', '211': 'LIMIT', '213': 'LIMIT', '214': 'LIMIT', '215': 'LIMIT', '216': 'LIMIT', '221': 'LIMIT', '222': 'LIMIT', '223': 'LIMIT', '231': 'LIMIT', '232': 'LIMIT', '236': 'LIMIT', '237': 'LIMIT', '238': 'LIMIT', '239': 'LIMIT', '240': 'LIMIT', '241': 'LIMIT', '242': 'LIMIT', '249': 'LIMIT', '250': 'LIMIT', '251': 'LIMIT', '252': 'LIMIT', '253': 'LIMIT', '254': 'LIMIT', '260': 'LIMIT', '263': 'LIMIT', '270': 'LIMIT', '271': 'LIMIT', '272': 'LIMIT', '273': 'LIMIT', '274': 'LIMIT', '275': 'LIMIT', '28': 'LIMIT', '282': 'LIMIT', '283': 'LIMIT', '286': 'LIMIT', '29': 'LIMIT', '294': 'LIMIT', '297': 'LIMIT', '298': 'LIMIT', '299': 'LIMIT', '30': 'LIMIT', '300': 'LIMIT', '301': 'LIMIT', '302': 'LIMIT', '303': 'LIMIT', '304': 'LIMIT', '305': 'LIMIT', '313': 'LIMIT', '314': 'LIMIT', '315': 'LIMIT', '318': 'LIMIT', '319': 'LIMIT', '320': 'LIMIT', '325': 'LIMIT', '326': 'LIMIT', '327': 'LIMIT', '328': 'LIMIT', '329': 'LIMIT', '330': 'LIMIT', '331': 'LIMIT', '332': 'LIMIT', '333': 'LIMIT', '334': 'LIMIT', '335': 'LIMIT', '336': 'LIMIT', '339': 'LIMIT', '34': 'LIMIT', '340': 'LIMIT', '341': 'LIMIT', '346': 'LIMIT', '347': 'LIMIT', '348': 'LIMIT', '349': 'LIMIT', '35': 'LIMIT', '353': 'LIMIT', '354': 'LIMIT', '355': 'LIMIT', '36': 'LIMIT', '37': 'LIMIT', '372': 'LIMIT', '373': 'LIMIT', '374': 'LIMIT', '375': 'LIMIT', '376': 'LIMIT', '377': 'LIMIT', '378': 'LIMIT', '379': 'LIMIT', '38': 'LIMIT', '380': 'LIMIT', '381': 'LIMIT', '382': 'LIMIT', '383': 'LIMIT', '384': 'LIMIT', '385': 'LIMIT', '389': 'LIMIT', '39': 'LIMIT', '390': 'LIMIT', '391': 'LIMIT', '393': 'LIMIT', '394': 'LIMIT', '395': 'LIMIT', '396': 'LIMIT', '397': 'LIMIT', '398': 'LIMIT', '399': 'LIMIT', '40': 'LIMIT', '400': 'LIMIT', '407': 'LIMIT', '408': 'LIMIT', '409': 'LIMIT', '41': 'LIMIT', '42': 'LIMIT', '43': 'LIMIT', '44': 'LIMIT', '45': 'LIMIT', '46': 'LIMIT', '47': 'LIMIT', '48': 'LIMIT', '49': 'LIMIT', '50': 'LIMIT', '51': 'LIMIT', '52': 'LIMIT', '53': 'LIMIT', '54': 'LIMIT', '55': 'LIMIT', '56': 'LIMIT', '57': 'LIMIT', '58': 'LIMIT', '59': 'LIMIT', '60': 'LIMIT', '7': 'LIMIT', '73': 'LIMIT', '74': 'LIMIT', '75': 'LIMIT', '8': 'LIMIT', '85': 'LIMIT', '88': 'LIMIT', '9': 'LIMIT', '90': 'LIMIT', '95': 'LIMIT', '98': 'LIMIT', '99': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '10': 'LIMIT', '104': 'LIMIT', '110': 'LIMIT', '12': 'LIMIT', '120': 'LIMIT', '121': 'LIMIT', '122': 'LIMIT', '123': 'LIMIT', '124': 'LIMIT', '125': 'LIMIT', '13': 'LIMIT', '132': 'LIMIT', '133': 'LIMIT', '134': 'LIMIT', '135': 'LIMIT', '136': 'LIMIT', '137': 'LIMIT', '138': 'LIMIT', '139': 'LIMIT', '14': 'LIMIT', '141': 'LIMIT', '142': 'LIMIT', '143': 'LIMIT', '144': 'LIMIT', '145': 'LIMIT', '15': 'LIMIT', '150': 'LIMIT', '152': 'LIMIT', '153': 'LIMIT', '154': 'LIMIT', '155': 'LIMIT', '156': 'LIMIT', '157': 'LIMIT', '158': 'LIMIT', '159': 'LIMIT', '16': 'LIMIT', '160': 'LIMIT', '161': 'LIMIT', '162': 'LIMIT', '163': 'LIMIT', '168': 'LIMIT', '169': 'LIMIT', '17': 'LIMIT', '170': 'LIMIT', '175': 'LIMIT', '176': 'LIMIT', '177': 'LIMIT', '178': 'LIMIT', '179': 'LIMIT', '18': 'LIMIT', '180': 'LIMIT', '181': 'LIMIT', '182': 'LIMIT', '183': 'LIMIT', '184': 'LIMIT', '185': 'LIMIT', '186': 'LIMIT', '187': 'LIMIT', '188': 'LIMIT', '189': 'LIMIT', '19': 'LIMIT', '190': 'LIMIT', '191': 'LIMIT', '192': 'LIMIT', '193': 'LIMIT', '2': 'LIMIT', '20': 'LIMIT', '24': 'LIMIT', '25': 'LIMIT', '26': 'LIMIT', '27': 'LIMIT', '34': 'LIMIT', '35': 'LIMIT', '38': 'LIMIT', '44': 'LIMIT', '45': 'LIMIT', '46': 'LIMIT', '52': 'LIMIT', '53': 'LIMIT', '54': 'LIMIT', '55': 'LIMIT', '56': 'LIMIT', '57': 'LIMIT', '58': 'LIMIT', '59': 'LIMIT', '60': 'LIMIT', '61': 'LIMIT', '62': 'LIMIT', '63': 'LIMIT', '64': 'LIMIT', '66': 'LIMIT', '67': 'LIMIT', '68': 'LIMIT', '69': 'LIMIT', '8': 'LIMIT', '9': 'LIMIT', '90': 'LIMIT'}
+  [dealer_1] PENALTY MAX-RISK BREACH 1 in interval 13 A225: 4 units beyond limit, charged 108.8000
+  [dealer_1] PENALTY interval 13 A062: 1 units beyond limit, charged 7.6000
+  [dealer_1] PENALTY interval 13 A063: 4 units beyond limit, charged 43.0400
+  [dealer_1] PENALTY interval 13 A104: 3 units beyond limit, charged 13.9800
+  [dealer_1] PENALTY interval 13 A133: 2 units beyond limit, charged 5.3200
+  [dealer_1] PENALTY interval 13 A200: 1 units beyond limit, charged 11.3800
+  [dealer_1] PENALTY interval 13 A225: 9 units beyond limit, charged 48.9600
+  [dealer_1] PENALTY interval 13 A252: 1 units beyond limit, charged 8.7600
+  [dealer_1] PnL=-1747.6593 customer_trades=659
+  [dealer_1] REJECT STALE_PRICE: request the current price snapshot and resubmit
+  [dealer_1] PARTIAL REJECT {'10': 'LIMIT', '106': 'LIMIT', '107': 'LIMIT', '11': 'LIMIT', '113': 'LIMIT', '114': 'LIMIT', '115': 'LIMIT', '116': 'LIMIT', '12': 'LIMIT', '126': 'LIMIT', '127': 'LIMIT', '128': 'LIMIT', '132': 'LIMIT', '133': 'LIMIT', '134': 'LIMIT', '141': 'LIMIT', '142': 'LIMIT', '145': 'LIMIT', '156': 'LIMIT', '157': 'LIMIT', '158': 'LIMIT', '162': 'LIMIT', '163': 'LIMIT', '164': 'LIMIT', '165': 'LIMIT', '166': 'LIMIT', '167': 'LIMIT', '172': 'LIMIT', '173': 'LIMIT', '176': 'LIMIT', '177': 'LIMIT', '178': 'LIMIT', '179': 'LIMIT', '180': 'LIMIT', '182': 'LIMIT', '183': 'LIMIT', '184': 'LIMIT', '185': 'LIMIT', '19': 'LIMIT', '192': 'LIMIT', '193': 'LIMIT', '194': 'LIMIT', '20': 'LIMIT', '201': 'LIMIT', '202': 'LIMIT', '203': 'LIMIT', '21': 'LIMIT', '24': 'LIMIT', '25': 'LIMIT', '26': 'LIMIT', '3': 'LIMIT', '36': 'LIMIT', '37': 'LIMIT', '38': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT', '50': 'LIMIT', '51': 'LIMIT', '52': 'LIMIT', '53': 'LIMIT', '54': 'LIMIT', '55': 'LIMIT', '56': 'LIMIT', '57': 'LIMIT', '58': 'LIMIT', '59': 'LIMIT', '6': 'LIMIT', '60': 'LIMIT', '61': 'LIMIT', '62': 'LIMIT', '63': 'LIMIT', '64': 'LIMIT', '65': 'LIMIT', '67': 'LIMIT', '68': 'LIMIT', '69': 'LIMIT', '70': 'LIMIT', '71': 'LIMIT', '72': 'LIMIT', '73': 'LIMIT', '74': 'LIMIT', '75': 'LIMIT', '76': 'LIMIT', '77': 'LIMIT', '78': 'LIMIT', '79': 'LIMIT', '80': 'LIMIT', '83': 'LIMIT', '84': 'LIMIT', '85': 'LIMIT', '86': 'LIMIT', '92': 'LIMIT', '93': 'LIMIT', '94': 'LIMIT', '96': 'LIMIT', '97': 'LIMIT', '98': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'10': 'LIMIT', '37': 'LIMIT', '38': 'LIMIT', '39': 'LIMIT', '40': 'LIMIT', '41': 'LIMIT', '42': 'LIMIT', '43': 'LIMIT', '51': 'LIMIT', '54': 'LIMIT', '57': 'LIMIT', '58': 'LIMIT', '59': 'LIMIT', '60': 'LIMIT', '63': 'LIMIT', '64': 'LIMIT', '65': 'LIMIT', '66': 'LIMIT', '67': 'LIMIT', '68': 'LIMIT', '69': 'LIMIT', '70': 'LIMIT', '71': 'LIMIT', '72': 'LIMIT', '73': 'LIMIT', '74': 'LIMIT', '75': 'LIMIT', '8': 'LIMIT', '81': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PnL=-4240.1055 customer_trades=668
+  [dealer_1] REJECT STALE_PRICE: request the current price snapshot and resubmit
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '100': 'LIMIT', '101': 'LIMIT', '102': 'LIMIT', '103': 'LIMIT', '104': 'LIMIT', '105': 'LIMIT', '107': 'LIMIT', '108': 'LIMIT', '109': 'LIMIT', '110': 'LIMIT', '111': 'LIMIT', '118': 'LIMIT', '119': 'LIMIT', '12': 'LIMIT', '120': 'LIMIT', '121': 'LIMIT', '122': 'LIMIT', '123': 'LIMIT', '130': 'LIMIT', '131': 'LIMIT', '133': 'LIMIT', '136': 'LIMIT', '138': 'LIMIT', '141': 'LIMIT', '142': 'LIMIT', '15': 'LIMIT', '151': 'LIMIT', '152': 'LIMIT', '153': 'LIMIT', '16': 'LIMIT', '162': 'LIMIT', '163': 'LIMIT', '164': 'LIMIT', '166': 'LIMIT', '167': 'LIMIT', '169': 'LIMIT', '17': 'LIMIT', '177': 'LIMIT', '18': 'LIMIT', '187': 'LIMIT', '19': 'LIMIT', '190': 'LIMIT', '191': 'LIMIT', '192': 'LIMIT', '196': 'LIMIT', '2': 'LIMIT', '20': 'LIMIT', '23': 'LIMIT', '29': 'LIMIT', '33': 'LIMIT', '34': 'LIMIT', '35': 'LIMIT', '40': 'LIMIT', '41': 'LIMIT', '42': 'LIMIT', '43': 'LIMIT', '44': 'LIMIT', '45': 'LIMIT', '47': 'LIMIT', '48': 'LIMIT', '51': 'LIMIT', '58': 'LIMIT', '59': 'LIMIT', '60': 'LIMIT', '63': 'LIMIT', '64': 'LIMIT', '68': 'LIMIT', '69': 'LIMIT', '74': 'LIMIT', '75': 'LIMIT', '76': 'LIMIT', '77': 'LIMIT', '78': 'LIMIT', '79': 'LIMIT', '80': 'LIMIT', '82': 'LIMIT', '83': 'LIMIT', '9': 'LIMIT', '90': 'LIMIT', '94': 'LIMIT', '95': 'LIMIT', '96': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'10': 'LIMIT', '11': 'LIMIT', '12': 'LIMIT', '14': 'LIMIT', '15': 'LIMIT', '16': 'LIMIT', '20': 'LIMIT', '26': 'LIMIT', '27': 'LIMIT', '28': 'LIMIT', '29': 'LIMIT', '30': 'LIMIT', '31': 'LIMIT', '38': 'LIMIT', '39': 'LIMIT', '40': 'LIMIT', '41': 'LIMIT', '51': 'LIMIT', '6': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PENALTY interval 15 group AG16: 4 units beyond limit, charged 7.9200
+  [dealer_1] PENALTY interval 15 group AG43: 2 units beyond limit, charged 3.0000
+  [dealer_1] PnL=-4861.6011 customer_trades=690
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT', '10': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT', '10': 'LIMIT', '101': 'LIMIT', '102': 'LIMIT', '109': 'LIMIT', '11': 'LIMIT', '110': 'LIMIT', '111': 'LIMIT', '112': 'LIMIT', '113': 'LIMIT', '114': 'LIMIT', '115': 'LIMIT', '116': 'LIMIT', '117': 'LIMIT', '119': 'LIMIT', '120': 'LIMIT', '121': 'LIMIT', '122': 'LIMIT', '123': 'LIMIT', '125': 'LIMIT', '126': 'LIMIT', '129': 'LIMIT', '130': 'LIMIT', '131': 'LIMIT', '132': 'LIMIT', '133': 'LIMIT', '134': 'LIMIT', '135': 'LIMIT', '136': 'LIMIT', '137': 'LIMIT', '139': 'LIMIT', '14': 'LIMIT', '140': 'LIMIT', '143': 'LIMIT', '144': 'LIMIT', '145': 'LIMIT', '147': 'LIMIT', '148': 'LIMIT', '149': 'LIMIT', '15': 'LIMIT', '150': 'LIMIT', '152': 'LIMIT', '153': 'LIMIT', '155': 'LIMIT', '156': 'LIMIT', '157': 'LIMIT', '158': 'LIMIT', '159': 'LIMIT', '16': 'LIMIT', '163': 'LIMIT', '164': 'LIMIT', '165': 'LIMIT', '166': 'LIMIT', '167': 'LIMIT', '168': 'LIMIT', '169': 'LIMIT', '17': 'LIMIT', '170': 'LIMIT', '171': 'LIMIT', '172': 'LIMIT', '181': 'LIMIT', '185': 'LIMIT', '186': 'LIMIT', '188': 'LIMIT', '189': 'LIMIT', '190': 'LIMIT', '191': 'LIMIT', '192': 'LIMIT', '193': 'LIMIT', '194': 'LIMIT', '195': 'LIMIT', '196': 'LIMIT', '197': 'LIMIT', '198': 'LIMIT', '199': 'LIMIT', '2': 'LIMIT', '20': 'LIMIT', '200': 'LIMIT', '201': 'LIMIT', '202': 'LIMIT', '204': 'LIMIT', '205': 'LIMIT', '207': 'LIMIT', '208': 'LIMIT', '212': 'LIMIT', '213': 'LIMIT', '214': 'LIMIT', '23': 'LIMIT', '24': 'LIMIT', '25': 'LIMIT', '30': 'LIMIT', '31': 'LIMIT', '32': 'LIMIT', '33': 'LIMIT', '34': 'LIMIT', '35': 'LIMIT', '36': 'LIMIT', '37': 'LIMIT', '38': 'LIMIT', '39': 'LIMIT', '40': 'LIMIT', '41': 'LIMIT', '42': 'LIMIT', '43': 'LIMIT', '44': 'LIMIT', '45': 'LIMIT', '46': 'LIMIT', '47': 'LIMIT', '48': 'LIMIT', '49': 'LIMIT', '50': 'LIMIT', '54': 'LIMIT', '55': 'LIMIT', '56': 'LIMIT', '64': 'LIMIT', '65': 'LIMIT', '67': 'LIMIT', '68': 'LIMIT', '69': 'LIMIT', '70': 'LIMIT', '71': 'LIMIT', '72': 'LIMIT', '73': 'LIMIT', '74': 'LIMIT', '75': 'LIMIT', '76': 'LIMIT', '77': 'LIMIT', '78': 'LIMIT', '83': 'LIMIT', '84': 'LIMIT', '86': 'LIMIT', '87': 'LIMIT', '89': 'LIMIT', '9': 'LIMIT', '90': 'LIMIT', '91': 'LIMIT', '92': 'LIMIT', '93': 'LIMIT', '95': 'LIMIT', '96': 'LIMIT', '97': 'LIMIT', '98': 'LIMIT', '99': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'15': 'LIMIT', '16': 'LIMIT', '17': 'LIMIT', '2': 'LIMIT', '22': 'LIMIT', '23': 'LIMIT', '25': 'LIMIT', '26': 'LIMIT', '27': 'LIMIT', '28': 'LIMIT', '29': 'LIMIT', '30': 'LIMIT', '35': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'10': 'LIMIT', '11': 'LIMIT', '15': 'LIMIT', '16': 'LIMIT', '17': 'LIMIT', '18': 'LIMIT', '19': 'LIMIT', '20': 'LIMIT', '24': 'LIMIT', '3': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'11': 'LIMIT', '12': 'LIMIT', '13': 'LIMIT', '14': 'LIMIT', '19': 'LIMIT', '23': 'LIMIT', '3': 'LIMIT'}
+  [dealer_1] PnL=-6939.4560 customer_trades=718
+  [dealer_1] REJECT STALE_PRICE: request the current price snapshot and resubmit
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'6': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'4': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT'}
+  [dealer_1] PnL=-8968.5047 customer_trades=726
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '2': 'LIMIT'}
+  [dealer_1] PnL=-8544.0345 customer_trades=759
+  [dealer_1] PARTIAL REJECT {'12': 'LIMIT', '13': 'LIMIT', '14': 'LIMIT', '19': 'LIMIT', '2': 'LIMIT', '7': 'LIMIT', '8': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'16': 'LIMIT', '17': 'LIMIT', '18': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT', '13': 'LIMIT', '14': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'2': 'LIMIT', '3': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'2': 'LIMIT'}
+  [dealer_1] PnL=-7323.8630 customer_trades=795
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'2': 'LIMIT', '3': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '2': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT'}
+  [dealer_1] PnL=-3749.7379 customer_trades=806
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '12': 'LIMIT', '13': 'LIMIT', '14': 'LIMIT', '15': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'3': 'LIMIT', '7': 'LIMIT', '8': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PnL=-2459.1468 customer_trades=811
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT', '10': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT'}
+  [dealer_1] PENALTY interval 22 A211: 5 units beyond limit, charged 52.8500
+  [dealer_1] PnL=-1795.9862 customer_trades=879
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '10': 'LIMIT', '11': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT', '8': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'2': 'LIMIT', '3': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT', '8': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PnL=-963.9223 customer_trades=903
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT', '8': 'LIMIT'}
+  [dealer_1] PnL=-1231.0967 customer_trades=978
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '17': 'LIMIT', '18': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'5': 'LIMIT', '6': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'15': 'LIMIT', '16': 'LIMIT', '17': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT', '8': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'3': 'LIMIT'}
+  [dealer_1] PnL=-425.2916 customer_trades=1024
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'5': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT'}
+  [dealer_1] PnL=-29.5218 customer_trades=1041
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=-367.8185 customer_trades=1104
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT'}
+  [dealer_1] PnL=-288.6771 customer_trades=1137
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '13': 'LIMIT', '14': 'LIMIT', '15': 'LIMIT', '16': 'LIMIT', '17': 'LIMIT', '18': 'LIMIT', '2': 'LIMIT', '23': 'LIMIT', '24': 'LIMIT', '25': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT', '8': 'LIMIT'}
+  [dealer_1] PnL=-1036.6072 customer_trades=1188
+  [dealer_1] PARTIAL REJECT {'10': 'LIMIT', '11': 'LIMIT', '12': 'LIMIT', '13': 'LIMIT', '14': 'LIMIT', '15': 'LIMIT', '21': 'LIMIT', '22': 'LIMIT', '23': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '17': 'LIMIT', '18': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT', '8': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'10': 'LIMIT', '14': 'LIMIT', '15': 'LIMIT', '16': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'2': 'LIMIT', '3': 'LIMIT', '5': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT'}
+  [dealer_1] PnL=-975.3865 customer_trades=1230
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=375.0238 customer_trades=1274
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=598.2971 customer_trades=1332
+  [dealer_1] PARTIAL REJECT {'10': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT', '8': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PnL=1155.6422 customer_trades=1340
+  [dealer_1] REJECT STALE_PRICE: request the current price snapshot and resubmit
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '2': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '2': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'2': 'LIMIT'}
+  [dealer_1] PnL=1818.5170 customer_trades=1423
+  [dealer_1] PnL=1183.9216 customer_trades=1447
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '2': 'LIMIT'}
+  [dealer_1] PnL=1099.1545 customer_trades=1511
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT'}
+  [dealer_1] PnL=-178.6282 customer_trades=1518
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT'}
+  [dealer_1] PnL=-789.9656 customer_trades=1590
+  [dealer_1] PARTIAL REJECT {'6': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'5': 'LIMIT'}
+  [dealer_1] PnL=-674.6515 customer_trades=1634
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT'}
+  [dealer_1] PnL=906.0950 customer_trades=1634
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '2': 'LIMIT'}
+  [dealer_1] PnL=1064.5877 customer_trades=1672
+  [dealer_1] PARTIAL REJECT {'2': 'LIMIT'}
+  [dealer_1] PnL=1004.4291 customer_trades=1702
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=567.7516 customer_trades=1748
+  [dealer_1] PnL=1389.6295 customer_trades=1775
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '2': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=3261.1198 customer_trades=1844
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=4710.9769 customer_trades=1901
+  [dealer_1] PnL=4591.3969 customer_trades=1903
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '10': 'LIMIT', '11': 'LIMIT', '12': 'LIMIT', '13': 'LIMIT', '14': 'LIMIT', '2': 'LIMIT', '7': 'LIMIT', '8': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'5': 'LIMIT'}
+  [dealer_1] PnL=4281.9706 customer_trades=1949
+  [dealer_1] REJECT STALE_PRICE: request the current price snapshot and resubmit
+  [dealer_1] PnL=4989.7247 customer_trades=1951
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=5288.3254 customer_trades=1969
+  [dealer_1] PnL=6509.9354 customer_trades=1979
+  [dealer_1] PnL=7047.6154 customer_trades=1988
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=6722.1045 customer_trades=1988
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT'}
+  [dealer_1] PnL=7918.9043 customer_trades=1994
+  [dealer_1] PnL=7430.3882 customer_trades=1996
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '2': 'LIMIT'}
+  [dealer_1] PnL=7470.9461 customer_trades=2007
+  [dealer_1] PARTIAL REJECT {'4': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'4': 'LIMIT', '5': 'LIMIT'}
+  [dealer_1] PnL=6473.5999 customer_trades=2023
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=5912.7523 customer_trades=2058
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '2': 'LIMIT', '4': 'LIMIT', '6': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=4851.2276 customer_trades=2077
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=4741.4834 customer_trades=2098
+  [dealer_1] PnL=4561.2497 customer_trades=2110
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=4290.2481 customer_trades=2151
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'2': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=3932.0067 customer_trades=2159
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=2335.6551 customer_trades=2179
+  [dealer_1] PARTIAL REJECT {'2': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT'}
+  [dealer_1] PnL=3531.3318 customer_trades=2196
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=3955.6441 customer_trades=2202
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'3': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT'}
+  [dealer_1] PnL=2378.6877 customer_trades=2211
+  [dealer_1] PARTIAL REJECT {'2': 'LIMIT', '3': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT'}
+  [dealer_1] PnL=3266.4808 customer_trades=2228
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT'}
+  [dealer_1] PnL=3074.4834 customer_trades=2231
+  [dealer_1] PnL=2465.6464 customer_trades=2242
+  [dealer_1] PnL=2938.1125 customer_trades=2261
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=3580.0156 customer_trades=2284
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=3394.6469 customer_trades=2285
+  [dealer_1] PnL=3340.5166 customer_trades=2299
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT'}
+  [dealer_1] PnL=3196.3462 customer_trades=2322
+  [dealer_1] PARTIAL REJECT {'2': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=4142.5524 customer_trades=2364
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT', '8': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PnL=4174.8826 customer_trades=2396
+  [dealer_1] PnL=2625.6173 customer_trades=2410
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=3192.9740 customer_trades=2442
+  [dealer_1] PARTIAL REJECT {'3': 'LIMIT', '4': 'LIMIT'}
+  [dealer_1] PnL=2807.6850 customer_trades=2456
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '2': 'LIMIT'}
+  [dealer_1] PENALTY interval 81 A051: 2 units beyond limit, charged 2.9200
+  [dealer_1] PnL=2301.4809 customer_trades=2490
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT', '8': 'LIMIT'}
+  [dealer_1] PnL=2841.7944 customer_trades=2539
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=2725.0194 customer_trades=2551
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT'}
+  [dealer_1] PnL=4013.0000 customer_trades=2586
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=3935.2334 customer_trades=2610
+  [dealer_1] PnL=3777.2265 customer_trades=2619
+  [dealer_1] PnL=4759.4358 customer_trades=2624
+  [dealer_1] PnL=5930.0435 customer_trades=2635
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '2': 'LIMIT'}
+  [dealer_1] PnL=5904.4931 customer_trades=2658
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'2': 'LIMIT'}
+  [dealer_1] PnL=6331.4745 customer_trades=2687
+  [dealer_1] PnL=6015.7371 customer_trades=2717
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '2': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT', '8': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT'}
+  [dealer_1] PnL=5818.7763 customer_trades=2718
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT', '10': 'LIMIT', '11': 'LIMIT', '12': 'LIMIT', '13': 'LIMIT', '14': 'LIMIT', '15': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT', '8': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '2': 'LIMIT'}
+  [dealer_1] PnL=4901.7592 customer_trades=2724
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT', '10': 'LIMIT', '11': 'LIMIT', '12': 'LIMIT', '14': 'LIMIT', '16': 'LIMIT', '17': 'LIMIT', '19': 'LIMIT', '2': 'LIMIT', '20': 'LIMIT', '21': 'LIMIT', '22': 'LIMIT', '23': 'LIMIT', '25': 'LIMIT', '26': 'LIMIT', '28': 'LIMIT', '29': 'LIMIT', '3': 'LIMIT', '30': 'LIMIT', '31': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PnL=3593.6287 customer_trades=2736
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT', '8': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'3': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT'}
+  [dealer_1] PnL=3228.9927 customer_trades=2736
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '10': 'LIMIT', '11': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT', '7': 'LIMIT', '8': 'LIMIT', '9': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=3634.6662 customer_trades=2742
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT', '8': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'2': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT'}
+  [dealer_1] PnL=3932.0813 customer_trades=2755
+  [dealer_1] PARTIAL REJECT {'0': 'LIMIT', '1': 'LIMIT', '10': 'LIMIT', '11': 'LIMIT', '12': 'LIMIT', '13': 'LIMIT', '14': 'LIMIT', '2': 'LIMIT', '3': 'LIMIT', '4': 'LIMIT', '5': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'3': 'LIMIT', '4': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'1': 'LIMIT', '2': 'LIMIT', '6': 'LIMIT', '7': 'LIMIT', '8': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'2': 'LIMIT'}
+  [dealer_1] PARTIAL REJECT {'5': 'LIMIT'}
+  [dealer_1] PnL=4045.9753 customer_trades=2779
+  [dealer_1] PARTIAL REJECT {'3': 'LIMIT', '4': 'LIMIT'}
+  [dealer_1] PnL=4592.9532 customer_trades=2784
+  [dealer_1] FINAL PnL=4655.3288 customer_trades=2796
+  [dealer_1] NOTE: your bot fell behind and skipped 122 stale price update(s); quote() and hedge() were called on the newest prices only
+
+Dealer                 PnL  Cust orders   Cust notional   Exch notional  Total notional      Fees  Penalties
+------------------------------------------------------------------------------------------------------------
+dealer_1         4655.3288         2796    7,379,889.36    6,250,273.36   13,630,162.72 1250.0547   485.3200
+dealer_2         2199.8283         7825   14,716,858.22    9,905,979.57   24,622,837.79 1981.1959    27.4400
+dealer_4         -585.7754          606    1,625,908.20    1,625,469.94    3,251,378.14  325.0940   927.9800
+dealer_3       -14850.5725           83      278,758.24      227,525.53      506,283.77   45.5051 15262.7400
+Total notional includes exchange trades (hedges); customer volume is Cust notional.
+
+Your bot (dealer_1)
+  final PnL        +4655.3288   (rank 1 of 4)
+  customer orders  2796 won   (quote updates sent: 80577; markup earned +469.8503)
+  exchange trades  5368
+  execution        book walk 2751.8545 (4.4 bp of 6,250,459 traded, on top of fees); costliest order SELL 39 A023 (26.3 bp). Compare schedules: python kit/impact_explorer.py --round 6 --product A023 --side SELL --lots 39
+  fees / penalties 1250.0547 / 485.3200
+  settlement       positions {'A001': 10.0, 'A002': 23.0, 'A003': -2.0, 'A004': -23.0, 'A005': 7.0, 'A006': 45.0, 'A007': -18.0, 'A008': 25.0, 'A009': 1.0, 'A010': -45.0, 'A011': -26.0, 'A012': 5.0} ... and 280 more at settlement prices {'A001': 169.1744, 'A002': 156.393, 'A003': 69.4149, 'A004': 70.5696, 'A005': 144.6216, 'A006': 162.4865, 'A007': 70.8607, 'A008': 131.0612, 'A009': 56.9553, 'A010': 175.7885, 'A011': 67.515, 'A012': 132.0551}
+  rejected items   3193  (LIMIT x3182, STALE_PRICE x11)
+  late messages    91  (quotes or trades that arrived after their interval closed or prices moved on)
+  outputs          C:\Users\shahk\OneDrive\Documents\Competitions\InterIIT_2026\IMC\IMC\round6\results\teammates\many\seed307\s0_seed51\run\trades.csv (every trade), C:\Users\shahk\OneDrive\Documents\Competitions\InterIIT_2026\IMC\IMC\round6\results\teammates\many\seed307\s0_seed51\run\audit.sqlite (every message)
+
+All dealers (opponents' output: <dealer>.log in the output folder)
+  dealer     bot                                 PnL  customer  exchange       fees  penalties
+  dealer_1   your bot                     +4655.3288      2796      5368  1250.0547   485.3200
+  dealer_2   sayeed_sub.py                +2199.8283      7825     10580  1981.1959    27.4400
+  dealer_4   starter.py                    -585.7754       606       540   325.0940   927.9800
+  dealer_3   impact_dealer.py            -14850.5725        83       100    45.5051 15262.7400
+
+⚠ Your bot ran the whole session, but 4 thing(s) need a look:
+  - 3193 of your quotes/trades were rejected (LIMIT, STALE_PRICE)
+  - 91 of your messages arrived late; your calls may be too slow for 0.5-second updates
+  - you paid 485.32 in position-limit penalties; check positions against max_long/max_short (end of session) and interval_max_long/interval_max_short (during the session) in market['products']
+  - exchange fees (1250.05) were larger than the markup your customer trades earned (469.85); you may be hedging or trading the exchange too often

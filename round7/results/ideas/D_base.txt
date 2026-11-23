@@ -1,0 +1,8 @@
+# D_base
+$ python -m round6.sim.run round7/strategies/kalp_r7_port.py --round r7 --sessions 8 --intervals 200 --seed 7400 --workers 11
+round=r7 source=synth field=informed sessions=8 intervals=200 shared=False opts={} (13s)
+bot                                              pnl      se       sd ploss   fills   notional     edge       inv    fees   impact   pen_i  pen_e  pen_mr  brch halt
+round7/strategies/kalp_r7_port.py             132112    6484    18339  0.00   19569   38580528      622    192142   11487    49164       1      0       0   0.0 0.00
+  flow by customer type: fills / notional / edge vs fair / 5-interval markout (per session)
+  round7/strategies/kalp_r7_port smart:   5032  10445274    5960    -4124  dumb:   4471   7803900   -6927     8847  neutral:  10065  20331354    1589     2295
+# exit 0 in 13 s

@@ -1,0 +1,151 @@
+session 1/100 (129s, elapsed 132s)
+session 2/100 (120s, elapsed 132s)
+session 3/100 (129s, elapsed 132s)
+session 4/100 (123s, elapsed 132s)
+session 5/100 (124s, elapsed 132s)
+session 6/100 (131s, elapsed 134s)
+session 7/100 (119s, elapsed 134s)
+session 8/100 (117s, elapsed 134s)
+session 9/100 (118s, elapsed 134s)
+session 10/100 (129s, elapsed 134s)
+session 11/100 (119s, elapsed 134s)
+session 12/100 (121s, elapsed 241s)
+session 13/100 (119s, elapsed 241s)
+session 14/100 (115s, elapsed 241s)
+session 15/100 (118s, elapsed 241s)
+session 16/100 (115s, elapsed 241s)
+session 17/100 (115s, elapsed 241s)
+session 18/100 (119s, elapsed 247s)
+session 19/100 (115s, elapsed 247s)
+session 20/100 (118s, elapsed 250s)
+session 21/100 (121s, elapsed 254s)
+session 22/100 (119s, elapsed 254s)
+session 23/100 (128s, elapsed 366s)
+session 24/100 (124s, elapsed 366s)
+session 25/100 (126s, elapsed 367s)
+session 26/100 (117s, elapsed 367s)
+session 27/100 (123s, elapsed 367s)
+session 28/100 (126s, elapsed 368s)
+session 29/100 (125s, elapsed 372s)
+session 30/100 (128s, elapsed 375s)
+session 31/100 (132s, elapsed 383s)
+session 32/100 (120s, elapsed 383s)
+session 33/100 (128s, elapsed 383s)
+session 34/100 (142s, elapsed 501s)
+session 35/100 (138s, elapsed 502s)
+session 36/100 (136s, elapsed 502s)
+session 37/100 (142s, elapsed 509s)
+session 38/100 (134s, elapsed 509s)
+session 39/100 (144s, elapsed 512s)
+session 40/100 (140s, elapsed 513s)
+session 41/100 (142s, elapsed 517s)
+session 42/100 (133s, elapsed 517s)
+session 43/100 (145s, elapsed 529s)
+session 44/100 (131s, elapsed 529s)
+session 45/100 (120s, elapsed 621s)
+session 46/100 (126s, elapsed 628s)
+session 47/100 (120s, elapsed 628s)
+session 48/100 (123s, elapsed 628s)
+session 49/100 (124s, elapsed 633s)
+session 50/100 (126s, elapsed 635s)
+session 51/100 (123s, elapsed 636s)
+session 52/100 (119s, elapsed 636s)
+session 53/100 (125s, elapsed 640s)
+session 54/100 (134s, elapsed 652s)
+session 55/100 (128s, elapsed 657s)
+session 56/100 (131s, elapsed 753s)
+session 57/100 (141s, elapsed 765s)
+session 58/100 (132s, elapsed 765s)
+session 59/100 (132s, elapsed 765s)
+session 60/100 (135s, elapsed 769s)
+session 61/100 (136s, elapsed 770s)
+session 62/100 (137s, elapsed 773s)
+session 63/100 (126s, elapsed 773s)
+session 64/100 (131s, elapsed 773s)
+session 65/100 (133s, elapsed 785s)
+session 66/100 (136s, elapsed 794s)
+session 67/100 (124s, elapsed 879s)
+session 68/100 (134s, elapsed 894s)
+session 69/100 (121s, elapsed 894s)
+session 70/100 (127s, elapsed 894s)
+session 71/100 (125s, elapsed 894s)
+session 72/100 (130s, elapsed 900s)
+session 73/100 (128s, elapsed 900s)
+session 74/100 (126s, elapsed 900s)
+session 75/100 (126s, elapsed 900s)
+session 76/100 (129s, elapsed 916s)
+session 77/100 (129s, elapsed 924s)
+session 78/100 (130s, elapsed 1009s)
+session 79/100 (131s, elapsed 1014s)
+session 80/100 (126s, elapsed 1017s)
+session 81/100 (126s, elapsed 1017s)
+session 82/100 (130s, elapsed 1025s)
+session 83/100 (139s, elapsed 1038s)
+session 84/100 (131s, elapsed 1038s)
+session 85/100 (129s, elapsed 1038s)
+session 86/100 (132s, elapsed 1038s)
+session 87/100 (134s, elapsed 1050s)
+session 88/100 (128s, elapsed 1053s)
+session 89/100 (134s, elapsed 1143s)
+session 90/100 (133s, elapsed 1149s)
+session 91/100 (133s, elapsed 1151s)
+session 92/100 (133s, elapsed 1151s)
+session 93/100 (130s, elapsed 1155s)
+session 94/100 (133s, elapsed 1162s)
+session 95/100 (132s, elapsed 1163s)
+session 96/100 (129s, elapsed 1163s)
+session 97/100 (132s, elapsed 1170s)
+session 98/100 (129s, elapsed 1180s)
+session 99/100 (135s, elapsed 1188s)
+session 100/100 (98s, elapsed 1242s)
+`round7/results/team_h2h/crowd.json`: 100 sessions x 400 intervals; plus 6 rival bots
+
+| bot | mean PnL | sd | se | median | worst | losing | fills | notional | flow edge | exchange PnL | fees | impact | penalties | breaches | errors |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **kalp_harsh** | +27.1k | 32.3k | 3.2k | +26.9k | -82.5k | 16% | 2,082 | 5.97M | -21.5k | +319.3k | -23.3k | -247.4k | 0 | 0.00 | 0 |
+| **bhavay** | +50.0k | 25.7k | 2.6k | +45.5k | -17.3k | 1% | 3,040 | 8.11M | -29.2k | +307.2k | -34.4k | -193.5k | 0 | 0.00 | 0 |
+| **akshit_claude** | +48.7k | 23.3k | 2.3k | +46.0k | -21.1k | 2% | 3,110 | 8.22M | -29.9k | +305.8k | -33.9k | -193.2k | 0 | 0.00 | 0 |
+| **sayeed_new** | +32.2k | 33.4k | 3.3k | +30.6k | -90.4k | 12% | 1,786 | 5.14M | -18.2k | +328.6k | -26.1k | -252.1k | 0 | 0.00 | 0 |
+
+**Paired vs kalp_harsh (same sessions)**
+
+| bot | PnL diff | se | t | fills diff | notional diff |
+|---|---:|---:|---:|---:|---:|
+| bhavay | +23.0k | 1.8k | +12.7 | +958 | +2.14M |
+| akshit_claude | +21.6k | 1.8k | +12.1 | +1,028 | +2.25M |
+| sayeed_new | +5.1k | 1.3k | +4.0 | -296 | -0.83M |
+
+**Rankings over the 100 sessions among 10 bots (mean PnL, summed notional, summed filled orders); PS quadratic points, P=2500**
+
+| bot | mean PnL | notional (sum) | orders (sum) | points |
+|---|---:|---:|---:|---:|
+| kalp_harsh | +27.1k | 597M | 208,227 | 2,825 |
+| bhavay | +50.0k | 811M | 303,997 | 4,525 |
+| akshit_claude | +48.7k | 822M | 311,022 | 4,525 |
+| sayeed_new | +32.2k | 514M | 178,615 | 2,825 |
+
+Bootstrap over sessions (2000 resamples): P(highest mean PnL of the four) / mean points
+
+- kalp_harsh: 0% / 2,825
+- bhavay: 84% / 4,568
+- akshit_claude: 16% / 4,482
+- sayeed_new: 0% / 2,825
+
+**Flow by customer type (per session: fills, notional, edge vs fair)**
+
+| bot | type | fills | notional | edge |
+|---|---|---:|---:|---:|
+| kalp_harsh | smart | 957 | 2.92M | -8.0k |
+| kalp_harsh | dumb | 97 | 0.22M | -1.3k |
+| kalp_harsh | neutral | 1,028 | 2.83M | -12.3k |
+| bhavay | smart | 1,527 | 4.29M | -12.6k |
+| bhavay | dumb | 98 | 0.21M | -1.2k |
+| bhavay | neutral | 1,414 | 3.62M | -15.3k |
+| akshit_claude | smart | 1,536 | 4.24M | -12.5k |
+| akshit_claude | dumb | 108 | 0.23M | -1.3k |
+| akshit_claude | neutral | 1,466 | 3.76M | -16.1k |
+| sayeed_new | smart | 831 | 2.55M | -7.1k |
+| sayeed_new | dumb | 70 | 0.15M | -0.9k |
+| sayeed_new | neutral | 885 | 2.44M | -10.3k |
+
+Rival crowd mean PnL per bot: -41.9k (range -67.0k to -17.6k).

@@ -1,0 +1,6 @@
+crowd mixed6 order random sessions 11 x 400 intervals opts {"field_scale": 4, "n_events": 8, "event_mean": [1.1, 1.5], "event_window": 10, "event_informed": false} (781 s)
+candidate                      pnl      se     diff      se   fills   notional     edge       inv    fees   impact ex_units    pen  brch    crowd
+final                        85477    7735        0       0    2849    8843429   -32899    309833   26344   165082   476526     31   0.0    26734
+ev50                         86602    8175     1125    4124    2811    8669642   -32171    310688   26543   165339   480068     34   0.0    24667
+ev25                         87878    9535     2401    3842    2873    9122470   -33905    312808   26505   164482   478630     39   0.0    26623
+ev0                          82855    6749    -2622    2682    2839    8739247   -32532    305333   26366   163555   478375     26   0.0    27040

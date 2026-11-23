@@ -1,0 +1,21 @@
+== informed
+round6/strategies/kalp_r6_balanced_hf.py source=synth field=informed sessions=8 intervals=60 opts={} base={} (29s)
+  # config                                                          pnl     se    diff    dse ploss  fills  notional     edge      inv  impact   fees    pen  brch  dumb  neut smart
+  0 {}                                                            42462   6442       0      0  0.00   4099   6296259    -1716    81576   31357   5918    123   1.5   875  2113  1111
+  1 {"share_target": 0.15, "loss_frac": 0.05}                     42118   6525    -344    430  0.00   4425   6777022    -1928    81733   31610   5989     88   1.0   942  2288  1196
+  2 {"share_target": 0.25, "loss_frac": 0.05}                     41787   6404    -675    397  0.00   4427   6791822    -1950    81534   31703   6006     88   1.0   942  2289  1197
+  3 {"share_target": 0.25, "loss_frac": 0.1}                      42025   6076    -437    603  0.00   4504   6908509    -1989    81439   31402   5960     63   0.9   960  2325  1220
+== fierce
+round6/strategies/kalp_r6_balanced_hf.py source=synth field=fierce sessions=8 intervals=60 opts={} base={} (27s)
+  # config                                                          pnl     se    diff    dse ploss  fills  notional     edge      inv  impact   fees    pen  brch  dumb  neut smart
+  0 {}                                                            42299   6539       0      0  0.00   3513   4955400    -2923    83051   31767   6001     61   0.9   699  1813  1001
+  1 {"share_target": 0.15, "loss_frac": 0.05}                     41177   6509   -1122    521  0.00   3918   5531667    -3484    82175   31442   5956    115   1.4   783  2020  1115
+  2 {"share_target": 0.25, "loss_frac": 0.05}                     41157   6403   -1142    547  0.00   3950   5602158    -3573    82082   31304   5932    116   1.4   795  2030  1125
+  3 {"share_target": 0.25, "loss_frac": 0.1}                      40996   6498   -1303    689  0.00   4140   5837877    -3798    82412   31529   5990     99   1.1   835  2136  1169
+== war
+round6/strategies/kalp_r6_balanced_hf.py source=synth field=war sessions=8 intervals=60 opts={} base={} (28s)
+  # config                                                          pnl     se    diff    dse ploss  fills  notional     edge      inv  impact   fees    pen  brch  dumb  neut smart
+  0 {}                                                            40024   6837       0      0  0.00   2894   3103998    -5024    82801   31676   5975    101   1.4   581  1483   830
+  1 {"share_target": 0.15, "loss_frac": 0.05}                     39334   6925    -690    484  0.00   3361   3639017    -6064    83162   31701   6016     47   0.6   679  1718   964
+  2 {"share_target": 0.25, "loss_frac": 0.05}                     38237   6398   -1787    778  0.00   3363   3826959    -6564    82800   31912   6006     82   1.1   674  1730   958
+  3 {"share_target": 0.25, "loss_frac": 0.1}                      37105   6293   -2918    891  0.00   3627   4013589    -6856    81369   31303   5960    144   1.8   735  1860  1032

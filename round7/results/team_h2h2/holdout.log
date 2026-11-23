@@ -1,0 +1,128 @@
+holdout session 1/100 (40s, elapsed 42s)
+holdout session 2/100 (42s, elapsed 44s)
+holdout session 3/100 (39s, elapsed 44s)
+holdout session 4/100 (40s, elapsed 44s)
+holdout session 5/100 (41s, elapsed 44s)
+holdout session 6/100 (40s, elapsed 44s)
+holdout session 7/100 (41s, elapsed 44s)
+holdout session 8/100 (41s, elapsed 44s)
+holdout session 9/100 (41s, elapsed 44s)
+holdout session 10/100 (40s, elapsed 44s)
+holdout session 11/100 (39s, elapsed 44s)
+holdout session 12/100 (43s, elapsed 85s)
+holdout session 13/100 (42s, elapsed 85s)
+holdout session 14/100 (44s, elapsed 86s)
+holdout session 15/100 (42s, elapsed 86s)
+holdout session 16/100 (45s, elapsed 88s)
+holdout session 17/100 (44s, elapsed 88s)
+holdout session 18/100 (44s, elapsed 88s)
+holdout session 19/100 (44s, elapsed 88s)
+holdout session 20/100 (43s, elapsed 88s)
+holdout session 21/100 (44s, elapsed 88s)
+holdout session 22/100 (44s, elapsed 88s)
+holdout session 23/100 (42s, elapsed 126s)
+holdout session 24/100 (42s, elapsed 127s)
+holdout session 25/100 (41s, elapsed 127s)
+holdout session 26/100 (41s, elapsed 127s)
+holdout session 27/100 (41s, elapsed 128s)
+holdout session 28/100 (40s, elapsed 128s)
+holdout session 29/100 (41s, elapsed 129s)
+holdout session 30/100 (42s, elapsed 130s)
+holdout session 31/100 (41s, elapsed 130s)
+holdout session 32/100 (41s, elapsed 130s)
+holdout session 33/100 (41s, elapsed 130s)
+holdout session 34/100 (41s, elapsed 168s)
+holdout session 35/100 (42s, elapsed 169s)
+holdout session 36/100 (41s, elapsed 169s)
+holdout session 37/100 (40s, elapsed 169s)
+holdout session 38/100 (39s, elapsed 169s)
+holdout session 39/100 (41s, elapsed 169s)
+holdout session 40/100 (41s, elapsed 170s)
+holdout session 41/100 (39s, elapsed 170s)
+holdout session 42/100 (41s, elapsed 171s)
+holdout session 43/100 (42s, elapsed 172s)
+holdout session 44/100 (43s, elapsed 173s)
+holdout session 45/100 (40s, elapsed 208s)
+holdout session 46/100 (41s, elapsed 209s)
+holdout session 47/100 (40s, elapsed 209s)
+holdout session 48/100 (40s, elapsed 209s)
+holdout session 49/100 (41s, elapsed 211s)
+holdout session 50/100 (40s, elapsed 211s)
+holdout session 51/100 (42s, elapsed 211s)
+holdout session 52/100 (40s, elapsed 211s)
+holdout session 53/100 (40s, elapsed 211s)
+holdout session 54/100 (41s, elapsed 214s)
+holdout session 55/100 (40s, elapsed 214s)
+holdout session 56/100 (40s, elapsed 249s)
+holdout session 57/100 (42s, elapsed 250s)
+holdout session 58/100 (40s, elapsed 250s)
+holdout session 59/100 (40s, elapsed 250s)
+holdout session 60/100 (42s, elapsed 252s)
+holdout session 61/100 (42s, elapsed 253s)
+holdout session 62/100 (40s, elapsed 253s)
+holdout session 63/100 (40s, elapsed 253s)
+holdout session 64/100 (42s, elapsed 253s)
+holdout session 65/100 (38s, elapsed 253s)
+holdout session 66/100 (41s, elapsed 256s)
+holdout session 67/100 (40s, elapsed 290s)
+holdout session 68/100 (40s, elapsed 290s)
+holdout session 69/100 (40s, elapsed 291s)
+holdout session 70/100 (41s, elapsed 291s)
+holdout session 71/100 (42s, elapsed 293s)
+holdout session 72/100 (41s, elapsed 293s)
+holdout session 73/100 (39s, elapsed 293s)
+holdout session 74/100 (40s, elapsed 293s)
+holdout session 75/100 (40s, elapsed 294s)
+holdout session 76/100 (41s, elapsed 295s)
+holdout session 77/100 (41s, elapsed 298s)
+holdout session 78/100 (40s, elapsed 331s)
+holdout session 79/100 (40s, elapsed 331s)
+holdout session 80/100 (40s, elapsed 331s)
+holdout session 81/100 (40s, elapsed 332s)
+holdout session 82/100 (40s, elapsed 333s)
+holdout session 83/100 (40s, elapsed 334s)
+holdout session 84/100 (39s, elapsed 334s)
+holdout session 85/100 (40s, elapsed 334s)
+holdout session 86/100 (40s, elapsed 335s)
+holdout session 87/100 (41s, elapsed 336s)
+holdout session 88/100 (40s, elapsed 338s)
+holdout session 89/100 (41s, elapsed 372s)
+holdout session 90/100 (41s, elapsed 372s)
+holdout session 91/100 (40s, elapsed 372s)
+holdout session 92/100 (39s, elapsed 372s)
+holdout session 93/100 (40s, elapsed 374s)
+holdout session 94/100 (40s, elapsed 374s)
+holdout session 95/100 (39s, elapsed 374s)
+holdout session 96/100 (40s, elapsed 374s)
+holdout session 97/100 (40s, elapsed 375s)
+holdout session 98/100 (39s, elapsed 375s)
+holdout session 99/100 (37s, elapsed 376s)
+holdout session 100/100 (16s, elapsed 388s)
+round7/results/team_h2h2/holdout.json: 100 sessions, 10 dealers in each
+| bot | mean PnL | se | P(loss) | fills | notional | edge vs fair | inventory | fees | impact | penalties | breaches | errors | mean PnL rank |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| kalp_final | -15,588 | 579 | 0.99 | 286 | 0.57M | -1,162 | 75,778 | 7,568 | 82,636 | 0 | 0.00 | 0 | 4.09 |
+| bhavay | -473 | 444 | 0.60 | 802 | 1.65M | -5,077 | 78,300 | 10,990 | 62,706 | 0 | 0.00 | 0 | 1.65 |
+| akshit_claude | 577 | 479 | 0.50 | 901 | 1.85M | -5,692 | 80,377 | 11,064 | 63,044 | 0 | 0.00 | 0 | 1.46 |
+| sayeed_new | -14,038 | 454 | 1.00 | 406 | 0.69M | -1,781 | 76,142 | 7,999 | 80,401 | 0 | 0.00 | 0 | 3.59 |
+| r0 | -24,868 | 431 | 1.00 | 1,718 | 2.94M | -21,748 | 6,994 | 423 | 9,691 | 0 | 0.00 | 0 | 6.87 |
+| r1 | -25,452 | 428 | 1.00 | 1,729 | 2.98M | -22,044 | 6,713 | 429 | 9,692 | 0 | 0.00 | 0 | 7.22 |
+| r2 | -24,975 | 504 | 1.00 | 1,718 | 2.91M | -21,633 | 6,665 | 419 | 9,588 | 0 | 0.00 | 0 | 7.07 |
+| r3 | -27,228 | 618 | 1.00 | 587 | 1.62M | -10,359 | 20,865 | 2,024 | 35,708 | 1 | 0.00 | 0 | 7.78 |
+| r4 | -26,605 | 600 | 1.00 | 610 | 1.68M | -10,642 | 21,814 | 2,035 | 35,741 | 1 | 0.00 | 0 | 7.64 |
+| r5 | -27,045 | 608 | 1.00 | 593 | 1.63M | -10,316 | 21,233 | 2,029 | 35,932 | 2 | 0.00 | 0 | 7.63 |
+
+Paired differences (row - column), PnL mean (se, t):
+  kalp_final - sayeed_new: -1,550 (779, t -2.0); kalp_final ahead in 38% of sessions
+  bhavay - kalp_final: 15,115 (718, t 21.1); bhavay ahead in 98% of sessions
+  bhavay - sayeed_new: 13,566 (693, t 19.6); bhavay ahead in 96% of sessions
+  akshit_claude - kalp_final: 16,165 (819, t 19.7); akshit_claude ahead in 97% of sessions
+  akshit_claude - bhavay: 1,050 (800, t 1.3); akshit_claude ahead in 59% of sessions
+  akshit_claude - sayeed_new: 14,615 (655, t 22.3); akshit_claude ahead in 98% of sessions
+
+Among the three candidates: share of sessions ranked 1st on PnL / notional / fills
+  pnl       kalp_final 1%, bhavay 40%, akshit_claude 59%, sayeed_new 0%
+  notional  kalp_final 0%, bhavay 45%, akshit_claude 53%, sayeed_new 2%
+  n_fill    kalp_final 1%, bhavay 41%, akshit_claude 56%, sayeed_new 2%
+
+kalp_final mean PnL <= 0: relative anchor undefined

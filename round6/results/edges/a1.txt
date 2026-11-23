@@ -1,0 +1,7 @@
+crowd racers6 order random sessions 12 x 60 intervals opts {} (1040 s)
+candidate                      pnl      se     diff      se   fills   notional     edge       inv    fees   impact ex_units    pen  brch    crowd
+bal                          28078    3809        0       0    2976    5070649    -2812     54159    3787    19483    68920      0   0.0   -15538
+bal_fade                     30606    4097     2528    1364    2673    4657114    -2139     55620    6339    16536   157699      0   0.0   -14256
+bal_hyb                      28580    4036      503     791    3003    5101624    -2397     52098    3703    17418    66725      0   0.0   -15237
+bal_hyb_fade                 40225    3372    12148    1429    2618    4589310    -1794     50588    5772     2793   134769      3   0.0   -14892
+bal_retry                    24049    4196    -4028    1433    2889    4803720    -3173     54368    4149    22965    75696     31   0.0   -15381

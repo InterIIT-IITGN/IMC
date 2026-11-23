@@ -1,0 +1,142 @@
+synth session 1/100 (127s, elapsed 129s)
+synth session 2/100 (114s, elapsed 129s)
+synth session 3/100 (135s, elapsed 138s)
+synth session 4/100 (138s, elapsed 141s)
+synth session 5/100 (134s, elapsed 141s)
+synth session 6/100 (135s, elapsed 141s)
+synth session 7/100 (134s, elapsed 141s)
+synth session 8/100 (133s, elapsed 141s)
+synth session 9/100 (132s, elapsed 141s)
+synth session 10/100 (132s, elapsed 141s)
+synth session 11/100 (125s, elapsed 141s)
+synth session 12/100 (131s, elapsed 248s)
+synth session 13/100 (138s, elapsed 266s)
+synth session 14/100 (128s, elapsed 266s)
+synth session 15/100 (131s, elapsed 267s)
+synth session 16/100 (128s, elapsed 267s)
+synth session 17/100 (126s, elapsed 267s)
+synth session 18/100 (131s, elapsed 269s)
+synth session 19/100 (131s, elapsed 269s)
+synth session 20/100 (132s, elapsed 270s)
+synth session 21/100 (129s, elapsed 270s)
+synth session 22/100 (129s, elapsed 271s)
+synth session 23/100 (132s, elapsed 381s)
+synth session 24/100 (135s, elapsed 394s)
+synth session 25/100 (142s, elapsed 405s)
+synth session 26/100 (136s, elapsed 405s)
+synth session 27/100 (135s, elapsed 405s)
+synth session 28/100 (133s, elapsed 405s)
+synth session 29/100 (143s, elapsed 412s)
+synth session 30/100 (142s, elapsed 412s)
+synth session 31/100 (133s, elapsed 412s)
+synth session 32/100 (142s, elapsed 413s)
+synth session 33/100 (140s, elapsed 413s)
+synth session 34/100 (136s, elapsed 518s)
+synth session 35/100 (138s, elapsed 533s)
+synth session 36/100 (135s, elapsed 536s)
+synth session 37/100 (136s, elapsed 538s)
+synth session 38/100 (136s, elapsed 538s)
+synth session 39/100 (130s, elapsed 538s)
+synth session 40/100 (135s, elapsed 541s)
+synth session 41/100 (130s, elapsed 542s)
+synth session 42/100 (139s, elapsed 552s)
+synth session 43/100 (128s, elapsed 552s)
+synth session 44/100 (132s, elapsed 552s)
+synth session 45/100 (128s, elapsed 647s)
+synth session 46/100 (118s, elapsed 651s)
+synth session 47/100 (120s, elapsed 654s)
+synth session 48/100 (120s, elapsed 657s)
+synth session 49/100 (126s, elapsed 665s)
+synth session 50/100 (122s, elapsed 665s)
+synth session 51/100 (122s, elapsed 665s)
+synth session 52/100 (123s, elapsed 665s)
+synth session 53/100 (125s, elapsed 668s)
+synth session 54/100 (118s, elapsed 668s)
+synth session 55/100 (124s, elapsed 676s)
+synth session 56/100 (125s, elapsed 773s)
+synth session 57/100 (120s, elapsed 773s)
+synth session 58/100 (117s, elapsed 773s)
+synth session 59/100 (121s, elapsed 779s)
+synth session 60/100 (121s, elapsed 783s)
+synth session 61/100 (119s, elapsed 783s)
+synth session 62/100 (124s, elapsed 789s)
+synth session 63/100 (124s, elapsed 790s)
+synth session 64/100 (119s, elapsed 790s)
+synth session 65/100 (125s, elapsed 794s)
+synth session 66/100 (120s, elapsed 797s)
+synth session 67/100 (124s, elapsed 896s)
+synth session 68/100 (120s, elapsed 896s)
+synth session 69/100 (119s, elapsed 896s)
+synth session 70/100 (118s, elapsed 898s)
+synth session 71/100 (123s, elapsed 906s)
+synth session 72/100 (123s, elapsed 907s)
+synth session 73/100 (119s, elapsed 907s)
+synth session 74/100 (118s, elapsed 908s)
+synth session 75/100 (122s, elapsed 912s)
+synth session 76/100 (124s, elapsed 918s)
+synth session 77/100 (120s, elapsed 918s)
+synth session 78/100 (119s, elapsed 1012s)
+synth session 79/100 (125s, elapsed 1018s)
+synth session 80/100 (117s, elapsed 1018s)
+synth session 81/100 (121s, elapsed 1019s)
+synth session 82/100 (121s, elapsed 1026s)
+synth session 83/100 (119s, elapsed 1026s)
+synth session 84/100 (121s, elapsed 1028s)
+synth session 85/100 (117s, elapsed 1028s)
+synth session 86/100 (120s, elapsed 1032s)
+synth session 87/100 (125s, elapsed 1043s)
+synth session 88/100 (121s, elapsed 1043s)
+synth session 89/100 (119s, elapsed 1131s)
+synth session 90/100 (121s, elapsed 1136s)
+synth session 91/100 (120s, elapsed 1139s)
+synth session 92/100 (120s, elapsed 1140s)
+synth session 93/100 (118s, elapsed 1144s)
+synth session 94/100 (121s, elapsed 1148s)
+synth session 95/100 (117s, elapsed 1148s)
+synth session 96/100 (119s, elapsed 1148s)
+synth session 97/100 (119s, elapsed 1152s)
+synth session 98/100 (112s, elapsed 1153s)
+synth session 99/100 (110s, elapsed 1154s)
+synth session 100/100 (51s, elapsed 1183s)
+round7/results/team_h2h2/synth.json: 100 sessions, 10 dealers in each
+| bot | mean PnL | se | P(loss) | fills | notional | edge vs fair | inventory | fees | impact | penalties | breaches | errors | mean PnL rank |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| kalp_final | 35,279 | 3,364 | 0.17 | 2,288 | 6.52M | -23,752 | 340,784 | 24,095 | 257,658 | 0 | 0.00 | 0 | 3.53 |
+| bhavay | 55,882 | 2,445 | 0.00 | 3,338 | 8.86M | -32,076 | 321,024 | 34,752 | 198,315 | 0 | 0.00 | 0 | 1.82 |
+| akshit_claude | 54,809 | 2,408 | 0.00 | 3,311 | 8.84M | -32,438 | 319,292 | 34,402 | 197,643 | 0 | 0.00 | 0 | 1.89 |
+| sayeed_new | 40,815 | 3,018 | 0.09 | 1,966 | 5.62M | -19,937 | 354,334 | 27,357 | 266,224 | 0 | 0.00 | 0 | 2.98 |
+| r0 | -63,985 | 1,513 | 1.00 | 5,179 | 8.97M | -67,692 | 20,951 | 797 | 16,447 | 0 | 0.00 | 0 | 8.89 |
+| r1 | -64,792 | 1,620 | 1.00 | 5,183 | 8.94M | -67,680 | 20,129 | 792 | 16,449 | 0 | 0.00 | 0 | 8.97 |
+| r2 | -66,464 | 1,464 | 1.00 | 5,195 | 8.96M | -68,025 | 18,720 | 784 | 16,377 | 0 | 0.00 | 0 | 9.11 |
+| r3 | -11,540 | 2,148 | 0.70 | 1,169 | 3.73M | -24,195 | 94,475 | 4,707 | 77,109 | 4 | 0.00 | 0 | 5.83 |
+| r4 | -14,452 | 2,180 | 0.77 | 1,158 | 3.75M | -24,376 | 85,648 | 4,236 | 71,482 | 7 | 0.00 | 0 | 6.11 |
+| r5 | -13,022 | 2,065 | 0.71 | 1,199 | 3.80M | -24,844 | 88,440 | 4,368 | 72,244 | 7 | 0.00 | 0 | 5.87 |
+
+Paired differences (row - column), PnL mean (se, t):
+  kalp_final - sayeed_new: -5,535 (1,333, t -4.2); kalp_final ahead in 35% of sessions
+  bhavay - kalp_final: 20,602 (1,799, t 11.5); bhavay ahead in 86% of sessions
+  bhavay - sayeed_new: 15,067 (1,550, t 9.7); bhavay ahead in 81% of sessions
+  akshit_claude - kalp_final: 19,530 (1,968, t 9.9); akshit_claude ahead in 84% of sessions
+  akshit_claude - bhavay: -1,073 (1,274, t -0.8); akshit_claude ahead in 49% of sessions
+  akshit_claude - sayeed_new: 13,994 (1,667, t 8.4); akshit_claude ahead in 78% of sessions
+
+Among the three candidates: share of sessions ranked 1st on PnL / notional / fills
+  pnl       kalp_final 7%, bhavay 43%, akshit_claude 45%, sayeed_new 5%
+  notional  kalp_final 6%, bhavay 46%, akshit_claude 47%, sayeed_new 1%
+  n_fill    kalp_final 4%, bhavay 54%, akshit_claude 42%, sayeed_new 0%
+
+Expected points, anchor relative (kalp_final = E46 F1): baseline PnL 41,999, fills 1,156, notional 2.88M (R6 table, others fixed, quadratic rule; R6 actual 3,381). Bootstrap: 4000 draws of 100 sessions.
+| bot | x PnL | x fills | x notional | PnL pts | volume pts | orders pts | **total** | bootstrap mean | 5-95 % | P(0 points) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| kalp_final | 0.84 | 1.98 | 2.26 | 1,890 | 945 | 945 | **3,781** | 3,859 | 3,781-4,071 | 0.000 |
+| bhavay | 1.33 | 2.89 | 3.07 | 2,287 | 1,042 | 945 | **4,275** | 4,342 | 4,275-4,487 | 0.000 |
+| akshit_claude | 1.31 | 2.87 | 3.06 | 2,287 | 1,042 | 945 | **4,275** | 4,312 | 4,275-4,487 | 0.000 |
+| sayeed_new | 0.97 | 1.70 | 1.95 | 2,084 | 945 | 945 | **3,974** | 3,971 | 3,781-4,178 | 0.000 |
+
+Expected points, anchor absolute (E46 R6-settings bot, 400 int): baseline PnL 101,200, fills 1,647, notional 3.96M (R6 table, others fixed, quadratic rule; R6 actual 3,381). Bootstrap: 4000 draws of 100 sessions.
+| bot | x PnL | x fills | x notional | PnL pts | volume pts | orders pts | **total** | bootstrap mean | 5-95 % | P(0 points) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| kalp_final | 0.35 | 1.39 | 1.65 | 1,706 | 853 | 945 | **3,504** | 3,540 | 3,242-3,781 | 0.000 |
+| bhavay | 0.55 | 2.03 | 2.24 | 1,890 | 945 | 945 | **3,781** | 3,782 | 3,781-3,781 | 0.000 |
+| akshit_claude | 0.54 | 2.01 | 2.23 | 1,890 | 945 | 945 | **3,781** | 3,781 | 3,781-3,781 | 0.000 |
+| sayeed_new | 0.40 | 1.19 | 1.42 | 1,890 | 766 | 766 | **3,422** | 3,400 | 3,155-3,509 | 0.000 |

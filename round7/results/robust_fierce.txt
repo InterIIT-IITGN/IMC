@@ -1,0 +1,5 @@
+round=r7 source=synth field=fierce sessions=8 intervals=200 shared=False opts={} (31s)
+bot                                              pnl      se       sd ploss   fills   notional     edge       inv    fees   impact   pen_i  pen_e  pen_mr  brch halt
+round7/strategies/kalp_r7_port.py             123835    6655    18824  0.00   17706   32507505   -10266    194217   11422    48693       1      0       0   0.0 0.00
+  flow by customer type: fills / notional / edge vs fair / 5-interval markout (per session)
+  round7/strategies/kalp_r7_port smart:   4720   9661030    4320    -2735  dumb:   3834   5694659   -9130     7913  neutral:   9151  17151817   -5456     4943

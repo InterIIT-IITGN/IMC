@@ -2,6 +2,7 @@
 
 Built by round6/strategies/build.py from _body_core.py with defaults {'book_formula': True, 'book_vs_screen': False, 'cap_frac': 0.97, 'book_frac': 1.0, 'hedge_frac': 0.99, 'book_gamma': 1.5, 'order_bonus': 3.0, 'bonus_budget': 30.0}; edit the body or build.py, not this file."""
 import math
+import time
 
 import numpy as np
 
@@ -10,6 +11,8 @@ RULES_R6 = "A051=1.5*A047+0.25*A035;A052=1.5*A041+0.5*A028+2*A050+2*A049;A053=1*
 VOL_BPS_R6 = {'A001': 20.52, 'A002': 37.17, 'A003': 32.93, 'A004': 44.6, 'A005': 19.24, 'A006': 30.35, 'A007': 30.65, 'A008': 45.11, 'A009': 25.08, 'A010': 34.86, 'A011': 31.57, 'A012': 27.51, 'A013': 22.61, 'A014': 35.37, 'A015': 33.92, 'A016': 29.66, 'A017': 29.0, 'A018': 20.5, 'A019': 45.39, 'A020': 46.56, 'A021': 28.31, 'A022': 46.71, 'A023': 35.75, 'A024': 19.66, 'A025': 31.84, 'A026': 35.8, 'A027': 29.07, 'A028': 31.27, 'A029': 43.1, 'A030': 41.06, 'A031': 41.33, 'A032': 18.9, 'A033': 38.74, 'A034': 34.54, 'A035': 30.98, 'A036': 36.18, 'A037': 30.58, 'A038': 45.44, 'A039': 21.29, 'A040': 37.04, 'A041': 38.77, 'A042': 38.95, 'A043': 39.33, 'A044': 19.6, 'A045': 44.08, 'A046': 20.74, 'A047': 33.66, 'A048': 36.12, 'A049': 36.96, 'A050': 32.92}
 
 GROUPS_R6 = "AG01=2*A061,2*A091,1.5*A105|100,50,150,1.6,8;AG02=6*A151,4*A257,3*A122|100,50,150,1.5,7.5;AG03=2*A071,2*A081,1.5*A152|100,50,150,0.7,3.5;AG04=4*A093,2*A074,2*A264|100,50,150,0.75,3.75;AG05=4.5*A286,3*A083,2.25*A160|100,50,150,1.48,7.4;AG06=2*A106,1.5*A092,1.5*A151|100,50,150,1.63,8.15;AG07=12.75*A276,6.38*A167,3*A175|100,50,150,0.65,3.25;AG08=1.5*A235,1.5*A261,1.5*A287|100,50,150,1.12,5.6;AG09=3*A261,2*A228,2*A230|100,50,150,0.6,3;AG10=2.25*A261,1.5*A230,1*A300|100,50,150,1.66,8.3;AG11=4.5*A233,3*A107,3*A174|100,50,150,0.72,3.6;AG12=3.25*A123,2*A241,1.5*A060|100,50,150,1.42,7.1;AG13=8.5*A242,4.25*A085,2.25*A254|100,50,150,1.63,8.15;AG14=2*A152,1.5*A065,1.5*A266|100,50,150,1.83,9.15;AG15=2*A216,2*A296,1.5*A073|100,50,150,0.61,3.05;AG16=4*A271,2*A255,1.5*A158|100,50,150,1.98,9.9;AG17=3*A257,2*A072,2*A192|100,50,150,0.62,3.1;AG18=2.25*A286,2*A091,2*A173|100,50,150,0.61,3.05;AG19=2.25*A071,2*A253,1.5*A054|100,50,150,1.66,8.3;AG20=2*A205,1.5*A269,1*A171|100,50,150,0.99,4.95;AG21=4.5*A065,3*A191,2.25*A254|100,50,150,1.25,6.25;AG22=3*A151,3*A254,2*A120|100,50,150,1.48,7.4;AG23=4.12*A242,2.06*A085,2*A077|100,50,150,1.44,7.2;AG24=4.5*A233,3*A111,3*A198|100,50,150,1.25,6.25;AG25=3*A285,1.5*A065,1.5*A118|100,50,150,1.79,8.95;AG26=3*A134,3*A152,2*A119|100,50,150,1.59,7.95;AG27=3*A121,2*A161,2*A166|100,50,150,1.28,6.4;AG28=18*A233,6*A146,4*A231|100,50,150,0.6,3;AG29=2*A058,2*A172,1.5*A187|100,50,150,1.31,6.55;AG30=5*A274,2*A207,2*A212|100,50,150,0.71,3.55;AG31=18*A233,6*A146,3*A208|100,50,150,0.85,4.25;AG32=8*A151,4*A122,4*A183|100,50,150,1.7,8.5;AG33=4*A123,2*A060,1.5*A093|100,50,150,2,10;AG34=3*A056,3*A207,3*A237|100,50,150,1.2,6;AG35=4.5*A233,2*A257,1.5*A146|100,50,150,1.06,5.3;AG36=3*A123,2*A061,2*A139|100,50,150,0.63,3.15;AG37=6*A294,3*A071,3*A075|100,50,150,1.7,8.5;AG38=4*A137,2*A093,2*A110|100,50,150,1.13,5.65;AG39=9*A242,4.5*A085,2.25*A079|100,50,150,1.04,5.2;AG40=4*A123,3*A170,2*A060|100,50,150,1.04,5.2;AG41=6.75*A065,4.5*A191,4.5*A261|100,50,150,1.08,5.4;AG42=2*A292,1.5*A066,1.5*A071|100,50,150,1.74,8.7;AG43=4*A208,2*A159,2*A169|100,50,150,1.5,7.5;AG44=4*A107,2*A062,2*A123|100,50,150,1.87,9.35;AG45=4*A276,2*A137,2*A164|100,50,150,0.54,2.7;AG46=6*A261,4*A123,3*A196|100,50,150,1.85,9.25;AG47=4.88*A187,3.25*A053,3*A123|100,50,150,0.8,4;AG48=4*A257,3*A200,2*A080|100,50,150,0.58,2.9;AG49=9*A065,6*A107,6*A191|100,50,150,0.79,3.95;AG50=9*A065,6*A191,5*A254|100,50,150,0.6,3"
+
+SPECS_R6 = {'ids': ['A001', 'A002', 'A003', 'A004', 'A005', 'A006', 'A007', 'A008', 'A009', 'A010', 'A011', 'A012', 'A013', 'A014', 'A015', 'A016', 'A017', 'A018', 'A019', 'A020', 'A021', 'A022', 'A023', 'A024', 'A025', 'A026', 'A027', 'A028', 'A029', 'A030', 'A031', 'A032', 'A033', 'A034', 'A035', 'A036', 'A037', 'A038', 'A039', 'A040', 'A041', 'A042', 'A043', 'A044', 'A045', 'A046', 'A047', 'A048', 'A049', 'A050', 'A051', 'A052', 'A053', 'A054', 'A055', 'A056', 'A057', 'A058', 'A059', 'A060', 'A061', 'A062', 'A063', 'A064', 'A065', 'A066', 'A067', 'A068', 'A069', 'A070', 'A071', 'A072', 'A073', 'A074', 'A075', 'A076', 'A077', 'A078', 'A079', 'A080', 'A081', 'A082', 'A083', 'A084', 'A085', 'A086', 'A087', 'A088', 'A089', 'A090', 'A091', 'A092', 'A093', 'A094', 'A095', 'A096', 'A097', 'A098', 'A099', 'A100', 'A101', 'A102', 'A103', 'A104', 'A105', 'A106', 'A107', 'A108', 'A109', 'A110', 'A111', 'A112', 'A113', 'A114', 'A115', 'A116', 'A117', 'A118', 'A119', 'A120', 'A121', 'A122', 'A123', 'A124', 'A125', 'A126', 'A127', 'A128', 'A129', 'A130', 'A131', 'A132', 'A133', 'A134', 'A135', 'A136', 'A137', 'A138', 'A139', 'A140', 'A141', 'A142', 'A143', 'A144', 'A145', 'A146', 'A147', 'A148', 'A149', 'A150', 'A151', 'A152', 'A153', 'A154', 'A155', 'A156', 'A157', 'A158', 'A159', 'A160', 'A161', 'A162', 'A163', 'A164', 'A165', 'A166', 'A167', 'A168', 'A169', 'A170', 'A171', 'A172', 'A173', 'A174', 'A175', 'A176', 'A177', 'A178', 'A179', 'A180', 'A181', 'A182', 'A183', 'A184', 'A185', 'A186', 'A187', 'A188', 'A189', 'A190', 'A191', 'A192', 'A193', 'A194', 'A195', 'A196', 'A197', 'A198', 'A199', 'A200', 'A201', 'A202', 'A203', 'A204', 'A205', 'A206', 'A207', 'A208', 'A209', 'A210', 'A211', 'A212', 'A213', 'A214', 'A215', 'A216', 'A217', 'A218', 'A219', 'A220', 'A221', 'A222', 'A223', 'A224', 'A225', 'A226', 'A227', 'A228', 'A229', 'A230', 'A231', 'A232', 'A233', 'A234', 'A235', 'A236', 'A237', 'A238', 'A239', 'A240', 'A241', 'A242', 'A243', 'A244', 'A245', 'A246', 'A247', 'A248', 'A249', 'A250', 'A251', 'A252', 'A253', 'A254', 'A255', 'A256', 'A257', 'A258', 'A259', 'A260', 'A261', 'A262', 'A263', 'A264', 'A265', 'A266', 'A267', 'A268', 'A269', 'A270', 'A271', 'A272', 'A273', 'A274', 'A275', 'A276', 'A277', 'A278', 'A279', 'A280', 'A281', 'A282', 'A283', 'A284', 'A285', 'A286', 'A287', 'A288', 'A289', 'A290', 'A291', 'A292', 'A293', 'A294', 'A295', 'A296', 'A297', 'A298', 'A299', 'A300'], 'tick_size': [0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01], 'lot_size': [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 'max_long': [50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 25, 5, 10, 5, 5, 15, 10, 10, 25, 5, 5, 5, 5, 25, 5, 5, 25, 20, 15, 10, 5, 20, 10, 25, 15, 20, 10, 25, 10, 10, 5, 25, 5, 10, 5, 5, 25, 25, 25, 25, 5, 25, 5, 25, 5, 25, 20, 15, 25, 25, 25, 25, 25, 10, 25, 25, 5, 5, 25, 10, 15, 15, 10, 25, 10, 5, 5, 25, 15, 10, 15, 5, 5, 25, 25, 10, 25, 25, 10, 10, 15, 25, 25, 15, 10, 25, 5, 10, 25, 5, 25, 25, 10, 20, 15, 5, 20, 15, 25, 10, 5, 5, 25, 5, 25, 5, 10, 25, 25, 20, 5, 25, 15, 25, 10, 10, 5, 10, 5, 15, 10, 15, 5, 15, 15, 5, 10, 25, 10, 10, 15, 15, 5, 15, 25, 25, 5, 15, 25, 25, 5, 10, 25, 25, 10, 5, 5, 15, 5, 5, 20, 15, 25, 20, 20, 15, 5, 5, 10, 25, 5, 10, 25, 20, 25, 5, 25, 25, 25, 25, 10, 15, 15, 10, 5, 20, 10, 10, 25, 5, 5, 5, 5, 25, 10, 20, 5, 10, 10, 25, 10, 5, 10, 15, 15, 15, 25, 25, 25, 10, 25, 5, 15, 5, 5, 5, 5, 25, 25, 5, 5, 15, 25, 5, 10, 5, 25, 25, 5, 25, 5, 25, 10, 5, 25, 5, 5, 10, 5, 20, 25, 25, 15, 5, 15, 5, 5, 5, 25, 20, 25, 5, 10, 5, 20, 15, 10, 20, 15, 10], 'max_short': [50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 25, 5, 10, 5, 5, 15, 10, 10, 25, 5, 5, 5, 5, 25, 5, 5, 25, 20, 15, 10, 5, 20, 10, 25, 15, 20, 10, 25, 10, 10, 5, 25, 5, 10, 5, 5, 25, 25, 25, 25, 5, 25, 5, 25, 5, 25, 20, 15, 25, 25, 25, 25, 25, 10, 25, 25, 5, 5, 25, 10, 15, 15, 10, 25, 10, 5, 5, 25, 15, 10, 15, 5, 5, 25, 25, 10, 25, 25, 10, 10, 15, 25, 25, 15, 10, 25, 5, 10, 25, 5, 25, 25, 10, 20, 15, 5, 20, 15, 25, 10, 5, 5, 25, 5, 25, 5, 10, 25, 25, 20, 5, 25, 15, 25, 10, 10, 5, 10, 5, 15, 10, 15, 5, 15, 15, 5, 10, 25, 10, 10, 15, 15, 5, 15, 25, 25, 5, 15, 25, 25, 5, 10, 25, 25, 10, 5, 5, 15, 5, 5, 20, 15, 25, 20, 20, 15, 5, 5, 10, 25, 5, 10, 25, 20, 25, 5, 25, 25, 25, 25, 10, 15, 15, 10, 5, 20, 10, 10, 25, 5, 5, 5, 5, 25, 10, 20, 5, 10, 10, 25, 10, 5, 10, 15, 15, 15, 25, 25, 25, 10, 25, 5, 15, 5, 5, 5, 5, 25, 25, 5, 5, 15, 25, 5, 10, 5, 25, 25, 5, 25, 5, 25, 10, 5, 25, 5, 5, 10, 5, 20, 25, 25, 15, 5, 15, 5, 5, 5, 25, 20, 25, 5, 10, 5, 20, 15, 10, 20, 15, 10], 'interval_max_long': [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 50, 10, 20, 10, 10, 30, 20, 20, 50, 10, 10, 10, 10, 50, 10, 10, 50, 40, 30, 20, 10, 40, 20, 50, 30, 40, 20, 50, 20, 20, 10, 50, 10, 20, 10, 10, 50, 50, 50, 50, 10, 50, 10, 50, 10, 50, 40, 30, 50, 50, 50, 50, 50, 20, 50, 50, 10, 10, 50, 20, 30, 30, 20, 50, 20, 10, 10, 50, 30, 20, 30, 10, 10, 50, 50, 20, 50, 50, 20, 20, 30, 50, 50, 30, 20, 50, 10, 20, 50, 10, 50, 50, 20, 40, 30, 10, 40, 30, 50, 20, 10, 10, 50, 10, 50, 10, 20, 50, 50, 40, 10, 50, 30, 50, 20, 20, 10, 20, 10, 30, 20, 30, 10, 30, 30, 10, 20, 50, 20, 20, 30, 30, 10, 30, 50, 50, 10, 30, 50, 50, 10, 20, 50, 50, 20, 10, 10, 30, 10, 10, 40, 30, 50, 40, 40, 30, 10, 10, 20, 50, 10, 20, 50, 40, 50, 10, 50, 50, 50, 50, 20, 30, 30, 20, 10, 40, 20, 20, 50, 10, 10, 10, 10, 50, 20, 40, 10, 20, 20, 50, 20, 10, 20, 30, 30, 30, 50, 50, 50, 20, 50, 10, 30, 10, 10, 10, 10, 50, 50, 10, 10, 30, 50, 10, 20, 10, 50, 50, 10, 50, 10, 50, 20, 10, 50, 10, 10, 20, 10, 40, 50, 50, 30, 10, 30, 10, 10, 10, 50, 40, 50, 10, 20, 10, 40, 30, 20, 40, 30, 20], 'interval_max_short': [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 50, 10, 20, 10, 10, 30, 20, 20, 50, 10, 10, 10, 10, 50, 10, 10, 50, 40, 30, 20, 10, 40, 20, 50, 30, 40, 20, 50, 20, 20, 10, 50, 10, 20, 10, 10, 50, 50, 50, 50, 10, 50, 10, 50, 10, 50, 40, 30, 50, 50, 50, 50, 50, 20, 50, 50, 10, 10, 50, 20, 30, 30, 20, 50, 20, 10, 10, 50, 30, 20, 30, 10, 10, 50, 50, 20, 50, 50, 20, 20, 30, 50, 50, 30, 20, 50, 10, 20, 50, 10, 50, 50, 20, 40, 30, 10, 40, 30, 50, 20, 10, 10, 50, 10, 50, 10, 20, 50, 50, 40, 10, 50, 30, 50, 20, 20, 10, 20, 10, 30, 20, 30, 10, 30, 30, 10, 20, 50, 20, 20, 30, 30, 10, 30, 50, 50, 10, 30, 50, 50, 10, 20, 50, 50, 20, 10, 10, 30, 10, 10, 40, 30, 50, 40, 40, 30, 10, 10, 20, 50, 10, 20, 50, 40, 50, 10, 50, 50, 50, 50, 20, 30, 30, 20, 10, 40, 20, 20, 50, 10, 10, 10, 10, 50, 20, 40, 10, 20, 20, 50, 20, 10, 20, 30, 30, 30, 50, 50, 50, 20, 50, 10, 30, 10, 10, 10, 10, 50, 50, 10, 10, 30, 50, 10, 20, 10, 50, 50, 10, 50, 10, 50, 20, 10, 50, 10, 10, 20, 10, 40, 50, 50, 30, 10, 30, 10, 10, 10, 50, 40, 50, 10, 20, 10, 40, 30, 20, 40, 30, 20], 'fee_per_unit': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 'fee_rate': [0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002, 0.0002], 'liquidity': [21200.0, 3870.0, 6750.0, 7630.0, 17500.0, 9250.0, 6050.0, 2910.0, 13900.0, 8350.0, 5370.0, 7080.0, 15100.0, 11300.0, 3730.0, 10200.0, 11900.0, 18500.0, 7020.0, 4050.0, 6840.0, 2480.0, 7580.0, 10100.0, 6910.0, 12100.0, 7230.0, 5280.0, 6610.0, 3420.0, 10400.0, 13000.0, 5450.0, 6730.0, 12600.0, 4170.0, 7010.0, 6950.0, 6360.0, 8820.0, 10600.0, 10100.0, 11200.0, 9050.0, 3190.0, 14400.0, 11200.0, 11200.0, 8930.0, 7280.0, 16700.0, 3330.0, 6670.0, 3330.0, 3330.0, 10000.0, 6670.0, 6670.0, 16700.0, 3330.0, 3330.0, 3330.0, 3330.0, 16700.0, 3330.0, 3330.0, 16700.0, 13300.0, 10000.0, 6670.0, 3330.0, 13300.0, 6670.0, 16700.0, 10000.0, 13300.0, 6670.0, 16700.0, 6670.0, 6670.0, 3330.0, 16700.0, 3330.0, 6670.0, 3330.0, 3330.0, 16700.0, 16700.0, 16700.0, 16700.0, 3330.0, 16700.0, 3330.0, 16700.0, 3330.0, 16700.0, 13300.0, 10000.0, 16700.0, 16700.0, 16700.0, 16700.0, 16700.0, 6670.0, 16700.0, 16700.0, 3330.0, 3330.0, 16700.0, 6670.0, 10000.0, 10000.0, 6670.0, 16700.0, 6670.0, 3330.0, 3330.0, 16700.0, 10000.0, 6670.0, 10000.0, 3330.0, 3330.0, 16700.0, 16700.0, 6670.0, 16700.0, 16700.0, 6670.0, 6670.0, 10000.0, 16700.0, 16700.0, 10000.0, 6670.0, 16700.0, 3330.0, 6670.0, 16700.0, 3330.0, 16700.0, 16700.0, 6670.0, 13300.0, 10000.0, 3330.0, 13300.0, 10000.0, 16700.0, 6670.0, 3330.0, 3330.0, 16700.0, 3330.0, 16700.0, 3330.0, 6670.0, 16700.0, 16700.0, 13300.0, 3330.0, 16700.0, 10000.0, 16700.0, 6670.0, 6670.0, 3330.0, 6670.0, 3330.0, 10000.0, 6670.0, 10000.0, 3330.0, 10000.0, 10000.0, 3330.0, 6670.0, 16700.0, 6670.0, 6670.0, 10000.0, 10000.0, 3330.0, 10000.0, 16700.0, 16700.0, 3330.0, 10000.0, 16700.0, 16700.0, 3330.0, 6670.0, 16700.0, 16700.0, 6670.0, 3330.0, 3330.0, 10000.0, 3330.0, 3330.0, 13300.0, 10000.0, 16700.0, 13300.0, 13300.0, 10000.0, 3330.0, 3330.0, 6670.0, 16700.0, 3330.0, 6670.0, 16700.0, 13300.0, 16700.0, 3330.0, 16700.0, 16700.0, 16700.0, 16700.0, 6670.0, 10000.0, 10000.0, 6670.0, 3330.0, 13300.0, 6670.0, 6670.0, 16700.0, 3330.0, 3330.0, 3330.0, 3330.0, 16700.0, 6670.0, 13300.0, 3330.0, 6670.0, 6670.0, 16700.0, 6670.0, 3330.0, 6670.0, 10000.0, 10000.0, 10000.0, 16700.0, 16700.0, 16700.0, 6670.0, 16700.0, 3330.0, 10000.0, 3330.0, 3330.0, 3330.0, 3330.0, 16700.0, 16700.0, 3330.0, 3330.0, 10000.0, 16700.0, 3330.0, 6670.0, 3330.0, 16700.0, 16700.0, 3330.0, 16700.0, 3330.0, 16700.0, 6670.0, 3330.0, 16700.0, 3330.0, 3330.0, 6670.0, 3330.0, 13300.0, 16700.0, 16700.0, 10000.0, 3330.0, 10000.0, 3330.0, 3330.0, 3330.0, 16700.0, 13300.0, 16700.0, 3330.0, 6670.0, 3330.0, 13300.0, 10000.0, 6670.0, 13300.0, 10000.0, 6670.0], 'impact_half_life': [11.2, 6.9, 6.4, 8.3, 15.8, 15.7, 15.2, 24.3, 15.2, 9.1, 19.4, 5.7, 25.0, 12.3, 6.2, 23.5, 24.6, 8.2, 18.7, 13.2, 17.2, 15.1, 6.7, 27.4, 22.4, 7.4, 7.6, 24.3, 10.9, 12.3, 8.5, 5.1, 5.7, 28.8, 14.6, 15.7, 6.3, 9.0, 27.3, 23.0, 5.9, 17.6, 5.4, 28.7, 11.2, 8.8, 5.6, 20.8, 29.7, 10.9, 22.8, 27.2, 12.3, 5.6, 8.7, 12.2, 19.8, 18.6, 23.4, 15.4, 29.2, 9.5, 5.4, 6.1, 16.0, 26.2, 5.8, 14.2, 10.0, 5.2, 6.5, 16.3, 29.5, 15.0, 7.3, 7.6, 26.2, 29.1, 9.5, 6.5, 26.7, 21.7, 7.5, 21.4, 12.4, 13.2, 5.9, 7.5, 7.6, 28.5, 7.9, 8.7, 26.2, 6.8, 11.5, 14.9, 16.8, 10.7, 14.5, 7.8, 7.7, 5.6, 14.0, 26.3, 8.8, 12.6, 16.5, 29.0, 19.8, 17.9, 12.6, 18.9, 6.6, 5.4, 8.9, 7.5, 12.4, 13.3, 12.7, 9.7, 20.8, 27.1, 21.6, 5.9, 7.8, 8.1, 6.5, 11.1, 8.9, 7.0, 9.8, 6.3, 11.0, 24.5, 5.3, 11.0, 15.2, 6.8, 6.4, 14.1, 22.5, 10.4, 10.2, 10.5, 5.2, 26.5, 11.1, 9.9, 10.9, 6.0, 21.5, 27.3, 25.6, 11.7, 21.8, 6.4, 7.3, 16.9, 14.9, 5.6, 7.7, 8.5, 29.1, 24.0, 15.1, 10.9, 11.8, 7.9, 19.6, 10.3, 6.3, 20.8, 16.4, 22.8, 26.6, 21.6, 14.9, 19.9, 14.3, 24.7, 8.4, 22.7, 17.2, 5.0, 8.0, 5.8, 5.4, 21.6, 5.4, 8.8, 29.2, 18.2, 18.5, 25.0, 8.2, 10.9, 29.0, 22.5, 5.2, 6.6, 23.3, 9.3, 16.7, 18.8, 25.5, 7.8, 9.9, 21.0, 5.9, 9.8, 11.5, 10.3, 20.2, 7.1, 8.0, 16.1, 5.7, 7.3, 16.4, 9.2, 8.7, 7.7, 5.1, 5.2, 12.9, 29.0, 13.3, 7.9, 12.2, 5.2, 12.0, 15.5, 6.6, 15.2, 28.3, 17.4, 6.0, 25.9, 26.6, 12.9, 21.6, 8.5, 10.7, 5.3, 13.5, 6.0, 15.2, 17.0, 27.7, 11.4, 8.0, 8.0, 20.0, 26.0, 17.8, 7.5, 19.7, 22.8, 23.1, 5.6, 11.4, 16.6, 8.9, 24.1, 15.0, 9.7, 13.7, 26.5, 7.1, 7.1, 10.3, 5.8, 7.4, 5.2, 11.2, 5.4, 24.2, 11.1, 8.6, 12.1, 8.8, 12.8, 17.5, 11.7, 7.3, 5.8, 15.8, 19.3, 6.0, 7.8, 28.1, 15.1, 7.1, 23.6, 7.5, 6.0, 13.4, 6.2, 5.4, 10.2], 'max_risk': [150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 75, 15, 30, 15, 15, 45, 30, 30, 75, 15, 15, 15, 15, 75, 15, 15, 75, 60, 45, 30, 15, 60, 30, 75, 45, 60, 30, 75, 30, 30, 15, 75, 15, 30, 15, 15, 75, 75, 75, 75, 15, 75, 15, 75, 15, 75, 60, 45, 75, 75, 75, 75, 75, 30, 75, 75, 15, 15, 75, 30, 45, 45, 30, 75, 30, 15, 15, 75, 45, 30, 45, 15, 15, 75, 75, 30, 75, 75, 30, 30, 45, 75, 75, 45, 30, 75, 15, 30, 75, 15, 75, 75, 30, 60, 45, 15, 60, 45, 75, 30, 15, 15, 75, 15, 75, 15, 30, 75, 75, 60, 15, 75, 45, 75, 30, 30, 15, 30, 15, 45, 30, 45, 15, 45, 45, 15, 30, 75, 30, 30, 45, 45, 15, 45, 75, 75, 15, 45, 75, 75, 15, 30, 75, 75, 30, 15, 15, 45, 15, 15, 60, 45, 75, 60, 60, 45, 15, 15, 30, 75, 15, 30, 75, 60, 75, 15, 75, 75, 75, 75, 30, 45, 45, 30, 15, 60, 30, 30, 75, 15, 15, 15, 15, 75, 30, 60, 15, 30, 30, 75, 30, 15, 30, 45, 45, 45, 75, 75, 75, 30, 75, 15, 45, 15, 15, 15, 15, 75, 75, 15, 15, 45, 75, 15, 30, 15, 75, 75, 15, 75, 15, 75, 30, 15, 75, 15, 15, 30, 15, 60, 75, 75, 45, 15, 45, 15, 15, 15, 75, 60, 75, 15, 30, 15, 60, 45, 30, 60, 45, 30]}
 
 ROSTER_R6 = {"UU9Y": 0.560, "FR3J": 0.556, "CJ2K": 0.537, "AC8U": 0.510, "QH3B": 0.508, "VZ2N": 0.510,
              "SV6O": 0.495, "WC8J": 0.498, "ZB2X": 0.497, "CE3M": 0.434, "TJ3G": 0.435, "TN8B": 0.452}
@@ -102,14 +105,29 @@ class Dealer:
                  book=True, book_gamma=1.5, book_frac=1.0, book_min=2, book_formula=True, book_rows=(0,), book_lambda=0.5, book_chunks=3,
                  # --- hedging mode: "limits" (only for limits) or "flatten" (every fill hedged at once)
                  hedge_mode="limits",
-                 # --- fair value: "own" (screen less own impact) or "blend" (formula products: mix with legs formula)
-                 fair_mode="own", blend=0.5,
-                 # --- events: scale capacity on products exposed to an announced window
-                 event_scale=1.0, event_pad=0,
+                 # --- fair value: "own" (screen less tracked impact), "blend" (formula products: mix with legs formula) or
+                 #     "hybrid" (anchor every product on robust formula-implied legs; tracked fair may deviate by hyb_clip_bps)
+                 fair_mode="own", blend=0.5, hyb_clip_bps=4.0, hyb_gap_bps=2.0, hyb_iters=3, hyb_huber=2.5, hyb_leg_w=0.1,
+                 # --- events: scale capacity on products exposed to an announced window; event_mode "informed" = customers'
+                 #     sides include the event jump (the RFQ signal is scaled up and lands on the event leg), "off" = diffusion only
+                 event_scale=1.0, event_pad=0, event_mode="off", event_j2=2.0,
+                 # --- fade: trade against other dealers' impact when the screen is beyond fair x e^(m +- (fee + margin))
+                 fade=False, fade_margin_bps=5.0, fade_k=1.0, fade_min=2, fade_until=2,
                  # --- impact tracking: price changes without a new price_version are dealers' impact
                  impact_track=True, book_vs_screen=False,
                  # --- horizon profile: expected move per lag learned online (prior: flat over `horizon`)
                  profile_learn=True, profile_lags=10, profile_prior=60.0,
+                 # --- signal gate: from gate_from intervals on, the expected move is scaled by
+                 #     clip((t - gate_t0) / gate_w, 0, 1), t = cumulative t-statistic of realised returns on the RFQ
+                 #     signal from the profile learner. Informed customers: t > 5 within ~40 intervals, gate 1. Uninformed
+                 #     customers, no alpha live: t ~ N(0, 1), the gate closes and the bot stops trading noise. None = off
+                 gate_from=15, gate_t0=1.0, gate_w=1.5,
+                 # --- book controller: every row-0 book execution is marked against fair `horizon` intervals later
+                 #     (net of the price paid and the fee). From bk_from intervals on, the book is scaled by
+                 #     clip((t - bk_t0) / bk_w, bk_floor, 1), t = running total / its sd. Solo the book earns and t
+                 #     grows; in a crowd racing the same signal the impact eats the alpha, t ~ 0 and the book shrinks
+                 #     to bk_floor (it keeps sampling, so it reopens if the crowd thins). None = off
+                 bk_from=20, bk_t0=0.0, bk_w=2.0, bk_floor=0.25,
                  # --- impact decay: expected decay of a trade with a lognormal half-life (sigma hl_sigma); 0 = exponential
                  hl_sigma=0.4, impact_ages=240, unc_z=1.0,
                  # --- crowd: others' impact in our signal's direction, relative to our own book trading
@@ -118,7 +136,20 @@ class Dealer:
                  #     bonus_budget per interval below zero; beyond that the bonuses fade out (None = off)
                  bonus_budget=30.0, budget_band=20.0,
                  # --- latency: at an interval's first row only ingest the RFQs (no quotes), so book orders leave sooner
-                 fast_row0=True):
+                 fast_row0=True,
+                 # --- live runner: send the row-0 alpha book from on_market(), the first callback after a match
+                 #     (before quote(), the fills and one on_customer_result() per RFQ); hedge() then only adds what the
+                 #     customer fills changed
+                 early_book=True,
+                 # --- flow-share controller (points: half the round's points are customer volume and orders). If our
+                 #     share of all RFQs (EWMA) is below share_target, the order/volume bonuses grow by share_gain per
+                 #     interval up to boost_max; above it they ease back to 1. Hard budget: the realised flow PnL (marked
+                 #     5 intervals later) may lose at most bonus_budget per interval + loss_frac x the positive running PnL
+                 share_target=None, share_gain=0.15, boost_max=5.0, share_mem=0.7, loss_frac=0.0,
+                 # --- only the last quote before the match counts, and {} keeps our quotes: mid-interval price updates
+                 #     skip the re-quote (so hedge()'s fade trades go out sooner) until row quote_from_row, or until
+                 #     quote_time_frac of the interval has passed on the wall clock (0 = re-quote on every update)
+                 quote_from_row=7, quote_time_frac=0.6):
         self.w_alpha = w_alpha; self.skew_bps = skew_bps; self.unwind_w = unwind_w
         self.through_max_bps = through_max_bps; self.limit_hi_bps = limit_hi_bps; self.lim_lo_bps = lim_lo_bps
         self.learner = learner; self.edge_bps = edge_bps
@@ -126,7 +157,7 @@ class Dealer:
         self.prior_n, self.prior_lo, self.prior_hi = prior_n, prior_lo, prior_hi
         self.forget = forget; self.tie_win = tie_win; self.min_value_bps = min_value_bps
         self.order_bonus = order_bonus; self.vol_bonus_bps = vol_bonus_bps
-        self.cap_frac = cap_frac; self.hedge_frac = hedge_frac; self.end_intervals = end_intervals; self.end_frac = end_frac
+        self.cap_frac = cap_frac; self.cap_frac0 = cap_frac; self.hedge_frac = hedge_frac; self.end_intervals = end_intervals; self.end_frac = end_frac
         self.horizon = horizon; self.prior_strength = prior_strength; self.new_prior_strength = new_prior_strength
         self.learn = learn; self.vol_scale = vol_scale; self.alpha_scale = alpha_scale
         self.roster = dict(ROSTER_R6 if roster is None else roster)
@@ -137,15 +168,42 @@ class Dealer:
         self.expect_pos = None
         self.hedge_mode = hedge_mode
         self.fair_mode = fair_mode; self.blend = blend
+        self.hyb_clip = hyb_clip_bps * 1e-4; self.hyb_gap = hyb_gap_bps * 1e-4; self.hyb_iters = int(hyb_iters)
+        self.hyb_huber = hyb_huber; self.hyb_leg_w = hyb_leg_w; self.legs_hat = None
         self.event_scale = event_scale; self.event_pad = event_pad
+        self.event_mode = event_mode; self.event_j2 = event_j2
+        self.fade = fade; self.fade_margin = fade_margin_bps * 1e-4; self.fade_k = fade_k; self.fade_min = fade_min
+        self.fade_until = int(fade_until); self.screen = None
         self.impact_track = impact_track; self.book_vs_screen = book_vs_screen
         self.profile_learn = profile_learn; self.J = max(int(profile_lags), int(horizon))
         self.profile_prior = profile_prior
+        self.gate_from = gate_from; self.gate_t0 = gate_t0; self.gate_w = gate_w; self.sig_gate = 1.0; self.sig_t = 0.0
+        self.bk_from = bk_from; self.bk_t0 = bk_t0; self.bk_w = bk_w; self.bk_floor = bk_floor
+        self.book_scale = 1.0; self.bk_t = 0.0; self.bk_sum = 0.0; self.bk_var = 0.0; self.bk_n = 0; self.bk_pending = []
         self.hl_sigma = hl_sigma; self.AGES = int(impact_ages); self.unc_z = unc_z
         self.crowd_w = crowd_w; self.crowd_alpha = crowd_alpha; self.crowd_max = crowd_max
         self.crowd = 0.0; self.c_others = None; self.c_own = 0.0; self.c_sign = None; self.c_pend = None
         self.bonus_budget = bonus_budget; self.budget_band = budget_band
         self.fast_row0 = fast_row0
+        self.early_book = early_book; self.om_k = None; self.om_base = None; self.cust_delta = None
+        self.om_pending = False; self.om_int = None
+        # our trade batches sent but not yet acknowledged (FIFO, the exchange acks in order): [{i: signed qty}, time sent,
+        # acks still due, is the on_market() batch]. The runner calls quote() and on_market() while they are in flight, and
+        # the portfolio it passes does not include them yet: limits must count them (worst case: all, or none, fill)
+        self.infl = []
+        self._hk = None; self.pend_b = None; self.pend_s = None; self.seq_books = 0
+        self.quote_from_row = quote_from_row; self.quote_time_frac = quote_time_frac
+        self.t_int = 0.0; self.int_secs = 5.0; self.quoted_k = None
+        self._gc = None
+        try:                                # no garbage-collector pauses between a market and our book: collections
+            import gc                       # run in the housekeeping of each interval instead
+            gc.disable()
+            self._gc = gc
+        except Exception:
+            self._gc = None
+        self.share_target = share_target; self.share_gain = share_gain; self.boost_max = boost_max
+        self.share_mem = share_mem; self.loss_frac = loss_frac
+        self.boost = 1.0; self.share = None; self.n_res = 0; self.n_won = 0; self.pnl_now = 0.0
         self.flow_pnl = 0.0; self.fl_pending = []; self.bmul = 1.0; self.k0 = None
         self.c_prior = np.array([SQRT_2_PI / math.sqrt(horizon) if j < horizon else 0.0 for j in range(self.J)])
         self.c = self.c_prior.copy()
@@ -155,6 +213,52 @@ class Dealer:
         self.km = {}; self.surv = {}; self.qlog = {}
         self.ready = False
         self.failed = 0
+        self.checked = False; self.static_sig = None
+        try:
+            self._presetup()
+        except Exception:
+            self.ready = False
+
+    SIG_FIELDS = ("tick_size", "lot_size", "liquidity", "impact_half_life", "fee_rate", "fee_per_unit", "interval_max_long", "interval_max_short", "max_long", "max_short", "max_risk")
+
+    def _sig(self, products, groups):
+        out = []
+        for q in sorted(products):
+            v = products[q] or {}
+            out.append((q,) + tuple(float(v.get(f) or 0.0) for f in self.SIG_FIELDS))
+        gs = tuple(sorted((str(g.get("group_id")), float(g.get("interval_limit") or 0.0), float(g.get("max_risk") or 0.0),
+                           len(g.get("weights") or {})) for g in (groups or [])))
+        return tuple(out), gs
+
+    def _presetup(self):
+        """The one-off setup from the embedded specs, inside Dealer() (10 s budget) rather than the first callback."""
+        try:
+            S = SPECS_R6
+        except NameError:
+            return
+        flds = [f for f in S if f != "ids"]
+        products = {q: {f: S[f][j] for f in flds} for j, q in enumerate(S["ids"])}
+        self._setup({"products": products, "groups": None, "round": {}, "events": []})
+        self.static_sig = self._sig(products, parse_groups(GROUPS_R6))
+
+    def _ensure(self, market):
+        """First market: check the live products and groups match the embedded ones (else a full setup), then read
+        the session's own information (length, breaches, events)."""
+        if not self.ready:
+            self._setup(market); self.checked = True
+            return
+        if self.checked:
+            return
+        self.checked = True
+        try:
+            groups = market.get("groups")
+            same = self.static_sig is not None and self._sig(market.get("products") or {}, groups or parse_groups(GROUPS_R6)) == self.static_sig
+        except Exception:
+            same = False
+        if not same:
+            self._setup(market)
+        else:
+            self._market_info(market)
 
     # ------------------------------------------------------------------------------------------------------------
     def _setup(self, market):
@@ -222,36 +326,24 @@ class Dealer:
         self.g_l = np.array([float(gr.get("limit", 1e9)) for gr in groups])
         self.g_mr = np.array([float(gr.get("max_risk", 1e9)) for gr in groups])
         self.groups_of = [np.nonzero(self.G[:, i])[0] for i in range(n)]
+        self.groups_w = [[(int(g), float(self.G[g, i])) for g in self.groups_of[i]] for i in range(n)]
+        self.Gp = np.maximum(self.G, 0.0); self.Gm = np.maximum(-self.G, 0.0)
         vol = np.array([VOL_BPS_R6.get(p, 30.0) for p in indep]) / 1e4 * self.vol_scale
         self.var_int = 10.0 * vol ** 2
-        info = {}
-        try:
-            info = _round_info(market) if _round_info is not None else (market.get("round") or {})
-        except Exception:
-            info = market.get("round") or {}
-        self.n_int = int(info.get("NUM_INTERVALS", 400) or 400)
-        self.max_breaches = int(info.get("MAX_BREACHES", 10) or 10)
         self.BUF = 32
         self.A = np.zeros((self.BUF, m))               # expected log return of each leg during interval (mod BUF)
+        self.Aev = np.zeros((self.BUF, m))             # expected event jump landing at the START of interval (mod BUF)
         self.seen = set()
         self.last_k = None
         self.row = 0
         self.own_I = np.zeros(n)                       # estimated outstanding log impact (ours, + others' if tracked)
         # impact by birth row (ring of AGES rows) and its expected remaining fraction by age
         self.Rimp = np.zeros((n, self.AGES)); self.grow = 0
-        ages = np.arange(self.AGES) * 0.5
-        if self.hl_sigma > 0:
-            z, w = np.polynomial.hermite_e.hermegauss(15)
-            w = w / w.sum()
-            h = self.hl[:, None] * np.exp(self.hl_sigma * z[None, :] - self.hl_sigma ** 2 / 2)   # n x nodes
-            dec = 0.5 ** (ages[None, None, :] / h[:, :, None])
-            self.Fdec = np.einsum('k,nka->na', w, dec)
-            self.Vdec = np.maximum(np.einsum('k,nka->na', w, dec ** 2) - self.Fdec ** 2, 0.0)
-        else:
-            self.Fdec = 0.5 ** (ages[None, :] / self.hl[:, None])
-            self.Vdec = np.zeros_like(self.Fdec)
+        self.tick_secs = 0.5                           # seconds per price row (10 rows per interval; the live
+        self._decay_tables(self.tick_secs)             # interval_seconds re-derives it in _market_info)
         self.I_sd = np.zeros(n)
-        self.own_dec = 0.5 ** (0.5 / self.hl)
+        self.own_only = np.zeros(n)                    # impact of our own trades only (same decay model)
+        self.Rown = np.zeros((n, self.AGES))
         self.last_version = None; self.exp_screen = None; self.k_version = None
         self.vscale = 1.0; self.vacc = 0.0; self.last_k_seen = None
         self.fair = None
@@ -263,6 +355,46 @@ class Dealer:
             for q, w in f.items():
                 self.D[self.ix[p], self.ix[q]] = w
         self.gap = np.zeros(n)                         # EWMA of log(price / legs formula) for formula products
+        self._market_info(market)
+        self.ready = True
+
+    def _decay_tables(self, tick_secs):
+        """Expected remaining fraction (and its variance) of a trade's impact by age in rows, for a lognormal
+        half-life (seconds) around the published mean. Rows are tick_secs apart."""
+        ages = np.arange(self.AGES) * float(tick_secs)
+        if self.hl_sigma > 0:
+            z, w = np.polynomial.hermite_e.hermegauss(15)
+            w = w / w.sum()
+            h = self.hl[:, None] * np.exp(self.hl_sigma * z[None, :] - self.hl_sigma ** 2 / 2)   # n x nodes
+            dec = 0.5 ** (ages[None, None, :] / h[:, :, None])
+            self.Fdec = np.einsum('k,nka->na', w, dec)
+            self.Vdec = np.maximum(np.einsum('k,nka->na', w, dec ** 2) - self.Fdec ** 2, 0.0)
+        else:
+            self.Fdec = 0.5 ** (ages[None, :] / self.hl[:, None])
+            self.Vdec = np.zeros_like(self.Fdec)
+        # column j of the ring holds age (grow - j) mod AGES: reversed + doubled tables turn that gather into a slice
+        self.FR2 = np.ascontiguousarray(np.concatenate([self.Fdec[:, ::-1], self.Fdec[:, ::-1]], axis=1))
+        self.VR2 = np.ascontiguousarray(np.concatenate([self.Vdec[:, ::-1], self.Vdec[:, ::-1]], axis=1))
+        self.own_dec = 0.5 ** (float(tick_secs) / self.hl)
+
+    def _market_info(self, market):
+        """The session's own information: length, max breaches, announced events, seconds per price row."""
+        try:                                # the live interval length (10 price rows per interval in every round kit)
+            secs = float(market.get("interval_seconds") or 0.0)
+            if secs > 0:
+                ts = secs / 10.0
+                if abs(ts - self.tick_secs) > 1e-3 * self.tick_secs:
+                    self.tick_secs = ts
+                    self._decay_tables(ts)
+        except Exception:
+            pass
+        info = {}
+        try:
+            info = _round_info(market) if _round_info is not None else (market.get("round") or {})
+        except Exception:
+            info = market.get("round") or {}
+        self.n_int = int(info.get("NUM_INTERVALS", 400) or 400)
+        self.max_breaches = int(info.get("MAX_BREACHES", 10) or 10)
         # events: exposure of each product to each announced event leg
         self.events = []
         try:
@@ -274,11 +406,93 @@ class Dealer:
             if p in self.iix:
                 self.events.append((self.iix[p], int(e.get("first_interval", 0)), int(e.get("last_interval", 0)),
                                     float(e.get("mean_abs_pct", 0.0))))
-        self.ready = True
 
     # ------------------------------------------------------------------------------------------------------------
-    def _update(self, market, portfolio):
+    def _arr(self, d, default):
+        """Values of a {product: number} dict in self.prods order. The exchange sends every product in order, so one
+        fromiter replaces 300 lookups; anything else takes the per-product path."""
+        n = len(self.prods)
+        if d is not None and len(d) == n:
+            try:
+                if list(d) == self.prods:
+                    return np.fromiter(d.values(), dtype=float, count=n)
+            except Exception:
+                pass
+        g = (d or {}).get
+        return np.array([float(g(q, default)) for q in self.prods])
+
+    def _house(self, hk, portfolio):
+        """Per-interval housekeeping that the alpha book does not need: customer-accuracy stats, realised flow PnL,
+        the flow-share controller and budget, the horizon-profile learner. on_market() defers it to the next call."""
+        k, lfair = hk
+        self._resolve(k)
+        if self.fl_pending and self.fair is not None:
+            keep = []
+            for item in self.fl_pending:
+                if item[0] <= k:
+                    _, ii, sq, pr = item
+                    if np.isfinite(self.fair[ii]):
+                        self.flow_pnl += sq * (self.fair[ii] - pr)
+                else:
+                    keep.append(item)
+            self.fl_pending = keep
+        if self.bk_pending and self.fair is not None:
+            keep = []
+            for item in self.bk_pending:
+                if item[0] <= k:
+                    _, ii, sq, pr, fee = item
+                    f = self.fair[ii]
+                    if np.isfinite(f):
+                        self.bk_sum += sq * (f - pr) - fee
+                        self.bk_var += (sq * pr) ** 2 * float(self.var_p[ii]) * self.horizon
+                        self.bk_n += 1
+                else:
+                    keep.append(item)
+            self.bk_pending = keep
+        if self.bk_from is not None and self.k0 is not None and k - self.k0 >= int(self.bk_from) and self.bk_var > 0:
+            self.bk_t = self.bk_sum / math.sqrt(self.bk_var)
+            self.book_scale = min(1.0, max(float(self.bk_floor), (self.bk_t - self.bk_t0) / max(self.bk_w, 1e-9)))
+        if self.share_target is not None and self.n_res > 0:
+            r = self.n_won / self.n_res
+            self.share = r if self.share is None else self.share_mem * self.share + (1 - self.share_mem) * r
+            if self.share < self.share_target:
+                self.boost = min(self.boost_max, self.boost * (1.0 + self.share_gain))
+            else:
+                self.boost = max(1.0, self.boost * (1.0 - 0.5 * self.share_gain))
+        self.n_res = 0; self.n_won = 0
+        if self.bonus_budget:
+            try:
+                pv = portfolio.get("pnl")
+                if pv is None:
+                    pv = float(portfolio.get("cash", 0.0))
+                    if self.fair is not None:
+                        posd = portfolio.get("positions", {})
+                        pv += sum(float(q) * float(self.fair[self.ix[p]]) for p, q in posd.items()
+                                  if p in self.ix and np.isfinite(self.fair[self.ix[p]]))
+                self.pnl_now = float(pv)
+            except Exception:
+                pass
+            allow = self.bonus_budget * (k - self.k0) + self.loss_frac * max(self.pnl_now, 0.0)
+            slack = self.flow_pnl + allow
+            fade = 1.0 if slack >= 0 else max(0.0, 1.0 + slack / (self.bonus_budget * self.budget_band))
+            self.bmul = self.boost * fade
+        else:
+            self.bmul = self.boost
+        if self.profile_learn and lfair is not None:
+            self._learn_profile(k, lfair)
+        if self._gc is not None:
+            try:
+                self._gc.collect(2 if k % 25 == 0 else 1)
+            except Exception:
+                pass
+
+    def _update(self, market, portfolio, fast=False):
         k = int(market.get("interval_id", 0) or 0)
+        try:                                # max-risk breaches so far: from the 3rd, use 5% less of every cap per breach
+            nb = int(_breach_count(portfolio)) if _breach_count is not None else int(portfolio.get("breach_count", 0) or 0)
+            self.cap_frac = self.cap_frac0 * max(0.6, 1.0 - 0.05 * max(nb - 2, 0))
+        except Exception:
+            pass
         ver = market.get("price_version")
         try:
             ver = int(ver) if ver is not None else None
@@ -290,6 +504,7 @@ class Dealer:
             if self.last_k is not None:
                 for kk in range(self.last_k, k):
                     self.A[kk % self.BUF] = 0.0
+                    self.Aev[kk % self.BUF] = 0.0
             self.last_k = k
             if self.forget < 1.0:
                 for a in self.km.values():
@@ -297,8 +512,7 @@ class Dealer:
                 self.surv = {}
             if len(self.qlog) > 20000:
                 self.qlog = {}
-        px = market["prices"]
-        screen = np.array([float(px.get(p, np.nan)) for p in self.prods])
+        screen = self._arr(market["prices"], np.nan)
         # clock and impact decay: by price_version steps when available, else by calls
         if new_interval and ver is not None and self.k_version is not None and ver > self.k_version:
             vpi = (ver - self.k_version) / max(k - (self.last_k_seen or k - 1), 1)
@@ -318,9 +532,15 @@ class Dealer:
             self.k_version = ver
             self.last_k_seen = k
             self.row = 0
+            self.t_int = time.monotonic()
+            try:
+                self.int_secs = float(market.get("interval_seconds") or 5.0)
+            except Exception:
+                self.int_secs = 5.0
         elif ver is not None and self.k_version is not None:
             self.row = int(min(max((ver - self.k_version) * self.vscale, 0), 9))
-        if self.impact_track and ver is not None and ver == self.last_version and self.exp_screen is not None:
+        if (self.impact_track and ver is not None and ver == self.last_version and self.exp_screen is not None
+                and not self.om_pending):
             ok = np.isfinite(screen) & np.isfinite(self.exp_screen) & (self.exp_screen > 0) & (screen > 0)
             chg = np.zeros(len(screen))
             chg[ok] = np.log(screen[ok] / self.exp_screen[ok])
@@ -331,34 +551,32 @@ class Dealer:
                 self.c_others += chg
         self.last_version = ver
         self.exp_screen = screen.copy()
+        self.screen = screen
         if new_interval:
-            self._resolve(k)
             if self.k0 is None:
                 self.k0 = k
-            if self.fl_pending and self.fair is not None:
-                keep = []
-                for item in self.fl_pending:
-                    if item[0] <= k:
-                        _, ii, sq, pr = item
-                        if np.isfinite(self.fair[ii]):
-                            self.flow_pnl += sq * (self.fair[ii] - pr)
-                    else:
-                        keep.append(item)
-                self.fl_pending = keep
-            if self.bonus_budget:
-                slack = self.flow_pnl + self.bonus_budget * (k - self.k0)
-                self.bmul = 1.0 if slack >= 0 else max(0.0, 1.0 + slack / (self.bonus_budget * self.budget_band))
+            if self._hk is not None:                       # a deferred interval that no later call picked up
+                hk0 = self._hk; self._hk = None
+                self._house(hk0, portfolio)
             if self.c_sign is not None and self.c_others is not None and self.c_own > 1e-9:
                 ratio = float((self.c_others * self.c_sign).sum()) / self.c_own
                 ratio = min(max(ratio, 0.0), self.crowd_max)
                 self.crowd = (1 - self.crowd_alpha) * self.crowd + self.crowd_alpha * ratio
             self.c_others = np.zeros(len(self.prods)); self.c_own = 0.0; self.c_sign = None
-            if self.profile_learn:
-                self._learn_profile(k, screen * np.exp(-self.own_I))
+            hk = (k, (screen * np.exp(-self.own_I)) if self.profile_learn else None)
+            if fast:
+                self._hk = hk                              # on_market(): the next callback does the housekeeping
+            else:
+                self._house(hk, portfolio)
+        elif self._hk is not None and not fast:
+            hk0 = self._hk; self._hk = None
+            self._house(hk0, portfolio)
         fair = screen * np.exp(-self.own_I)
         if self.fair_mode == "cheat" and market.get("_fair_true"):
             ft = market["_fair_true"]
             fair = np.array([float(ft.get(p, np.nan)) for p in self.prods])
+        if self.fair_mode == "hybrid":
+            fair = self._hybrid(fair, 1 if fast else None)       # warm-started 0.5 s ago: one reweighting is enough
         if self.fair_mode == "blend":
             legs = self.D @ np.where(np.isfinite(fair), fair, 0.0)
             ok = ~self.is_ind & (legs > 0) & np.isfinite(fair)
@@ -376,17 +594,67 @@ class Dealer:
         return k
 
 
+    def _hybrid(self, tr, iters=None):
+        """Robust (Huber) weighted LS of all products' tracked prices on the independent legs (formula products pin
+        each leg within ~2 bps), then every product's fair = formula-implied anchor x e^(clip(tracked deviation))."""
+        ok = np.isfinite(tr) & (tr > 0)
+        if ok.sum() < len(self.indep):
+            return tr
+        y = np.where(ok, tr, 0.0)
+        w0 = np.where(ok, 1.0 / (np.where(ok, tr, 1.0) * self.hyb_gap), 0.0)
+        w0[self.ind_rows] *= self.hyb_leg_w             # a leg's own (possibly crowd-impacted) screen
+        W = self.W
+        est = self.legs_hat
+        if est is None or not np.all(np.isfinite(est)):
+            est = np.where(ok[self.ind_rows], tr[self.ind_rows], 1.0)
+        for _ in range(max(self.hyb_iters if iters is None else iters, 1)):
+            fit = W @ est
+            res = np.where(ok & (fit > 0), np.log(np.where(ok, y, 1.0) / np.maximum(fit, 1e-12)) / self.hyb_gap, 0.0)
+            hw = np.minimum(1.0, self.hyb_huber / np.maximum(np.abs(res), 1e-9))
+            w = w0 * hw
+            A = W * w[:, None]
+            AtA = A.T @ A + 1e-9 * np.eye(W.shape[1])
+            new = np.linalg.solve(AtA, A.T @ (y * w))
+            if not np.all(np.isfinite(new)) or np.any(new <= 0):
+                break
+            est = new
+        self.legs_hat = est
+        anchor = W @ est
+        good = ok & (anchor > 0)
+        dev = np.clip(np.log(np.where(good, tr, 1.0) / np.where(good, anchor, 1.0)), -self.hyb_clip, self.hyb_clip)
+        return np.where(good, anchor * np.exp(dev), tr)
+
+    def _event_parts(self, k):
+        """Extra variance per leg from announced events that may land inside (k, k + horizon], and their landings."""
+        h = self.horizon
+        ev = np.zeros(len(self.indep)); parts = []
+        for j, a, b, mu in self.events:
+            Ls = [L for L in range(max(a, k + 1), min(b, k + h) + 1)]
+            if not Ls or mu <= 0:
+                continue
+            p = len(Ls) / max(b - a + 1, 1)
+            v = p * self.event_j2 * (mu / 100.0) ** 2
+            ev[j] += v
+            parts.append((j, v, Ls))
+        return ev, parts
+
     # ---- impact estimate by birth row
     def _imp_eval(self):
-        age = (self.grow - np.arange(self.AGES)) % self.AGES
-        self.own_I = (self.Rimp * self.Fdec[:, age]).sum(1)
-        self.I_sd = np.sqrt((self.Rimp ** 2 * self.Vdec[:, age]).sum(1))
+        A = self.AGES
+        off = A - 1 - (self.grow % A)
+        F = self.FR2[:, off:off + A]
+        R = self.Rimp
+        self.own_I = np.einsum("ij,ij->i", R, F)
+        if self.fade:
+            self.own_only = np.einsum("ij,ij->i", self.Rown, F)
+        self.I_sd = np.sqrt(np.einsum("ij,ij->i", R * R, self.VR2[:, off:off + A]))
 
     def _imp_advance(self, steps):
         steps = int(min(steps, self.AGES))
         for _ in range(steps):
             self.grow += 1
             self.Rimp[:, self.grow % self.AGES] = 0.0
+            self.Rown[:, self.grow % self.AGES] = 0.0
         self._imp_eval()
 
     def _imp_add(self, vec):
@@ -418,14 +686,15 @@ class Dealer:
             return
         keep = []
         lf = np.log(np.maximum(self.fair, 1e-12))
+        cstats = self.cstats
         for item in self.pending:
             if item[0] <= k:
-                _, c, i, s, l0 = item
-                d = lf[i] - l0
-                if d != 0:
-                    st = self.cstats.setdefault(c, [0.0, 0.0])
-                    st[0] += 1.0 if (d > 0) == (s > 0) else 0.0
-                    st[1] += 1.0
+                _, cs, ia, sd, l0 = item
+                for c, d, s in zip(cs, (lf[ia] - l0).tolist(), sd):
+                    if d != 0:
+                        st = cstats.setdefault(c, [0.0, 0.0])
+                        st[0] += 1.0 if (d > 0) == (s > 0) else 0.0
+                        st[1] += 1.0
             else:
                 keep.append(item)
         self.pending = keep
@@ -434,32 +703,49 @@ class Dealer:
         new = [o for o in orders if o.get("order_id") not in self.seen]
         if not new:
             return
-        idx = []; amp = []
-        lf = np.log(np.maximum(self.fair, 1e-12))
-        for o in new:
-            self.seen.add(o.get("order_id"))
-            i = self.ix.get(o.get("product_id"))
-            if i is None:
-                continue
-            c = o.get("customer_id")
-            s = 1.0 if o.get("side") == "BUY" else -1.0
-            a = 2.0 * self._x(c) - 1.0
-            if self.learn:
-                self.pending.append((k + self.horizon, c, i, s, lf[i]))
-            if a == 0.0:
-                continue
-            idx.append(i); amp.append(s * a)
+        self.seen.update([o.get("order_id") for o in new])
         if len(self.seen) > 200000:
             self.seen = set(o.get("order_id") for o in orders)
-        if not idx:
+        ixg = self.ix.get
+        pi = [ixg(o.get("product_id"), -1) for o in new]
+        cs = [o.get("customer_id") for o in new]
+        sd = [1.0 if o.get("side") == "BUY" else -1.0 for o in new]
+        if -1 in pi:                                      # unknown product: drop those RFQs
+            ok = [j for j, i in enumerate(pi) if i >= 0]
+            pi = [pi[j] for j in ok]; cs = [cs[j] for j in ok]; sd = [sd[j] for j in ok]
+        if not pi:
             return
-        idx = np.array(idx); amp = np.array(amp) * self.alpha_scale
+        xs = {c: 2.0 * self._x(c) - 1.0 for c in set(cs)}   # 2x - 1 per customer, once per call
+        ia = np.array(pi, dtype=int)
+        if self.learn:                                    # one batch per call, resolved `horizon` intervals later
+            self.pending.append((k + self.horizon, cs, ia, sd, np.log(np.maximum(self.fair[ia], 1e-12))))
+        av = np.array([xs[c] for c in cs]) * np.array(sd)
+        m = av != 0.0
+        if not m.any():
+            return
+        idx = ia[m]; amp = av[m] * self.alpha_scale
         B = self.beta[idx]
         vp = np.maximum(self.var_p[idx], 1e-12)
         sig = np.sqrt(vp)
         unit = amp * sig                                  # signal in units of one interval's sd of the product
+        evd = None
+        if self.event_mode == "informed" and self.events:
+            ev, parts = self._event_parts(k)
+            if parts:
+                h = float(self.horizon)
+                vtot = h * vp + (B ** 2) @ ev
+                unit = unit * np.sqrt(h * vp / np.maximum(vtot, 1e-18))          # the diffusion share shrinks
+                amp_tot = amp * SQRT_2_PI * np.sqrt(vtot)                          # E|move| incl. the jump (Gaussian approx)
+                tot_e = (B * ev[None, :] / vtot[:, None] * amp_tot[:, None]).sum(0)
+                evd = (ev, parts, tot_e)
         proj = B * self.var_int[None, :] / vp[:, None] * unit[:, None]
         tot = proj.sum(0)
+        if evd is not None:
+            ev, parts, tot_e = evd
+            for j, v, Ls in parts:
+                amt = tot_e[j] * v / max(ev[j], 1e-18) / len(Ls)
+                for L in Ls:                                  # lands at the start of L: after the match of L - 1
+                    self.Aev[L % self.BUF, j] += amt
         for j in range(self.J):
             if self.c[j] != 0.0:
                 self.A[(k + j) % self.BUF] += tot * self.c[j]
@@ -495,6 +781,11 @@ class Dealer:
                 w = self.profile_prior * (self.p_den.sum() / max(self.p_ints * self.J, 1)) + 1e-12
                 self.c = (self.c_prior * w + self.p_num) / (w + self.p_den)
                 self.c = np.maximum(self.c, 0.0)
+            if self.gate_from is not None and self.p_ints >= int(self.gate_from):
+                h = int(self.horizon)
+                den = float(self.p_den[:h].sum())
+                self.sig_t = float(self.p_num[:h].sum()) / math.sqrt(max(den, 1e-12)) if den > 0 else 0.0
+                self.sig_gate = min(1.0, max(0.0, (self.sig_t - self.gate_t0) / max(self.gate_w, 1e-9)))
         for kk in [kk for kk in self.lf_start if kk < k - self.J - 1]:
             del self.lf_start[kk]
         for kk in [kk for kk in self.p_hist if kk < k - self.J]:
@@ -507,6 +798,11 @@ class Dealer:
             M += self.A[kk % self.BUF]
         if from_now:
             M += self.A[k % self.BUF] * max(0.0, (10 - self.row) / 10.0)
+        if self.event_mode == "informed" and self.events:
+            for kk in range(k + 1, last + 1):              # jumps still to land (one at the start of k has landed)
+                M += self.Aev[kk % self.BUF]
+        if self.sig_gate != 1.0:
+            M = M * self.sig_gate
         return M
 
     def _event_factor(self, k):
@@ -555,10 +851,15 @@ class Dealer:
 
     def on_customer_result(self, result):
         try:
+            self.n_res += 1
+            if result.get("traded"):
+                self.n_won += 1
             info = self.qlog.pop(result.get("order_id"), None)
             if info is None:
                 return None
             c, buy, f, e_us = info[:4]
+            if result.get("traded") and len(info) > 4 and self.cust_delta is not None:
+                self.cust_delta[info[4]] += -info[5] if buy else info[5]
             if result.get("traded") and len(info) > 4 and result.get("price") is not None:
                 self.fl_pending.append(((self.last_k or 0) + self.horizon, info[4],
                                         -info[5] if buy else info[5], float(result["price"])))
@@ -602,11 +903,19 @@ class Dealer:
     def _quote(self, orders, market, portfolio):
         if not orders:
             return {}
-        if not self.ready:
-            self._setup(market)
+        self._ensure(market)
+        if self.quote_from_row > 0 and self.k_version is not None:
+            try:
+                kq = int(market.get("interval_id", 0) or 0); vq = market.get("price_version")
+                if kq == self.last_k and kq == self.quoted_k and vq is not None:
+                    r = (int(vq) - self.k_version) * self.vscale
+                    if 0 < r < self.quote_from_row and                             time.monotonic() - self.t_int < self.quote_time_frac * self.int_secs:
+                        return {}                     # keep the quotes we have; hedge() follows at once
+            except Exception:
+                pass
         k = self._update(market, portfolio)
         self._ingest(orders, k)
-        if self.fast_row0 and self.row == 0 and self.last_version is not None:
+        if self.fast_row0 and not self.early_book and self.row == 0 and self.last_version is not None:
             return {}                         # quotes from the next price update; matching uses the latest quote
         if _breach_count is not None:
             try:
@@ -614,8 +923,7 @@ class Dealer:
                     return {o["order_id"]: None for o in orders}
             except Exception:
                 pass
-        posd = portfolio.get("positions", {})
-        pos = np.array([float(posd.get(p, 0.0)) for p in self.prods])
+        pos = self._arr(portfolio.get("positions"), 0.0)
         M = self._expected(k)
         mp = self.beta @ M
         lim_l, lim_s = self._limits(k)
@@ -626,53 +934,105 @@ class Dealer:
         E = self.E
         cust_ok = np.clip((self.limit_hi_bps - E) / max(self.limit_hi_bps - self.lim_lo_bps, 1e-9), 0.0, 1.0)
         rows = []
-        for o in orders:
-            i = self.ix.get(o.get("product_id"))
-            if i is None or not np.isfinite(fair[i]):
-                rows.append(None); continue
-            q = float(o["quantity"])
-            buy = o["side"] == "BUY"
-            d = -q if buy else q
-            f = fair[i]
-            V = f * (1.0 + self.w_alpha * mp[i])
-            L = self.il[i] if d > 0 else self.ish[i]
-            skew = self.skew_bps * 1e-4 * f * (pos[i] + d / 2.0) / max(L, 1.0)
-            R = V - skew
-            hc = f * (self.fee[i] + (q + 1.0) / (2.0 * self.liq[i])) + self.fee_u[i]
-            uw = 1.0 if self.hedge_mode == "flatten" else self.unwind_w
-            uc = self.unc_z * self.I_sd[i] * f
-            Rb = (R + uw * hc + uc) if buy else (R - uw * hc - uc)
-            c = o.get("customer_id")
-            if self.learner:
-                price = f * (1 + E * 1e-4) if buy else f * (1 - E * 1e-4)
-                val = (price - Rb) if buy else (Rb - price)
-                bonus = self.bmul * (self.order_bonus + self.vol_bonus_bps * 1e-4 * q * price)
-                obj = (q * val + bonus) * (self._survival(c) * cust_ok)
-                okm = (q * val + bonus >= self.min_value_bps * 1e-4 * f * q) & (E >= -self.through_max_bps)
-                obj = np.where(okm, obj, -np.inf)
-                jb = int(np.argmax(obj))
-                if not np.isfinite(obj[jb]) or obj[jb] <= 0:
+        uw = 1.0 if self.hedge_mode == "flatten" else self.unwind_w
+        if self.learner and orders and getattr(self, "_vec", True):
+            # vectorised over RFQs (same arithmetic as the per-RFQ loop below): quote() runs on every price update
+            n0 = len(orders)
+            ii = np.full(n0, -1, dtype=int); qq = np.zeros(n0); bb = np.zeros(n0, dtype=bool)
+            custs = [None] * n0
+            for j, o in enumerate(orders):
+                i = self.ix.get(o.get("product_id"))
+                try:
+                    qq[j] = float(o["quantity"])
+                    if i is not None:
+                        ii[j] = i
+                except Exception:
+                    pass
+                bb[j] = o.get("side") == "BUY"
+                custs[j] = o.get("customer_id")
+            ok = ii >= 0
+            ic = np.where(ok, ii, 0)
+            f = fair[ic]
+            ok &= np.isfinite(f) & (f > 0) & (qq > 0)
+            f = np.where(ok, f, 1.0)
+            d = np.where(bb, -qq, qq)
+            V = f * (1.0 + self.w_alpha * mp[ic])
+            L = np.where(d > 0, self.il[ic], self.ish[ic])
+            R = V - self.skew_bps * 1e-4 * f * (pos[ic] + d / 2.0) / np.maximum(L, 1.0)
+            hc = f * (self.fee[ic] + (qq + 1.0) / (2.0 * self.liq[ic])) + self.fee_u[ic]
+            uc = self.unc_z * self.I_sd[ic] * f
+            Rb = np.where(bb, R + uw * hc + uc, R - uw * hc - uc)
+            sg = np.where(bb, 1.0, -1.0)
+            P = f[:, None] * (1.0 + sg[:, None] * E[None, :] * 1e-4)
+            gval = qq[:, None] * (sg[:, None] * (P - Rb[:, None])) +                 self.bmul * (self.order_bonus + self.vol_bonus_bps * 1e-4 * qq[:, None] * P)
+            uniq = {}; surv = []
+            for c in custs:
+                if c not in uniq:
+                    uniq[c] = len(surv); surv.append(self._survival(c))
+            Sm = np.array(surv)[[uniq[c] for c in custs]]
+            okm = (gval >= self.min_value_bps * 1e-4 * (f * qq)[:, None]) & (E >= -self.through_max_bps)[None, :]
+            obj = np.where(okm, gval * Sm * cust_ok[None, :], -np.inf)
+            jb = np.argmax(obj, axis=1)
+            best = obj[np.arange(n0), jb]
+            valid = ok & np.isfinite(best) & (best > 0)
+            for j, o in enumerate(orders):
+                if not valid[j]:
                     rows.append(None); continue
-                px = float(price[jb]); score = float(obj[jb]); e_us = float(E[jb])
-            else:
-                bonus = self.bmul * ((self.order_bonus / q) + f * self.vol_bonus_bps * 1e-4)
-                if buy:
-                    px = max(Rb + f * self.edge_bps * 1e-4 - bonus, f * (1 - self.through_max_bps * 1e-4))
-                    if px > f * (1 + self.limit_hi_bps * 1e-4):
+                b = int(jb[j])
+                rows.append((o["order_id"], int(ii[j]), float(d[j]), float(P[j, b]), float(best[j]), bool(bb[j]), custs[j],
+                             float(f[j]), float(E[b])))
+        else:
+            for o in orders:
+                i = self.ix.get(o.get("product_id"))
+                if i is None or not np.isfinite(fair[i]):
+                    rows.append(None); continue
+                q = float(o["quantity"])
+                buy = o["side"] == "BUY"
+                d = -q if buy else q
+                f = fair[i]
+                V = f * (1.0 + self.w_alpha * mp[i])
+                L = self.il[i] if d > 0 else self.ish[i]
+                skew = self.skew_bps * 1e-4 * f * (pos[i] + d / 2.0) / max(L, 1.0)
+                R = V - skew
+                hc = f * (self.fee[i] + (q + 1.0) / (2.0 * self.liq[i])) + self.fee_u[i]
+                uw = 1.0 if self.hedge_mode == "flatten" else self.unwind_w
+                uc = self.unc_z * self.I_sd[i] * f
+                Rb = (R + uw * hc + uc) if buy else (R - uw * hc - uc)
+                c = o.get("customer_id")
+                if self.learner:
+                    price = f * (1 + E * 1e-4) if buy else f * (1 - E * 1e-4)
+                    val = (price - Rb) if buy else (Rb - price)
+                    bonus = self.bmul * (self.order_bonus + self.vol_bonus_bps * 1e-4 * q * price)
+                    obj = (q * val + bonus) * (self._survival(c) * cust_ok)
+                    okm = (q * val + bonus >= self.min_value_bps * 1e-4 * f * q) & (E >= -self.through_max_bps)
+                    obj = np.where(okm, obj, -np.inf)
+                    jb = int(np.argmax(obj))
+                    if not np.isfinite(obj[jb]) or obj[jb] <= 0:
                         rows.append(None); continue
+                    px = float(price[jb]); score = float(obj[jb]); e_us = float(E[jb])
                 else:
-                    px = min(Rb - f * self.edge_bps * 1e-4 + bonus, f * (1 + self.through_max_bps * 1e-4))
-                    if px < f * (1 - self.limit_hi_bps * 1e-4):
-                        rows.append(None); continue
-                score = ((px - Rb) if buy else (Rb - px)) * q
-                e_us = ((px / f - 1) if buy else (1 - px / f)) * 1e4
-            rows.append((o["order_id"], i, d, px, score, buy, c, f, e_us))
+                    bonus = self.bmul * ((self.order_bonus / q) + f * self.vol_bonus_bps * 1e-4)
+                    if buy:
+                        px = max(Rb + f * self.edge_bps * 1e-4 - bonus, f * (1 - self.through_max_bps * 1e-4))
+                        if px > f * (1 + self.limit_hi_bps * 1e-4):
+                            rows.append(None); continue
+                    else:
+                        px = min(Rb - f * self.edge_bps * 1e-4 + bonus, f * (1 + self.through_max_bps * 1e-4))
+                        if px < f * (1 - self.limit_hi_bps * 1e-4):
+                            rows.append(None); continue
+                    score = ((px - Rb) if buy else (Rb - px)) * q
+                    e_us = ((px / f - 1) if buy else (1 - px / f)) * 1e4
+                rows.append((o["order_id"], i, d, px, score, buy, c, f, e_us))
         order_idx = sorted([j for j, r in enumerate(rows) if r is not None], key=lambda j: -rows[j][4])
         up = np.zeros(len(self.prods)); dn = np.zeros(len(self.prods))
         gup = np.zeros(len(self.g_il)); gdn = np.zeros(len(self.g_il))
         gpos = self.G @ pos
         g_lim = self.cap_frac * np.minimum(self.g_il, self.g_mr)
         out = {o["order_id"]: None for o in orders}
+        pb = np.zeros(len(self.prods)); ps = np.zeros(len(self.prods))
+        f_up, f_dn = self._infl_bounds()                  # our trades in flight: count the worst case on each side
+        up = up + f_up; dn = dn + f_dn
+        gup = gup + self.Gp @ f_up + self.Gm @ f_dn; gdn = gdn + self.Gp @ f_dn + self.Gm @ f_up
         for j in order_idx:
             oid, i, d, px, score, buy, c, f, e_us = rows[j]
             if d > 0:
@@ -702,15 +1062,294 @@ class Dealer:
                     gdn[gk] -= cc
             out[oid] = round_quote(px, self.tick[i], "BUY" if buy else "SELL")
             self.qlog[oid] = (c, buy, f, e_us, i, abs(d))
+            if buy:
+                ps[i] -= d                                # customer BUY: we sell |d|
+            else:
+                pb[i] += d
+        # what on_market() must assume filled at the next match: every quote sent this interval, not only this call's
+        # (a cancel can arrive after the match, so an earlier, larger quote may still fill)
+        if self.pend_b is not None and getattr(self, "pend_k", None) == k:
+            pb = np.maximum(pb, self.pend_b); ps = np.maximum(ps, self.pend_s)
+        self.pend_b = pb; self.pend_s = ps; self.pend_k = k
+        self.quoted_k = k
         return out
 
     # ------------------------------------------------------------------------------------------------------------
     def hedge(self, market, portfolio):
         try:
-            return self._hedge(market, portfolio)
+            out = self._hedge(market, portfolio)
         except Exception:
             self.failed += 1
             return []
+        try:
+            self._infl_push(out, False)
+        except Exception:
+            pass
+        return out
+
+    # ---- in-flight trades ---------------------------------------------------------------------------------------
+    def _infl_push(self, items, is_om):
+        if not items:
+            return
+        d = {}
+        for tr in items:
+            if isinstance(tr, dict):
+                p, side, q = tr.get("product_id"), tr.get("side"), tr.get("quantity")
+            else:
+                p, side, q = tr[0], tr[1], tr[2]
+            i = self.ix.get(p)
+            if i is None:
+                continue
+            d[i] = d.get(i, 0.0) + (float(q) if side == "BUY" else -float(q))
+        if d:
+            self.infl.append([d, time.monotonic(), max(1, -(-len(items) // 500)), is_om, np.zeros(len(self.prods))])
+
+    def _infl_bounds(self):
+        """(most our in-flight trades can add, most they can subtract) per product; stale entries (no ack within two
+        intervals, e.g. after a reconnect) are dropped."""
+        n = len(self.prods)
+        up = np.zeros(n); dn = np.zeros(n)
+        if not self.infl:
+            return up, dn
+        t = time.monotonic() - 2.0 * max(self.int_secs, 1.0)
+        self.infl = [e for e in self.infl if e[1] >= t]
+        for e in self.infl:
+            for i, q in e[0].items():
+                if q > 0:
+                    up[i] += q
+                else:
+                    dn[i] -= q
+        return up, dn
+
+    def _infl_pop(self, ack):
+        """The ack of our oldest in-flight batch: drop it. Returns (its entry, filled vector) or (None, None)."""
+        if not self.infl:
+            return None, None
+        e = self.infl[0]
+        e[2] -= 1                                 # acks still due (the runner splits batches above 500 trades)
+        for x in ack.get("executions") or []:
+            i = self.ix.get(x.get("product_id"))
+            if i is not None:
+                q = float(x.get("quantity", 0.0))
+                e[4][i] += q if x.get("side") == "BUY" else -q
+        if e[2] <= 0:
+            self.infl.pop(0)
+            return e, e[4]
+        return None, None
+
+    def on_ack(self, ack):
+        """The exchange's reply to a trade batch. In-flight bookkeeping for every batch; for the early book's batch,
+        correct our impact for what did not fill (exact, from the executions), then resume impact tracking."""
+        try:
+            if not isinstance(ack, dict):
+                return None
+            is_trade_ack = "executions" in ack or (ack.get("status") == "rejected" and "order_id" not in ack
+                                                   and ack.get("code") in ("STALE_PRICE", "INVALID", "TRADING_HALTED"))
+            if not is_trade_ack:
+                return None                      # quote acks (STALE_QUOTE, accepted with/without errors)
+            ent, got = self._infl_pop(ack)
+            if ent is not None and not ent[3] and self.om_pending and self.om_base is not None:
+                # an older hedge batch that was in flight when on_market() ran: on_market() assumed it filled in full
+                sent = np.zeros(len(self.prods))
+                for i, q in ent[0].items():
+                    sent[i] = q
+                self.om_base = self.om_base - (sent - got)
+                return None
+            if ent is None or not ent[3]:
+                return None                      # a hedge batch (or one not complete yet): hedge() reconciles it
+            if not self.om_pending:
+                return None
+            filled = np.zeros(len(self.prods))
+            due = (self.last_k or 0) + self.horizon
+            for e in ack.get("executions") or []:
+                i = self.ix.get(e.get("product_id"))
+                if i is not None:
+                    q = float(e.get("quantity", 0.0))
+                    sq = q if e.get("side") == "BUY" else -q
+                    filled[i] += sq
+                    if self.bk_from is not None and e.get("price") is not None and q > 0:
+                        pr = float(e["price"])
+                        fee = e.get("fee")
+                        fee = float(fee) if fee is not None else self.fee[i] * pr * q + self.fee_u[i] * q
+                        self.bk_pending.append((due, int(i), sq, pr, fee))
+            miss = self.om_int - filled
+            j = np.nonzero(np.abs(miss) > 0.5)[0]
+            if len(j):
+                d = np.zeros(len(self.prods)); d[j] = -miss[j] / self.liq[j]
+                self._imp_add(d)
+                self.own_only += d
+                self.Rown[:, self.grow % self.AGES] += d
+                if self.om_base is not None:
+                    self.om_base = self.om_base - miss
+                if self.c_pend is not None:
+                    self.c_pend = self.c_pend - miss
+            self.exp_screen = None                # the next price update re-bases the impact tracker
+            self.om_pending = False
+        except Exception:
+            self.om_pending = False
+        return None
+
+    def on_market(self, market, portfolio, exchange=None):
+        """Live runner: called first on every new market. Returns the row-0 alpha book as one trades action."""
+        try:
+            out = self._on_market(market, portfolio)
+        except Exception:
+            self.failed += 1
+            return []
+        try:
+            for act in out or []:
+                self._infl_push(act.get("trades"), True)
+        except Exception:
+            pass
+        return out
+
+    def _on_market(self, market, portfolio):
+        if not self.early_book or not self.book or 0 not in self.book_rows or market.get("closing"):
+            return []
+        k = int(market.get("interval_id", 0) or 0)
+        if k == self.last_k:
+            return []                               # a reconnect snapshot of the same interval
+        self.om_pending = False
+        self._ensure(market)
+        if _breach_count is not None:
+            try:
+                if _breach_count(portfolio) >= self.max_breaches - 1:
+                    return []
+            except Exception:
+                pass
+        k = self._update(market, portfolio, fast=True)
+        pos = self._arr(portfolio.get("positions"), 0.0)
+        self.expect_pos = None
+        act = market.get("active_orders")
+        if act:
+            self._ingest(act, k)
+        # The last match's customer fills are not in this portfolio yet: every trade is capped as if all our open quotes
+        # in its own direction filled (worst case for limits and max_risk); hedge() re-targets once fills are known.
+        n = len(self.prods)
+        pend_b = self.pend_b if self.pend_b is not None else np.zeros(n)
+        pend_s = self.pend_s if self.pend_s is not None else np.zeros(n)
+        self.pend_b = None; self.pend_s = None
+        # our hedge batches still in flight: the target assumes they fill, the caps that they may or may not
+        f_up, f_dn = self._infl_bounds()
+        pend_b = pend_b + f_up; pend_s = pend_s + f_dn
+        pos_f = pos + f_up - f_dn
+        tgt = self._targets(k)
+        mp = self._mp_book
+        self.c_sign = np.sign(mp)
+        d = tgt - pos_f
+        buy = (tgt > 0) & (d >= self.book_min)
+        sell = (tgt < 0) & (d <= -self.book_min)
+        if not self.book_formula:
+            buy &= self.is_ind; sell &= self.is_ind
+        act_m = (buy | sell) & self.tradable
+        sgn = np.where(buy, 1.0, -1.0)
+        worst = np.where(buy, pos + pend_b, pos - pend_s)
+        # product cap (as _allowed): inside cap_frac x min(interval limit, max_risk), or no further beyond
+        cap_p = self.cap_frac * np.minimum(np.where(buy, self.il, self.ish), self.mr)
+        allow = np.maximum(np.where(buy, cap_p - worst, worst + cap_p), 0.0)     # never past the cap on its side
+        q = np.floor(np.minimum(np.abs(d), allow) / self.lot + 1e-9) * self.lot
+        q = np.where(act_m, q, 0.0)
+        # group caps: a group passes if it stays inside its cap even with every trade and every pending fill against
+        # it; products in a group that fails this (conservative) test go through the sequential per-product check
+        # group caps, worst case: every pending quote in the group (traded product or not) may have filled, either way.
+        # hi / lo bound the group's position over the whole batch; a group that can leave its cap sends its products to
+        # the exact sequential check below
+        seq = None
+        qv = q
+        if len(self.g_il):
+            cap_g = self.cap_frac * np.minimum(self.g_il, self.g_mr)
+            Gp, Gm = self.Gp, self.Gm
+            gpos = self.G @ pos
+            g_up = Gp @ pend_b + Gm @ pend_s               # most the pending fills can add / subtract
+            g_dn = Gp @ pend_s + Gm @ pend_b
+            qb = np.where(buy, q, 0.0); qs = q - qb
+            hi = gpos + g_up + Gp @ qb + Gm @ qs
+            lo = gpos - g_dn - Gp @ qs - Gm @ qb
+            bad = (hi > cap_g + 1e-9) | (lo < -cap_g - 1e-9)
+            if bad.any():
+                seq = (np.abs(self.G[bad]).sum(0) > 0) & (q > 0)
+                if not seq.any():
+                    seq = None
+        if seq is not None:
+            self.seq_books += 1
+            qv = np.where(seq, 0.0, q)
+            gcur = (gpos + self.G @ (sgn * qv)).tolist()   # running group positions incl. the vector part
+            gul = g_up.tolist(); gdl = g_dn.tolist(); capl = cap_g.tolist(); lotl = self.lot
+            for i in np.nonzero(seq)[0].tolist():
+                si = float(sgn[i]); qi = float(q[i])
+                gw = self.groups_w[i]
+                for g, w in gw:
+                    b = si * w
+                    if b > 0:
+                        lim = (capl[g] - (gcur[g] + gul[g])) / b
+                    elif b < 0:
+                        lim = ((gcur[g] - gdl[g]) + capl[g]) / (-b)
+                    else:
+                        continue
+                    if lim < qi:
+                        qi = max(lim, 0.0)
+                lt = float(lotl[i])
+                qi = float(int(qi / lt + 1e-9) * lt)
+                if qi > 0:
+                    for g, w in gw:
+                        gcur[g] += w * si * qi
+                    qv[i] = qi
+        dq = sgn * qv
+        delta = dq.copy()
+        if self.book_lambda is not None:
+            a_l = np.maximum(np.abs(mp) - self.fee, 0.0) * self.book_lambda
+            lims = np.round(self.fair * np.exp(np.where(buy, a_l, -a_l)), 4).tolist()   # short JSON for the runner
+        else:
+            lims = None
+        items = []
+        nz = np.nonzero(qv > 0)[0]
+        if len(nz):
+            imp = dq / self.liq
+            self._imp_add(imp)
+            self.own_only = self.own_only + imp
+            self.Rown[:, self.grow % self.AGES] += imp
+            if self.exp_screen is not None:
+                self.exp_screen = self.exp_screen * np.exp(imp)
+            prods = self.prods; ql = qv.tolist(); bl = buy.tolist(); nch = int(self.book_chunks)
+            for i in nz.tolist():
+                qi = ql[i]; side = "BUY" if bl[i] else "SELL"
+                if lims is None:
+                    items.append({"product_id": prods[i], "side": side, "quantity": qi})
+                    continue
+                nc = max(1, min(nch, int(qi // 2)))
+                base = int(qi // nc); rem = int(qi - base * nc); lm = lims[i]
+                for c in range(nc):
+                    qc = float(base + (1 if c < rem else 0))
+                    if qc > 0:
+                        items.append({"product_id": prods[i], "side": side, "quantity": qc, "limit_price": lm})
+        self.c_pend = delta
+        self.om_k = k; self.om_base = pos_f + delta; self.cust_delta = np.zeros(n)
+        self.om_adj = set(np.nonzero(act_m & (worst != pos))[0].tolist())
+        if len(items) > 480:                                 # one message; anything cut is corrected by on_ack()
+            items = items[:480]
+        self.om_int = delta.copy(); self.om_pending = bool(items)
+        if not items:
+            return []
+        return [{"type": "trades", "trades": items}]
+
+    def _book(self, k, pos, trades, only):
+        """Row-0 alpha book: trade every candidate product toward its target (only: restrict to these indices)."""
+        tgt = self._targets(k)
+        cand = np.arange(len(self.prods)) if self.book_formula else self.ind_rows
+        if only is not None:
+            cand = [i for i in cand if int(i) in only]
+        mp = self._mp_book
+        self.c_sign = np.sign(mp)
+        for i in cand:
+            t = tgt[i]
+            lim = None
+            if self.book_lambda is not None:
+                a = max(abs(mp[i]) - self.fee[i], 0.0) * self.book_lambda
+                lim = self.fair[i] * math.exp(a if t > 0 else -a)
+            if t > 0 and t - pos[i] >= self.book_min:
+                self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)
+            elif t < 0 and t - pos[i] <= -self.book_min:
+                self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)
 
     def _allowed(self, i, s, pos, cap_p, cap_g):
         """Largest q >= 0 such that a trade of s*q (s = +-1) on product i leaves the product inside cap_p and every
@@ -753,6 +1392,8 @@ class Dealer:
                 if qc > 0:
                     trades.append((self.prods[i], side, qc, float(limit)))
         self._imp_add_one(i, s * q / self.liq[i])
+        self.own_only[i] += s * q / self.liq[i]
+        self.Rown[i, self.grow % self.AGES] += s * q / self.liq[i]
         if self.exp_screen is not None:
             self.exp_screen[i] *= math.exp(s * q / self.liq[i])
         pos[i] += s * q
@@ -769,20 +1410,28 @@ class Dealer:
             if len(j):
                 d = np.zeros(len(self.own_I)); d[j] = -miss[j] / self.liq[j]
                 self._imp_add(d)
+                self.own_only += d
+                self.Rown[:, self.grow % self.AGES] += d
                 if self.exp_screen is not None:
                     self.exp_screen[j] *= np.exp(-miss[j] / self.liq[j])
         self.expect_pos = None
 
     def _hedge(self, market, portfolio):
-        if not self.ready:
-            self._setup(market)
+        self._ensure(market)
         k_prev = self.last_k
         k = self._update(market, portfolio)
         self._tick()
         closing = bool(market.get("closing"))
-        posd = portfolio.get("positions", {})
-        pos = np.array([float(posd.get(p, 0.0)) for p in self.prods])
-        self._reconcile(pos, k != k_prev)
+        pos = self._arr(portfolio.get("positions"), 0.0)
+        early = self.om_k is not None and self.om_k == k
+        if early and self.om_base is not None:
+            self.expect_pos = self.om_base + self.cust_delta      # what we hold if every book trade filled
+            self.om_base = None
+            self.om_only = set(int(i) for i in np.nonzero(np.abs(self.cust_delta) > 0.5)[0]) | getattr(self, "om_adj", set())
+            self.om_adj = set()
+            self._reconcile(pos, False)
+        else:
+            self._reconcile(pos, k != k_prev)
         act = market.get("active_orders")
         if act and not closing:
             self._ingest(act, k)              # idempotent; covers the case where quote() was not called first
@@ -820,23 +1469,35 @@ class Dealer:
                     units = min(abs(pos[i]), math.ceil(ex / w))
                     self._trade(trades, i, -units if pos[i] > 0 else units, pos)
                     ex -= units * w
-        if self.book and not closing and self.row in self.book_rows:
-            tgt = self._targets(k)
-            cand = np.arange(len(self.prods)) if self.book_formula else self.ind_rows
-            mp = self._mp_book
-            self.c_sign = np.sign(mp)
+        faded = set()
+        if self.fade and not closing and self.screen is not None and k <= self.n_int - self.fade_until:
+            Mf = self._expected(k, from_now=True)
+            mpf = self.beta @ Mf
+            okf = np.isfinite(self.screen) & (self.screen > 0) & np.isfinite(self.fair) & (self.fair > 0)
+            I = np.where(okf, np.log(np.where(okf, self.screen, 1.0) / np.where(okf, self.fair, 1.0)), 0.0)
+            I_oth = I - self.own_only                     # fade other dealers' impact, never our own (no self round trips)
+            thr = self.fee + self.fade_margin + self.unc_z * self.I_sd
+            sell = np.maximum(0.0, np.minimum(I - mpf - thr, I_oth))      # the part of the overshoot the others caused
+            buy = np.maximum(0.0, np.minimum(mpf - I - thr, -I_oth))
+            amt = np.where(okf, sell - buy, 0.0)
+            for i in np.nonzero(amt != 0.0)[0]:
+                s_ = -1.0 if amt[i] > 0 else 1.0
+                q = math.floor(self.fade_k * self.liq[i] * abs(amt[i]))
+                if q < self.fade_min:
+                    continue
+                lim = self.fair[i] * math.exp(mpf[i] - s_ * thr[i])
+                self._trade(trades, i, s_ * q, pos, book=True, limit=lim)
+                faded.add(int(i))
+        if self.book and not closing and (self.row in self.book_rows or (early and getattr(self, "om_only", None))):
             pos0 = pos.copy()
-            for i in cand:
-                t = tgt[i]
-                lim = None
-                if self.book_lambda is not None:
-                    a = max(abs(mp[i]) - self.fee[i], 0.0) * self.book_lambda
-                    lim = self.fair[i] * math.exp(a if t > 0 else -a)
-                if t > 0 and t - pos[i] >= self.book_min:
-                    self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)
-                elif t < 0 and t - pos[i] <= -self.book_min:
-                    self._trade(trades, i, t - pos[i], pos, book=True, limit=lim)
-        if self.book and not closing and self.row in self.book_rows:
+            if early:
+                only = getattr(self, "om_only", set()) - faded   # the early book ran: only re-target what fills moved
+                self.om_only = set()
+            else:
+                cand = np.arange(len(self.prods)) if self.book_formula else self.ind_rows
+                only = None if not faded else set(int(i) for i in cand) - faded
+            if only is None or only:
+                self._book(k, pos, trades, only)
             self.c_pend = pos - pos0            # intended book trades; counted when reconciled (limits may reject)
         self.expect_pos = pos.copy() if trades else None
         return trades
@@ -853,7 +1514,7 @@ class Dealer:
         if ef is not None:
             lim_l = lim_l * ef; lim_s = lim_s * ef
         a = np.maximum(np.abs(mp) - self.fee, 0.0)
-        t = self.liq * a / (self.book_gamma * (1.0 + self.crowd_w * self.crowd))
+        t = self.liq * a * self.book_scale / (self.book_gamma * (1.0 + self.crowd_w * self.crowd))
         t = np.where(mp > 0, np.minimum(t, self.book_frac * lim_l), -np.minimum(t, self.book_frac * lim_s))
         if not self.book_formula:
             t = np.where(self.is_ind, t, 0.0)

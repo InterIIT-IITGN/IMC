@@ -1,0 +1,5 @@
+crowd mixed6 order random sessions 11 x 400 intervals opts {"field_scale": 4, "version_on_trade": true} (257 s)
+candidate                      pnl      se     diff      se   fills   notional     edge       inv    fees   impact ex_units    pen  brch    crowd
+kalp_new_final              129208   12559        0       0    5780   14318598   -44371    406200   33144   199477   485273      0   0.0   -10806
+kalp_new_fast               129208   12559        0       0    5780   14318598   -44371    406200   33144   199477   485273      0   0.0   -10806
+sayeed                      129208   12559        0       0    5780   14318598   -44371    406200   33144   199477   485273      0   0.0   -10806
