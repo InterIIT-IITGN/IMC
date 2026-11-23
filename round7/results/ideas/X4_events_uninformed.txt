@@ -1,0 +1,6 @@
+round7/strategies/kalp_r7_port.py round=r7 source=synth field=informed sessions=16 intervals=200 opts={"n_events":30,"event_mean":[1.0,3.0],"event_informed":false} base={} (85s)
+  # config                                                          pnl     se    diff    dse ploss  fills  notional     edge      inv  impact   fees    pen  brch  dumb  neut smart
+  0 {}                                                           115682   9393       0      0  0.00  19038  36814936      591   177980   51114  11774      0   0.0  4352  9755  4931
+  1 {"event_scale": 0.5}                                         114639   9283   -1044    847  0.00  18940  36565177      643   176762   50997  11769      1   0.0  4324  9714  4901
+  2 {"event_scale": 0.5, "event_pad": 1}                         115804   9000     122    864  0.00  18978  36592414      582   177818   50850  11746      0   0.0  4335  9726  4918
+  3 {"event_mode": "informed"}                                   115346   9021    -336   1247  0.00  18942  36511412      533   178777   52033  11930      0   0.0  4330  9707  4905

@@ -1,0 +1,9 @@
+# B3
+$ python -m round6.sim.grid round7/strategies/kalp_r7_exp.py --round r7 --sessions 16 --intervals 200 --seed 7100 --workers 11 --list '[{}, {"q10_mult":1.5}, {"q10_mult":2.0}, {"q10_mult":0.5}]'
+round7/strategies/kalp_r7_exp.py round=r7 source=synth field=informed sessions=16 intervals=200 opts={} base={} (100s)
+  # config                                                          pnl     se    diff    dse ploss  fills  notional     edge      inv  impact   fees    pen  brch  dumb  neut smart
+  0 {}                                                           123475  11745       0      0  0.00  18873  36011282      416   187504   52590  11854      0   0.0  4312  9653  4908
+  1 {"q10_mult": 1.5}                                            121395  11484   -2080    926  0.00  19193  37663021     -317   186329   52736  11880      0   0.0  4388  9795  5010
+  2 {"q10_mult": 2.0}                                            120820  11402   -2656    970  0.00  19183  38462102     -998   186856   53098  11940      1   0.0  4385  9787  5012
+  3 {"q10_mult": 0.5}                                            125496  11840    2020    689  0.00  18148  33657257     1180   188291   52184  11789      1   0.0  4160  9302  4686
+# exit 0 in 101 s

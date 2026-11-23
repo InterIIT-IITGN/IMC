@@ -1,0 +1,8 @@
+# C3
+$ python -m round6.sim.arena_pair --round r7 --sessions 8 --intervals 100 --seed 7300 --workers 11 --crowd mixed6 --order last --cands '{"base": ["round7/strategies/kalp_r7_port.py", {}], "cap90": ["round7/strategies/kalp_r7_port.py", {"cap_frac":0.9}], "hf95": ["round7/strategies/kalp_r7_port.py", {"hedge_frac":0.95}]}'
+crowd mixed6 order last sessions 8 x 100 intervals opts {} (85 s)
+candidate                      pnl      se     diff      se   fills   notional     edge       inv    fees   impact ex_units    pen  brch    crowd
+base                         12171    5993        0       0    1388    3651454    -4859     56025    5240    33717   108152     37   0.0     2128
+cap90                        12545    4923      374    2191    1164    2968235    -3509     51089    4933    30097   102091      5   0.0     1677
+hf95                         10324    5587    -1848    2298    1149    3172757    -4397     54451    6477    33235   136398     18   0.0     2837
+# exit 0 in 85 s

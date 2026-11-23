@@ -37,6 +37,8 @@ class Field:
         "informed": {"smart": (0.5, 10, 25), "dumb": (1.0, -10, 2), "neutral": (0.9, 1, 8)},
         "fierce": {"smart": (0.6, 4, 15), "dumb": (1.0, -18, -4), "neutral": (1.0, -3, 4)},
         "brutal": {"smart": (0.8, 0, 8), "dumb": (1.0, -25, -8), "neutral": (1.0, -6, 1)},
+        # R5-like flow buyers: every RFQ quoted through fair (8914/8511/4389 won 30-40% of R5's RFQs this way)
+        "war": {"smart": (1.0, -6, 4), "dumb": (1.0, -30, -10), "neutral": (1.0, -15, -3)},
     }
 
     def __init__(self, name="informed", types=None, seed=0, scale=1.0):
@@ -67,7 +69,7 @@ class Account:
         self.by_cust = {}            # customer -> [fills, units, notional, edge vs fair at match, markout 5 int]
         self.ex_units = 0.0; self.ex_notional = 0.0; self.impact_cost = 0.0; self.n_trades = 0
         self.errors = []; self.max_call = 0.0; self.calls = 0; self.slow = 0
-        self.traded = set()
+        self.traded = set(); self.breach_log = []
         self.fills = []              # (interval, product idx, signed qty, price, fair)
 
 
@@ -143,8 +145,11 @@ class ImpactBook:
 
 def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 0.012), cap_mult=1.0, hl_sigma=0.4,
                 damping=0.01, max_breaches=10, roster_types=None, record=False, horizon=5, rival_impact=None,
-                time_calls=False, broadcast=True, cheat=False, version_on_trade=False):
-    """bots: list of (label, dealer). Returns {label: summary dict}."""
+                time_calls=False, broadcast=True, cheat=False, version_on_trade=False, order_mode="random",
+                latency=0.0, stale=0.0):
+    """bots: list of (label, dealer). Returns {label: summary dict}.
+    order_mode: 'random' = dealers are called and their trades arrive in a random order each row; 'fixed' = in the
+    order of `bots` (the first is the fastest), e.g. to test a bot that is always last."""
     rng = np.random.default_rng(seed + 104729)
     tie_rng = np.random.default_rng(seed + 15485863)
     n = len(K.products); ng = len(K.groups)
@@ -157,6 +162,7 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
     events_public = [e["public"] for e in S.events]
     round_info = dict(K.round); round_info["NUM_INTERVALS"] = S.n_int
     pending_results = {lab: [] for lab in dealers}
+    pre_pos = {lab: None for lab in dealers}         # positions before the last match (what on_market() sees live)
     quotes = {}            # order_id -> {lab: price}
     types = roster_types or {}
     version = [0]
@@ -175,6 +181,13 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
     def portfolio(lab, k):
         a = acc[lab]
         pos = {K.products[i]: float(a.pos[i]) for i in a.traded}
+        return {"type": "portfolio", "positions": pos, "cash": a.cash, "breaches": a.breaches, "breach_count": a.breaches,
+                "interval_id": k, "fees_paid": a.fees, "penalties_paid": a.pen_int + a.pen_end + a.pen_mr + a.gpen_int}
+
+    def portfolio_pre(lab, k):
+        a = acc[lab]
+        pp = pre_pos[lab] if pre_pos[lab] is not None else a.pos
+        pos = {K.products[i]: float(pp[i]) for i in a.traded}
         return {"type": "portfolio", "positions": pos, "cash": a.cash, "breaches": a.breaches, "breach_count": a.breaches,
                 "interval_id": k, "fees_paid": a.fees, "penalties_paid": a.pen_int + a.pen_end + a.pen_mr + a.gpen_int}
 
@@ -199,7 +212,7 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
             a.max_call = max(a.max_call, dt); a.calls += 1; a.slow += dt > 1.0
         return out
 
-    def max_risk_check(lab, i):
+    def max_risk_check(lab, i, src="?", k=0, row=0):
         a = acc[lab]
         hit = 0
         x = abs(a.pos[i]) - K.max_risk[i]
@@ -213,14 +226,17 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
                 if e > 1e-9:
                     hit += 1; a.pen_mr += e * K.g_mr_pen[g]; a.cash -= e * K.g_mr_pen[g]
         if hit:
+            a.breach_log.append((k, row, src, K.products[i], float(a.pos[i]), float(K.max_risk[i]),
+                                 [int(g) for g in gs if abs(K.G[g] @ a.pos) > K.g_mr[g] + 1e-9]))
             a.breaches += hit
             if a.breaches > max_breaches and not a.halted:
                 a.halted = True
 
     def do_trades(lab, trades, row, k):
         a = acc[lab]
+        done = []
         if not trades or a.halted:
-            return
+            return done
         for tr in trades:
             if a.halted:
                 break
@@ -249,10 +265,15 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
             a.pos[i] += sg * q; a.cash -= sg * avg * q + fee; a.fees += fee; a.traded.add(i)
             a.ex_units += q; a.ex_notional += avg * q; a.n_trades += 1
             a.impact_cost += sg * (avg - fair) * q
-            max_risk_check(lab, i)
+            done.append({"product_id": p, "side": side, "quantity": q, "price": avg})
+            max_risk_check(lab, i, "exchange", k, row)
             screen[0] = None
             if version_on_trade:
                 version[0] += 1
+        # live, every trade batch is acknowledged with its executions (the runner then calls on_ack)
+        if hasattr(dealers[lab], "on_ack") and not a.halted:
+            call(lab, "on_ack", {"type": "ack", "status": "accepted", "executions": done})
+        return done
 
     def checkpoint(lab, final):
         a = acc[lab]
@@ -268,6 +289,23 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
         setattr(a, pen_attr, getattr(a, pen_attr) + c); setattr(a, gpen_attr, getattr(a, gpen_attr) + gc)
         a.cash -= c + gc
 
+    # latency model (live runner): the row-0 batch from on_market() lands after quote(); a hedge batch is late with
+    # probability `latency` (lands on the next row, after that row's on_market()/quote(), before its hedge()); a late batch
+    # is rejected whole (STALE_PRICE) with probability `stale`
+    lat_rng = np.random.default_rng(seed + 424242)
+    om_items = {}; deferred = {}
+
+    def land_late(lab, row, k):
+        if om_items.get(lab):
+            do_trades(lab, om_items.pop(lab), row, k)
+        if deferred.get(lab):
+            tr = deferred.pop(lab)
+            if lat_rng.random() < stale:
+                if hasattr(dealers[lab], "on_ack") and not acc[lab].halted:
+                    call(lab, "on_ack", {"type": "ack", "status": "rejected", "code": "STALE_PRICE"})
+            else:
+                do_trades(lab, tr, row, k)
+
     trace = [] if record else None
     for k in range(1, S.n_int + 1):
         r0 = TICKS * (k - 1)
@@ -281,9 +319,25 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
                 rival_impact(book, S, row, k, rng)
             # phase A: every dealer sees the pure tick (random order); its trades are collected, not executed yet
             order_labs = list(dealers)
-            if len(order_labs) > 1:
+            if len(order_labs) > 1 and order_mode == "random":
                 order_labs = [order_labs[j] for j in rng.permutation(len(order_labs))]
             collected = []
+            if row == r0:
+                # the runner calls on_market() first on a new market (before quote(), the fills and the results), with
+                # the portfolio from before the match; its trades go out at once, in arrival order
+                for lab in order_labs:
+                    if acc[lab].halted or not hasattr(dealers[lab], "on_market"):
+                        continue
+                    out = call(lab, "on_market", market(row, k, public, False), portfolio_pre(lab, k), None)
+                    items = []
+                    for act in out or []:
+                        if isinstance(act, dict) and act.get("type") == "trades":
+                            items += list(act.get("trades") or [])
+                    if latency > 0:
+                        om_items[lab] = items
+                    else:
+                        do_trades(lab, items, row, k)
+                    pre_pos[lab] = None
             for lab in order_labs:
                 if acc[lab].halted:
                     continue
@@ -307,6 +361,8 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
                                         d[lab] = px
                                 except Exception:
                                     pass
+                if latency > 0:
+                    land_late(lab, row, k)
                 m = market(row, k, public, False)
                 collected.append((lab, call(lab, "hedge", m, portfolio(lab, k))))
             # phase B: trades arrive in random order; after each batch every other dealer gets the price update
@@ -315,6 +371,9 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
             missed = set()          # in-flight dealers that saw an update they could not act on (runner: hedge_wanted)
             for lab, trades in collected:
                 if not trades:
+                    continue
+                if latency > 0 and lat_rng.random() < latency:
+                    deferred[lab] = trades; inflight.discard(lab)
                     continue
                 do_trades(lab, trades, row, k)
                 inflight.discard(lab)
@@ -335,6 +394,8 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
         # ---- match on the fair price of the last row
         row = r0 + TICKS - 1
         results = []
+        for lab in dealers:
+            pre_pos[lab] = acc[lab].pos.copy()
         for o in orders:
             i = K.idx[o["product_id"]]; fair = S.fair[row, i]; buy = o["side"] == "BUY"
             lim = fair * (1 + o["limit_bps"] / 1e4) if buy else fair * (1 - o["limit_bps"] / 1e4)
@@ -365,12 +426,12 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
                 c[0] += 1; c[1] += q; c[2] += best * q; c[3] += e; c[4] += mk
                 if record:
                     a.fills.append((k, i, sg * q, best, fair))
-                max_risk_check(winner, i)
+                max_risk_check(winner, i, "customer", k, row)
             for lab in dealers:
                 pending_results[lab].append({"type": "customer_result", "order_id": o["order_id"], "interval_id": k,
                                              "product_id": o["product_id"], "customer_id": o["customer_id"],
                                              "side": o["side"], "quantity": o["quantity"],
-                                             "price": best, "traded": winner == lab,
+                                             "price": best, "traded": winner == lab, "winner": winner,
                                              "status": "filled" if winner is not None else "expired"})
         quotes = {}
         for lab in dealers:
@@ -388,6 +449,8 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
                 for res in pending_results[lab]:
                     call(lab, "on_customer_result", res)
                 pending_results[lab] = []
+                if latency > 0:
+                    land_late(lab, row, S.n_int)
             m = market(row, S.n_int, [], True)
             do_trades(lab, call(lab, "hedge", m, portfolio(lab, S.n_int)), row, S.n_int)
     srow = min(last + S.close_ticks - 1 + TICKS * S.settle_delay, S.rows - 1)
@@ -402,7 +465,7 @@ def run_session(K, S, bots, field=None, seed=0, quote_every="last", cap=(0.003, 
         pen = a.pen_int + a.pen_end + a.pen_mr + a.gpen_int + a.gpen_end
         out[lab] = {"pnl": pnl, "n_fill": a.n_fill, "notional": a.notional, "units": a.units, "edge_fair": a.edge_fair,
                     "fees": a.fees, "impact_cost": a.impact_cost, "pen_int": a.pen_int + a.gpen_int,
-                    "pen_end": a.pen_end + a.gpen_end, "pen_mr": a.pen_mr, "breaches": a.breaches, "halted": a.halted,
+                    "pen_end": a.pen_end + a.gpen_end, "pen_mr": a.pen_mr, "breaches": a.breaches, "breach_log": a.breach_log, "halted": a.halted,
                     "inventory_pnl": pnl - a.edge_fair + a.fees + pen + a.impact_cost,
                     "ex_units": a.ex_units, "ex_notional": a.ex_notional, "n_trades": a.n_trades,
                     "by_cust": a.by_cust, "errors": a.errors[:5], "n_errors": len(a.errors),

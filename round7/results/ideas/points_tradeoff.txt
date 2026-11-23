@@ -1,0 +1,24 @@
+
+===== R4: gap to the next team below, percent (median; top-10 median)
+  PnL          5.0      2.9
+  orders      30.4     26.2
+  notional    52.6     25.1
+  teams with >= 1,000 orders and positive PnL: 15; us: PnL rank 18, orders 81959, points at P=2500: 2254
+  trade                               mean d(points), flow teams  share better   worst   best     us
+  order 3 / vol 10 (replay)                                 31.2          0.40    -208    246     61
+  order 4 / vol 8 (replay)                                   7.9          0.13    -106    213     61
+  order 3 / vol 3 (synthetic E8)                            26.1          0.40    -208    378    -35
+  order 10 / vol 10 (synthetic E8)                         -78.0          0.13    -610    213      0
+  q10_mult 0.5 (replay)                                     11.7          0.27    -106    213     61
+
+===== R5: gap to the next team below, percent (median; top-10 median)
+  PnL          3.7      2.2
+  orders      55.5     28.1
+  notional    30.4     19.2
+  teams with >= 1,000 orders and positive PnL: 15; us: PnL rank 10, orders 1, points at P=2500: 1044
+  trade                               mean d(points), flow teams  share better   worst   best     us
+  order 3 / vol 10 (replay)                                132.2          0.53     -97    610      0
+  order 4 / vol 8 (replay)                                  14.8          0.20     -97    213      0
+  order 3 / vol 3 (synthetic E8)                           101.9          0.53    -291    730      0
+  order 10 / vol 10 (synthetic E8)                        -107.0          0.20    -581    198   -246
+  q10_mult 0.5 (replay)                                     62.4          0.47     -97    371      0

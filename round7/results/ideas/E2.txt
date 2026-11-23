@@ -1,0 +1,24 @@
+# E2
+$ python -m round6.sim.run round7/strategies/kalp_r7_port.py round7/strategies/kalp_r7_port.py round7/strategies/kalp_r7_port.py round7/strategies/kalp_r7_port.py round7/strategies/kalp_r7_port.py round7/strategies/kalp_r7_port.py --round r7 --shared --sessions 6 --intervals 150 --seed 7600 --workers 6
+round=r7 source=synth field=informed sessions=6 intervals=150 shared=True opts={} (102s)
+bot                                              pnl      se       sd ploss   fills   notional     edge       inv    fees   impact   pen_i  pen_e  pen_mr  brch halt
+round7/strategies/kalp_r7_port.py               5827    9173    22470  0.50    1955    5163461    -7301    107813   11550    83110      25      0       0   0.0 0.00
+round7/strategies/kalp_r7_port.py               7499   12462    30526  0.50    1930    5343029    -7108    111154   11290    85239      18      0       0   0.0 0.00
+round7/strategies/kalp_r7_port.py              10421   13549    33188  0.50    2125    5709443    -7959    114306   11475    84421      31      0       0   0.0 0.00
+round7/strategies/kalp_r7_port.py              11871   15076    36928  0.50    1767    4751977    -6442    113994   11726    83940      16      0       0   0.0 0.00
+round7/strategies/kalp_r7_port.py              12580   12328    30197  0.33    2546    6428854    -7631    117995   11502    86270      12      0       0   0.0 0.00
+round7/strategies/kalp_r7_port.py               5492    9809    24027  0.33    2018    5269656    -6847    108580   11436    84799       5      0       0   0.0 0.00
+  flow by customer type: fills / notional / edge vs fair / 5-interval markout (per session)
+  round7/strategies/kalp_r7_port smart:    496   1373191    -978       71  dumb:    469   1129888   -2613     1262  neutral:    990   2660382   -3709     1514
+  round7/strategies/kalp_r7_port smart:    486   1405147    -671      -60  dumb:    458   1192874   -2794     1076  neutral:    987   2745007   -3643      574
+  round7/strategies/kalp_r7_port smart:    556   1536399    -948    -1341  dumb:    494   1221926   -2932     1310  neutral:   1076   2951117   -4079     1818
+  round7/strategies/kalp_r7_port smart:    462   1341401    -764     -782  dumb:    400    991445   -2345     1098  neutral:    905   2419131   -3333      554
+  round7/strategies/kalp_r7_port smart:    643   1744944    -713     -819  dumb:    604   1376789   -3029     1978  neutral:   1299   3307121   -3889     1755
+  round7/strategies/kalp_r7_port smart:    517   1413277    -758      -97  dumb:    476   1149579   -2717     1444  neutral:   1025   2706799   -3372      765
+  paired differences vs first bot:
+  round7/strategies/kalp_r7_port.py          diff      1673 se    4648
+  round7/strategies/kalp_r7_port.py          diff      4594 se    6820
+  round7/strategies/kalp_r7_port.py          diff      6044 se    7490
+  round7/strategies/kalp_r7_port.py          diff      6753 se    6592
+  round7/strategies/kalp_r7_port.py          diff      -334 se    5257
+# exit 0 in 102 s
