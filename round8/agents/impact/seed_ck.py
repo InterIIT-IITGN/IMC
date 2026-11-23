@@ -30,7 +30,7 @@ def main():
     sig = json.dumps([spec, a.gen, a.intervals, opts], sort_keys=True, default=str)
     s_spec, s_gen, s_int, s_opts = json.loads(src["sig"])
     assert s_gen == a.gen and s_int == a.intervals, (s_gen, s_int)
-    assert json.dumps(s_spec) == json.dumps(json.loads(json.dumps(spec))), "different field or bot"
+    assert json.dumps(s_spec, sort_keys=True) == json.dumps(json.loads(json.dumps(spec)), sort_keys=True), "different field or bot"
     for s in a.seeds:
         assert s_opts.get("seat_map", {}).get(s) == opts.get("seat_map", {}).get(s), ("seat differs", s)
         assert {k: v for k, v in s_opts.items() if k != "seat_map"} == {k: v for k, v in opts.items() if k != "seat_map"}

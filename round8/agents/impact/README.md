@@ -48,6 +48,14 @@ fair-vs-screen gap (`gap_w` 1.5). Bot: `impact_bot.py` (= `round8/final_submissi
   the module in `sys.modules`), so `time.time()` in a sim bot is the wall clock.
 - **Sim vs live at the open:** in the sim, seat j's `on_market()` already sees seats 1..j-1's book trades in its
   screens; live it sees the boundary prices and those trades only move its execution price (checked against its limit).
+  `bench_x.py` has an opt-in `"live_open": true` (opts) that wraps every dealer so its `on_market()` gets the prices and
+  version the first dealer saw (the boundary); execution stays sequential at the pushed prices, as live. Without the
+  option `bench_x` reproduces arena8 bit for bit (`b0x_equiv` vs `b0_equiv`, all 23 bots).
+- **Sim vs live, the flow budget's PnL:** live, `portfolio["pnl"]` is the exchange's mark at the published (impacted)
+  screen prices (`Engine.portfolio`); the sim's portfolio has no `pnl`, so the bot marks at its own fair estimate
+  (`cash + pos @ fair`). The flow budget (`loss_frac x pnl`) therefore reacts differently to impact live: a position
+  with the pushes (the baseline's book) is marked higher live, a position against them (a fader) lower. Not changed in
+  `live_open` (a further fidelity fix to consider).
 
 ## 2. The feature (`impact_bot.py`, all behind constructor switches; defaults = the baseline)
 
@@ -79,3 +87,32 @@ Tests: `b0_equiv` (switch off and `rival_w` 0 = baseline, all 23 bots bit-identi
 with a fake clock: in-flight skip, attribution after the ack, tick decay, pattern test, merged tick + trade not
 attributed, slot-0 chain, margin, clock 0.3 s behind, provisional deadline); `diag.py` (classification against the
 true row in the sim: 2,440 impact-only calls, 0 wrong, 5 conservative misses in 60 intervals).
+
+## 3. Diagnostics: how wrong is the fair, and can the tracker see why? (`diag.py`, 60 intervals, seed 60000)
+
+At every `on_market` of ours: true outstanding impact T = log(screen / true fair); the bot's fit vs a shadow fit with
+the tracked `Rv` removed (same screens, same starting legs; with `rival_w` 0 the bot trades as the baseline).
+"Signed by move" = mean of x sign(expected move of the product): a positive gap error means the book over-estimates its
+edge in the signal direction.
+
+| | arena8, seat 12 | arena8, seat 20 | live-open, seat 12 | live-open, seat 20 |
+| --- | ---: | ---: | ---: | ---: |
+| tracker classification (impact-only calls / wrong) | 2,440 / 0 | 2,476 / 0 | 3,201 / 0 | 3,181 / 0 |
+| T, independents: rms (signed by move) | 54.7 (+42.4) | 53.8 (+40.6) | 50.5 (+24.9) | 50.4 (+25.6) |
+| baseline fit absorbs (slope of fair error on true rival impact, indep / formula) | 0.68 / 0.79 | 0.75 / 0.83 | 0.63 / 0.67 | 0.62 / 0.68 |
+| tracked Rv vs true rival impact: slope (corr), indep | 0.11 (0.16) | 0.07 (0.10) | **0.94 (0.87)** | **0.95 (0.89)** |
+| fair error rms, indep: baseline -> tracker | 41.4 -> 41.3 | 43.8 -> 45.3 | **37.1 -> 13.5** | **36.7 -> 12.0** |
+| fair error rms, formula: baseline -> tracker | 31.0 -> 29.7 | 33.8 -> 34.0 | **27.4 -> 6.5** | **27.4 -> 6.5** |
+| book gap error, indep, rms (signed): baseline (gap_w 1.5) | 38.4 (+23.0) | | 35.4 (+10.3) | 35.1 (+10.0) |
+| ... tracker, gap_w 1.0 | 41.3 (+31.0) | | **13.5 (-1.0)** | **12.0 (-0.8)** |
+| ... tracker, gap_split 1.5 | 36.8 (+24.3) | | **14.0 (-1.2)** | **12.2 (-1.2)** |
+
+- **The fair absorbs ~2/3 of the rivals' impact**, and that impact is strongly signal-aligned (every screen-priced book
+  pushes the same way), so the baseline's book over-estimates its edge along the signal (+10 to +23 bps) even with
+  `gap_w` 1.5.
+- **In arena8 the tracker cannot see it**: the impact at our `on_market` is dominated by the seats ahead of us, whose
+  book trades the engine executes between the row step and our `on_market`, i.e. merged with a clock move. What it can
+  see (later seats, whose lots mostly hit the impact cap, plus phase-B fades, plus the cap correction of our own `I`)
+  is small and net against the signal.
+- **With the live open, it sees nearly all of it** (slope 0.94-1.01), the fair error falls by 2/3 (formulas by 3/4) and
+  the gap bias disappears.

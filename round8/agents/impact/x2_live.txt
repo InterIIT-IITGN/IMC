@@ -1,0 +1,1 @@
+variant baseline               pnl    109176 se  65292 fills   3664 notional  15.49M pts  4178 boot  4336 ranks (3, 1, 1) ploss 0.17 impact  303430 pen     0 brch 0.0 cpu 2s
