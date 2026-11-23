@@ -1,0 +1,10 @@
+{
+ "bhavay_r8": "round8/strategies/bhavay_r8.py",
+ "harsh_r8": "round8/strategies/harsh_r8.py",
+ "H_close": ["round8/strategies/harsh_r8.py", {"end_intervals": 6, "book_stop": 3}],
+ "H_small": ["round8/strategies/harsh_r8.py", {"book_gamma": 2.2, "rebook_gamma": 2.2}],
+ "H_combo": ["round8/strategies/harsh_r8.py", {"end_intervals": 6, "book_stop": 3, "book_gamma": 2.2, "rebook_gamma": 2.2}],
+ "H_combo_pnl": ["round8/strategies/harsh_r8.py", {"end_intervals": 6, "book_stop": 3, "book_gamma": 2.2, "rebook_gamma": 2.2, "loss_frac": 0.15, "lf_lo": 0.1, "lf_hi": 0.3, "flow_bonus_bps": 3.0, "order_bonus": 3.0}],
+ "H_soft": ["round8/strategies/harsh_r8.py", {"gate_scale": 1.25}],
+ "B_combo": ["round8/strategies/bhavay_r8.py", {"end_intervals": 6, "book_stop": 3, "book_gamma": 2.2, "rebook_gamma": 2.2, "loss_frac": 0.15, "lf_lo": 0.1, "lf_hi": 0.3, "flow_bonus_bps": 3.0, "order_bonus": 3.0}]
+}
