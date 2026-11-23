@@ -37,3 +37,20 @@ the paired differences are what count. Points proxy = our R7 row scaled by the r
 | alpha_up (alpha_scale 1.25) | -28.9k (-8.6) | 1.04 | 0.87 | 639k | 2,505 |
 
 Rejected: book_big, alpha_up. Kept for combination: ratio gate, book_gamma 2.2, close_late, and the flow budget both ways.
+
+## E3 (2026-11-23): combinations, shared arena (`round8/fields/arena_v3.json`, 100 synth sessions)
+
+| candidate | PnL vs bhavay_r8 (t) | x fills | impact |
+|---|---:|---:|---:|
+| B_combo (bhavay + close_late + book_gamma 2.2 + pnl_first) | +20.2k (+6.9) | 0.54 | 488k |
+| H_soft (harsh, gate_scale 1.25) | +10.3k (+3.4) | 0.52 | 365k |
+| H_close (harsh + close_late) | +6.4k (+2.0) | 0.46 | 275k |
+| harsh_r8 | +5.9k (+1.6) | 0.46 | 273k |
+| H_combo_pnl | -11.5k (-3.5) | 0.48 | 253k |
+| H_small (harsh, book_gamma 2.2) | -23.7k (-6.9) | 0.56 | 255k |
+| H_combo (harsh + close + small) | -29.4k (-8.2) | 0.59 | 248k |
+
+Lesson: in a shared arena our variants are each other's main rivals, and the result depends on the mix. Here bhavay_r8
+(cheapest flow among Harsh variants) took 3,870 fills, so every flow-based proxy favours it; in E2 the same harsh_r8 had 1.82x
+bhavay's fills. book_gamma 2.2 helps Bhavay but hurts the Harsh family. Next: solo mode (each candidate alone against fixed
+rivals, same seeds), E4.

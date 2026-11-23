@@ -10,6 +10,10 @@ synth:   generator fitted on the TRAIN half only (intervals 1-150, synth_r8train
 holdout: the real intervals 151-289 replayed (139 intervals); one price path, seeds change hidden limits, order and engine noise.
 Every bot gets the TRAIN roster as its customer prior (bots without a `roster` argument get their module ROSTER overwritten).
 
+--solo RIVALS.json: each candidate plays ALONE against fixed rivals (+ the crowd), one session per (seed, candidate), so its
+result does not depend on which other candidates are in the run (in the shared mode our variants crowd each other). Rival
+names get the prefix "x_". The report then pairs every candidate with the anchor on the same seeds.
+
 Points: the anchor candidate (default bhavay_r8 = the R7 submitted bot) stands for our live R7 row (52.8k, 3,918 orders and
 11.6M notional per session). Every candidate's PnL / fills / notional, as ratios to the anchor's in this arena, scale that row,
 and the official R7 table is re-scored with the PS rule (others fixed). Bootstrap: draws of 100 arena sessions (live = 100).
@@ -92,7 +96,8 @@ def load(path, roster, params=None):
 
 
 def job(a):
-    mode, seed, n_int, crowd, cands, field_scale = a
+    mode, seed, n_int, crowd, cands, field_scale = a[:6]
+    rivals = a[6] if len(a) > 6 else {}
     K, Kt, H, roster = setup()
     if mode == "synth":
         S = synth_session(Kt, n_int, seed, roster=roster, horizon=HOR, rfq_max=K.rfq_max, event_informed=False)
@@ -103,6 +108,9 @@ def job(a):
     for n, v in cands.items():
         path, prm = (v[0], v[1]) if isinstance(v, list) else (v, {})
         bots.append((n, load(path, roster, prm)))
+    for n, v in rivals.items():
+        path, prm = (v[0], v[1]) if isinstance(v, list) else (v, {})
+        bots.append(("x_" + n, load(path, roster, prm)))
     bots += [(f"r{j}", R.load_dealer(CORES["r8"], {**prm, "roster": roster})) for j, prm in enumerate(CROWDS[crowd])]
     t0 = time.time()
     res = R.run_session(K, S, bots, field=R.Field("war", types, seed, field_scale), seed=seed, quote_every="last",
@@ -122,8 +130,24 @@ def r7_points(ratios):
     return pts["3089"], place
 
 
+def solo_merge(out):
+    """Solo runs: one entry per (seed, candidate) -> one entry per seed with every candidate's own result."""
+    by = {}
+    for seed, res, dt in out:
+        cand = next(k for k in res if not k.startswith("x_") and not (k[0] == "r" and k[1:].isdigit()))
+        by.setdefault(seed, {})[cand] = res[cand]
+    names = sorted({c for v in by.values() for c in v})
+    return [(s, v, 0.0) for s, v in sorted(by.items()) if len(v) == len(names)]
+
+
 def report(path, anchor="bhavay_r8", draws=2000):
     out = json.load(open(path))
+    if path.endswith("solo.json") or "solo" in Path(path).name:
+        full = out
+        out = solo_merge(out)
+        rv = sorted({k for _, res, _ in full for k in res if k.startswith("x_") or (k[0] == "r" and k[1:].isdigit())})
+        print("rivals' mean PnL across all solo sessions: " + ", ".join(
+            f"{k} {np.mean([res[k]['pnl'] for _, res, _ in full if k in res]):,.0f}" for k in rv))
     names = list(out[0][1]); n = len(out)
     M = {k: np.array([[o[1][b][k] for b in names] for o in out]) for k in KEYS}
     rank = (-M["pnl"]).argsort(1).argsort(1) + 1
@@ -174,19 +198,26 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("--report")
     ap.add_argument("--anchor", default="bhavay_r8")
+    ap.add_argument("--solo", help="JSON file of fixed rivals; each candidate then plays alone against them")
     a = ap.parse_args()
     if a.report:
         report(a.report, a.anchor); return
     cands = json.loads(Path(a.cands).read_text() if a.cands and Path(a.cands).is_file() else a.cands)
     out_path = Path(a.out); out_path.parent.mkdir(parents=True, exist_ok=True)
     done = json.load(open(out_path)) if out_path.is_file() else []
-    seen = {d[0] for d in done}
-    jobs = [(a.mode, a.seed + s, a.intervals, a.crowd, cands, a.field_scale) for s in range(a.sessions) if a.seed + s not in seen]
+    if a.solo:
+        rivals = json.loads(Path(a.solo).read_text())
+        seen = {(d[0], next(k for k in d[1] if not k.startswith("x_") and not (k[0] == "r" and k[1:].isdigit()))) for d in done}
+        jobs = [(a.mode, a.seed + s, a.intervals, a.crowd, {n: v}, a.field_scale, rivals)
+                for s in range(a.sessions) for n, v in cands.items() if (a.seed + s, n) not in seen]
+    else:
+        seen = {d[0] for d in done}
+        jobs = [(a.mode, a.seed + s, a.intervals, a.crowd, cands, a.field_scale) for s in range(a.sessions) if a.seed + s not in seen]
     t0 = time.time()
     with ProcessPoolExecutor(a.workers) as ex:
         for i, r in enumerate(ex.map(job, jobs)):
             done.append(r)
-            print(f"{a.mode} {len(done)}/{a.sessions} (session {r[2]:.0f}s, elapsed {time.time() - t0:.0f}s)", flush=True)
+            print(f"{a.mode} {len(done)}/{len(jobs) + len(seen)} (session {r[2]:.0f}s, elapsed {time.time() - t0:.0f}s)", flush=True)
             if (i + 1) % 10 == 0 or i + 1 == len(jobs):
                 json.dump(done, open(out_path, "w"))
     report(str(out_path), a.anchor)
