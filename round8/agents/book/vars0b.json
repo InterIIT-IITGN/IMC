@@ -1,0 +1,5 @@
+{
+ "BASE": ["round8/final_submission/3089_round8.py", {}],
+ "off2": ["round8/agents/book/book_bot.py", {}],
+ "off2_diag": ["round8/agents/book/book_bot.py", {"diag": true, "book_floor": null, "own_w": null, "gamma_crowd": 0.0}]
+}

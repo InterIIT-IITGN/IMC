@@ -1,0 +1,1 @@
+variant v2                     pnl     90718 se   9950 fills   5044 notional  16.02M pts  4168 boot  4216 ranks (2, 2, 2) ploss 0.00 impact  143552 pen     0 brch 0.0 cpu 2s

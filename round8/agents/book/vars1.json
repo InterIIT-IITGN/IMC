@@ -1,0 +1,7 @@
+{
+ "BASE": ["round8/final_submission/3089_round8.py", {}],
+ "adapt": ["round8/agents/book/book_bot.py", {"gamma_crowd": 1.0, "gamma_ref": 0.75, "gamma_lo": 0.75, "gamma_hi": 2.0}],
+ "bookraw": ["round8/agents/book/book_bot.py", {"book_floor": 0.0}],
+ "own1": ["round8/agents/book/book_bot.py", {"own_w": 1.0}],
+ "g2.5": ["round8/agents/book/book_bot.py", {"book_gamma": 2.5}]
+}

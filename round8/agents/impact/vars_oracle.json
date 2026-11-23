@@ -1,0 +1,3 @@
+{"baseline": ["round8/final_submission/3089_round8.py", {}],
+ "oracle_gap_w1": ["round8/agents/impact/oracle_bot.py", {"oracle": "gap", "gap_w": 1.0}],
+ "oracle_all_w1": ["round8/agents/impact/oracle_bot.py", {"oracle": "all", "gap_w": 1.0}]}

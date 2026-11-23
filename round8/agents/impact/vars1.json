@@ -1,0 +1,3 @@
+{"baseline": ["round8/final_submission/3089_round8.py", {}],
+ "trk_split": ["round8/agents/impact/bots/impact_b1.py", {"rival_track": true, "gap_split": true}],
+ "trk_w10": ["round8/agents/impact/bots/impact_b1.py", {"rival_track": true, "gap_w": 1.0}]}

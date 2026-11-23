@@ -1,0 +1,4 @@
+{"base": ["round8/final_submission/3089_round8.py", {}],
+ "mixbr": ["round8/agents/signal/signal_bot.py", {"bridge": true, "cust_mix": true, "theta_lag": 1, "mix_pi": 0.8}],
+ "custlag": ["round8/agents/signal/signal_bot.py", {"cust_lag": 1}],
+ "all3": ["round8/agents/signal/signal_bot.py", {"bridge": true, "cust_mix": true, "theta_lag": 1, "mix_pi": 0.8, "cust_lag": 1}]}

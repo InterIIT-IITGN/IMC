@@ -37,4 +37,4 @@ round7/results/synth_data/
 round7/bhavay_strategy_plan.md
 
 # arena8 bench checkpoints (resumable runs)
-round8/results/*.partial.json
+round8/**/*.partial.json

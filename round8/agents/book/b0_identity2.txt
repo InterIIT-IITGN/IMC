@@ -1,0 +1,8 @@
+variant BASE                   pnl     16063 se      0 fills    180 notional   0.65M pts  4371 boot  4371 ranks (2, 1, 1) ploss 0.00 impact   34658 pen     0 brch 0.0 cpu 0s
+variant off2                   pnl     16063 se      0 fills    180 notional   0.65M pts  4371 boot  4371 ranks (2, 1, 1) ploss 0.00 impact   34658 pen     0 brch 0.0 cpu 0s
+variant off2_diag              pnl     16063 se      0 fills    180 notional   0.65M pts  4371 boot  4371 ranks (2, 1, 1) ploss 0.00 impact   34658 pen     0 brch 0.0 cpu 0s
+
+field=r6like gen=r8train 1 x 40 seed=61003 opts={"order_mode": "session", "seat_map": {"61003": 12}} (50 s). Paired vs BASE (mean diff, se, share ahead):
+  pnl       BASE: +0 (0, 0.00)  off2: +0 (0, 0.00)  off2_diag: +0 (0, 0.00)
+  n_fill    BASE: +0 (0, 0.00)  off2: +0 (0, 0.00)  off2_diag: +0 (0, 0.00)
+  notional  BASE: +0 (0, 0.00)  off2: +0 (0, 0.00)  off2_diag: +0 (0, 0.00)
