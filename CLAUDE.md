@@ -216,6 +216,20 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
     (training generator, 12 x 400) −3.3k (3.2k), still 1st x3. Not run (stopped by the user): held-out half, fresh-seed
     arena, real-time runner (`round7/harsh/confirm_v2.sh`).
 
+## Round 8 (kit 2026-11-20, `r8/`, P = 2,500; branch `raj_r8`; start at `round8/RESEARCH.md`, `round8/raj/README.md`)
+
+- Same Round 6-9 rules and code; products `M001`-`M300`, RFQ cap 320 (mean 168 / interval, +23 %), 12 new customer ids.
+- **Customer horizon is 6 intervals** (peak at exactly 60 rows in both halves). Smart EL5P / WL2X / HL4I (0.556-0.568), dumb
+  FI8G / MH8G / WC5L (0.441-0.454), rest ~0.5. Customers do not foresee events (`round8/analysis/event_foresight.py`).
+- Fee 2.5 bps (R7 2.0); impact half-lives ~1.5x longer (indep median 16.8 s); penalties higher (max-risk up to 615 / unit).
+- Tools: `round8/port_r8.py` (R7 bots and rival engines -> R8, train-half constants), `round8/arena8.py` (23-team arena,
+  paired `--bench`, race orders random / session / fixed, resumable), `round8/pair8.py`, `round8/show8.py`.
+- **BASELINE (2026-11-23): `round8/final_submission/3089_round8.py`** = Kalp's fast build of the R7 final + Akshit's book
+  settings + Harsh's ratio gate + a gate floor 0.5 scaled by the signal's information (new). Beats every R7 final port when
+  the race order is fixed per session (live-like: 138k vs R7 final 112k, gate off 96k) and when always last (102k vs 89k
+  / 57k). Random-every-row order alone rewards the gate off (bhavay_v2 223k) and is misleading. Pre-flight passed.
+  Details, evidence, how to build on it: `round8/raj/README.md`.
+
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 
 1. R1 had 3 RFQs per interval x 12 intervals = 36 per session. Customer flow was tiny. Almost the whole

@@ -2,6 +2,50 @@
 
 Research first: `round8/RESEARCH.md` (what changed from R7, customers, events, the R7 lessons).
 
+## BASELINE (frozen 2026-11-23): `round8/final_submission/3089_round8.py`
+
+A balanced starting point that keeps the best of every team R7 bot and is robust to where we sit in the exchange race.
+Built by `python round8/freeze_r8.py` from `round8/raj/raj_r8_fast.py` (code identical, five defaults set; checked: same
+results as the dev file in the R8 arena). Organisers' pre-flight passed (255 through-fair warnings, by design, as R7);
+real-time demo at 320 RFQs / interval under full CPU load: no timeouts, no late messages, 0 penalties.
+
+| Part | From | R8 setting |
+| --- | --- | --- |
+| Architecture: robust fair from 300 screens, RFQ signal on the 50 legs, screen-priced book, budgeted flow | Sayeed (R7) | horizon **6**, R8 rules, train-half roster / vols (`port_r8.py`) |
+| Rival-aware flow budget, book inventory skew, interval-limit safety | Harsh v1 (R7) | unchanged |
+| Ratio signal gate (share of the predicted move still earned from our price) | Harsh v2 (R7) | `gate_mode="ratio"` |
+| Fast build, BLAS pin, GC, quote skew 20, close over 3 intervals, book stops 1 before the end | Kalp (R7 final) | unchanged |
+| Book: gap weight, inventory skew, limit share, cap | Akshit (claude_r7) | `gap_w` 1.5, `book_skew_bps` 20, `book_lim` 0.8, `cap_frac` 0.99 |
+| **Gate floor 0.5, scaled by the signal's information** | new (R8) | `gate_floor` 0.5, `floor_info` True |
+
+Evidence (r6like 23-team field, train-half generator, 8 x 400 per test, paired on the same sessions; "C1" = the same bot
+without the floor, on Harsh's build with retry):
+
+| race order | R7 final | gate off | t-gate | C1 (ratio gate) | + floor 0.5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| random every row (bench 1/2) | 160k | 223k* | 201k | 208k | |
+| fixed per session, live-like (bench 5) | 112k | 96k | 105k | 127k | **138k** (+10.8k, se 4.4k) |
+| ours always last (bench 6) | 89k | 57k | 69k | 90k | **102k** (+12.4k, se 4.9k) |
+| balanced seats 1..23 (bench 7, fast build) | | | | 171k | 175k (floor) / 172k (floor + info: +157 fills, +1.2M notional) |
+
+\* bhavay_v2 (gate off, without the quote skew / close change). No penalties or breaches anywhere; the baseline was never
+negative in a session. Gate off wins only when the order is reshuffled every row; when the order is fixed for a session
+(how the live broadcast race works) it loses 32k and has losing sessions.
+
+Still running / to do (append results here): balanced-seat knobs (retry, roster band, book gamma 1.2 / 2.0, book skew 15),
+uninformed customers (acc_mult 0: the floor must die with the information), confirmation on data never used for tuning
+(fresh seeds of the full-history generator, the real held-out half), `sayclone` field, other customer-limit ranges.
+
+### Building on it
+
+- Every switch is a constructor parameter of `raj_r8_fast.py` (fast build) or `raj_r8.py` (Harsh's build, has `rebook`,
+  `warm_book`, `gate_book`). Defaults of the frozen file: `FINAL` in `round8/freeze_r8.py`.
+- Test a change: add it to a variants json and run it in our slot on the same sessions, e.g.
+  `python -m round8.arena8 --bench @round8/results/k2_variants.json --field r6like --gen r8train --sessions 8 --intervals 400 --seed 50000 --quiet --opts '{"order_mode": "session", "seat_map": {...}}' --out round8/results/x.json`
+  then `python -m round8.pair8 round8/results/x.json --base x:VARIANT`. Use `order_mode` "session" (live-like) and
+  "fixed" + `seat_of` ours / `seat` 0 (always last) as well as random: random order alone rewards over-trading.
+- Keep the data protocol: tune on `--gen r8train`, confirm on `--gen r8` fresh seeds and `--gen holdout`.
+
 ## Files
 
 | File | What |
