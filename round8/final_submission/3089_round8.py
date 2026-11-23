@@ -13,7 +13,8 @@ independent legs all 300 products settle on.
                  information, so the floor never keeps an empty signal alive).
     4. BOOK      at the start of each interval every product is traded by liquidity x (expected gain from the SCREEN,
                  gap to fair weighted 1.5, minus an inventory skew of up to 20 bps at the limit, minus the fee) / gamma
-                 lots, limit-priced at 80 % of the net gain.
+                 lots (gamma 2: half the size a lone trader would take; impact lasts long in R8), limit-priced at
+                 80 % of the net gain.
     5. QUOTES    a fill is worth edge + the move we expect in our favour + inventory relief + a points bonus, scaled by a
                  controller that keeps the cost of flow within a share of the profit made so far, following the
                  rivals' flow (every customer result names its winner).
@@ -149,7 +150,7 @@ class Dealer:
                  skew_bps=20.0, flow_bonus_bps=6.0, order_bonus=6.0, loss_frac=0.35, boost_max=20.0, bonus_budget=5.0,
                  cap_frac=0.99,
                  accept_lo=3.0, accept_hi=25.0, rival_prior=20.0, forget=0.995, end_intervals=3, default_vol_bps=105.0,
-                 book=True, book_gamma=1.5, book_stop=1, fit_passes=3, fit_bps=2.5,
+                 book=True, book_gamma=2.0, book_stop=1, fit_passes=3, fit_bps=2.5,
                  gate_from=15, gate_t0=1.0, gate_w=1.5,
                  gap_k=0.0, gap_margin_bps=1.0, gap_min=2, book_lim=0.8, book_chunks=1, book_skew_bps=20.0, safety=True,
                  flow_adapt=True, lf_lo=0.2, lf_hi=0.6, lf_step=0.01, lead_margin=0.15, kappa=1.5, adapt_from=20,

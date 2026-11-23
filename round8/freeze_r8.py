@@ -14,7 +14,8 @@ OUT = ROOT / "round8" / "final_submission" / "3089_round8.py"
 
 # chosen settings (round8/raj/README.md); every other default is the fast build's (= the R7 final with claude_r7_v2's
 # book settings ported to R8)
-FINAL = {"gate_mode": '"ratio"', "gap_w": "1.5", "book_skew_bps": "20.0", "gate_floor": "0.5", "floor_info": "True"}
+FINAL = {"gate_mode": '"ratio"', "gap_w": "1.5", "book_skew_bps": "20.0", "gate_floor": "0.5", "floor_info": "True",
+         "book_gamma": "2.0"}   # v2 (2026-11-23): gamma 2.0 ahead in all six tests, +9.5k (se 3.1k) with uninformed customers
 
 DOC = '''"""Round 8 dealer, team 3089.
 
@@ -31,7 +32,8 @@ independent legs all 300 products settle on.
                  information, so the floor never keeps an empty signal alive).
     4. BOOK      at the start of each interval every product is traded by liquidity x (expected gain from the SCREEN,
                  gap to fair weighted 1.5, minus an inventory skew of up to 20 bps at the limit, minus the fee) / gamma
-                 lots, limit-priced at 80 % of the net gain.
+                 lots (gamma 2: half the size a lone trader would take; impact lasts long in R8), limit-priced at
+                 80 % of the net gain.
     5. QUOTES    a fill is worth edge + the move we expect in our favour + inventory relief + a points bonus, scaled by a
                  controller that keeps the cost of flow within a share of the profit made so far, following the
                  rivals' flow (every customer result names its winner).

@@ -2,7 +2,7 @@
 
 Research first: `round8/RESEARCH.md` (what changed from R7, customers, events, the R7 lessons).
 
-## BASELINE (frozen 2026-11-23): `round8/final_submission/3089_round8.py`
+## BASELINE (frozen 2026-11-23; v2 = book gamma 2.0, see below): `round8/final_submission/3089_round8.py`
 
 A balanced starting point that keeps the best of every team R7 bot and is robust to where we sit in the exchange race.
 Built by `python round8/freeze_r8.py` from `round8/raj/raj_r8_fast.py` (code identical, five defaults set; checked: same
@@ -128,6 +128,22 @@ A wrong guess of the customers' limits does not cost the flow rankings.
 | no floor | −1.0k | −1.2k | +2.4k | −0.9k | −1.6k | +5.9k |
 
 Gamma 2.0 is ahead in every test (never significantly): the first change to try for a v2, with more sessions.
+
+### Bench 9: uninformed customers, open options (`b9_uninformed2`; acc_mult 0, r8train, 8 x 400)
+
+| variant | PnL | vs baseline v1 (se) | ahead |
+|---|---:|---:|---:|
+| baseline v1 (gamma 1.5) | −12.8k | | |
+| floor_z 1 | −10.2k | +2.6k (2.1k) | 5/8 |
+| **book gamma 2.0** | **−3.2k** | **+9.5k (3.1k)** | **8/8** |
+| no floor | −6.8k | +5.9k (2.7k) | 6/8 |
+
+## v2 (2026-11-23): book gamma 2.0
+
+Gamma 2.0 (half the size a lone trader would take) was ahead in all six tests (balanced seats +9.3k, fresh seeds +0.8k,
+held-out half +3.4k, sayclone +1.0k, tighter limits +4.5k, uninformed +9.5k with se 3.1k), consistent with R8's
+longer-lasting impact. `round8/final_submission/3089_round8.py` is now v2 (pre-flight passed); v1 kept as
+`round8/final_submission/candidates/3089_round8_v1_gamma1.5.py`.
 
 ### Building on it
 

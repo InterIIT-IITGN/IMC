@@ -224,7 +224,7 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
 - Fee 2.5 bps (R7 2.0); impact half-lives ~1.5x longer (indep median 16.8 s); penalties higher (max-risk up to 615 / unit).
 - Tools: `round8/port_r8.py` (R7 bots and rival engines -> R8, train-half constants), `round8/arena8.py` (23-team arena,
   paired `--bench`, race orders random / session / fixed, resumable), `round8/pair8.py`, `round8/show8.py`.
-- **BASELINE (2026-11-23): `round8/final_submission/3089_round8.py`** = Kalp's fast build of the R7 final + Akshit's book
+- **BASELINE (2026-11-23, v2 = book gamma 2.0): `round8/final_submission/3089_round8.py`** = Kalp's fast build of the R7 final + Akshit's book
   settings + Harsh's ratio gate + a gate floor 0.5 scaled by the signal's information (new). Beats every R7 final port when
   the race order is fixed per session (live-like: 138k vs R7 final 112k, gate off 96k) and when always last (102k vs 89k
   / 57k). Random-every-row order alone rewards the gate off (bhavay_v2 223k) and is misleading. Pre-flight passed.
