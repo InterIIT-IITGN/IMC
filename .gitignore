@@ -32,3 +32,10 @@ r4/sessions/
 # Synthetic price files from round6/sim/export_synth.py (~130 MB, regenerable)
 round6/results/synth_data/
 round7/results/synth_data/
+
+# Round 7 real-time race outputs (GBs of per-dealer logs and trades) and exported synthetic sessions (regenerable)
+round7/results/rt_race_*/
+round7/results/rt_synth400/
+round7/results/final500/*.log
+# Round 8 backtester session outputs
+round8/results/bt*/
