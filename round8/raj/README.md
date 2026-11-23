@@ -82,6 +82,21 @@ closes slowly (gate 0.45 at interval 50, 0.25 at 100 with no information).
 The baseline holds on unseen data, never negative, no penalties. Gamma 2.0's balanced-seat gain did not carry over
 (+0.8k, fewer fills): not adopted. With balanced seats the ratio-gate bots tie; the floor's value is when we sit late.
 
+### Confirmation 2: the real held-out half (intervals 151-300 replayed, 139 intervals, balanced seats; `c2_holdout`)
+
+| variant | PnL | vs baseline (se) | fills | ranks (PnL / vol / ord) |
+|---|---:|---:|---:|---|
+| **baseline** | **65.4k** | | 1,993 | 1 / 1 / 1 (5,000) |
+| no floor | 67.8k | +2.4k (0.9k) | 1,773 | 1 / 2 / 2 (4,787) |
+| R7 final (ported) | 48.7k | **−16.8k (3.0k)** | 1,444 | 5 / 3 / 2 (3,892) |
+| harsh_v2 (ported) | 67.3k | +1.8k (1.3k) | 1,773 | 1 / 1 / 1 |
+| book gamma 2.0 | 68.8k | +3.4k (2.9k) | 2,026 | 1 / 1 / 1 |
+| floor_z 1 | 68.1k | +2.7k (1.3k) | 1,924 | 1 / 1 / 1 |
+
+On the real path with balanced seats the floor costs ~2k of PnL and buys flow (+220 fills: the baseline keeps 1st on
+volume and orders); its value is when we sit late in the race (+10.8k / +12.4k, benches 5-6). Baseline kept. Every
+ratio-gate bot beats the R7 final on unseen data (−40k fresh seeds, −17k held-out half).
+
 ### Building on it
 
 - Every switch is a constructor parameter of `raj_r8_fast.py` (fast build) or `raj_r8.py` (Harsh's build, has `rebook`,
