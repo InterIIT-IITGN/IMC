@@ -1,0 +1,5 @@
+{"C1": ["round8/raj/raj_r8.py", {"skew_bps": 20.0, "end_intervals": 3, "book_stop": 1}],
+ "C1_band": ["round8/raj/raj_r8.py", {"skew_bps": 20.0, "end_intervals": 3, "book_stop": 1, "roster_band": 0.03}],
+ "C1_g1.2": ["round8/raj/raj_r8.py", {"skew_bps": 20.0, "end_intervals": 3, "book_stop": 1, "book_gamma": 1.2}],
+ "C1_g2.0": ["round8/raj/raj_r8.py", {"skew_bps": 20.0, "end_intervals": 3, "book_stop": 1, "book_gamma": 2.0}],
+ "C1_bskew15": ["round8/raj/raj_r8.py", {"skew_bps": 20.0, "end_intervals": 3, "book_stop": 1, "book_skew_bps": 15.0}]}

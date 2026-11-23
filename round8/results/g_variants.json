@@ -1,0 +1,5 @@
+{"C1": ["round8/raj/raj_r8.py", {"skew_bps": 20.0, "end_intervals": 3, "book_stop": 1}],
+ "C1_off": ["round8/raj/raj_r8.py", {"skew_bps": 20.0, "end_intervals": 3, "book_stop": 1, "gate_mode": "t", "gate_from": 100000}],
+ "C1_tgate": ["round8/raj/raj_r8.py", {"skew_bps": 20.0, "end_intervals": 3, "book_stop": 1, "gate_mode": "t", "gate_from": 15}],
+ "C1_floor05": ["round8/raj/raj_r8.py", {"skew_bps": 20.0, "end_intervals": 3, "book_stop": 1, "gate_floor": 0.5}],
+ "R7final": ["round8/ports/kalp_harsh_r8.py", {}]}

@@ -197,17 +197,26 @@ def build_spec(field, swaps=(), drops=()):
     return [tuple(x) for x in spec]
 
 
-def run_jobs(jobs, workers):
-    results, secs = {}, []
-    if workers > 1 and len(jobs) > 1:
+def run_jobs(jobs, workers, done=None, on_done=None):
+    """done: {seed: result} already computed (skipped); on_done(seed, out) is called after every finished session, so a
+    killed run loses at most the sessions in flight."""
+    from concurrent.futures import as_completed
+    results, secs = dict(done or {}), []
+    todo = [j for j in jobs if j[3] not in results]
+    if workers > 1 and len(todo) > 1:
         with ProcessPoolExecutor(workers) as ex:
-            for seed, out, dt in ex.map(job, jobs):
+            for f in as_completed([ex.submit(job, j) for j in todo]):
+                seed, out, dt = f.result()
                 results[seed] = out; secs.append(dt)
+                if on_done:
+                    on_done(seed, out)
     else:
-        for j in jobs:
+        for j in todo:
             seed, out, dt = job(j)
             results[seed] = out; secs.append(dt)
-    return results, secs
+            if on_done:
+                on_done(seed, out)
+    return results, (secs or [0.0])
 
 
 def paired(results_by_variant, base, key="pnl"):
@@ -248,10 +257,24 @@ def main(argv=None):
         txt = Path(a.bench[1:]).read_text() if a.bench.startswith("@") else a.bench
         variants = json.loads(txt)
         res_v, rows_v = {}, {}
+        # checkpoint: every finished session is saved to OUT.partial.json and reused when the same run is restarted
+        ck_path = Path(a.out + ".partial.json") if a.out else None
+        ck = json.loads(ck_path.read_text()) if ck_path and ck_path.exists() else {}
         for v, (path, prm) in variants.items():
             spec = build_spec(a.field, list(swaps) + [("ours", path, prm)], a.drop)
             jobs = [(spec, a.gen, a.intervals, a.seed + s, opts) for s in range(a.sessions)]
-            res, secs = run_jobs(jobs, a.workers)
+            sig = json.dumps([spec, a.gen, a.intervals, opts], sort_keys=True, default=str)
+            entry = ck.get(v) if ck.get(v, {}).get("sig") == sig else None
+            done = {int(k): x for k, x in entry["res"].items()} if entry else {}
+            ck[v] = {"sig": sig, "res": {str(k): x for k, x in done.items()}}
+
+            def save(seed, out, v=v):
+                ck[v]["res"][str(seed)] = out
+                if ck_path:
+                    ck_path.parent.mkdir(parents=True, exist_ok=True)
+                    tmp = ck_path.with_suffix(".tmp"); tmp.write_text(json.dumps(ck, default=float)); tmp.replace(ck_path)
+            res, secs = run_jobs(jobs, a.workers, done=done, on_done=save)
+            res = {k: x for k, x in res.items() if a.seed <= k < a.seed + a.sessions}
             res_v[v] = res
             rows = summarise(res, [x[0] for x in spec])
             rows_v[v] = rows

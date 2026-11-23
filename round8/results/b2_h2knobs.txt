@@ -1,0 +1,4 @@
+variant h2_qs20_end3           pnl    208264 se  16337 fills   5602 notional  22.62M pts  4686 boot  4595 ranks (0, 1, 2) ploss 0.00 impact  173484 pen     0 brch 0.0 cpu 15s
+variant h2_gate_t              pnl    200597 se  21927 fills   5851 notional  23.51M pts  4787 boot  4599 ranks (0, 1, 1) ploss 0.00 impact  367569 pen     0 brch 0.0 cpu 15s
+variant h2_noretry             pnl    196023 se  15116 fills   5730 notional  23.78M pts  4371 boot  4356 ranks (2, 1, 1) ploss 0.00 impact  165618 pen     0 brch 0.0 cpu 3s
+variant h2_gap125              pnl    195729 se  17119 fills   5060 notional  21.27M pts  4270 boot  4204 ranks (2, 1, 2) ploss 0.00 impact  223765 pen     0 brch 0.0 cpu 16s
