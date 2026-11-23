@@ -1,0 +1,4 @@
+variant F1                     pnl    171219 se  50379 fills   5356 notional  20.70M pts  4168 boot  4217 ranks (2, 2, 2) ploss 0.00 impact  158590 pen     0 brch 0.0 cpu 2s
+variant F1_floor05             pnl    175402 se  51581 fills   5126 notional  20.52M pts  4168 boot  4220 ranks (2, 2, 2) ploss 0.00 impact  208457 pen     0 brch 0.0 cpu 2s
+variant F1_floor07             pnl    173175 se  52338 fills   5001 notional  20.27M pts  4168 boot  4169 ranks (2, 2, 2) ploss 0.00 impact  305913 pen     0 brch 0.0 cpu 2s
+variant F1_floor05i            pnl    172253 se  49532 fills   5512 notional  21.88M pts  4168 boot  4265 ranks (2, 2, 2) ploss 0.00 impact  198727 pen     0 brch 0.0 cpu 2s
