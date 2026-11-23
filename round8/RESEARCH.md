@@ -71,12 +71,42 @@ Details: `round7/harsh/README.md`, `round7/claude/README.md`, `round7/experiment
 7. R7 final submitted from the repo: `round7/final_submission/3089_round7.py` = kalp_harsh_r7 (Harsh fast + quote skew 20 +
    later close, t-gate on). Later candidates (not the submission): harsh_r7_v2 (ratio gate), claude_r7_v2, Bhavay_r7_v2.
 
-## Plan for the R8 bot
+## Findings from the R8 arena (details and every table: `round8/raj/README.md`)
 
-- Start from the R7 finalists ported to R8 (`round8/ports/`, identical code, R8 constants, horizon 6), rank them in the R8
-  arena (`round8/arena8.py`, 23 teams, PS points) on the train-half generator.
-- R8-specific tuning (train generator only): book gamma / skew / gap weight under longer impact half-lives and the higher
-  fee; roster prior (neutral ids at 0.5); gate.
-- Confirm on data the bot never saw: fresh seeds of the full-history generator, the real held-out half replayed, seat
-  always last / first, crowded field (`sayclone`), weaker / reversed customers, other customer limits; organisers'
-  pre-flight and the 320-RFQ timing.
+The team's R7 bots were ported to R8 unchanged in code (`round8/port_r8.py`) and played in a 23-team R8 arena
+(`round8/arena8.py`: our slot + Harsh v2 / claude_v2 / Sayeed ports + 19 rivals modelled on the R6 live table; PS points).
+
+1. **The R8 signal is much richer.** The R7 final makes ~160k a session in the R8 arena (R7 arenas: 50-60k): horizon 6,
+   +23 % RFQs and stronger smart customers. Rivals built on Kalp's older engine make 40-67k at best, so 1st place is decided
+   among screen-priced (Sayeed-design) book bots, and the race to the exchange decides it: the first such bot in a session
+   makes 400-600k, the others 20-300k.
+2. **How the race is modelled changes the answer.** With the call order reshuffled every 0.5 s row, the bot with the gate
+   off wins (Bhavay_r7_v2 223k vs the R7 final 160k). Live, each bot has its own runner process and the exchange
+   broadcasts in connection order (random per session), so the order is fixed within a session. With that order
+   (`order_mode` "session") and with our seat always last, gate off is the WORST (−32k vs the ratio gate, losing sessions).
+3. **Best gate: Harsh's ratio gate with a floor.** Ratio gate > t-gate (+21-22k) > off (+32k) in both fixed-order tests;
+   a floor of 0.5 adds +10.8k (session order) and +12.4k (always last), +1-4k with balanced seats.
+4. **R7 settings that carry over:** Akshit's book settings (gap weight 1.5, book skew 20, limit share 0.8, cap 0.99), Kalp's
+   quote skew 20 and close over 3 intervals (+13k on Harsh v2). Retry of missed book lots: worth nothing (+0.7k), so the
+   faster build without it is used.
+
+## The baseline (2026-11-23): `round8/final_submission/3089_round8.py`
+
+Kalp's fast build of the R7 final + Akshit's book settings + Harsh's ratio gate + a gate floor 0.5 scaled by the signal's
+information (new: measured from the fair one interval before the RFQs arrived, so crowding leaves it at 1 and uninformed
+customers take it to 0). Live-like race order 138k vs R7 final 112k; always last 102k vs 89k; no penalties, no losing
+session. Pre-flight passed; real-time 320-RFQ demo clean.
+
+## Open questions / next tests
+
+- Uninformed customers (the floor must switch off with the information) - running.
+- Balanced-seat knobs: roster band (uninformed ids at 0.5), book gamma 1.2 / 2.0, book skew 15, retry - running.
+- Confirmation on data never used for tuning: fresh seeds of the full-history generator, the real held-out half.
+- Stress: `sayclone` field (every book rival runs a Sayeed-design bot), customer limits other than 3-25 bps (hidden live),
+  impact cap x0.5 / x2.
+- Live unknowns the sim cannot settle: the real race order and speed, the live customers' limits, how many teams run a
+  screen-priced book in R8.
+
+## Raw outputs
+
+`round8/analysis/outputs/`: R7 vs R8 comparison (all sections), horizon check by half, event-foresight test.

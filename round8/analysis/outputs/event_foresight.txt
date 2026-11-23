@@ -1,0 +1,4 @@
+RFQs whose 6-interval window contains a landing, on products exposed to the event leg: 680
+informed RFQs: 343 | windows where the jump flips the move's sign: 20
+  flipped subset: smart-signed agreement with jump-included move 0.350, jump-removed 0.650 (n=20)
+informed sides signed toward smart, against the jump's direction: mean -0.120, z -2.21 (z >> 0 would mean customers foresee jumps)

@@ -1,0 +1,64 @@
+
+######## CUSTOMERS  R7 ########
+         n     h1     h2     h3     h4     h5     h6     h8    h10  prev1  h5-10  z_h5
+cust                                                                                  
+VS9Y  3455  0.478  0.457  0.459  0.446  0.456  0.464  0.468  0.472  0.473  0.507  -5.2
+GW3U  3506  0.487  0.473  0.463  0.435  0.462  0.458  0.465  0.472  0.504  0.515  -4.5
+GN9K  3458  0.498  0.475  0.469  0.457  0.463  0.462  0.460  0.476  0.495  0.497  -4.4
+TC6O  3364  0.507  0.507  0.494  0.494  0.485  0.497  0.502  0.507  0.499  0.497  -1.7
+LG9T  3371  0.490  0.494  0.492  0.492  0.492  0.494  0.505  0.504  0.508  0.503  -0.9
+UK4Z  3436  0.505  0.484  0.499  0.494  0.495  0.502  0.500  0.506  0.491  0.499  -0.6
+FO6W  3405  0.502  0.507  0.501  0.504  0.499  0.499  0.493  0.498  0.490  0.492  -0.1
+OY0D  3515  0.503  0.500  0.504  0.501  0.509  0.509  0.500  0.503  0.513  0.495   1.1
+UA9J  3406  0.508  0.502  0.507  0.519  0.509  0.517  0.501  0.504  0.484  0.504   1.1
+YW1W  3375  0.501  0.524  0.537  0.536  0.526  0.526  0.525  0.525  0.509  0.502   3.0
+XC0Y  3437  0.512  0.527  0.527  0.541  0.537  0.532  0.526  0.525  0.495  0.500   4.3
+VE4H  3426  0.514  0.521  0.530  0.561  0.547  0.535  0.519  0.515  0.487  0.492   5.5
+clearly informed (|z| > 4 at h5): ['GN9K', 'GW3U', 'VE4H', 'VS9Y', 'XC0Y']
+sum |agree-0.5| over informed by horizon (intervals): {0.5: np.float64(0.0411), 1.0: np.float64(0.0628), 1.5: np.float64(0.0911), 2.0: np.float64(0.1432), 2.5: np.float64(0.1743), 3.0: np.float64(0.1656), 3.5: np.float64(0.2176), 4.0: np.float64(0.2642), 4.5: np.float64(0.2167), 5.0: np.float64(0.2029), 5.5: np.float64(0.1889), 6.0: np.float64(0.1827), 6.5: np.float64(0.1753), 7.0: np.float64(0.1507), 7.5: np.float64(0.1464), 8.0: np.float64(0.151), 8.5: np.float64(0.1542), 9.0: np.float64(0.1387), 9.5: np.float64(0.1328), 10.0: np.float64(0.12), 10.5: np.float64(0.1136), 11.0: np.float64(0.1187), 11.5: np.float64(0.1099), 12.0: np.float64(0.1091)} -> peak at 4.0
+informed h5 agreement 1st/2nd half: {'GN9K': (np.float64(0.467), np.float64(0.459)), 'GW3U': (np.float64(0.455), np.float64(0.469)), 'VE4H': (np.float64(0.553), np.float64(0.541)), 'VS9Y': (np.float64(0.453), np.float64(0.459)), 'XC0Y': (np.float64(0.538), np.float64(0.536))}
+informed h5 agreement indep / formula: {'GN9K': (np.float64(0.466), np.float64(0.462)), 'GW3U': (np.float64(0.461), np.float64(0.462)), 'VE4H': (np.float64(0.546), np.float64(0.547)), 'VS9Y': (np.float64(0.431), np.float64(0.461)), 'XC0Y': (np.float64(0.598), np.float64(0.524))}
+by size (all informed pooled, signed toward smart):
+  q2: mean |edge| 0.0378
+  q4: mean |edge| 0.0494
+  q10: mean |edge| 0.0343
+
+######## CUSTOMERS  R8 ########
+         n     h1     h2     h3     h4     h5     h6     h8    h10  prev1  h5-10  z_h5
+cust                                                                                  
+MH8G  4115  0.487  0.478  0.482  0.466  0.459  0.441  0.461  0.466  0.489  0.488  -5.3
+WC5L  4222  0.497  0.499  0.485  0.470  0.460  0.454  0.476  0.483  0.499  0.505  -5.2
+FI8G  4358  0.490  0.473  0.475  0.457  0.461  0.441  0.462  0.465  0.502  0.492  -5.1
+QN1N  4197  0.502  0.502  0.503  0.495  0.488  0.496  0.498  0.491  0.504  0.499  -1.6
+MM8M  4042  0.488  0.488  0.484  0.490  0.490  0.490  0.510  0.509  0.504  0.507  -1.3
+VC9Y  4207  0.491  0.491  0.499  0.511  0.500  0.507  0.502  0.504  0.493  0.501   0.0
+KY0S  4282  0.512  0.516  0.513  0.503  0.502  0.509  0.514  0.514  0.501  0.499   0.3
+XA9V  4251  0.503  0.502  0.493  0.501  0.502  0.510  0.493  0.502  0.484  0.508   0.3
+MF4H  4205  0.494  0.501  0.504  0.502  0.507  0.498  0.507  0.506  0.502  0.509   0.9
+HL4I  4223  0.507  0.512  0.526  0.529  0.540  0.556  0.536  0.532  0.500  0.514   5.2
+EL5P  4206  0.519  0.523  0.529  0.536  0.550  0.568  0.550  0.546  0.495  0.509   6.5
+WL2X  4203  0.530  0.533  0.543  0.541  0.564  0.567  0.554  0.546  0.488  0.524   8.3
+clearly informed (|z| > 4 at h5): ['EL5P', 'FI8G', 'HL4I', 'MH8G', 'WC5L', 'WL2X']
+sum |agree-0.5| over informed by horizon (intervals): {0.5: np.float64(0.0669), 1.0: np.float64(0.0823), 1.5: np.float64(0.091), 2.0: np.float64(0.1179), 2.5: np.float64(0.1328), 3.0: np.float64(0.1559), 3.5: np.float64(0.1828), 4.0: np.float64(0.2133), 4.5: np.float64(0.2445), 5.0: np.float64(0.2742), 5.5: np.float64(0.2943), 6.0: np.float64(0.3542), 6.5: np.float64(0.2985), 7.0: np.float64(0.2681), 7.5: np.float64(0.2493), 8.0: np.float64(0.2419), 8.5: np.float64(0.2194), 9.0: np.float64(0.2116), 9.5: np.float64(0.2191), 10.0: np.float64(0.2096), 10.5: np.float64(0.2017), 11.0: np.float64(0.1917), 11.5: np.float64(0.1852), 12.0: np.float64(0.1852)} -> peak at 6.0
+informed h5 agreement 1st/2nd half: {'EL5P': (np.float64(0.549), np.float64(0.55)), 'FI8G': (np.float64(0.459), np.float64(0.462)), 'HL4I': (np.float64(0.535), np.float64(0.546)), 'MH8G': (np.float64(0.461), np.float64(0.456)), 'WC5L': (np.float64(0.468), np.float64(0.453)), 'WL2X': (np.float64(0.567), np.float64(0.56))}
+informed h5 agreement indep / formula: {'EL5P': (np.float64(0.592), np.float64(0.542)), 'FI8G': (np.float64(0.457), np.float64(0.462)), 'HL4I': (np.float64(0.525), np.float64(0.543)), 'MH8G': (np.float64(0.45), np.float64(0.46)), 'WC5L': (np.float64(0.421), np.float64(0.468)), 'WL2X': (np.float64(0.566), np.float64(0.564))}
+by size (all informed pooled, signed toward smart):
+  q2: mean |edge| 0.0526
+  q4: mean |edge| 0.0413
+  q10: mean |edge| 0.0429
+
+######## SIGNAL  R7 ########
+h=1: corr(weighted flow, ret) 0.0254  unweighted 0.0066  cells with flow 0.343
+h=3: corr(weighted flow, ret) 0.0540  unweighted -0.0027  cells with flow 0.343
+h=5: corr(weighted flow, ret) 0.0605  unweighted -0.0028  cells with flow 0.343
+h=8: corr(weighted flow, ret) 0.0459  unweighted -0.0034  cells with flow 0.342
+indep 5-interval ret vs own indep flow: corr 0.0877 (cells 0.345)
+indep 5-interval ret vs own + projected formula flow: corr 0.0674 (cells 0.954)
+
+######## SIGNAL  R8 ########
+h=1: corr(weighted flow, ret) 0.0305  unweighted -0.0001  cells with flow 0.400
+h=3: corr(weighted flow, ret) 0.0493  unweighted 0.0036  cells with flow 0.400
+h=5: corr(weighted flow, ret) 0.0701  unweighted 0.0022  cells with flow 0.401
+h=8: corr(weighted flow, ret) 0.0687  unweighted 0.0099  cells with flow 0.401
+indep 5-interval ret vs own indep flow: corr 0.0965 (cells 0.395)
+indep 5-interval ret vs own + projected formula flow: corr 0.0497 (cells 0.966)
