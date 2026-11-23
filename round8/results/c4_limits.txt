@@ -1,0 +1,3 @@
+variant BASE                   pnl    165497 se  59430 fills   5361 notional  18.95M pts  4371 boot  4306 ranks (2, 1, 1) ploss 0.12 impact  179968 pen     0 brch 0.0 cpu 2s
+variant nofloor                pnl    163879 se  59381 fills   5492 notional  19.43M pts  4371 boot  4318 ranks (2, 1, 1) ploss 0.00 impact  131003 pen     0 brch 0.0 cpu 2s
+variant BASE_g2                pnl    169973 se  52938 fills   5657 notional  19.82M pts  4371 boot  4353 ranks (2, 1, 1) ploss 0.00 impact  174296 pen     0 brch 0.0 cpu 2s
