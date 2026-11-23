@@ -155,7 +155,7 @@ def main(argv=None):
     ap.add_argument("--intervals", type=int, default=400)
     ap.add_argument("--seed", type=int, default=1000)
     ap.add_argument("--field", default="informed")
-    ap.add_argument("--round", default="r6", help="kit, history, roster, horizon and RFQ cap of this round (r6, r7)")
+    ap.add_argument("--round", default="r6", help="kit, history, roster, horizon and RFQ cap of this round (r6, r7, r8)")
     ap.add_argument("--shared", action="store_true")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--opts", default="{}", help="json: vol_mult, rfq_max, rfq_mode, n_events, event_mean, limit_bps, "

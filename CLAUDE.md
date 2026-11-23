@@ -157,7 +157,11 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   read `NUM_SESSIONS`; it only raises the variance of the average PnL that gates eligibility (se ~3x the 1,000-session one).
 - **Customer horizon is 4 intervals (R6: 5).** Smart VE4H / XC0Y / YW1W (0.54-0.56), dumb GW3U / VS9Y / GN9K (0.435-0.457), rest ≈ 0.5.
 - Formula tree deeper (depth 8, up to 24 legs), more products at limit 5, max-risk penalty up to 346/unit.
-- **FINAL (2026-11-19, late evening; user's decision): `round7/final_submission/3089_round7.py` = `round7/strategies/kalp_harsh_r7.py`**
+- **SUBMITTED (2026-11-20 ~22:00; user's decision): `round7/final_submission/3089_round7.py` = `round7/team_bots/bhavay_r7_v2.py`**
+  (Bhavay's v2, names scrubbed, AST-identical; end_intervals 4 / book_stop 2). Chosen after the 400-session random-order arena
+  (`round7/results/v2_arena_more/SUMMARY.md`: bhavay_v2 +32.6k, harsh_v2 +25.1k, kalp_final +4.0k). Teammates' bots: `round7/team_bots/`.
+  Previous final archived as `final_submission/candidates/3089_round7_prev_kalp_harsh_r7.py`. Live result: 5th, 3,008 (see Round 8 section).
+- Superseded final (2026-11-19, late evening): `round7/strategies/kalp_harsh_r7.py`
   = Harsh's fast build with `skew_bps` 20 (+2.34k / session, t +3.3), `end_intervals` 3 and `book_stop` 1 (+0.31k, t +3.8); E61-E62,
   407 paired sessions. Pre-flight passed. Previous final (Harsh fast) in `final_submission/candidates/3089_round7_prev_harsh_fast.py`.
 - **Speed build (2026-11-19, E64): `round7/strategies/kalp_harsh_r7_fast.py`** = kalp_harsh_r7 with identical outputs
@@ -206,6 +210,20 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
     - All constants come from the training half only (intervals 1-150).
   - **Final test, fresh seeds:** 57.9k a session, 1st on volume and orders, 2nd on PnL; P(1st on points) 0.97. On the real
     held-out half, every book bot loses in the 23-crowd; harsh the least (-1.4k).
+
+## Round 7 results and Round 8 (kit 2026-11-21, `r8/`, P = 2,500; start at `round8/EDA.md`)
+
+- **R7 official (Drive 2026-11-23, `r7/scoring.csv`, `cumulative_scores.csv`; `sessions.zip` too large)**: we were **5th, 3,008.0**
+  (mean PnL 52.8k = PnL 8th; volume 1.16B 4th; orders 392k 5th); 1st 7882 4,095.0. Cumulative after R7: **5th, 8,440.4** (1st 7882 11,035.6).
+  vs R6 (3rd, 3,381): flow x2.3 as planned (+500 points) but PnL halved while the field's rose (−874). What-if: 75k PnL with our R7 flow = 1st.
+- R8 = same rules, products `M001`-`M300`, RFQ cap 320 (mean 168/interval, +23 %), **fee 2.5 bps**, **impact half-life median 16.8 s**
+  (R7 11.2), formula penalties up to 123 (max-risk 615), weight sums up to 98, depth 7.
+- **Customer horizon 6 intervals (exactly 60 rows).** Smart EL5P 0.568 / WL2X 0.567 / HL4I 0.556, dumb FI8G 0.441 / MH8G 0.441 / WC5L 0.454.
+- **Backtester `round8/backtest/` (README there):** one Docker container per session copying the organisers' job (6 CPUs quota,
+  Python 3.12.13, numpy 2.3.5, websockets 16.0, BLAS 1 thread); the kit's exchange + runner `--isolate` unmodified, plus random
+  broadcast order and results-after-drain; fresh 400-interval sessions generated from the R8 history fit (matches it on every
+  EDA statistic); 23-bot field from a JSON file; PS points + bootstrap + latency/health. Real time: ~35 min per session.
+  Skipped updates count rivals' trades (each is a price version), not slowness; use reaction latency (solo 13 ms, crowd 65 ms).
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 
