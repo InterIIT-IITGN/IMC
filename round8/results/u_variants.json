@@ -1,0 +1,4 @@
+{"F1": ["round8/raj/raj_r8_fast.py", {"gate_mode": "ratio", "gap_w": 1.5, "book_skew_bps": 20.0}],
+ "F1_floor05": ["round8/raj/raj_r8_fast.py", {"gate_mode": "ratio", "gap_w": 1.5, "book_skew_bps": 20.0, "gate_floor": 0.5}],
+ "F1_floor05i": ["round8/raj/raj_r8_fast.py", {"gate_mode": "ratio", "gap_w": 1.5, "book_skew_bps": 20.0, "gate_floor": 0.5, "floor_info": true}],
+ "R7final": ["round8/ports/kalp_harsh_r8.py", {}]}
