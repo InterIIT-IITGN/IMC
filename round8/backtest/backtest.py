@@ -61,6 +61,33 @@ def check_field(field):
             sys.exit(f"{b['file']}: not a file inside the repository (the container sees only the repository)")
 
 
+SLOTS = None      # --cpuset: queue of free CPU lists, one per concurrent session
+
+
+def cpu_slots(spec, parallel, cpus):
+    """CPU lists for concurrent sessions. 'auto': `cpus` logical CPUs on distinct physical cores per slot (lscpu), slots of
+    consecutive cores; otherwise an explicit 'LIST;LIST;...' of taskset lists."""
+    import queue
+    if spec == "auto":
+        rows = [l.split(",") for l in subprocess.run(["lscpu", "-p=CPU,CORE"], capture_output=True, text=True).stdout.splitlines()
+                if l and not l.startswith("#")]
+        first = {}
+        for cpu, core in rows:
+            first.setdefault(int(core), int(cpu))
+        phys = [first[c] for c in sorted(first)]
+        n = int(cpus)
+        lists = [",".join(map(str, phys[i:i + n])) for i in range(0, len(phys) - n + 1, n)]
+    else:
+        lists = spec.split(";")
+    if len(lists) < parallel:
+        sys.exit(f"--cpuset gives {len(lists)} slot(s) of {cpus:g} CPUs, fewer than --parallel {parallel}")
+    q = queue.Queue()
+    for l in lists[:parallel]:
+        q.put(l)
+    print("CPU slots:", " | ".join(lists[:parallel]), flush=True)
+    return q
+
+
 def one(a, out, seed, idx):
     sdir = out / f"s{seed}"
     if (sdir / "summary.json").is_file():
@@ -75,7 +102,10 @@ def one(a, out, seed, idx):
         # (the quota is CPU time, not pinning, as docker --cpus). Without systemd-run it runs unconfined (warned once).
         py = a.python or sys.executable
         cmd = [py, "-u", "-m", "round8.backtest.session", "--field", str(out / "field.json"), "--out", str(sdir), *args]
-        if shutil.which("systemd-run"):
+        if a.cpuset:
+            slot = SLOTS.get()
+            cmd = ["taskset", "-c", slot, *cmd]
+        elif shutil.which("systemd-run"):
             cmd = ["systemd-run", "--user", "--scope", "--quiet", "-p", f"CPUQuota={int(a.cpus * 100)}%",
                    "-p", f"MemoryMax={a.memory.upper().rstrip('B')}", *cmd]
     else:
@@ -90,10 +120,14 @@ def one(a, out, seed, idx):
     if a.profile_exchange:
         cmd += ["--profile-exchange"]
     t = time.time()
-    with open(sdir / "docker.log", "w") as log:
-        rc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=ROOT,
-                            env={**os.environ, "PYTHONPATH": str(ROOT)}).returncode
-    return seed, f"rc {rc} in {time.time() - t:.0f} s"
+    try:
+        with open(sdir / "docker.log", "w") as log:
+            rc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=ROOT,
+                                env={**os.environ, "PYTHONPATH": str(ROOT)}).returncode
+    finally:
+        if a.native and a.cpuset:
+            SLOTS.put(slot)
+    return seed, f"rc {rc} in {time.time() - t:.0f} s" + (f" on CPUs {slot}" if a.native and a.cpuset else "")
 
 
 def run(a):
@@ -104,7 +138,10 @@ def run(a):
     out = Path(a.out).resolve(); out.mkdir(parents=True, exist_ok=True)
     (out / "field.json").write_text(json.dumps(field, indent=1))
     (out / "run.json").write_text(json.dumps(vars(a), indent=1))
-    if a.native and not shutil.which("systemd-run"):
+    global SLOTS
+    if a.native and a.cpuset:
+        SLOTS = cpu_slots(a.cpuset, a.parallel, a.cpus)
+    elif a.native and not shutil.which("systemd-run"):
         print("! systemd-run not found: sessions run WITHOUT the 6-CPU quota and memory cap", flush=True)
     if a.native and a.parallel * a.cpus > (os.cpu_count() or 1):
         print(f"! {a.parallel} x {a.cpus:g} CPUs > {os.cpu_count()} on this machine: parallel sessions will compete", flush=True)
@@ -222,6 +259,9 @@ def main():
             q.add_argument("--profile-exchange", action="store_true")
             q.add_argument("--native", action="store_true", help="Linux without Docker: run sessions directly (systemd-run quota)")
             q.add_argument("--python", default=None, help="--native: the Python 3.12.13 interpreter to use (default: this one)")
+            q.add_argument("--cpuset", default=None, help="--native: confine each session to its own CPUs with taskset: 'auto' "
+                           "(--cpus logical CPUs on distinct physical cores per concurrent session) or 'LIST;LIST;...'. Use it "
+                           "where systemd --user scopes do not survive logout (no linger)")
     a = p.parse_args()
     {"build": build, "run": run, "report": report}[a.cmd](a)
 
