@@ -181,3 +181,5 @@ Verdict: the new bots (rival-impact tracker + bridge; harsh_v1 adds intra-interv
 ~2.3x flow vs the E11 winner). harsh_v1 vs raj_v3 undecided: harsh_v1 more PnL and P(1st) 0.80 but 3.2x the exchange orders
 (164k / session; live message-rate risk, it has a guard) and a worse worst session (81k vs 136k); raj_v3 steadier, more
 orders. E14 (100 sessions) decides.
+NOTE: E7-E12 used the KIT impact half-lives; live ones are half (organisers). From E14 on the backtester halves them
+(`HALF_LIFE_MULT` 0.5, round8/backtest/hidden_live.py). harsh_v1's intra-interval fading was tuned for the halved half-life.

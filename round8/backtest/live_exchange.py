@@ -35,7 +35,11 @@ def build():
         os.environ["RFQ_DEMO_DATA"] = str(here / f"{rn}_data.csv")
         os.environ["RFQ_DEMO_RFQ_HISTORY"] = str(here / f"{rn}_rfqs.csv")
     hidden = AsModule(settings(json.loads(os.environ.get("BT_HIDDEN", "{}"))))
-    config = build_kit(here, rn, ex.PRODUCT_SPECS, ex.PRODUCT_GROUPS, ex.ROUND_INFO, hidden)
+    specs = ex.PRODUCT_SPECS
+    if float(hidden.HALF_LIFE_MULT) != 1.0:          # live half-lives differ from the kit's (published and applied alike)
+        specs = {p: {**v, "impact_half_life": round(float(v["impact_half_life"]) * float(hidden.HALF_LIFE_MULT), 4)}
+                 for p, v in specs.items()}
+    config = build_kit(here, rn, specs, ex.PRODUCT_GROUPS, ex.ROUND_INFO, hidden)
     if os.environ.get("BT_PRICE_MODEL", "fast") == "fast":
         config.price_model.__class__ = FastReplayPrices
     if os.environ.get("BT_DEALERS"):
