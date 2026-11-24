@@ -1,0 +1,7 @@
+variant dev                    pnl     -5420 se      0 fills    329 notional   1.15M pts     0 boot     0 ranks (None, None, None) ploss 1.00 impact   61285 pen     0 brch 0.0 cpu 0s
+variant frozen                 pnl     -5420 se      0 fills    329 notional   1.15M pts     0 boot     0 ranks (None, None, None) ploss 1.00 impact   61285 pen     0 brch 0.0 cpu 0s
+
+field=r6like gen=r8train 1 x 80 seed=13 opts={"order_mode": "session"} (84 s). Paired vs dev (mean diff, se, share ahead):
+  pnl       dev: +0 (0, 0.00)  frozen: +0 (0, 0.00)
+  n_fill    dev: +0 (0, 0.00)  frozen: +0 (0, 0.00)
+  notional  dev: +0 (0, 0.00)  frozen: +0 (0, 0.00)

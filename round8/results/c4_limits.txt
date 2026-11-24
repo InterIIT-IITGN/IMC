@@ -1,0 +1,9 @@
+variant BASE                   pnl    165497 se  59430 fills   5361 notional  18.95M pts  4371 boot  4306 ranks (2, 1, 1) ploss 0.12 impact  179968 pen     0 brch 0.0 cpu 2s
+variant nofloor                pnl    163879 se  59381 fills   5492 notional  19.43M pts  4371 boot  4318 ranks (2, 1, 1) ploss 0.00 impact  131003 pen     0 brch 0.0 cpu 2s
+variant BASE_g2                pnl    169973 se  52938 fills   5657 notional  19.82M pts  4371 boot  4353 ranks (2, 1, 1) ploss 0.00 impact  174296 pen     0 brch 0.0 cpu 2s
+variant BASE_z1                pnl    167389 se  59032 fills   5518 notional  19.44M pts  4371 boot  4315 ranks (2, 1, 1) ploss 0.00 impact  165775 pen     0 brch 0.0 cpu 3s
+
+field=r6like gen=r8 8 x 400 seed=92000 opts={"order_mode": "session", "seat_map": {"92000": 4, "92001": 7, "92002": 1, "92003": 23, "92004": 14, "92005": 17, "92006": 10, "92007": 20}, "limit_bps": [1.0, 10.0]} (2007 s). Paired vs BASE (mean diff, se, share ahead):
+  pnl       BASE: +0 (0, 0.00)  nofloor: -1618 (2156, 0.25)  BASE_g2: +4476 (7266, 0.75)  BASE_z1: +1892 (1920, 0.38)
+  n_fill    BASE: +0 (0, 0.00)  nofloor: +131 (257, 0.38)  BASE_g2: +296 (179, 0.62)  BASE_z1: +157 (185, 0.50)
+  notional  BASE: +0 (0, 0.00)  nofloor: +477495 (512431, 0.38)  BASE_g2: +869862 (563008, 0.62)  BASE_z1: +486403 (488230, 0.38)

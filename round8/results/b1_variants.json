@@ -1,0 +1,5 @@
+{"kalp_harsh": ["round8/ports/kalp_harsh_r8.py", {}],
+ "harsh_v2": ["round8/ports/harsh_v2_r8.py", {}],
+ "claude_v2": ["round8/ports/claude_v2_r8.py", {}],
+ "sayeed": ["round8/ports/sayeed_r8.py", {}],
+ "bhavay_v2": ["round8/ports/bhavay_v2_r8.py", {}]}

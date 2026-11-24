@@ -1,0 +1,7 @@
+variant baseline               pnl    -26195 se  15929 fills    732 notional   3.20M pts     0 boot    24 ranks (None, None, None) ploss 0.83 impact   20291 pen     0 brch 0.0 cpu 2s
+variant trk_split              pnl      9612 se  13966 fills   1113 notional   4.19M pts  5000 boot  3672 ranks (0, 0, 0) ploss 0.50 impact  -13110 pen     0 brch 0.0 cpu 2s
+
+field=r6like gen=r8train 6 x 400 seed=64000 opts={"order_mode": "session", "acc_mult": 0.0, "live_open": true} (512 s). Paired vs baseline (mean diff, se, share ahead):
+  pnl       baseline: +0 (0, 0.00)  trk_split: +35806 (11288, 1.00)
+  n_fill    baseline: +0 (0, 0.00)  trk_split: +380 (323, 0.67)
+  notional  baseline: +0 (0, 0.00)  trk_split: +993462 (1036753, 0.67)

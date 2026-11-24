@@ -1,0 +1,81 @@
+{
+ "F1": [
+  "round8/raj/raj_r8_fast.py",
+  {
+   "gate_mode": "ratio",
+   "gap_w": 1.5,
+   "book_skew_bps": 20.0
+  }
+ ],
+ "F1_floor05": [
+  "round8/raj/raj_r8_fast.py",
+  {
+   "gate_mode": "ratio",
+   "gap_w": 1.5,
+   "book_skew_bps": 20.0,
+   "gate_floor": 0.5
+  }
+ ],
+ "F1_floor07": [
+  "round8/raj/raj_r8_fast.py",
+  {
+   "gate_mode": "ratio",
+   "gap_w": 1.5,
+   "book_skew_bps": 20.0,
+   "gate_floor": 0.7
+  }
+ ],
+ "F1_floor05i": [
+  "round8/raj/raj_r8_fast.py",
+  {
+   "gate_mode": "ratio",
+   "gap_w": 1.5,
+   "book_skew_bps": 20.0,
+   "gate_floor": 0.5,
+   "floor_info": true
+  }
+ ],
+ "C1_retry": [
+  "round8/raj/raj_r8.py",
+  {
+   "skew_bps": 20.0,
+   "end_intervals": 3,
+   "book_stop": 1
+  }
+ ],
+ "F1_band": [
+  "round8/raj/raj_r8_fast.py",
+  {
+   "gate_mode": "ratio",
+   "gap_w": 1.5,
+   "book_skew_bps": 20.0,
+   "roster_band": 0.03
+  }
+ ],
+ "F1_g1.2": [
+  "round8/raj/raj_r8_fast.py",
+  {
+   "gate_mode": "ratio",
+   "gap_w": 1.5,
+   "book_skew_bps": 20.0,
+   "book_gamma": 1.2
+  }
+ ],
+ "F1_g2.0": [
+  "round8/raj/raj_r8_fast.py",
+  {
+   "gate_mode": "ratio",
+   "gap_w": 1.5,
+   "book_skew_bps": 20.0,
+   "book_gamma": 2.0
+  }
+ ],
+ "F1_bskew15": [
+  "round8/raj/raj_r8_fast.py",
+  {
+   "gate_mode": "ratio",
+   "gap_w": 1.5,
+   "book_skew_bps": 15.0
+  }
+ ]
+}

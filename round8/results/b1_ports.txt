@@ -1,0 +1,10 @@
+variant kalp_harsh             pnl    160432 se  16839 fills   4671 notional  19.07M pts  3974 boot  3970 ranks (3, 2, 2) ploss 0.00 impact  546823 pen     0 brch 0.0 cpu 3s
+variant harsh_v2               pnl    195342 se  13301 fills   5948 notional  24.44M pts  4371 boot  4416 ranks (2, 1, 1) ploss 0.00 impact  165408 pen     0 brch 0.0 cpu 17s
+variant claude_v2              pnl    199681 se  23222 fills   5434 notional  21.96M pts  4473 boot  4497 ranks (1, 2, 1) ploss 0.00 impact  442318 pen     0 brch 0.0 cpu 2s
+variant sayeed                 pnl    177791 se  22321 fills   3731 notional  16.35M pts  3689 boot  3825 ranks (3, 3, 4) ploss 0.00 impact  544562 pen     0 brch 0.0 cpu 18s
+variant bhavay_v2              pnl    223035 se  17661 fills   6364 notional  25.80M pts  4787 boot  4879 ranks (0, 1, 1) ploss 0.00 impact  388901 pen     0 brch 0.0 cpu 17s
+
+field=r6like gen=r8train 8 x 400 seed=50000 opts={} (2690 s). Paired vs kalp_harsh (mean diff, se, share ahead):
+  pnl       kalp_harsh: +0 (0, 0.00)  harsh_v2: +34910 (9162, 0.88)  claude_v2: +39250 (13123, 0.88)  sayeed: +17359 (7479, 0.75)  bhavay_v2: +62604 (5855, 1.00)
+  n_fill    kalp_harsh: +0 (0, 0.00)  harsh_v2: +1277 (304, 1.00)  claude_v2: +764 (670, 0.75)  sayeed: -940 (214, 0.00)  bhavay_v2: +1693 (279, 1.00)
+  notional  kalp_harsh: +0 (0, 0.00)  harsh_v2: +5363408 (1120580, 1.00)  claude_v2: +2885937 (1841522, 0.75)  sayeed: -2723206 (546730, 0.00)  bhavay_v2: +6728694 (1027701, 1.00)

@@ -24,9 +24,10 @@ ROSTER_R6 = {"UU9Y": 0.560, "FR3J": 0.556, "CJ2K": 0.537, "AC8U": 0.510, "QH3B":
 # R7: agreement with the 4-interval fair move (round7/analysis/compare_r6_r7.py customers; se ~0.0085)
 ROSTER_R7 = {"VE4H": 0.561, "XC0Y": 0.541, "YW1W": 0.536, "UA9J": 0.519, "FO6W": 0.504, "OY0D": 0.501,
              "TC6O": 0.494, "UK4Z": 0.494, "LG9T": 0.492, "GN9K": 0.457, "VS9Y": 0.446, "GW3U": 0.435}
-# R8: agreement with the 6-interval fair move (60 rows, the peak; round8/analysis/horizon_r8.py; se ~0.0078)
-ROSTER_R8 = {"EL5P": 0.568, "WL2X": 0.567, "HL4I": 0.556, "XA9V": 0.510, "KY0S": 0.509, "VC9Y": 0.507,
-             "MF4H": 0.498, "QN1N": 0.496, "MM8M": 0.490, "WC5L": 0.454, "FI8G": 0.441, "MH8G": 0.441}
+# R8: agreement with the 6-interval fair move, ALL 300 intervals (testing generator only; the bots embed the train-half
+# estimate, round8/port_r8.py). round8/analysis/horizon_check.py
+ROSTER_R8 = {"EL5P": 0.568, "WL2X": 0.567, "HL4I": 0.556, "XA9V": 0.510, "KY0S": 0.509, "VC9Y": 0.507, "MF4H": 0.498,
+             "QN1N": 0.496, "MM8M": 0.490, "WC5L": 0.454, "FI8G": 0.441, "MH8G": 0.441}
 ROSTERS = {"r6": ROSTER_R6, "r7": ROSTER_R7, "r8": ROSTER_R8}
 
 

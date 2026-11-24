@@ -1,0 +1,7 @@
+variant v2                     pnl     90718 se   9950 fills   5044 notional  16.02M pts  4168 boot  4216 ranks (2, 2, 2) ploss 0.00 impact  143552 pen     0 brch 0.0 cpu 2s
+variant v1                     pnl     76869 se  10448 fills   4425 notional  14.42M pts  4168 boot  4148 ranks (2, 2, 2) ploss 0.00 impact  162754 pen     0 brch 0.0 cpu 2s
+
+field=r6like gen=r8 8 x 400 seed=93000 opts={"order_mode": "fixed", "seat_of": "ours", "seat": 0} (3606 s). Paired vs v2 (mean diff, se, share ahead):
+  pnl       v2: +0 (0, 0.00)  v1: -13849 (3247, 0.12)
+  n_fill    v2: +0 (0, 0.00)  v1: -619 (182, 0.12)
+  notional  v2: +0 (0, 0.00)  v1: -1595960 (282361, 0.00)

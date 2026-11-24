@@ -1,0 +1,5 @@
+{
+ "BASE": ["round8/final_submission/3089_round8.py", {}],
+ "off": ["round8/agents/book/book_bot.py", {}],
+ "off_diag": ["round8/agents/book/book_bot.py", {"diag": true}]
+}

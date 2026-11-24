@@ -1,0 +1,5 @@
+{"off": ["round8/raj/raj_r8.py", {"gate_mode": "t", "gate_from": 100000}],
+ "ratio": ["round8/raj/raj_r8.py", {}],
+ "ratio_s125": ["round8/raj/raj_r8.py", {"gate_scale": 1.25}],
+ "ratio_floor05": ["round8/raj/raj_r8.py", {"gate_floor": 0.5}],
+ "c2_tgate": ["round8/ports/claude_v2_r8.py", {}]}

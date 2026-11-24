@@ -1,0 +1,220 @@
+--- /dev/fd/63	2026-11-23 14:11:32.406265526 +0000
++++ /dev/fd/62	2026-11-23 14:11:32.406265526 +0000
+@@ -71,15 +71,26 @@
+ 
+ 
+ class Dealer:
+-    def __init__(self, horizon=4, alpha_scale=1.0, prior_strength=600.0, new_prior_strength=40.0,
++    def __init__(self, horizon=6, alpha_scale=1.0, prior_strength=600.0, new_prior_strength=40.0,
+                  skew_bps=20.0, flow_bonus_bps=6.0, order_bonus=6.0, loss_frac=0.35, boost_max=20.0, bonus_budget=5.0,
+-                 cap_frac=0.95,
++                 cap_frac=0.99,
+                  accept_lo=3.0, accept_hi=25.0, rival_prior=20.0, forget=0.995, end_intervals=3, default_vol_bps=105.0,
+-                 book=True, book_gamma=1.5, book_stop=1, fit_passes=3, fit_bps=2.5,
+-                 gate_from=15, gate_t0=1.0, gate_w=1.5,
+-                 gap_k=0.0, gap_margin_bps=1.0, gap_min=2, book_lim=0.5, book_chunks=1, book_skew_bps=5.0, safety=True,
++                 book=True, book_gamma=2.0, book_stop=1, fit_passes=3, fit_bps=2.5,
++                 gate_from=100000, gate_t0=1.0, gate_w=1.5, gate_mode="ratio", gate_tau=0.5, gate_b0=1.0, gate_scale=1.0,
++                 gate_floor=0.5,
++                 gap_k=0.0, gap_margin_bps=1.0, gap_min=2, book_lim=0.8, book_chunks=1, book_skew_bps=20.0, safety=True,
+                  flow_adapt=True, lf_lo=0.2, lf_hi=0.6, lf_step=0.01, lead_margin=0.15, kappa=1.5, adapt_from=20,
+-                 tilt_max=2.0):
++                 tilt_max=2.0, gap_w=1.5, rebook=None, rebook_gamma=1.5, rebook_min_bps=0.0, warm_book=1.0, gate_book=False,
++                 roster_band=0.0, floor_info=True, floor_z=0.0):
++        # roster_band (R8): embedded accuracies within this distance of 0.5 are treated as 0.5 (uninformed). Every
++        # round so far had 3 smart, 3 dumb and 6 uninformed customers; train-half estimates of the uninformed are noise.
++        self.roster = {c: (0.5 if abs(x - 0.5) < roster_band else x) for c, x in ROSTER.items()}
++        self.gate_book = gate_book             # v2: the book's gap and skew terms follow the signal gate
++        self.gap_w = gap_w                     # weight of the fair-vs-screen gap in the book's edge (claude_r7)
++        self.rebook = rebook                   # "retry": hedge() re-sends book lots wanted at the open and not filled
++        self.rebook_gamma = rebook_gamma
++        self.rebook_min = rebook_min_bps * 1e-4
++        self.warm_book = warm_book             # book size multiplier until the signal gate has gate_from scored intervals
+         self.flow_adapt = flow_adapt           # flow budget share follows our standing in the flow rankings
+         self.lf_lo, self.lf_hi, self.lf_step = lf_lo, lf_hi, lf_step
+         self.lead_margin = lead_margin         # wanted lead over the best plausibly eligible rival
+@@ -92,6 +103,15 @@
+         self.book_skew = book_skew_bps * 1e-4  # book inventory skew: log-gain removed at the full limit
+         self.book_chunks = int(book_chunks)    # book orders split into this many same-limit chunks
+         self.gate_from, self.gate_t0, self.gate_w = gate_from, gate_t0, gate_w   # signal gate (see _new_interval)
++        # gate_mode "ratio": the gate is the posterior mean of b = (move that happened) / (move predicted), measured
++        # from the price we saw at each open, with a prior N(gate_b0, gate_tau^2); clipped to [0, 1]
++        self.gate_mode, self.gate_tau, self.gate_b0, self.gate_scale = gate_mode, gate_tau, gate_b0, gate_scale
++        self.gate_floor = gate_floor           # R8: the gate never goes below this (0 = as harsh_r7_v2)
++        # floor_info (R8): the floor is scaled by how much the signal predicts the legs at all, measured from the fair one
++        # interval BEFORE the RFQs arrived (no dealer could have traded on them yet): crowding leaves it near 1, uninformed
++        # customers take it to 0 (and the floor with it). floor_z: use (posterior mean - floor_z x sd) instead of the mean
++        self.floor_info = floor_info; self.floor_z = floor_z
++        self.gi_spp = 0.0; self.gi_spr = 0.0; self.b_info = 1.0
+         self.gap_k = gap_k                     # intra-interval gap trades: lots = gap_k x liquidity x (gain - fee - margin)
+         self.gap_margin = gap_margin_bps * 1e-4
+         self.gap_min = gap_min                 # smallest gap trade (lots)
+@@ -176,6 +196,7 @@
+         self.screen = None
+         self.book_k = None
+         self.infl_up = np.zeros(n); self.infl_dn = np.zeros(n)      # book orders sent and not yet confirmed
++        self.tgt = None; self.done = None; self.wanted = np.zeros(n); self.t_open = None
+         self.q_up = np.zeros(n); self.q_dn = np.zeros(n)            # quotes that may have filled at the last match
+         self.M_now = np.zeros(len(self.legs))
+         big = 1e12
+@@ -205,6 +226,7 @@
+         self.M = np.zeros(len(self.legs))
+         self.L_open = {}               # interval -> leg fair prices when it opened
+         self.gate = 1.0; self.gate_num = 0.0; self.gate_den = 0.0; self.gate_n = 0
++        self.g_spp = 0.0; self.g_spr = 0.0
+         # ---- speed (same outputs): constants computed once, padded group tables for vectorised group sums that add the
+         # members in their original order (bit-identical to the Python sums), tick fractions for vectorised rounding
+         self.eye_reg = 1e-9 * np.eye(len(self.legs))
+@@ -318,6 +340,8 @@
+                     self.I[i] += math.log(float(after) / float(before))
+                 else:
+                     self.I[i] += s * q / self.liq[i]
++                if self.done is not None:
++                    self.done[i] += s * q
+                 if s > 0:
+                     self.infl_up[i] = max(0.0, self.infl_up[i] - q)
+                 else:
+@@ -352,27 +376,43 @@
+             return []
+         if int(portfolio.get("breach_count", portfolio.get("breaches", 0)) or 0) >= self.max_breaches - 2:
+             return []
++        pos = self._pos(portfolio)
++        self.tgt = None
++        closing = left is not None and left < self.end_intervals
++        # this portfolio does not include the last match yet: assume every quote we had out filled (worst case)
++        trades = self._orders(fair, self.M_now, pos, pos + q_up, pos - q_dn, closing, self.book_gamma, 0.0, None)
++        if self.rebook:
++            self.tgt = self.wanted.copy(); self.done = np.zeros(len(self.ids))
++        return [{"type": "trades", "trades": trades}] if trades else []
++
++    def _orders(self, fair, move, pos, up, dn, closing, gamma, min_net, cap_lots):
+         S = self.screen
+         # log gain we expect from one unit bought at the screen: the move still to come + any gap to fair
+-        edge = self.beta @ self.M_now + np.log(fair / S)
+-        pos = self._pos(portfolio)
++        sig = self.beta @ move
++        edge = sig + self.gap_w * np.log(fair / S)
+         if self.book_skew:
+             # capacity is worth something: near the long limit a buy uses the last room and a sell frees it
+             lim = np.where(pos > 0, self.ilong, self.ishort)
+             edge = edge - self.book_skew * np.clip(pos / np.maximum(lim, 1.0), -1.0, 1.0)
++        if self.gate_book and self.gate < 1.0:
++            # v2: without customer information the gap and skew terms alone only pay impact and fees
++            edge = sig + self.gate * (edge - sig)
+         sgn = np.sign(edge)
+         net = np.abs(edge) - self.fee                 # ... after the fee
+         # lot i costs i/k more than the first: the n-th lot stops paying at n = k x net
+-        size = np.floor(self.liq * net / self.book_gamma)
+-        want = np.nonzero(size >= 1)[0]
++        size = np.floor(self.liq * net / gamma)
++        if self.warm_book != 1.0 and self.gate_n < self.gate_from:
++            size = np.floor(size * self.warm_book)       # the gate cannot tell yet whether the customers are informed
++        if cap_lots is None:
++            self.wanted = sgn * np.maximum(size, 0.0)
++        else:                                         # only in the direction, and up to the amount, still missing
++            size = np.minimum(size, np.floor(np.maximum(sgn * cap_lots, 0.0)))
++        want = np.nonzero((size >= 1) & (net >= min_net))[0]
+         if not len(want):
+             return []
+-        closing = left is not None and left < self.end_intervals
+         llong, lshort = (self.slong, self.sshort) if closing else (self.ilong, self.ishort)
+         glim = self.g_slim if closing else self.g_ilim
+         cap = self.cap_frac
+-        # this portfolio does not include the last match yet: assume every quote we had out filled (worst case)
+-        up, dn = pos + q_up, pos - q_dn
+         gup, gdn = self._gsum(up, dn)
+         profit = size * net - size ** 2 / (2 * self.liq)
+         # the sequential pass on Python floats (the same IEEE arithmetic as numpy scalars, several times cheaper)
+@@ -413,7 +453,28 @@
+                 q = base + (1 if c < rem else 0)
+                 if q > 0:
+                     trades.append({"product_id": ids[i], "side": side, "quantity": q, "limit_price": limit})
+-        return [{"type": "trades", "trades": trades}] if trades else []
++        return trades
++
++    def _frac(self, market):
++        """How far through the interval we are (0 at the open, 1 at the match)."""
++        try:
++            if market.get("closes_at") is not None and self.t_open is not None:
++                return min(1.0, max(0.0, (time.time() - self.t_open) / float(market.get("interval_seconds") or 5.0)))
++            return min(1.0, max(0.0, (int(market["price_version"]) - self.ver_open) * self.ticks_per_version / 10.0))
++        except Exception:
++            return 0.0
++
++    def _rebook(self, market, portfolio):
++        """Retry (Sayeed): lots the interval-start book wanted and did not get (a faster dealer moved the price past our
++        limit) are re-sent at the current screen, never more than was missing. hedge() runs with nothing in flight."""
++        if int(portfolio.get("breach_count", portfolio.get("breaches", 0)) or 0) >= self.max_breaches - 2:
++            return []
++        fair = self._fair(market)
++        self.infl_up[:] = 0.0; self.infl_dn[:] = 0.0
++        pos = self._pos(portfolio)
++        rem = self.M_now - self._frac(market) * (self.M_now - self.M)      # the move still to come shrinks to M
++        return self._orders(fair, rem, pos, pos + self.q_up, pos - self.q_dn, False, self.rebook_gamma, self.rebook_min,
++                            self.tgt - self.done)
+ 
+     def _gap(self, market, portfolio):
+         """Between books: trade a screen that some dealer pushed past where the signal says the product is going.
+@@ -470,7 +531,7 @@
+     # ----------------------------------------------------------------------------------------------------------
+     def _accuracy(self, c):
+         hits, n = self.cust.get(c, (0.0, 0.0))
+-        x0 = ROSTER.get(c)
++        x0 = self.roster.get(c)
+         s = self.prior_strength if x0 is not None else self.new_prior_strength
+         return ((0.5 if x0 is None else x0) * s + hits) / (s + n)
+ 
+@@ -484,6 +545,7 @@
+         except Exception:
+             pass
+         self.k = k
++        self.t_open = time.time()
+         self.fair_open[k] = fair
+         # sensitivities: a 1% move of leg j moves product p by beta[p, j] %
+         self.beta = self.W * fair[self.leg_idx][None, :] / fair[:, None]
+@@ -535,12 +597,31 @@
+         self.L_open[k] = self.L.copy()
+         A_old, L_old = self.A.get(k - self.h), self.L_open.get(k - self.h)
+         if A_old is not None and L_old is not None:
+-            self.gate_num += float(A_old @ np.log(self.L / L_old))
+-            self.gate_den += float((A_old ** 2) @ self.leg_var) * self.h
++            r = float(A_old @ np.log(self.L / L_old))
++            dd = float((A_old ** 2) @ self.leg_var) * self.h
++            self.gate_num += r
++            self.gate_den += dd
+             self.gate_n += 1
+-        if self.gate_n >= self.gate_from and self.gate_den > 0:
++            if self.gate_mode == "ratio" and dd > 0:
++                # R = b x P + noise, P = |A_old|^2 (the predicted projection), var(noise) = dd: weighted least squares
++                pp = float(A_old @ A_old)
++                self.g_spp += pp * pp / dd; self.g_spr += pp * r / dd
++            L_old1 = self.L_open.get(k - self.h - 1)
++            if self.floor_info and L_old1 is not None and dd > 0:
++                pp = float(A_old @ A_old); dd1 = dd * (self.h + 1) / self.h
++                self.gi_spp += pp * pp / dd1; self.gi_spr += pp * float(A_old @ np.log(self.L / L_old1)) / dd1
++        if self.gate_mode == "ratio":
++            w0 = 1.0 / (self.gate_tau * self.gate_tau)
++            floor = self.gate_floor
++            if self.floor_info:
++                wi = w0 + self.gi_spp
++                bm = (w0 * self.gate_b0 + self.gi_spr) / wi
++                self.b_info = min(1.0, max(0.0, bm))
++                floor = floor * (self.b_info if not self.floor_z else min(1.0, max(0.0, bm - self.floor_z / math.sqrt(wi))))
++            self.gate = float(min(1.0, max(floor, self.gate_scale * (w0 * self.gate_b0 + self.g_spr) / (w0 + self.g_spp))))
++        elif self.gate_n >= self.gate_from and self.gate_den > 0:
+             t = self.gate_num / math.sqrt(self.gate_den)
+-            self.gate = float(np.clip((t - self.gate_t0) / self.gate_w, 0.0, 1.0))
++            self.gate = float(np.clip((t - self.gate_t0) / self.gate_w, self.gate_floor, 1.0))
+         M *= self.gate; M_now *= self.gate
+         self.M = M; self.M_now = M_now
+         self.q_up[:] = 0.0; self.q_dn[:] = 0.0
+@@ -818,6 +899,9 @@
+                     step = pos - want
+                     return [(self.ids[i], "SELL" if step[i] > 0 else "BUY", int(abs(step[i])))
+                             for i in np.nonzero(step)[0]]
++                if (self.rebook and self.book_on and self.tgt is not None and self.book_k == self.k
++                        and bool((np.abs(self.tgt - self.done) >= 1).any())):
++                    return self._rebook(market, portfolio)
+                 if self.gap_k > 0 and self.book_k == self.k:
+                     return self._gap(market, portfolio)
+                 return []

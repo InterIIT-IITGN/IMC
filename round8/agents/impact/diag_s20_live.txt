@@ -1,0 +1,24 @@
+ours pnl 12033 fills 631 impact 102439 rv_n [3181, 606, 0, 0] errors 0 failed 0
+classification vs true row: {'imp_ok': 3181, 'imp_bad': 0, 'clk_ok': 599, 'clk_missed': 6}
+--- indep: rms bps: fair err base 36.65 rv 11.97 | total impact T 50.45 own(true) 25.50 own I 24.83 rival(true) 48.63 Rv 52.20
+    Rv vs rival(true): slope 0.95 corr 0.89; fair err base on rival(true) slope 0.62 rv -0.02; corr(fair err base, expected move) 0.39
+    gap error base plain 1.0: rms  36.65 bps, mean signed by move +15.20
+    gap error rv   plain 1.0: rms  11.97 bps, mean signed by move  -0.79
+    gap error base plain 1.5: rms  35.11 bps, mean signed by move +10.01
+    gap error rv   plain 1.5: rms  32.17 bps, mean signed by move -13.97
+    gap error base split 1.5: rms  37.45 bps, mean signed by move +13.76
+    gap error rv   split 1.5: rms  12.20 bps, mean signed by move  -1.15
+    gap error base split 2.0: rms  42.68 bps, mean signed by move +12.31
+    gap error rv   split 2.0: rms  17.60 bps, mean signed by move  -1.51
+--- formula: rms bps: fair err base 27.43 rv 6.52 | total impact T 34.49 own(true) 10.91 own I 10.86 rival(true) 31.93 Rv 33.96
+    Rv vs rival(true): slope 1.01 corr 0.95; fair err base on rival(true) slope 0.68 rv -0.02; corr(fair err base, expected move) 0.46
+    gap error base plain 1.0: rms  27.43 bps, mean signed by move +12.96
+    gap error rv   plain 1.0: rms   6.52 bps, mean signed by move  -0.77
+    gap error base plain 1.5: rms  28.01 bps, mean signed by move +10.61
+    gap error rv   plain 1.5: rms  21.05 bps, mean signed by move -10.00
+    gap error base split 1.5: rms  30.09 bps, mean signed by move +12.23
+    gap error rv   split 1.5: rms   9.41 bps, mean signed by move  -0.66
+    gap error base split 2.0: rms  35.30 bps, mean signed by move +11.51
+    gap error rv   split 2.0: rms  13.83 bps, mean signed by move  -0.54
+indep: impact left in the fit's input, rms (signed by move): baseline T-I 48.0 (+18.1), tracker T-I-Rv 24.5 (-0.1); T 50.4 (+25.6)
+formula: impact left in the fit's input, rms (signed by move): baseline T-I 31.8 (+14.4), tracker T-I-Rv 11.0 (-1.0); T 34.5 (+17.7)

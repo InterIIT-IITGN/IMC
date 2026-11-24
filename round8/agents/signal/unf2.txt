@@ -1,0 +1,9 @@
+variant base                   pnl    -13658 se  10965 fills   2058 notional   7.23M pts     0 boot   345 ranks (None, None, None) ploss 0.67 impact    4095 pen     0 brch 0.0 cpu 1s
+variant bridge                 pnl    -11525 se   9069 fills   1511 notional   5.30M pts     0 boot   310 ranks (None, None, None) ploss 0.67 impact    3904 pen     0 brch 0.0 cpu 2s
+variant cmix                   pnl    -10631 se  11780 fills   2571 notional   8.50M pts     0 boot   631 ranks (None, None, None) ploss 0.83 impact    3863 pen     0 brch 0.0 cpu 2s
+variant brcmix                 pnl     -4097 se  10889 fills   2681 notional   8.77M pts     0 boot  1584 ranks (None, None, None) ploss 0.83 impact    3764 pen     0 brch 0.0 cpu 2s
+
+field=r6like gen=r8train 6 x 300 seed=62000 opts={"order_mode": "session", "seat_map": {"62000": 1, "62001": 10, "62002": 23, "62003": 14, "62004": 5, "62005": 19}, "acc_mult": 0.0} (1898 s). Paired vs base (mean diff, se, share ahead):
+  pnl       base: +0 (0, 0.00)  bridge: +2133 (2703, 0.50)  cmix: +3026 (3654, 0.50)  brcmix: +9561 (5321, 0.83)
+  n_fill    base: +0 (0, 0.00)  bridge: -547 (316, 0.33)  cmix: +512 (490, 0.67)  brcmix: +623 (717, 0.67)
+  notional  base: +0 (0, 0.00)  bridge: -1930588 (994118, 0.17)  cmix: +1271079 (1426964, 0.50)  brcmix: +1536966 (2377349, 0.67)

@@ -1,0 +1,39 @@
+=== --seat 23 --live_open
+seat 23 seed 61000 100 int: 95 s; order: ['x_wild', 'x_flowthru', 'x_hedgeall', 't_claude2', 'x_impact_mid', 'x_flowbuy', 'x_racer', 'x_starter', 'x_exrace', 'x_bal', 't_sayeed', 'x_starter_inv', 'x_flowA', 'x_flowheavy', 't_harsh2', 'x_exbig', 'x_flowdealer', 'x_impact', 'x_impact_tight', 'x_starter_tight', 'x_flowbuy2', 'x_port', 'ours']
+  int   1- 25: gate 0.990 raw +1.066 b_info 0.900 gamma 2.00 lots/int want   3426 sent   1659 notional sent/int     620k slip_pi +0.248/+0.326
+  int  26- 50: gate 1.000 raw +1.191 b_info 0.994 gamma 2.00 lots/int want   3362 sent   1664 notional sent/int     652k slip_pi +0.228/+0.321
+  int  51- 75: gate 0.975 raw +0.999 b_info 0.924 gamma 2.00 lots/int want   3269 sent   1860 notional sent/int     757k slip_pi +0.093/+0.293
+  int  76-100: gate 0.889 raw +0.889 b_info 0.790 gamma 2.00 lots/int want   2929 sent   1699 notional sent/int     641k slip_pi +0.127/+0.305
+  x_wild           pnl    165382 fills    77 ex_units   363170 impact   168736 fees   28818 inv    363673 edge     -738
+  t_claude2        pnl    112771 fills  2223 ex_units   174830 impact   131214 fees   17339 inv    279737 edge   -18413
+  t_harsh2         pnl     44057 fills   828 ex_units   186775 impact   182850 fees   17233 inv    253165 edge    -9024
+  t_sayeed         pnl     41646 fills   588 ex_units   170619 impact   233525 fees   15490 inv    294846 edge    -4185
+  x_bal            pnl     36620 fills   706 ex_units    98162 impact   181877 fees    8276 inv    236035 edge    -9262
+  ours             pnl     33209 fills   928 ex_units   110059 impact   156239 fees    9506 inv    215313 edge   -16358
+  ours: pnl 33209 (rank 6)
+=== --seat 1 --live_open
+seat 1 seed 61000 100 int: 88 s; order: ['ours', 'x_wild', 'x_flowthru', 'x_hedgeall', 't_claude2', 'x_impact_mid', 'x_flowbuy', 'x_racer', 'x_starter', 'x_exrace', 'x_bal', 't_sayeed', 'x_starter_inv', 'x_flowA', 'x_flowheavy', 't_harsh2', 'x_exbig', 'x_flowdealer', 'x_impact', 'x_impact_tight', 'x_starter_tight', 'x_flowbuy2', 'x_port']
+  int   1- 25: gate 0.990 raw +1.066 b_info 0.901 gamma 2.00 lots/int want   4811 sent   1962 notional sent/int     754k slip_pi -0.030/-0.008
+  int  26- 50: gate 1.000 raw +1.189 b_info 0.992 gamma 2.00 lots/int want   4538 sent   1942 notional sent/int     772k slip_pi -0.042/-0.012
+  int  51- 75: gate 0.979 raw +1.008 b_info 0.922 gamma 2.00 lots/int want   4085 sent   1966 notional sent/int     857k slip_pi -0.081/-0.015
+  int  76-100: gate 0.896 raw +0.896 b_info 0.793 gamma 2.00 lots/int want   3868 sent   1959 notional sent/int     830k slip_pi -0.073/-0.013
+  ours             pnl    182829 fills  3319 ex_units   195711 impact    -3167 fees   20056 inv    239182 edge   -39465
+  x_wild           pnl     51162 fills    45 ex_units   343688 impact   277769 fees   27710 inv    356996 edge     -355
+  t_claude2        pnl     42489 fills   742 ex_units   148751 impact   205806 fees   13072 inv    270966 edge    -9599
+  t_harsh2         pnl     36211 fills   816 ex_units   185145 impact   185290 fees   16591 inv    248977 edge   -10885
+  t_sayeed         pnl     31244 fills   500 ex_units   172226 impact   250367 fees   15475 inv    300399 edge    -3313
+  x_bal            pnl     27024 fills   710 ex_units    98990 impact   193161 fees    8471 inv    238451 edge    -9795
+  ours: pnl 182829 (rank 1)
+=== --seat 23
+seat 23 seed 61000 100 int: 69 s; order: ['x_wild', 'x_flowthru', 'x_hedgeall', 't_claude2', 'x_impact_mid', 'x_flowbuy', 'x_racer', 'x_starter', 'x_exrace', 'x_bal', 't_sayeed', 'x_starter_inv', 'x_flowA', 'x_flowheavy', 't_harsh2', 'x_exbig', 'x_flowdealer', 'x_impact', 'x_impact_tight', 'x_starter_tight', 'x_flowbuy2', 'x_port', 'ours']
+  int   1- 25: gate 0.666 raw +0.658 b_info 0.930 gamma 2.00 lots/int want   3482 sent   1401 notional sent/int     454k slip_pi -0.215/-0.129
+  int  26- 50: gate 0.526 raw +0.495 b_info 1.000 gamma 2.00 lots/int want   2034 sent   1055 notional sent/int     346k slip_pi -0.216/-0.159
+  int  51- 75: gate 0.499 raw +0.328 b_info 0.997 gamma 2.00 lots/int want   1473 sent    937 notional sent/int     323k slip_pi -0.226/-0.155
+  int  76-100: gate 0.481 raw +0.209 b_info 0.962 gamma 2.00 lots/int want   1196 sent    810 notional sent/int     275k slip_pi -0.221/-0.158
+  x_wild           pnl    115986 fills   135 ex_units   361726 impact   219828 fees   28467 inv    364565 edge     -284
+  t_claude2        pnl    101053 fills  2295 ex_units   237029 impact   113858 fees   24135 inv    256966 edge   -17920
+  t_sayeed         pnl     42691 fills   587 ex_units   133378 impact   156842 fees   11970 inv    218815 edge    -7311
+  t_harsh2         pnl     30891 fills   569 ex_units   148308 impact    77856 fees   13704 inv    130060 edge    -7609
+  ours             pnl     27999 fills   644 ex_units   105207 impact   105892 fees    8790 inv    154759 edge   -12077
+  x_bal            pnl     25924 fills   646 ex_units    68453 impact   115578 fees    5625 inv    152116 edge    -4990
+  ours: pnl 27999 (rank 5)

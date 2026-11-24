@@ -1,0 +1,10 @@
+variant C1                     pnl    127453 se  27500 fills   3982 notional  16.08M pts  3693 boot  3713 ranks (4, 3, 2) ploss 0.00 impact  132539 pen     0 brch 0.0 cpu 15s
+variant C1_off                 pnl     95615 se  30455 fills   2894 notional  12.42M pts  3412 boot  3387 ranks (4, 4, 4) ploss 0.12 impact  502739 pen     0 brch 0.0 cpu 15s
+variant C1_tgate               pnl    105179 se  27975 fills   3630 notional  14.97M pts  3596 boot  3582 ranks (4, 3, 3) ploss 0.00 impact  333700 pen     0 brch 0.0 cpu 15s
+variant C1_floor05             pnl    138288 se  27729 fills   4288 notional  16.48M pts  3693 boot  3800 ranks (4, 3, 2) ploss 0.00 impact  206475 pen     0 brch 0.0 cpu 15s
+variant R7final                pnl    112399 se  26425 fills   3493 notional  16.12M pts  3504 boot  3591 ranks (4, 3, 4) ploss 0.00 impact  397451 pen     0 brch 0.0 cpu 2s
+
+field=r6like gen=r8train 8 x 400 seed=50000 opts={"order_mode": "session"} (2275 s). Paired vs C1 (mean diff, se, share ahead):
+  pnl       C1: +0 (0, 0.00)  C1_off: -31838 (8395, 0.12)  C1_tgate: -22274 (5860, 0.12)  C1_floor05: +10835 (4364, 0.75)  R7final: -15054 (12533, 0.12)
+  n_fill    C1: +0 (0, 0.00)  C1_off: -1088 (442, 0.12)  C1_tgate: -352 (305, 0.38)  C1_floor05: +306 (144, 0.75)  R7final: -489 (418, 0.50)
+  notional  C1: +0 (0, 0.00)  C1_off: -3665512 (1453478, 0.12)  C1_tgate: -1108539 (1130370, 0.50)  C1_floor05: +394480 (314054, 0.75)  R7final: +40235 (1540837, 0.38)

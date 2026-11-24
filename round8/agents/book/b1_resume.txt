@@ -1,0 +1,3 @@
+variant BASE                   pnl    160459 se  44910 fills   4505 notional  18.44M pts  4575 boot  4441 ranks (1, 1, 1) ploss 0.00 impact  158622 pen     0 brch 0.0 cpu 2s
+variant adapt                  pnl    166359 se  51010 fills   4903 notional  19.57M pts  4575 boot  4484 ranks (1, 1, 1) ploss 0.00 impact  139531 pen     0 brch 0.0 cpu 2s
+variant bookraw                pnl    162449 se  44272 fills   4875 notional  19.55M pts  4575 boot  4499 ranks (1, 1, 1) ploss 0.00 impact  135520 pen     0 brch 0.0 cpu 2s

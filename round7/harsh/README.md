@@ -1,7 +1,75 @@
-# harsh_r7_v1: Round 7 strategy and 23-team arena (branch `harsh_r7`, 2026-11-19)
+# harsh_r7_v1 / v2: Round 7 strategy and 23-team arena (branch `harsh_r7`)
 
-**Bot:** `round7/harsh/harsh_r7_v1.py` (single file, class `Dealer`, every constructor parameter defaulted).
+**Bots:** `round7/harsh/harsh_r7_v2.py` (2026-11-20, current) and `round7/harsh/harsh_r7_v1.py` (2026-11-19). Single file,
+class `Dealer`, every constructor parameter defaulted.
 **Arena:** `round7/harsh/arena23.py` (23 teams in shared sessions, PS points rule). **Tables:** `round7/harsh/show.py`.
+**Seat test:** `round7/harsh/seats.py` (a few bots, fixed exchange order, seats rotated). **Paired variants:** `round7/harsh/bench2.py`.
+
+## v2 (2026-11-20): Bhavay_r7_v2 + a ratio signal gate
+
+`harsh_r7_v2.py` = `round7/bhavay/Bhavay_r7_v2.py` with one change, `gate_mode="ratio"` (default). Pre-flight passed (249
+through-fair warnings, as v1 and Bhavay's). Results in `results/v2/`.
+
+### Why: Kalp's seat claim, checked
+
+Kalp reported (real-time runner, one session per seat) that Akshit's and Bhavay's bots lose money when they are not first to
+the exchange, and that kalp_harsh_r7 is the only stable bot. Replica in the fast sim: the same four bots + two example dealers,
+**fixed exchange order** (`order_mode="fixed"`, new option in `arena23.py`), every seat rotation on the same 8 sessions,
+400 intervals, full-history generator (`seats4.txt`):
+
+| bot | seat 1 | seat 2 | seat 3 | seat 4 | seat average | vs kalp_fast (se, ahead) | impact |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| kalp_fast (`kalp_harsh_r7_fast`) | +155.1k | +17.4k | +12.1k | −1.1k | +45.9k | ref | 137k |
+| akshit (`claude_r7`) | +174.7k | +38.5k | −5.2k | −12.9k | +48.8k | +2.9k (3.0k), 4/8 | 134k |
+| bhavay (`Bhavay_r7_v2`) | +172.8k | +2.9k | −24.3k | −33.7k | +29.4k | **−16.5k (3.0k), 1/8** | 219k |
+| sayeed_new (`sayeed_r7`) | +178.8k | +19.9k | +5.8k | −1.1k | +50.9k | +5.0k (1.1k), 7/8 | 119k |
+
+- Confirmed for Bhavay's v2 (seats 3-4: −36.5k / −32.6k vs kalp_fast, se ~4k). Not for Akshit's (a tie) and not "only
+  kalp_harsh_r7 is stable": Sayeed's bot is as stable and earns more. His single-session magnitudes did not reproduce.
+- Caveat: with plain rotations a bot always sits behind the same neighbour, so seats 2-3 are confounded; seat 4 (behind all
+  three) is a fair comparison. `--design williams` balances this (each bot directly behind each other once).
+
+**Ablation in Bhavay's seat** (`seats_abl.txt`, `seats_gate.txt`; paired, same sessions): retry off −0.5k (1.1k); book limit
+0.5 −1.9k (1.6k); gap weight 1.0 +1.2k (2.9k); **gate back on +9.7k (1.8k)**; gate fully open at t 2.0 / 1.5 / 1.0:
++8.5k / +3.0k / −0.7k. The fragility is the gate switched off.
+
+**What the gate measures.** It compares the move the customer signal predicted 4 intervals ago with how far the legs then
+moved *from the price this bot saw at the open*. Trace (`trace.log`, one 200-interval session): the measured share
+b = realized / predicted is ~0.75-0.9 in seat 1 and only ~0.1-0.3 behind three bots trading the same signal (they took the
+move first). So the gate is also a crowding detector. The old t-gate (fully open at t 2.5) needed ~50 intervals to open,
+which is why Bhavay switched it off; switched off, the bot trades the full predicted move into prices already moved.
+
+### The ratio gate
+
+Posterior mean of b from a weighted least-squares slope over every scored interval (R = b·P + noise, P = |A_old|², noise
+variance = the gate's existing denominator), prior N(1, 0.5²), clipped to [0, 1]; it multiplies the signal and the flow
+budget, as the old gate did. Starts open (b = 1) and follows the data within ~20 intervals. `gate_mode="t"` with
+`gate_from=100000` gives Bhavay_r7_v2 exactly. Options tested and left off: `gate_scale` 1.25 (−6.8k, se 1.8k in the seat
+test), `gate_book` (book gap and skew follow the gate: +4.0k (4.1k) in the seat test, −8.7k (4.4k) in the arena).
+
+| test | Bhavay_r7_v2 | **harsh_r7_v2** | difference (se) |
+|---|---:|---:|---:|
+| fixed seats, 4 team bots, 8 x 400 (`seats_ratio.txt`): seat average | +29.4k | **+54.7k** | **+25.3k (2.2k), ahead 8/8** |
+| ... by seat 1 / 2 / 3 / 4 | +172.8 / +2.9 / −24.3 / −33.7k | +184.2 / +29.3 / +8.0 / −2.8k | better in every seat |
+| ... impact paid | 219k | 106k | |
+| 23-team random-order arena, training generator, 12 x 400 (`a1_gate.txt`) | 66.3k, 6,020 fills, 16.2M | 63.0k, 5,134 fills, 14.4M | −3.3k (3.2k) |
+| ... points (PS rule) | 5,000 (1st x3) | 5,000 (1st x3) | 0 |
+
+In the same seat runs the other team bots averaged kalp_fast ~49k, akshit ~47k, sayeed_new ~52k (v2 sat in Bhavay's slot,
+behind akshit in rotation order, the harder neighbour).
+
+### Data protocol and what was not run
+
+- Embedded constants are Bhavay's file's, which are v1's: training half only. The book settings (claude_r7) were tuned on the
+  training generator in this arena.
+- **The gate choice was made on seat tests with the full-history generator** (`--gen r7`, synthetic draws; no held-out prices
+  or RFQs were replayed). The arena comparison used the training generator.
+- **Stopped at the user's request before running:** the confirmation in `confirm_v2.sh` (balanced seat tests on the training
+  generator, the real held-out half and fresh seeds; arena tests on the held-out half and fresh seeds). So v2 has **no test on
+  the real held-out half** and none through the organisers' real-time runner.
+- Risks: the arena costs ~15 % of fills and notional vs Bhavay's v2 (the gate also scales the flow budget); in a random-order
+  crowd that is noise-level PnL, in a field where we are the fastest it gives up a little. Uninformed customers: the ratio
+  gate shuts the signal when b ~ 0, as the old gate did, but this was not re-tested.
 
 ## 1. Data protocol (no testing data used to build the bot)
 
@@ -186,6 +254,11 @@ python -m round7.harsh.arena23 --field r6like --sessions 16 --intervals 400 --se
 python -m round7.harsh.arena23 --field r6like --gen holdout --sessions 8 --intervals 139 --seed 91000 --out round7/harsh/results/h.json
 python -m round7.harsh.show round7/harsh/results/x.json --vs harsh --bots harsh,kalp,raj,sayeed
 PYTHONIOENCODING=utf-8 python r7/r7_demo.py --bot round7/harsh/harsh_r7_v1.py --check-only
+# v2 tools (output in round7/harsh/results/v2/, workers at below-normal priority)
+python -m round7.harsh.seats --name s --sessions 8 --intervals 400 --seed 99000 --gen r7      # 4 team bots, fixed seats rotated
+python -m round7.harsh.seats --name s --design williams --slot bhavay --variants '{"v": ["round7/harsh/harsh_r7_v2.py", {}]}'
+python -m round7.harsh.bench2 --name a --variants @round7/harsh/results/v2/a1_variants.json --gen r7train --sessions 12
+sh round7/harsh/confirm_v2.sh                                           # v2's confirmation on unseen data (not run yet)
 ```
 
 Before submitting:

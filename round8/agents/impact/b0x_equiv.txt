@@ -1,0 +1,6 @@
+variant baseline               pnl     17511 se      0 fills    893 notional   2.74M pts  4584 boot  4584 ranks (2, 0, 0) ploss 0.00 impact   28448 pen     0 brch 0.0 cpu 0s
+
+field=r6like gen=r8train 1 x 40 seed=60000 opts={"order_mode": "session", "seat_map": {"60000": 14}} (25 s). Paired vs baseline (mean diff, se, share ahead):
+  pnl       baseline: +0 (0, 0.00)
+  n_fill    baseline: +0 (0, 0.00)
+  notional  baseline: +0 (0, 0.00)

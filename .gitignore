@@ -33,7 +33,13 @@ r4/sessions/
 round6/results/synth_data/
 round7/results/synth_data/
 
-# Round 7 real-time race outputs (GBs of per-dealer logs and trades) and exported synthetic sessions (regenerable)
+# Bhavay: local-only strategy notes
+round7/bhavay_strategy_plan.md
+
+# arena8 bench checkpoints (resumable runs)
+round8/**/*.partial.json
+
+# Round 7 real-time race outputs and exported synthetic sessions (regenerable)
 round7/results/rt_race_*/
 round7/results/rt_synth400/
 round7/results/final500/*.log

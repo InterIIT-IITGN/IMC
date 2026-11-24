@@ -1,0 +1,2 @@
+variant baseline               pnl     86530 se  20382 fills   2788 notional  10.07M pts  4168 boot  4120 ranks (2, 2, 2) ploss 0.00 impact  159007 pen     0 brch 0.0 cpu 2s
+variant oracle_gap_w1          pnl     44769 se  18032 fills   6705 notional  24.37M pts  4206 boot  4067 ranks (4, 0, 0) ploss 0.00 impact -369343 pen     0 brch 0.0 cpu 2s

@@ -210,6 +210,34 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
     - All constants come from the training half only (intervals 1-150).
   - **Final test, fresh seeds:** 57.9k a session, 1st on volume and orders, 2nd on PnL; P(1st on points) 0.97. On the real
     held-out half, every book bot loses in the 23-crowd; harsh the least (-1.4k).
+- **Harsh's `round7/harsh/harsh_r7_v2.py` (2026-11-20) = Bhavay_r7_v2 + a ratio signal gate (`gate_mode="ratio"`); README section v2.**
+  - Kalp's seat claim checked with a fixed-exchange-order seat test (`round7/harsh/seats.py`, 4 team bots, seats rotated,
+    8 x 400): Bhavay_r7_v2 collapses behind other bots (seats 3-4 −24k / −34k, 16.5k below kalp_harsh_r7_fast, se 3.0k);
+    Akshit's ties Kalp's; Sayeed's is as stable and +5.0k (1.1k). Ablation: the cause is the signal gate switched off.
+  - The gate measures the share b of the predicted move still earned from the price we saw (~0.8 in seat 1, 0.1-0.3 behind
+    three same-signal bots). The ratio gate = posterior mean of b (prior 1), so it starts open and follows crowding.
+  - v2 vs Bhavay_r7_v2: seat test +25.3k (se 2.2k, 8/8, better in every seat, half the impact); 23-team random-order arena
+    (training generator, 12 x 400) −3.3k (3.2k), still 1st x3. Not run (stopped by the user): held-out half, fresh-seed
+    arena, real-time runner (`round7/harsh/confirm_v2.sh`).
+
+## Round 8 (kit 2026-11-20, `r8/`, P = 2,500; branch `raj_r8`; start at `round8/RESEARCH.md`, `round8/raj/README.md`)
+
+- Same Round 6-9 rules and code; products `M001`-`M300`, RFQ cap 320 (mean 168 / interval, +23 %), 12 new customer ids.
+- **Customer horizon is 6 intervals** (peak at exactly 60 rows in both halves). Smart EL5P / WL2X / HL4I (0.556-0.568), dumb
+  FI8G / MH8G / WC5L (0.441-0.454), rest ~0.5. Customers do not foresee events (`round8/analysis/event_foresight.py`).
+- Fee 2.5 bps (R7 2.0); impact half-lives ~1.5x longer (indep median 16.8 s); penalties higher (max-risk up to 615 / unit).
+- Tools: `round8/port_r8.py` (R7 bots and rival engines -> R8, train-half constants), `round8/arena8.py` (23-team arena,
+  paired `--bench`, race orders random / session / fixed, resumable), `round8/pair8.py`, `round8/show8.py`.
+- **BASELINE (2026-11-23, v2 = book gamma 2.0): `round8/final_submission/3089_round8.py`** = Kalp's fast build of the R7 final + Akshit's book
+  settings + Harsh's ratio gate + a gate floor 0.5 scaled by the signal's information (new). Beats every R7 final port when
+  the race order is fixed per session (live-like: 138k vs R7 final 112k, gate off 96k) and when always last (102k vs 89k
+  / 57k). Random-every-row order alone rewards the gate off (bhavay_v2 223k) and is misleading. Pre-flight passed.
+  Details, evidence, how to build on it: `round8/raj/README.md`.
+- **FINAL (2026-11-24): `round8/final_submission/3089_round8.py` = v3 = v2 + rival-impact tracker + bridge.** Live, every
+  dealer's on_market() sees the interval-boundary prices (rfq/runner.py accept_market); our sim showed later seats the
+  earlier seats' trades. With that fixed (`round8/agents/impact/bench_x.py` "live_open"), on unseen data: fresh seeds
+  356.4k vs v2 139.8k, held-out half 104.4k vs 47.1k, always last 202.5k vs 23.7k, uninformed +9.3k vs -26.2k.
+  Reviewed, live-path tested, pre-flight passed. Details: `round8/raj/README.md` FINAL STATUS.
 
 ## Round 7 results and Round 8 (kit 2026-11-21, `r8/`, P = 2,500; start at `round8/EDA.md`)
 

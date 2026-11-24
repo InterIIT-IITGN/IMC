@@ -12,8 +12,12 @@ Run in the team simulator:   python -m round6.sim.run round7/sayeed/sayeed_r7.py
 Constants below are written by round7/sayeed/embed.py from the kit (bots may not read files).
 """
 import math
+import os
 import time
 import traceback
+
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ[_v] = "1"       # our matrices are tiny (300 x 50): BLAS threads only add waiting. Must precede numpy.
 
 import numpy as np
 from rfq.sdk import round_quote
@@ -29,11 +33,28 @@ GRID = np.arange(-40.0, 26.0)          # candidate edges in bps of fair; negativ
 
 class Dealer:
     def __init__(self, horizon=4, alpha_scale=1.0, prior_strength=600.0, new_prior_strength=40.0,
-                 skew_bps=6.0, flow_bonus_bps=6.0, order_bonus=6.0, loss_frac=0.35, boost_max=20.0, bonus_budget=5.0,
+                 skew_bps=12.0, flow_bonus_bps=8.0, order_bonus=4.0, loss_frac=0.45, boost_max=20.0, bonus_budget=10.0,
                  cap_frac=0.95,
                  accept_lo=3.0, accept_hi=25.0, rival_prior=20.0, forget=0.995, end_intervals=4, default_vol_bps=105.0,
                  book=True, book_gamma=1.5, book_stop=2, fit_passes=3, fit_bps=2.5,
-                 gate_from=15, gate_t0=1.0, gate_w=1.5):
+                 gate_from=15, gate_t0=1.0, gate_w=1.5, rebook="retry", rebook_gamma=1.5, rebook_min_bps=0.0,
+                 book_skew_bps=10.0,
+                 flow_adapt=False, lf_lo=0.2, lf_hi=None, lf_step=0.01, lead_margin=0.15, kappa=1.5, adapt_from=20,
+                 tilt_max=2.0):
+        # (Harsh's controller) the flow budget follows our standing in the flow rankings: see _adapt. Off by default:
+        # in the 23-team arena it changed nothing beyond noise for this bot (README, evening update)
+        self.flow_adapt = flow_adapt
+        self.lf_lo, self.lf_hi, self.lf_step = lf_lo, (loss_frac if lf_hi is None else lf_hi), lf_step
+        self.lead_margin = lead_margin         # the lead we want over the best rival that may be eligible
+        self.kappa = kappa                     # a rival may earn up to kappa x our non-flow profit outside flow
+        self.adapt_from = adapt_from
+        self.tilt_max = tilt_max               # bounds of the orders / notional emphasis
+        self.lf = loss_frac; self.tilt = 1.0; self.riv = {}; self.my_fills = 0.0; self.my_notional = 0.0
+        self.book_skew = book_skew_bps * 1e-4  # (Harsh) gain given up by a book trade that uses the last of a limit
+        self.rebook = rebook                   # hedge() on every price update: "retry" = only what the interval-start book
+                                               # wanted and did not get; "full" = a fresh book each time; False = nothing
+        self.rebook_gamma = rebook_gamma       # sizing of those top-ups (as book_gamma)
+        self.rebook_min = rebook_min_bps / 1e4  # a top-up needs at least this much gain after the fee
         self.gate_from, self.gate_t0, self.gate_w = gate_from, gate_t0, gate_w   # signal gate (see _new_interval)
         self.fit_passes = fit_passes           # fair value: rounds of "fit, then distrust the screens that disagree"
         self.fit_bps = fit_bps                 # a screen further than this from the fit is treated as carrying impact
@@ -102,11 +123,12 @@ class Dealer:
         self.hl = col("impact_half_life", 10.0)    # seconds for an impact to halve (on average)
         self.I = np.zeros(n)                       # OUR OWN outstanding impact in each screen price (log); known exactly
         self.L = None                              # fair price of each leg
-        self.t_last = None; self.ver_last = None; self.ver_open = None
+        self.t_last = None; self.ver_last = None; self.ver_open = None; self.t_open = None
         self.ticks_per_version = 1.0
         self.screen = None
         self.book_k = None
         self.infl_up = np.zeros(n); self.infl_dn = np.zeros(n)      # book orders sent and not yet confirmed
+        self.tgt = None; self.done = None; self.wanted = np.zeros(n)
         self.q_up = np.zeros(n); self.q_dn = np.zeros(n)            # quotes that may have filled at the last match
         self.M_now = np.zeros(len(self.legs))
         big = 1e12
@@ -198,6 +220,8 @@ class Dealer:
                     self.I[i] += math.log(float(after) / float(before))
                 else:
                     self.I[i] += s * q / self.liq[i]
+                if self.done is not None:
+                    self.done[i] += s * q
                 if s > 0:
                     self.infl_up[i] = max(0.0, self.infl_up[i] - q)
                 else:
@@ -226,32 +250,90 @@ class Dealer:
         q_up, q_dn = self.q_up.copy(), self.q_dn.copy()      # last interval's quotes: we do not know yet which filled
         fair = self._tick(market)                     # reads this interval's RFQs into the signal
         self.book_k = k
+        self.tgt = None
         self.infl_up[:] = 0.0; self.infl_dn[:] = 0.0  # whatever was not confirmed by now was rejected
         left = None if self.n_intervals is None else self.n_intervals - k
         if left is not None and left < self.book_stop:
             return []
         if int(portfolio.get("breach_count", portfolio.get("breaches", 0)) or 0) >= self.max_breaches - 2:
             return []
-        S = self.screen
-        # log gain we expect from one unit bought at the screen: the move still to come + any gap to fair
-        edge = self.beta @ self.M_now + np.log(fair / S)
-        sgn = np.sign(edge)
-        net = np.abs(edge) - self.fee                 # ... after the fee
-        # lot i costs i/k more than the first: the n-th lot stops paying at n = k x net
-        size = np.floor(self.liq * net / self.book_gamma)
-        want = np.nonzero(size >= 1)[0]
-        if not len(want):
-            return []
         pos = np.zeros(len(self.ids))
         for p, v in (portfolio.get("positions") or {}).items():
             if p in self.idx:
                 pos[self.idx[p]] = float(v)
         closing = left is not None and left < self.end_intervals
+        # this portfolio does not include the last match yet: assume every quote we had out filled (worst case)
+        trades = self._orders(fair, self.M_now, pos + q_up, pos - q_dn, closing, self.book_gamma, 0.0)
+        self.tgt = self.wanted.copy(); self.done = np.zeros(len(self.ids))      # what this interval's book wants / has
+        return [{"type": "trades", "trades": trades}] if trades else []
+
+    def _frac(self, market):
+        """How far through the interval we are (0 at the open, 1 at the match)."""
+        try:
+            if market.get("closes_at") is not None and self.t_open is not None:
+                return min(1.0, max(0.0, (time.time() - self.t_open) / float(market.get("interval_seconds") or 5.0)))
+            return min(1.0, max(0.0, (int(market["price_version"]) - self.ver_open) * self.ticks_per_version / 10.0))
+        except Exception:
+            return 0.0
+
+    def _repair(self, portfolio):
+        """Safety: anything already beyond an interval limit (a late or half-rejected batch) is traded back now; left
+        alone it would pay the penalty at every match. Per product only."""
+        pos = np.zeros(len(self.ids))
+        for p, v in (portfolio.get("positions") or {}).items():
+            if p in self.idx:
+                pos[self.idx[p]] = float(v)
+        over = np.maximum(pos - self.ilong, 0.0) - np.maximum(-pos - self.ishort, 0.0)
+        return [(self.ids[i], "SELL" if over[i] > 0 else "BUY", int(math.ceil(abs(over[i])))) for i in np.nonzero(over)[0]]
+
+    def _rebook(self, market, portfolio, fair):
+        """The same book, again on every price update. Three things change inside an interval: an order of ours was
+        rejected because a rival moved the price first; a rival pushed a screen away from fair; our own impact faded,
+        so the book has refilled. hedge() runs with nothing in flight and with the last match's fills in `portfolio`."""
+        if not self.book_on or not self.rebook:
+            return []
+        if int(portfolio.get("breach_count", portfolio.get("breaches", 0)) or 0) >= self.max_breaches - 2:
+            return []
+        self.infl_up[:] = 0.0; self.infl_dn[:] = 0.0
+        pos = np.zeros(len(self.ids))
+        for p, v in (portfolio.get("positions") or {}).items():
+            if p in self.idx:
+                pos[self.idx[p]] = float(v)
+        # the move still to come shrinks through the interval: from M_now at the open to M at the match
+        rem = self.M_now - self._frac(market) * (self.M_now - self.M)
+        # the quotes we have out now may all fill at the coming match
+        cap = None
+        if self.rebook != "full":
+            if self.tgt is None:
+                return []
+            cap = self.tgt - self.done                 # signed lots still missing from the interval-start book
+            if not np.any(np.abs(cap) >= 1):
+                return []
+        return self._orders(fair, rem, pos + self.q_up, pos - self.q_dn, False, self.rebook_gamma, self.rebook_min, cap)
+
+    def _orders(self, fair, move, up, dn, closing, gamma, min_net, cap_lots=None):
+        S = self.screen
+        # log gain we expect from one unit bought at the screen: the move still to come + any gap to fair
+        edge = self.beta @ move + np.log(fair / S)
+        if self.book_skew:
+            # room under a limit is worth something: near the long limit a buy uses the last of it and a sell frees it,
+            # so old positions make way for new signals (limits bind on about a third of the products)
+            mid = 0.5 * (up + dn)
+            edge = edge - self.book_skew * np.clip(mid / np.maximum(np.where(mid > 0, self.ilong, self.ishort), 1.0), -1.0, 1.0)
+        sgn = np.sign(edge)
+        net = np.abs(edge) - self.fee                 # ... after the fee
+        # lot i costs i/k more than the first: the n-th lot stops paying at n = k x net
+        size = np.maximum(np.floor(self.liq * net / gamma), 0.0)
+        if cap_lots is None:
+            self.wanted = sgn * size
+        else:                                         # only in the direction, and up to the amount, still missing
+            size = np.minimum(size, np.floor(np.maximum(sgn * cap_lots, 0.0)))
+        want = np.nonzero((size >= 1) & (net >= min_net))[0]
+        if not len(want):
+            return []
         llong, lshort = (self.slong, self.sshort) if closing else (self.ilong, self.ishort)
         glim = self.g_slim if closing else self.g_ilim
         cap = self.cap_frac
-        # this portfolio does not include the last match yet: assume every quote we had out filled (worst case)
-        up, dn = pos + q_up, pos - q_dn
         gup = np.array([sum(w * up[i] if w > 0 else w * dn[i] for i, w in mem) for mem in self.g_members])
         gdn = np.array([sum(w * dn[i] if w > 0 else w * up[i] for i, w in mem) for mem in self.g_members])
         profit = size * net - size ** 2 / (2 * self.liq)
@@ -280,7 +362,7 @@ class Dealer:
             limit = S[i] * math.exp(s * 0.5 * net[i])
             trades.append({"product_id": self.ids[i], "side": "BUY" if s > 0 else "SELL", "quantity": nlot,
                            "limit_price": limit})
-        return [{"type": "trades", "trades": trades}] if trades else []
+        return trades
 
     # ----------------------------------------------------------------------------------------------------------
     # 2. signal: what the customers are telling us
@@ -301,6 +383,7 @@ class Dealer:
         except Exception:
             pass
         self.k = k
+        self.t_open = time.time()
         self.fair_open[k] = fair
         # sensitivities: a 1% move of leg j moves product p by beta[p, j] %
         self.beta = self.W * fair[self.leg_idx][None, :] / fair[:, None]
@@ -386,6 +469,17 @@ class Dealer:
                 return
             c, i, sd, fair, mine, alpha, notional = rec
             exact, censored = self._rival(c)
+            px = result.get("price")
+            if px is not None and result.get("status") == "filled":
+                # live, every result names its winner: who wins how much flow, and what that flow is worth to them
+                # (their edge vs our fair + the move we expect against whoever filled it)
+                q = float(result.get("quantity") or 0.0)
+                if result.get("traded"):
+                    self.my_fills += 1; self.my_notional += float(px) * q
+                elif result.get("winner") is not None:
+                    st = self.riv.setdefault(result["winner"], [0.0, 0.0, 0.0])
+                    e = sd * (float(px) / fair - 1.0) * 1e4
+                    st[0] += 1.0; st[1] += float(px) * q; st[2] += (e + alpha) * fair * q / 1e4
             if result.get("traded"):                       # we won: the best rival was somewhere beyond our edge
                 if mine is not None:
                     self.flow_pnl += (mine + alpha) * notional / 1e4      # what this fill should earn (or cost) us
@@ -402,6 +496,34 @@ class Dealer:
     # ----------------------------------------------------------------------------------------------------------
     # 3 + 4 + 5. value each RFQ, pick the edge, keep the worst case inside the limits
     # ----------------------------------------------------------------------------------------------------------
+    def _adapt(self, k, pnl):
+        """Volume and orders are ranked only among teams with a positive average PnL, and only the rank counts. So
+        flow is worth paying for while a rival that may be eligible is ahead of us or close behind, and not once we
+        lead comfortably. A rival counts unless its flow loses more than kappa x what we make outside flow. The share
+        of profit that flow may cost moves between lf_lo and lf_hi; the tilt moves the bonus toward whichever of
+        orders and notional we are weaker on. Without a `winner` in the results nothing here changes."""
+        if k < self.adapt_from or not self.riv:
+            return
+        other = max(0.0, pnl - self.flow_pnl)            # our profit outside customer flow
+        best_f, best_n = 0.0, 0.0
+        for nf, nn, value in self.riv.values():
+            if value + self.kappa * other > 0:
+                best_f = max(best_f, nf); best_n = max(best_n, nn)
+        if best_f <= 0 and best_n <= 0:
+            self.lf = max(self.lf_lo, self.lf - self.lf_step)
+            return
+        rf = self.my_fills / max(best_f, 1.0)
+        rn = self.my_notional / max(best_n, 1.0)
+        r = min(rf, rn)
+        if r < 1.0 + self.lead_margin:
+            self.lf = min(self.lf_hi, self.lf + self.lf_step)
+        elif r > 1.0 + 2.0 * self.lead_margin:
+            self.lf = max(self.lf_lo, self.lf - self.lf_step)
+        if rf < 0.95 * rn:
+            self.tilt = min(self.tilt_max, self.tilt * 1.03)
+        elif rn < 0.95 * rf:
+            self.tilt = max(1.0 / self.tilt_max, self.tilt / 1.03)
+
     def quote(self, orders, market, portfolio):
         try:
             return self._quote(orders, market, portfolio)
@@ -445,12 +567,14 @@ class Dealer:
             pnl = portfolio.get("pnl")
             if pnl is None:
                 pnl = float(portfolio.get("cash", 0.0)) + float(pos @ fair)
-            allowed = self.gate * (self.bonus_budget * k + self.loss_frac * max(0.0, float(pnl)))
+            if self.flow_adapt:
+                self._adapt(k, float(pnl))
+            allowed = self.gate * (self.bonus_budget * k + self.lf * max(0.0, float(pnl)))
             if -self.flow_pnl < allowed:
                 self.lam = min(self.boost_max, max(self.lam, 0.05) * 1.15)
             else:
                 self.lam *= 0.7
-        bonus = self.lam * (self.flow_bonus_bps + self.order_bonus / notional * 1e4)
+        bonus = self.lam * (self.flow_bonus_bps / self.tilt + self.tilt * self.order_bonus / notional * 1e4)
         value = alpha + inventory + bonus
         # edge that maximises (edge + value) x P(win) x P(accept)
         p_accept = np.clip((self.accept_hi - GRID) / (self.accept_hi - self.accept_lo), 0.0, 1.0)
@@ -510,12 +634,16 @@ class Dealer:
     # ----------------------------------------------------------------------------------------------------------
     def hedge(self, market, portfolio):
         try:
-            if not self.ready or int(market.get("interval_id", 0)) != self.k:
-                self._tick(market)
             left = None if self.n_intervals is None else self.n_intervals - int(market.get("interval_id", 0))
             closing = bool(market.get("closing"))
-            if not closing and (left is None or left >= self.end_intervals):
-                return []
+            mid = not closing and (left is None or left >= self.end_intervals)
+            if (mid and self.ready and int(market.get("interval_id", 0)) == self.k and self.rebook != "full"
+                    and (not self.book_on or not self.rebook or self.tgt is None
+                         or not np.any(np.abs(self.tgt - self.done) >= 1))):
+                return self._repair(portfolio)        # nothing missing from the book: skip the fair-value fit
+            fair = self._tick(market)
+            if mid:
+                return self._repair(portfolio) or self._rebook(market, portfolio, fair)
             pos = np.zeros(len(self.ids))
             for p, v in (portfolio.get("positions") or {}).items():
                 if p in self.idx:

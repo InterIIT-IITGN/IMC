@@ -1,0 +1,3 @@
+{"b2": ["round7/harsh/snap/v2a.py", {}],
+ "ratio": ["round7/harsh/snap/v2a.py", {"gate_mode": "ratio"}],
+ "ratio_gbook": ["round7/harsh/snap/v2a.py", {"gate_mode": "ratio", "gate_book": true}]}

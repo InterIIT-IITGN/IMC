@@ -1,0 +1,14 @@
+variant F1                     pnl    171219 se  50379 fills   5356 notional  20.70M pts  4168 boot  4217 ranks (2, 2, 2) ploss 0.00 impact  158590 pen     0 brch 0.0 cpu 2s
+variant F1_floor05             pnl    175402 se  51581 fills   5126 notional  20.52M pts  4168 boot  4220 ranks (2, 2, 2) ploss 0.00 impact  208457 pen     0 brch 0.0 cpu 2s
+variant F1_floor07             pnl    173175 se  52338 fills   5001 notional  20.27M pts  4168 boot  4169 ranks (2, 2, 2) ploss 0.00 impact  305913 pen     0 brch 0.0 cpu 2s
+variant F1_floor05i            pnl    172253 se  49532 fills   5512 notional  21.88M pts  4168 boot  4265 ranks (2, 2, 2) ploss 0.00 impact  198727 pen     0 brch 0.0 cpu 2s
+variant C1_retry               pnl    173532 se  51464 fills   5174 notional  20.26M pts  4168 boot  4181 ranks (2, 2, 2) ploss 0.00 impact  164741 pen     0 brch 0.0 cpu 15s
+variant F1_band                pnl    168713 se  49683 fills   5236 notional  20.96M pts  4168 boot  4199 ranks (2, 2, 2) ploss 0.00 impact  154411 pen     0 brch 0.0 cpu 2s
+variant F1_g1.2                pnl    165159 se  51940 fills   4957 notional  19.61M pts  4168 boot  4133 ranks (2, 2, 2) ploss 0.00 impact  176436 pen     0 brch 0.0 cpu 2s
+variant F1_g2.0                pnl    180503 se  45525 fills   5616 notional  21.94M pts  4168 boot  4277 ranks (2, 2, 2) ploss 0.00 impact  151742 pen     0 brch 0.0 cpu 2s
+variant F1_bskew15             pnl    172770 se  49965 fills   5057 notional  21.64M pts  4168 boot  4205 ranks (2, 2, 2) ploss 0.00 impact  163766 pen     0 brch 0.0 cpu 2s
+
+field=r6like gen=r8train 8 x 400 seed=50000 opts={"order_mode": "session", "seat_map": {"50000": 17, "50001": 1, "50002": 4, "50003": 14, "50004": 7, "50005": 20, "50006": 10, "50007": 23}} (3949 s). Paired vs F1 (mean diff, se, share ahead):
+  pnl       F1: +0 (0, 0.00)  F1_floor05: +4183 (5120, 0.62)  F1_floor07: +1956 (4887, 0.88)  F1_floor05i: +1034 (3444, 0.50)  C1_retry: +2313 (2983, 0.62)  F1_band: -2505 (3717, 0.38)  F1_g1.2: -6060 (3654, 0.38)  F1_g2.0: +9284 (7261, 0.62)  F1_bskew15: +1551 (3932, 0.62)
+  n_fill    F1: +0 (0, 0.00)  F1_floor05: -230 (138, 0.25)  F1_floor07: -354 (255, 0.38)  F1_floor05i: +157 (180, 0.62)  C1_retry: -182 (139, 0.50)  F1_band: -119 (174, 0.62)  F1_g1.2: -399 (185, 0.12)  F1_g2.0: +261 (232, 0.75)  F1_bskew15: -298 (259, 0.38)
+  notional  F1: +0 (0, 0.00)  F1_floor05: -178972 (407890, 0.25)  F1_floor07: -431478 (629835, 0.38)  F1_floor05i: +1174278 (665057, 0.62)  C1_retry: -438580 (402073, 0.38)  F1_band: +259765 (498584, 0.50)  F1_g1.2: -1096326 (653140, 0.38)  F1_g2.0: +1236771 (753065, 0.75)  F1_bskew15: +942359 (738396, 0.62)

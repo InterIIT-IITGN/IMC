@@ -1,0 +1,7 @@
+seats4: 4 bots, fixed order, seats rotated, gen r7, 8 x 400 int, seeds 99000+ (422 s)
+PnL per session by seat (mean over sessions, se in brackets); fills = customer fills per session
+bot                    seat 1           seat 2           seat 3           seat 4             mean  fills
+kalp_fast      +155.1k (11.7)    +17.4k (13.0)    +12.1k ( 5.7)     -1.1k ( 6.2)    +45.9k ( 8.4)  10680
+akshit         +174.7k (17.9)    +38.5k ( 8.5)     -5.2k ( 8.1)    -12.9k ( 5.8)    +48.8k ( 9.1)  13566
+bhavay         +172.8k (15.7)     +2.9k ( 7.4)    -24.3k ( 9.1)    -33.7k ( 8.4)    +29.4k ( 9.1)  11119
+sayeed_new     +178.8k (12.8)    +19.9k (11.5)     +5.8k ( 5.7)     -1.1k ( 7.8)    +50.9k ( 8.2)  13076

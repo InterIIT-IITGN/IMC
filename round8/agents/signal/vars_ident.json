@@ -1,0 +1,1 @@
+{"base": ["round8/final_submission/3089_round8.py", {}], "sig_off": ["round8/agents/signal/signal_bot.py", {}], "sig_trace": ["round8/agents/signal/signal_bot.py", {"trace": true}]}

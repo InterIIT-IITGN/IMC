@@ -1,0 +1,16 @@
+g2_arena: field=r6like gen=r7train 8 x 400 int, seeds 63000+, opts {} drop [] (856 s)
+variant                       pnl     se   worst  fills  notl M  impact   pen | points  boot P(el) |   d pnl   (se) d fills d notl  d pts best rival pnl
+v2                          69322   7683   26382   5030   14.28  215917     0 |   4894  4906  1.00 |     ref                                sayeed 54647
+v2_softgate                 73190   8691   35353   5180   14.91  225546     0 |   5000  4990  1.00 |   +3868   3767    +151  +0.63   +106   sayeed 52599
+v2_nogate                   81140   8158   49999   5680   16.18  235313     0 |   5000  4999  1.00 |  +11817   5953    +651  +1.89   +106   sayeed 52697
+v2_gate_t05                 74800   8292   36028   5394   15.27  225303     0 |   5000  4995  1.00 |   +5478   4019    +364  +0.99   +106   sayeed 50162
+s20g15                      74601   9183   34861   5514   15.62  182679     0 |   5000  4999  1.00 |   +5279   4898    +485  +1.34   +106   sayeed 56592
+s20g15_softgate             78501   8180   33677   5661   16.09  192104     0 |   5000  4999  1.00 |   +9179   2355    +632  +1.81   +106   sayeed 56355
+g2_holdout: field=r6like gen=holdout 8 x 139 int, seeds 96800+, opts {} drop [] (289 s)
+variant                       pnl     se   worst  fills  notl M  impact   pen | points  boot P(el) |   d pnl   (se) d fills d notl  d pts best rival pnl
+v2                          -1746   1133   -5173   1592    3.80   69681     0 |      0   198  0.04 |     ref                              x_starte     0
+v2_softgate                  6337   1957   -2071   2188    5.11   73586     0 |   5000  5000  1.00 |   +8083   1843    +596  +1.30  +5000 x_starte   150
+v2_nogate                    8989   1287    5245   2242    5.45   80144     0 |   5000  5000  1.00 |  +10734   1382    +650  +1.64  +5000 x_starte   380
+v2_gate_t05                  3825    963      17   2076    4.56   75159     0 |   5000  5000  1.00 |   +5571    869    +484  +0.75  +5000 x_starte     0
+s20g15                       -785    994   -5296   1513    3.59   46110     0 |      0  1199  0.24 |    +960   1806     -78  -0.21     +0 x_starte     0
+s20g15_softgate              2234   2126   -5635   1935    4.59   61767     0 |   5000  4393  0.88 |   +3979   2640    +343  +0.79  +5000 x_starte   234

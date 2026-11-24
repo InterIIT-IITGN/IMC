@@ -1,0 +1,25 @@
+base BASE; sessions per variant: BASE 6, adapt 6, bookraw 6, own1 2
+BASE         n=6 pnl    160459 diff       +0 (se      0, ahead 0.00) inv       +0 impact       +0 fees      +0 flowedge      +0 ex_units       +0 fills     +0 notional  +0.00M
+     seed 61000 seat  5: pnl    105964 (      +0) impact   225562 ex_units   352429 fills  3197
+     seed 61001 seat 14: pnl    128703 (      +0) impact   168457 ex_units   320816 fills  3446
+     seed 61002 seat 10: pnl    158883 (      +0) impact   180027 ex_units   309346 fills  4644
+     seed 61003 seat 23: pnl    106301 (      +0) impact   197035 ex_units   288102 fills  3245
+     seed 61004 seat 19: pnl     83949 (      +0) impact   108939 ex_units   297089 fills  3109
+     seed 61005 seat  1: pnl    378952 (      +0) impact    71710 ex_units   580838 fills  9391
+adapt        n=6 pnl    166359 diff    +5901 (se   7141, ahead 0.67) inv   -12618 impact   -19090 fees   -2786 flowedge   -3358 ex_units   -28166 fills   +397 notional  +1.13M
+     seed 61000 seat  5: pnl    107075 (   +1111) impact   202287 ex_units   274630 fills  3449
+     seed 61001 seat 14: pnl    118231 (  -10472) impact   149234 ex_units   263570 fills  3610
+     seed 61002 seat 10: pnl    152807 (   -6076) impact   173532 ex_units   286958 fills  4945
+     seed 61003 seat 23: pnl    115597 (   +9296) impact   170383 ex_units   217643 fills  3545
+     seed 61004 seat 19: pnl     86811 (   +2862) impact   103030 ex_units   235862 fills  2512
+     seed 61005 seat  1: pnl    417636 (  +38684) impact    38722 ex_units   700958 fills 11355
+bookraw      n=6 pnl    162449 diff    +1990 (se   2159, ahead 0.33) inv   -17747 impact   -23101 fees    -334 flowedge   -3698 ex_units    -6812 fills   +370 notional  +1.12M
+     seed 61000 seat  5: pnl    103916 (   -2048) impact   223812 ex_units   350144 fills  3414
+     seed 61001 seat 14: pnl    125519 (   -3184) impact   152441 ex_units   316097 fills  4198
+     seed 61002 seat 10: pnl    158788 (     -95) impact   181440 ex_units   308499 fills  4464
+     seed 61003 seat 23: pnl    114587 (   +8286) impact   105386 ex_units   263091 fills  4984
+     seed 61004 seat 19: pnl     92930 (   +8981) impact    78332 ex_units   289082 fills  2798
+     seed 61005 seat  1: pnl    378952 (      +0) impact    71710 ex_units   580838 fills  9391
+own1         n=2 pnl    114376 diff    -2957 (se  13182, ahead 0.50) inv   +13146 impact    +9249 fees    -249 flowedge   -7103 ex_units     +994 fills   +140 notional  +0.76M
+     seed 61000 seat  5: pnl    116189 (  +10225) impact   239939 ex_units   349334 fills  3657
+     seed 61001 seat 14: pnl    112563 (  -16139) impact   172577 ex_units   325898 fills  3267

@@ -1,0 +1,4 @@
+f1_r6like: field=r6like gen=r7 20 x 400 int, seeds 95000+, opts {} drop [] (649 s)
+variant                       pnl     se   worst  fills  notl M  impact   pen | points  boot P(el) |   d pnl   (se) d fills d notl  d pts best rival pnl
+harsh                       36658   5248   -8407   4459   12.89  241337     0 |   5000  4839  1.00 |     ref                                  kalp 36362
+claude                      59356   3925   20674   6219   16.71  159530     0 |   5000  5000  1.00 |  +22697   2665   +1760  +3.82     +0     kalp 35532

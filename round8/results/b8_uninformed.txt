@@ -1,0 +1,9 @@
+variant F1                     pnl     -6847 se   3548 fills   1770 notional   6.13M pts     0 boot   107 ranks (None, None, None) ploss 0.88 impact    8259 pen     0 brch 0.0 cpu 2s
+variant F1_floor05             pnl    -38435 se   8173 fills   1504 notional   5.36M pts     0 boot     0 ranks (None, None, None) ploss 1.00 impact   30192 pen     0 brch 0.0 cpu 2s
+variant F1_floor05i            pnl    -12780 se   4094 fills   1726 notional   5.98M pts     0 boot     0 ranks (None, None, None) ploss 0.88 impact   10084 pen     0 brch 0.0 cpu 2s
+variant R7final                pnl    -42554 se   8431 fills   2684 notional  10.42M pts     0 boot     0 ranks (None, None, None) ploss 1.00 impact   35087 pen     0 brch 0.0 cpu 2s
+
+field=r6like gen=r8train 8 x 400 seed=50000 opts={"acc_mult": 0.0} (940 s). Paired vs F1 (mean diff, se, share ahead):
+  pnl       F1: +0 (0, 0.00)  F1_floor05: -31587 (7757, 0.00)  F1_floor05i: -5933 (2703, 0.25)  R7final: -35707 (7208, 0.00)
+  n_fill    F1: +0 (0, 0.00)  F1_floor05: -266 (270, 0.38)  F1_floor05i: -44 (339, 0.62)  R7final: +914 (269, 0.88)
+  notional  F1: +0 (0, 0.00)  F1_floor05: -770199 (863031, 0.38)  F1_floor05i: -148624 (1033893, 0.62)  R7final: +4297635 (1058437, 0.88)

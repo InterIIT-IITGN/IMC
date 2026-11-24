@@ -1,0 +1,8 @@
+variant baseline               pnl     47103 se  18824 fills   1635 notional   5.34M pts  5000 boot  4749 ranks (0, 0, 0) ploss 0.00 impact  116585 pen     0 brch 0.0 cpu 1s
+variant trk_split              pnl     91528 se  14130 fills   3125 notional   8.92M pts  5000 boot  4990 ranks (0, 0, 0) ploss 0.00 impact    5835 pen     0 brch 0.0 cpu 1s
+variant bridge                 pnl     57999 se  19114 fills   1985 notional   6.19M pts  5000 boot  4858 ranks (0, 0, 0) ploss 0.00 impact  117251 pen     0 brch 0.0 cpu 1s
+
+field=r6like gen=holdout 8 x 139 seed=91000 opts={"order_mode": "session", "seat_map": {"91000": 20, "91001": 23, "91002": 7, "91003": 4, "91004": 14, "91005": 17, "91006": 10, "91007": 1}, "live_open": true} (610 s). Paired vs baseline (mean diff, se, share ahead):
+  pnl       baseline: +0 (0, 0.00)  trk_split: +44425 (6207, 1.00)  bridge: +10896 (1272, 1.00)
+  n_fill    baseline: +0 (0, 0.00)  trk_split: +1490 (147, 1.00)  bridge: +350 (134, 0.88)
+  notional  baseline: +0 (0, 0.00)  trk_split: +3580971 (411074, 1.00)  bridge: +847731 (330333, 0.75)

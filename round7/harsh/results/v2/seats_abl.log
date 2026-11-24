@@ -1,0 +1,7 @@
+seats_abl: variants in slot 'bhavay', 4 bots fixed order, seats rotated, gen r7, 8 x 400 int, seeds 99000+ (2023 s)
+variant             seat 1    seat 2    seat 3    seat 4     mean   d mean   (se)  impact  fills | others' mean
+b2                 +172.8k     +2.9k    -24.3k    -33.7k   +29.4k      ref           219k  11119 | kalp_fast +45.9k akshit +48.8k sayeed_new +50.9k
+norebook           +174.6k     +4.4k    -27.0k    -36.3k   +28.9k    -0.5k   1.1k    215k  11628 | kalp_fast +45.5k akshit +48.8k sayeed_new +51.9k
+gate15             +175.3k     +3.5k    -10.7k    -11.7k   +39.1k    +9.7k   1.8k    132k  13672 | kalp_fast +49.4k akshit +46.7k sayeed_new +51.3k
+lim0.5             +168.6k     +0.3k    -23.8k    -35.0k   +27.5k    -1.9k   1.6k    218k  11431 | kalp_fast +46.3k akshit +50.0k sayeed_new +51.1k
+gapw1.0            +183.4k     +8.6k    -27.2k    -42.5k   +30.6k    +1.2k   2.9k    251k  10773 | kalp_fast +45.4k akshit +50.4k sayeed_new +52.9k

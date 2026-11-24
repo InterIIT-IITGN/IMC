@@ -1,0 +1,9 @@
+variant BASE                   pnl    -12780 se   4094 fills   1726 notional   5.98M pts     0 boot     0 ranks (None, None, None) ploss 0.88 impact   10084 pen     0 brch 0.0 cpu 2s
+variant BASE_z1                pnl    -10181 se   2872 fills   2320 notional   8.19M pts     0 boot     0 ranks (None, None, None) ploss 0.88 impact    8240 pen     0 brch 0.0 cpu 2s
+variant BASE_g2                pnl     -3234 se   3061 fills   1805 notional   6.25M pts     0 boot   672 ranks (None, None, None) ploss 0.62 impact    6950 pen     0 brch 0.0 cpu 2s
+variant nofloor                pnl     -6847 se   3548 fills   1770 notional   6.13M pts     0 boot   107 ranks (None, None, None) ploss 0.88 impact    8259 pen     0 brch 0.0 cpu 2s
+
+field=r6like gen=r8train 8 x 400 seed=50000 opts={"acc_mult": 0.0} (955 s). Paired vs BASE (mean diff, se, share ahead):
+  pnl       BASE: +0 (0, 0.00)  BASE_z1: +2599 (2072, 0.62)  BASE_g2: +9546 (3083, 1.00)  nofloor: +5933 (2703, 0.75)
+  n_fill    BASE: +0 (0, 0.00)  BASE_z1: +594 (291, 0.88)  BASE_g2: +79 (455, 0.50)  nofloor: +44 (339, 0.38)
+  notional  BASE: +0 (0, 0.00)  BASE_z1: +2210907 (825822, 0.88)  BASE_g2: +274007 (1214959, 0.50)  nofloor: +148624 (1033893, 0.38)

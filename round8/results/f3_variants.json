@@ -1,0 +1,2 @@
+{"trk_split": ["round8/agents/impact/bots/impact_b1.py", {"rival_track": true, "gap_split": true}],
+ "bridge": ["round8/agents/signal/signal_bot_frozen.py", {"bridge": true}]}

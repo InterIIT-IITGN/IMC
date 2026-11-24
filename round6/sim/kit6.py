@@ -18,7 +18,7 @@ R6 = ROOT / "r6"
 ROUNDS = {
     "r6": {"folder": ROOT / "r6", "prefix": "r6", "horizon": 5},
     "r7": {"folder": ROOT / "r7", "prefix": "r7", "horizon": 4},
-    "r8": {"folder": ROOT / "r8", "prefix": "r8", "horizon": 6},
+    "r8": {"folder": ROOT / "r8", "prefix": "r8", "horizon": 6},   # round8/analysis/horizon_check.py: peak at 60 rows
 }
 
 
@@ -131,7 +131,7 @@ class History:
 
 
 def load_round(name="r6"):
-    """(kit, history) of a round by name ('r6', 'r7', 'r8')."""
+    """(kit, history) of a round by name ('r6', 'r7')."""
     c = ROUNDS[name]
     K = load_kit(c["folder"], c["prefix"])
     return K, load_history(K, c["folder"], c["prefix"])

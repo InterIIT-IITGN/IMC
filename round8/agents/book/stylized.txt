@@ -1,0 +1,24 @@
+m = 10 bps: best schedule [7.5 0.  0.  0.  0.  0. ] profit 0.0028
+   gamma 1.0: w 1.0: 100.0% of best, lots [7.5 0.  0.  0.  0.  0. ] | w 1.5: 100.0% of best, lots [7.5 0.  0.  0.  0.  0. ]
+   gamma 1.5: w 1.0:  93.9% of best, lots [5.  1.2 0.  0.  0.  0. ] | w 1.5:  88.9% of best, lots [5. 0. 0. 0. 0. 0.]
+   gamma 2.0: w 1.0:  85.9% of best, lots [3.8 1.4 0.3 0.  0.  0. ] | w 1.5:  80.6% of best, lots [3.8 0.6 0.  0.  0.  0. ]
+   gamma 2.5: w 1.0:  78.5% of best, lots [3.  1.4 0.4 0.  0.  0. ] | w 1.5:  73.5% of best, lots [3.  0.9 0.1 0.  0.  0. ]
+   gamma 3.0: w 1.0:  72.1% of best, lots [2.5 1.3 0.5 0.  0.  0. ] | w 1.5:  67.8% of best, lots [2.5 0.9 0.2 0.  0.  0. ]
+m = 20 bps: best schedule [17.5  0.   0.   0.   0.   0. ] profit 0.0153
+   gamma 1.0: w 1.0: 100.0% of best, lots [17.5  0.   0.   0.   0.  -0.3] | w 1.5:  89.3% of best, lots [17.5 -2.1  0.   0.  -0.5 -1.4]
+   gamma 1.5: w 1.0:  95.5% of best, lots [11.7  3.1  0.4  0.   0.   0. ] | w 1.5:  88.7% of best, lots [11.7  0.   0.   0.   0.  -0.2]
+   gamma 2.0: w 1.0:  88.5% of best, lots [8.8 3.5 1.1 0.  0.  0. ] | w 1.5:  82.2% of best, lots [8.8 1.8 0.  0.  0.  0. ]
+   gamma 2.5: w 1.0:  81.7% of best, lots [7.  3.4 1.4 0.2 0.  0. ] | w 1.5:  76.2% of best, lots [7.  2.3 0.5 0.  0.  0. ]
+   gamma 3.0: w 1.0:  75.6% of best, lots [5.8 3.1 1.5 0.4 0.  0. ] | w 1.5:  70.6% of best, lots [5.8 2.4 0.7 0.  0.  0. ]
+m = 30 bps: best schedule [27.   0.7  0.   0.   0.   0. ] profit 0.0378
+   gamma 1.0: w 1.0: 100.6% of best, lots [27.5  0.2  0.   0.   0.  -2.2] | w 1.5:  85.3% of best, lots [27.5 -5.9  0.   0.  -0.5 -2.4]
+   gamma 1.5: w 1.0:  96.2% of best, lots [18.3  5.1  0.9  0.   0.  -1. ] | w 1.5:  88.5% of best, lots [18.3  0.1  0.   0.   0.  -1.5]
+   gamma 2.0: w 1.0:  89.3% of best, lots [13.8  5.7  1.9  0.   0.  -0.4] | w 1.5:  82.5% of best, lots [13.8  2.9  0.2  0.   0.  -0.9]
+   gamma 2.5: w 1.0:  82.7% of best, lots [11.   5.4  2.4  0.5  0.  -0.1] | w 1.5:  76.7% of best, lots [11.   3.7  0.9  0.   0.  -0.5]
+   gamma 3.0: w 1.0:  76.7% of best, lots [9.2 5.  2.5 0.8 0.  0. ] | w 1.5:  71.3% of best, lots [ 9.2  3.8  1.3  0.   0.  -0.3]
+m = 60 bps: best schedule [55.3  2.7  0.   0.   0.   0. ] profit 0.1654
+   gamma 1.0: w 1.0: 101.2% of best, lots [57.5  0.9  0.   0.  -2.7 -5.7] | w 1.5:  84.0% of best, lots [ 57.5 -17.4   2.    0.   -2.8  -4.6]
+   gamma 1.5: w 1.0:  97.5% of best, lots [38.3 11.   2.3  0.  -0.9 -4.1] | w 1.5:  88.2% of best, lots [38.3  0.6  0.   0.  -1.8 -3.8]
+   gamma 2.0: w 1.0:  90.7% of best, lots [28.8 12.1  4.4  0.4  0.  -2.7] | w 1.5:  82.9% of best, lots [28.8  6.3  0.8  0.  -0.9 -3. ]
+   gamma 2.5: w 1.0:  83.9% of best, lots [23.  11.5  5.2  1.4  0.  -1.7] | w 1.5:  77.4% of best, lots [23.   7.8  2.1  0.  -0.3 -2.4]
+   gamma 3.0: w 1.0:  77.9% of best, lots [19.2 10.7  5.4  2.   0.  -1. ] | w 1.5:  72.1% of best, lots [19.2  8.1  2.9  0.2  0.  -1.8]

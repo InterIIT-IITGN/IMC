@@ -1,0 +1,311 @@
+# raj_r8: Round 8 bot (branch `raj_r8`)
+
+Research first: `round8/RESEARCH.md` (what changed from R7, customers, events, the R7 lessons).
+
+## FINAL STATUS (2026-11-24, all open items finished): submission = v3
+
+**`round8/final_submission/3089_round8.py` = v3** (built by `round8/freeze_r8_v3.py` from `round8/raj/raj_r8_v3_dev.py`):
+v2 (fast build; same decisions as Harsh's lineage, verified) + the impact agent's **rival-impact tracker** (`rival_track`,
+`gap_split`, with the review's ack fix and `rival_margin` 0.15 s) + the signal agent's **bridge** (each RFQ's remaining
+move conditioned on its product's move since the RFQ). v2 kept as `final_submission/candidates/3089_round8_v2.py`
+(Harsh's lineage) and `candidates/3089_round8_v2_fastbuild.py`.
+
+### Why: the live open (found by the impact agent, confirmed in the organisers' runner)
+
+Live, `rfq/runner.py` `accept_market()` calls every dealer's `on_market()` with the market event's own prices (the
+interval boundary); rivals' book batches reach us afterwards as separate impact-only `prices` events. Our simulator let a
+later seat's `on_market()` already see earlier seats' book trades. `round8/agents/impact/bench_x.py` with
+`"live_open": true` restores the live semantics. Under it v2's fair absorbs ~2/3 of the rivals' pushes, so its book
+over-buys into screens about to revert, and from late seats it collapses (always last: 23.7k). The tracker attributes
+price updates without a clock move to impact (ours from the acks, the rest rivals'), decays it with each product's
+half-life and removes it before the fit (fair error 37 -> 13 bps in the agent's diagnostics).
+
+### Confirmation on data never used for tuning (PnL per session, paired, same sessions)
+
+| test | v2 | v2 + tracker | v2 + bridge | **v3 (tracker + bridge)** |
+| --- | ---: | ---: | ---: | ---: |
+| fresh seeds, balanced seats, live open (12 x 400) | 139.8k | 306.1k (+166.2k, se 13.4k, 12/12) | 188.7k (+48.9k, 4.9k, 12/12) | **356.4k** (+50.3k vs tracker, 11.2k, 12/12) |
+| real held-out half, live open (8 x 139) | 47.1k | 91.5k (+44.4k, 6.2k, 8/8) | 58.0k (+10.9k, 1.3k, 8/8) | **104.4k** (+12.9k vs tracker, 4.2k, 7/8) |
+| fresh seeds, always last, live open (8 x 400) | 23.7k | 162.9k (+139.2k, 9.2k, 8/8) | | **202.5k** (+39.6k vs tracker, 6.7k, 8/8) |
+| uninformed customers, live open (6 x 400, train gen.) | −26.2k | +9.6k (+35.8k, 11.3k, 6/6) | | **+9.3k** (−0.3k vs tracker, 2.2k) |
+| fresh seeds, balanced seats, old (default) open (12 x 400) | 195.8k | 206.1k (+10.4k, 7.0k) | 217.2k (+21.5k, 3.3k, 12/12) | |
+
+v3 is 1st on PnL, volume and orders in every informed test; no penalties, no breaches, no losing session in the informed
+tests. Files: `round8/results/f1_* .. f5_*` (single features), `g1_* .. g5_*` (combination), `run_finish*.sh`.
+
+### Checks of the shipped file
+
+- Merge exact: switches off = v2; tracker only = the agent's bot; bridge only = the agent's bot (identical PnL).
+- Review of the tracker and bridge (one reviewer, read-only): no crash / timeout / breach path; bridge clean. Applied:
+  only trade acks end an in-flight batch; `rival_margin` 0.15 s (tolerates our clock lagging the exchange). Not applied:
+  an optional same-version shortcut (not convinced it is right for every ack ordering).
+- Live path: the agent's live-path tests pass on the shipped code (`round8/raj/test_live_path_v3.py`); in the
+  organisers' real-time runner the tracker calibrated its clock offset (~0.02 s), counted 10 clock moves per interval and
+  attributed the example dealers' trades (mean |Rv| ~2 bps), 0 errors.
+- Live-shaped and two perturbed recordings: 0 exceptions; timing on_market p99 ~1 ms, quote ~0.6 ms.
+- Pre-flight passed (255 through-fair warnings, as v2); real-time demo at 320 RFQs / interval: whole session, 0 late
+  messages, 0 penalties. Compiles on Python 3.13.
+
+### Agents' other leads, closed
+
+- Signal agent: `cust_lag` (+2.7k, fewer fills) and `cust_mix` (insurance against changed customers) are in the file,
+  switched off; the bridge carries the measured gain.
+- Book agent: `adapt` / `slip1` were tuned on v2 to cut its exchange impact cost; the tracker removes most of that cost
+  (397k -> 11k a session on fresh seeds), so they were not carried into v3.
+
+## BASELINE (frozen 2026-11-23; v2 = book gamma 2.0, see below): `round8/final_submission/3089_round8.py`
+
+A balanced starting point that keeps the best of every team R7 bot and is robust to where we sit in the exchange race.
+Built by `python round8/freeze_r8.py` from `round8/raj/raj_r8_fast.py` (code identical, five defaults set; checked: same
+results as the dev file in the R8 arena). Organisers' pre-flight passed (255 through-fair warnings, by design, as R7);
+real-time demo at 320 RFQs / interval under full CPU load: no timeouts, no late messages, 0 penalties.
+
+| Part | From | R8 setting |
+| --- | --- | --- |
+| Architecture: robust fair from 300 screens, RFQ signal on the 50 legs, screen-priced book, budgeted flow | Sayeed (R7) | horizon **6**, R8 rules, train-half roster / vols (`port_r8.py`) |
+| Rival-aware flow budget, book inventory skew, interval-limit safety | Harsh v1 (R7) | unchanged |
+| Ratio signal gate (share of the predicted move still earned from our price) | Harsh v2 (R7) | `gate_mode="ratio"` |
+| Fast build, BLAS pin, GC, quote skew 20, close over 3 intervals, book stops 1 before the end | Kalp (R7 final) | unchanged |
+| Book: gap weight, inventory skew, limit share, cap | Akshit (claude_r7) | `gap_w` 1.5, `book_skew_bps` 20, `book_lim` 0.8, `cap_frac` 0.99 |
+| **Gate floor 0.5, scaled by the signal's information** | new (R8) | `gate_floor` 0.5, `floor_info` True |
+
+Evidence (r6like 23-team field, train-half generator, 8 x 400 per test, paired on the same sessions; "C1" = the same bot
+without the floor, on Harsh's build with retry):
+
+| race order | R7 final | gate off | t-gate | C1 (ratio gate) | + floor 0.5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| random every row (bench 1/2) | 160k | 223k* | 201k | 208k | |
+| fixed per session, live-like (bench 5) | 112k | 96k | 105k | 127k | **138k** (+10.8k, se 4.4k) |
+| ours always last (bench 6) | 89k | 57k | 69k | 90k | **102k** (+12.4k, se 4.9k) |
+| balanced seats 1..23 (bench 7, fast build) | | | | 171k | 175k (floor) / 172k (floor + info: +157 fills, +1.2M notional) |
+
+\* bhavay_v2 (gate off, without the quote skew / close change). No penalties or breaches anywhere; the baseline was never
+negative in a session. Gate off wins only when the order is reshuffled every row; when the order is fixed for a session
+(how the live broadcast race works) it loses 32k and has losing sessions.
+
+Still running / to do (append results here): balanced-seat knobs (retry, roster band, book gamma 1.2 / 2.0, book skew 15),
+uninformed customers (acc_mult 0: the floor must die with the information), confirmation on data never used for tuning
+(fresh seeds of the full-history generator, the real held-out half), `sayclone` field, other customer-limit ranges.
+
+### Bench 7: settings with balanced seats (session order, our seat spread 1..23; fast build; `b7_knobs_bal`)
+
+Paired vs F1 (= the baseline without the floor, 171.2k, never negative):
+
+| change | PnL diff (se) | ahead | fills | notional |
+|---|---:|---:|---:|---:|
+| gate floor 0.5 | +4.2k (5.1k) | 5/8 | −230 | −0.18M |
+| gate floor 0.7 | +2.0k (4.9k) | 7/8 | −354 | −0.43M |
+| **gate floor 0.5, information-aware (baseline)** | +1.0k (3.4k) | 4/8 | +157 | +1.17M |
+| retry of missed book lots (Harsh's build) | +2.3k (3.0k) | 5/8 | −182 | −0.44M |
+| roster band 0.03 (biased against here: this generator's truth IS the train roster) | −2.5k (3.7k) | 3/8 | −119 | +0.26M |
+| book gamma 1.2 (bigger book) | −6.1k (3.7k) | 3/8 | −399 | −1.10M |
+| book gamma 2.0 (smaller book) | +9.3k (7.3k) | 5/8 | +261 | +1.24M |
+| book skew 15 | +1.6k (3.9k) | 5/8 | −298 | +0.94M |
+
+None is significant alone; book size has a monotone trend (bigger worse, smaller better: impact lasts 1.5x longer in R8),
+so gamma 2.0 goes into the unseen-data confirmation next to the baseline.
+
+### Bench 8: uninformed customers (every customer at 0.5: `acc_mult` 0; `b8_uninformed`)
+
+| variant | PnL | vs no floor (se) | losing sessions |
+|---|---:|---:|---:|
+| no floor (F1) | −6.8k | | 7/8 |
+| plain floor 0.5 | −38.4k | −31.6k (7.8k) | 8/8 |
+| **baseline (floor 0.5, information-aware)** | −12.8k | −5.9k (2.7k) | 7/8 |
+| R7 final (ported) | −42.6k | −35.7k (7.2k) | 8/8 |
+
+A plain floor is dangerous if live customers carry no information; the information-aware floor costs 6k there, the
+R7 final would lose 43k. Every R6/R7 history matched live customers, so this is the unlikely case. Option `floor_z`
+(floor on the confident part of the information estimate) is in the confirmation queue; the ratio gate itself also
+closes slowly (gate 0.45 at interval 50, 0.25 at 100 with no information).
+
+### Confirmation 1: fresh seeds, full-history generator, balanced seats (never used for tuning; `c1_fresh`, 12 x 400)
+
+| variant | PnL | vs baseline (se) | fills | notional | ranks (PnL / vol / ord) |
+|---|---:|---:|---:|---:|---|
+| **baseline** | **195.8k** | | 6,021 | 22.3M | 1 / 1 / 1 (5,000 points; bootstrap 4,664) |
+| no floor | 194.6k | −1.2k (3.2k) | 5,948 | 22.3M | 1 / 1 / 1 |
+| R7 final (ported) | 155.5k | **−40.3k (10.2k)** | 5,575 | 22.1M | 2 / 1 / 1; one losing session |
+| harsh_v2 (ported) | 195.6k | −0.2k (3.4k) | 6,128 | 23.1M | 1 / 1 / 1 |
+| book gamma 2.0 | 196.5k | +0.8k (4.6k) | 5,719 | 21.6M | 1 / 1 / 1 |
+| floor_z 1 | 193.2k | −2.6k (1.9k) | 5,914 | 21.8M | 1 / 1 / 1 |
+
+The baseline holds on unseen data, never negative, no penalties. Gamma 2.0's balanced-seat gain did not carry over
+(+0.8k, fewer fills): not adopted. With balanced seats the ratio-gate bots tie; the floor's value is when we sit late.
+
+### Confirmation 2: the real held-out half (intervals 151-300 replayed, 139 intervals, balanced seats; `c2_holdout`)
+
+| variant | PnL | vs baseline (se) | fills | ranks (PnL / vol / ord) |
+|---|---:|---:|---:|---|
+| **baseline** | **65.4k** | | 1,993 | 1 / 1 / 1 (5,000) |
+| no floor | 67.8k | +2.4k (0.9k) | 1,773 | 1 / 2 / 2 (4,787) |
+| R7 final (ported) | 48.7k | **−16.8k (3.0k)** | 1,444 | 5 / 3 / 2 (3,892) |
+| harsh_v2 (ported) | 67.3k | +1.8k (1.3k) | 1,773 | 1 / 1 / 1 |
+| book gamma 2.0 | 68.8k | +3.4k (2.9k) | 2,026 | 1 / 1 / 1 |
+| floor_z 1 | 68.1k | +2.7k (1.3k) | 1,924 | 1 / 1 / 1 |
+
+On the real path with balanced seats the floor costs ~2k of PnL and buys flow (+220 fills: the baseline keeps 1st on
+volume and orders); its value is when we sit late in the race (+10.8k / +12.4k, benches 5-6). Baseline kept. Every
+ratio-gate bot beats the R7 final on unseen data (−40k fresh seeds, −17k held-out half).
+
+### Stress: every book rival a Sayeed-design bot (`sayclone`: 10 screen-priced books in 23; fresh seeds, balanced seats; `c3_sayclone`)
+
+| variant | PnL | vs baseline (se) | fills | ranks (PnL / vol / ord) |
+|---|---:|---:|---:|---|
+| **baseline** | **131.3k** | | 4,400 | 2 / 3 / 2 (4,473); 1 losing session of 8 |
+| no floor | 130.4k | −0.9k (3.0k) | 4,243 | 2 / 3 / 2 |
+| book gamma 2.0 | 132.3k | +1.0k (8.5k) | 4,403 | 2 / 2 / 2 |
+| floor_z 1 | 132.8k | +1.5k (1.6k) | 4,399 | 2 / 3 / 2 |
+
+A field that copied our design costs ~65k a session and the top rank; the floor does not make it worse.
+
+### Stress: customers' hidden limits 1-10 bps instead of the demo's 3-25 (the bot assumes 3-25; `c4_limits`)
+
+| variant | PnL | vs baseline (se) | fills | notional | ranks (PnL / vol / ord) |
+|---|---:|---:|---:|---:|---|
+| **baseline** | **165.5k** | | 5,361 | 19.0M | 2 / 1 / 1 (4,371); 1 losing session of 8 |
+| no floor | 163.9k | −1.6k (2.2k) | 5,492 | 19.4M | 2 / 1 / 1 |
+| book gamma 2.0 | 170.0k | +4.5k (7.3k) | 5,657 | 19.8M | 2 / 1 / 1 |
+| floor_z 1 | 167.4k | +1.9k (1.9k) | 5,518 | 19.4M | 2 / 1 / 1 |
+
+A wrong guess of the customers' limits does not cost the flow rankings.
+
+### Summary of the open options (none significant on its own; candidates for a v2)
+
+| option | balanced seats | fresh seeds | held-out half | sayclone | tighter limits | uninformed |
+|---|---:|---:|---:|---:|---:|---:|
+| book gamma 2.0 | +9.3k | +0.8k | +3.4k | +1.0k | +4.5k | (b9) |
+| floor_z 1 | | −2.6k | +2.7k | +1.5k | +1.9k | (b9) |
+| no floor | −1.0k | −1.2k | +2.4k | −0.9k | −1.6k | +5.9k |
+
+Gamma 2.0 is ahead in every test (never significantly): the first change to try for a v2, with more sessions.
+
+### Bench 9: uninformed customers, open options (`b9_uninformed2`; acc_mult 0, r8train, 8 x 400)
+
+| variant | PnL | vs baseline v1 (se) | ahead |
+|---|---:|---:|---:|
+| baseline v1 (gamma 1.5) | −12.8k | | |
+| floor_z 1 | −10.2k | +2.6k (2.1k) | 5/8 |
+| **book gamma 2.0** | **−3.2k** | **+9.5k (3.1k)** | **8/8** |
+| no floor | −6.8k | +5.9k (2.7k) | 6/8 |
+
+## v2 (2026-11-23): book gamma 2.0
+
+Gamma 2.0 (half the size a lone trader would take) was ahead in all six tests (balanced seats +9.3k, fresh seeds +0.8k,
+held-out half +3.4k, sayclone +1.0k, tighter limits +4.5k, uninformed +9.5k with se 3.1k), consistent with R8's
+longer-lasting impact. `round8/final_submission/3089_round8.py` is now v2 (pre-flight passed); v1 kept as
+`round8/final_submission/candidates/3089_round8_v1_gamma1.5.py`.
+
+## Submission file: Harsh's lineage (2026-11-23)
+
+`round8/final_submission/3089_round8.py` is now built by `round8/freeze_r8.py` from `round8/raj/raj_r8.py` (Harsh's R7
+lineage + the R8 switches, retry off), not from the fast build: its code is **111 lines** away from the R7 final that ran
+live (`round7/final_submission/3089_round7.py`), against 823 for Kalp's speed build (never submitted live).
+The fast-build v2 is kept as `round8/final_submission/candidates/3089_round8_v2_fastbuild.py`.
+
+Checks that the two are the same bot:
+- arena (always last; uninformed customers): identical PnL, fills, notional.
+- call by call (`round8/perf_record8.py` records a 100-interval crowded R8 session with live shapes; `round8/difftest8.py`
+  compares two bots ignoring trade order inside a batch): plain recording, the live-shaped variant
+  (`round7/perf/liveshape.py`: closes_at clock path, re-sent markets, odd acks, missing fields, breach count near the halt,
+  empty quote calls) and two random perturbation sets (`round7/perf/difftest.perturb`: thinned RFQs, positions reordered
+  or missing, prices reordered, no pnl, products beyond their interval limit): **0 differences** beyond the order of the
+  book trades and last-digit floats in limit prices (np.exp vs math.exp), **0 exceptions** inside either bot, ~18.8k
+  calls each.
+- speed (replay, best of 3, live-shaped): on_market 1.11 ms (fast build 0.77), quote 0.88 ms (0.61). Real-time runs in R7
+  showed the exchange race decided by connection order (~240 ms between seats), so 0.3 ms does not matter.
+- pre-flight passed; real-time demo at 320 RFQs / interval under full CPU load: whole session, 0 late messages, 0 penalties.
+
+### v2 vs v1, our seat always last, fresh seeds (`c5_last_fresh`, unseen data, 8 x 400)
+
+| bot | PnL | fills | notional | vs v2 (se) |
+|---|---:|---:|---:|---:|
+| **v2 (gamma 2.0)** | **90.7k** | 5,044 | 16.0M | |
+| v1 (gamma 1.5) | 76.9k | 4,425 | 14.4M | −13.8k (3.2k), v2 ahead 7/8 |
+
+## Agents at work (2026-11-23, from v2)
+
+Three agents, each in its own folder with its own seeds and one core, tuning on the training generator only
+(`--gen r8train`, 6 x 300, session order with balanced seats); the coordinator confirms winners on unseen data
+(`--gen r8` fresh seeds, the held-out half) before anything enters the baseline.
+
+| agent | folder | direction |
+| --- | --- | --- |
+| impact | `round8/agents/impact/` | rival-impact-aware fair value: track pushes that linger (R8 half-lives 1.5x R7) and remove them from the fit |
+| book | `round8/agents/book/` | book sizing: crowding-adaptive size, own impact persisting across intervals, close |
+| signal | `round8/agents/signal/` | the eligibility cliff: faster no-information detection, customer learning, reversed / half-informed customers |
+
+Coordinator meanwhile: v2 vs v1 with our seat always last on fresh seeds (`c5_last_fresh`).
+
+### Building on it
+
+- Every switch is a constructor parameter of `raj_r8_fast.py` (fast build) or `raj_r8.py` (Harsh's build, has `rebook`,
+  `warm_book`, `gate_book`). Defaults of the frozen file: `FINAL` in `round8/freeze_r8.py`.
+- Test a change: add it to a variants json and run it in our slot on the same sessions, e.g.
+  `python -m round8.arena8 --bench @round8/results/k2_variants.json --field r6like --gen r8train --sessions 8 --intervals 400 --seed 50000 --quiet --opts '{"order_mode": "session", "seat_map": {...}}' --out round8/results/x.json`
+  then `python -m round8.pair8 round8/results/x.json --base x:VARIANT`. Use `order_mode` "session" (live-like) and
+  "fixed" + `seat_of` ours / `seat` 0 (always last) as well as random: random order alone rewards over-trading.
+- Keep the data protocol: tune on `--gen r8train`, confirm on `--gen r8` fresh seeds and `--gen holdout`.
+
+## Files
+
+| File | What |
+| --- | --- |
+| `round8/port_r8.py` | ports the team's R7 bots and the arena's rival engines to R8 (`round8/ports/`): R8 rules, train-half (intervals 1-150) vol and roster on the 6-interval move, horizon 6 |
+| `round8/raj/raj_r8.py` | development bot = harsh_r7_v2 port + `roster_band` + `gate_floor`; its switches span every team R7 final |
+| `round8/raj/raj_r8_fast.py` | the same decisions on Kalp's fast build (claude_r7_v2 port) + `gate_mode` / `gate_floor` / `floor_info` / `roster_band` |
+| `round8/arena8.py` | 23-team R8 arena (PS points), `--bench` paired variants in the `ours` slot, race orders `random` / `session` / `fixed`, `seat_map`, resumable |
+| `round8/pair8.py`, `round8/show8.py`, `round8/gate_probe.py` | paired tables across bench files, full arena tables, gate trace of one session |
+| `round8/results/` | every bench (`*.json` per session, `*.txt` summary) |
+
+## Data protocol (no held-out data used to build or tune)
+
+- Embedded constants: training half of the R8 history only (`round8/port_r8.py`).
+- Tuning: `--gen r8train` (generator and roster fitted on intervals 1-150), seeds 50000-50007.
+- Confirmation: fresh seeds of the full-history generator (`--gen r8`), the real held-out half (`--gen holdout`).
+
+## Results so far (r6like field: our slot + Harsh v2, claude_v2, Sayeed ports + 19 R6-modelled rivals; 8 x 400)
+
+### Bench 1: the R7 finals ported to R8, random race order (`b1_ports`)
+
+| bot | PnL | vs R7 final (se) | fills | notional | impact |
+|---|---:|---:|---:|---:|---:|
+| R7 final (kalp_harsh) | 160k | | 4,671 | 19.1M | 547k |
+| harsh_v2 (ratio gate) | 195k | +35k (9k) | 5,948 | 24.4M | 165k |
+| claude_v2 | 200k | +39k (13k) | 5,434 | 22.0M | 442k |
+| sayeed | 178k | +17k (7k) | 3,731 | 16.4M | 545k |
+| bhavay_v2 (gate off) | 223k | +63k (6k) | 6,364 | 25.8M | 389k |
+
+### Bench 2: settings on harsh_v2, random order (`b2_h2knobs.txt`; 4 of 8 variants, the rest lost to a container restart)
+
+quote skew 20 + end 3 / book stop 1: 208.3k (+13k, 1st on PnL) | t-gate 200.6k | retry off 196.0k | gap_w 1.25 195.7k
+(harsh_v2 195.3k). C1 = harsh_v2 + quote skew 20 + end 3 / stop 1.
+
+### Bench 5: the gate, live-like race order (fixed within a session, reshuffled per session; `b5_session`)
+
+| variant | PnL | vs C1 (se) | ahead | fills | impact |
+|---|---:|---:|---:|---:|---:|
+| C1 (ratio gate) | 127.5k | | | 3,982 | 133k |
+| gate off | 95.6k | −31.8k (8.4k) | 1/8 | 2,894 | 503k |
+| t-gate | 105.2k | −22.3k (5.9k) | 1/8 | 3,630 | 334k |
+| gate floor 0.5 | 138.3k | +10.8k (4.4k) | 6/8 | 4,288 | 206k |
+| R7 final | 112.4k | −15.1k (12.5k) | 1/8 | 3,493 | 397k |
+
+Random order rewards the gate off (bench 1); a fixed order per session (how the live broadcast race works: every bot has
+its own runner process and the exchange sends to dealers in connection order, random per session) punishes it.
+
+### Bench 6: our seat always LAST to the exchange (`b6_last`)
+
+| variant | PnL | vs C1 (se) | ahead | fills | impact |
+|---|---:|---:|---:|---:|---:|
+| C1 (ratio gate) | 89.8k | | | 4,372 | 75k |
+| gate off | 57.5k | −32.4k (11.7k) | 1/8 | 2,675 | 480k |
+| t-gate | 68.8k | −21.0k (5.7k) | 1/8 | 4,344 | 191k |
+| gate floor 0.5 | 102.2k | +12.4k (4.9k) | 6/8 | 4,319 | 189k |
+| R7 final | 88.5k | −1.3k (10.6k) | 5/8 | 4,480 | 240k |
+
+The floor (the gate never below 0.5) gains in both race tests: the ratio gate alone shrinks the signal too far.
+Risk of a floor: with uninformed customers it keeps half the signal on. `floor_info` (raj_r8_fast) scales the floor by
+how much the signal predicts the legs from the fair one interval before the RFQs arrived (no dealer can have traded on
+them yet): ~1 with informed customers (crowded or not), falls toward 0 without information (`round8/gate_probe.py`:
+informed 200 int: b_info 1.0, gate 0.72, +102k; acc_mult 0: b_info 0.28, gate 0.14, +1k).
