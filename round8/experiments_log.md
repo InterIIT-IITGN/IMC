@@ -187,8 +187,11 @@ harsh_v1's intra-interval fading was tuned with halved half-lives (hl_mult 0.5).
 
 ## E12b (2026-11-25 00:03): the E12 field on 30 fresh synthetic sessions (seeds 855000.., 3 at a time, kit half-lives)
 
-Same field (`round8/fields/bt_e12.json`), new sessions, to confirm E12. Started while the 23:30 routine runs a fast-sim arena
-(asked to cap it at 8 CPUs). Results: `round8/results/bt_e12b_full.md` (pending).
+Same field (`round8/fields/bt_e12.json`), new sessions, to confirm E12. Stopped at 03:05 after 15 sessions (user), to start the
+ideas stage 1 early. Ran under heavy load from another user's jobs (tick lateness p50 24 ms vs 16.7 in E12, reaction ~1.5x).
+At 12 sessions: raj_v3 236.1k (5,000 points, P(1st) 1.00, 9,060 orders) vs harsh_v1 180.6k (4,575; 7,457 orders); paired
+harsh_v1 - raj_v3 -55.6k (se 13.2k, t -4.2), the reverse of E12 (+7.4k): harsh_v1's intra-interval trades need speed, so the
+loaded machine likely hurts it most (not proven: other sessions too). raj_v3 - harsh +126.4k (t +10.9).
 
 ## Live impact half-lives vs the kit (2026-11-24/25, `round8/analysis/live/hl_estimate.py`)
 
