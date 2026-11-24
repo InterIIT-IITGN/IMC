@@ -1,0 +1,2 @@
+variant BASE                   pnl    123387 se  56460 fills   4475 notional  18.53M pts  4575 boot  4404 ranks (1, 1, 1) ploss 0.00 impact  351657 pen     0 brch 0.0 cpu 3s
+variant slip1                  pnl    136923 se  53708 fills   5093 notional  20.56M pts  4575 boot  4495 ranks (1, 1, 1) ploss 0.00 impact  319587 pen     0 brch 0.0 cpu 2s

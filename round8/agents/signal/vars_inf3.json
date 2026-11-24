@@ -1,4 +1,4 @@
 {"base": ["round8/final_submission/3089_round8.py", {}],
  "bridge": ["round8/agents/signal/signal_bot.py", {"bridge": true}],
  "custlag": ["round8/agents/signal/signal_bot.py", {"cust_lag": 1}],
- "cmix": ["round8/agents/signal/signal_bot.py", {"cust_mix": true, "theta_lag": 1, "mix_pi": 0.9, "mix_tau2": 0.5, "mix_clip": true, "mix_min_prec": 8.0, "mix_mode": "scale"}]}
+ "brcmix": ["round8/agents/signal/signal_bot.py", {"bridge": true, "cust_mix": true, "theta_lag": 1, "mix_pi": 0.9, "mix_tau2": 0.5, "mix_clip": true, "mix_min_prec": 8.0, "mix_mode": "scale"}]}

@@ -4,7 +4,26 @@ Direction: remove the rivals' exchange impact from the screens before the fair f
 fair-vs-screen gap (`gap_w` 1.5). Bot: `impact_bot.py` (= `round8/final_submission/3089_round8.py` + the switch
 `rival_track`; off = the baseline, verified bit-identical for all 23 bots, `b0_equiv.*`).
 
-(work in progress; sections are filled as results arrive)
+## Summary (details and every number below)
+
+1. **Sim vs live at the open.** Live, every dealer's `on_market()` gets the market event, i.e. the boundary prices; all
+   book batches reach the exchange afterwards and execute in arrival order, each walking the prices the earlier ones
+   left. In arena8 (engine6), seat j's `on_market()` already sees the book trades of seats 1..j-1. So arena8 lets late
+   seats size on pushed screens they cannot see live. `bench_x.py` + `"live_open": true` replays the same sessions with
+   the live semantics (without the option it is arena8, bit for bit).
+2. **The baseline's fair absorbs ~2/3 of the rivals' outstanding impact** (signal-aligned: every screen-priced book
+   pushes the same way), so its book over-estimates its edge along the signal; `gap_w` 1.5 corrects only part of it.
+   With the live open this costs a lot: the baseline's exchange impact cost doubles (278-425k a session at seats 5-23
+   vs 124-181k in arena8) and its PnL falls (4 sessions: -42k, se 20k; -42k instead of +51k at seat 14).
+3. **`rival_track`**: between clock moves, any screen change is impact; ours is known from the acks, the rest is the
+   rivals'. Tracked per product, decayed, removed before the fit. With the live open it sees nearly all of the rivals'
+   impact (slope 0.95 vs truth, zero misclassified updates), cuts the fair error by 2/3 and the book's gap bias to ~0.
+   In arena8 it can see little (the impact of the seats ahead of us arrives merged with a clock move).
+4. **Result, live open, balanced seats (6 x 300): `rival_track` + `gap_split` +121.8k a session (se 27.6k), 6/6 ahead,
+   every seat; fills x2.3; 1st on PnL, volume and orders (5,000 points vs 4,178).** arena8 default: section 5b.
+5. A better fair is not free: the oracle (true fair in the gap) makes the book better but its fade inventories push
+   the flow controller into over-spending (arena8: -42k). Part of that coupling is the sim's PnL mark for the flow
+   budget (the bot's own fair; live it is the exchange's mark at the impacted screen).
 
 ## 1. What a dealer sees between rows
 

@@ -229,6 +229,9 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   the race order is fixed per session (live-like: 138k vs R7 final 112k, gate off 96k) and when always last (102k vs 89k
   / 57k). Random-every-row order alone rewards the gate off (bhavay_v2 223k) and is misleading. Pre-flight passed.
   Details, evidence, how to build on it: `round8/raj/README.md`.
+- **FINAL STATUS (2026-11-24, work stopped by the user): submission = baseline v2 above (Harsh's lineage).** Unconfirmed
+  leads from three agents in `round8/agents/` (most important: rival-impact tracking `trk_split`, which with a live-like
+  open kept 135k where the baseline fell to 7.3k from the last seat, 3 sessions); see `round8/raj/README.md` FINAL STATUS.
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 

@@ -2,6 +2,32 @@
 
 Research first: `round8/RESEARCH.md` (what changed from R7, customers, events, the R7 lessons).
 
+## FINAL STATUS (2026-11-24, work stopped at the user's request)
+
+**Submission: `round8/final_submission/3089_round8.py` = baseline v2** (Harsh's lineage, built by `round8/freeze_r8.py`):
+the R7 final + Akshit's book settings + Harsh's ratio gate + an information-aware gate floor 0.5 + book gamma 2.0, R8
+constants from the training half, horizon 6. Pre-flight passed; real-time 320-RFQ demo clean; call-by-call equal to the
+fast build on live-shaped and perturbed recordings.
+
+Evidence on data never used for tuning: fresh seeds, balanced seats 195.8k (1st on PnL, volume, orders; R7 final 155.5k);
+real held-out half 65.4k (1st x3; R7 final 48.7k); our seat always last 90.7k (v1 76.9k, R7 final ~88k on the training
+generator); every-rival-a-Sayeed-design field 131.3k (most points); customer limits 1-10 bps 165.5k (1st on flow).
+Weak spot: customers with no information -3.2k / session (R7 final -42.6k).
+
+### Unfinished leads from the three agents (training generator only, 3-6 sessions, NOT confirmed on unseen data, NOT integrated)
+
+The agents stopped at the account's usage limit twice and the work was then stopped; their files are in
+`round8/agents/{impact,book,signal}/` with READMEs.
+
+| agent | switch (own bot file) | result so far (paired vs the baseline) | note |
+| --- | --- | --- | --- |
+| impact | `rival_track` + `gap_split` (`impact_bot.py`, variant `trk_split`) | session order, balanced seats: +22.3k (se 10.1k, 4/6); **always last with a live-like open: +128k (se 42.8k, 3/3), where the baseline itself fell to 7.3k** | the most important open item: the agent found the simulator lets later seats see earlier seats' book trades at the open, which live they do not (`bench_x.py --opts '{"live_open": true}'`). Under that live-like open the baseline's fair absorbs ~2/3 of rivals' impact and over-estimates its edge; the tracker removes it (fair error 37 -> 13 bps). Needs confirmation on fresh seeds / held-out data before any use |
+| signal | `bridge` (remaining move conditioned on the move since the RFQ) | informed, balanced seats: +12.1k (se 6.1k, 3/4); uninformed: +2.1k; with `cust_mix`: +9.6k (se 5.3k) | offline: explains 10-17 % more of the next moves; `cust_lag` (unbiased customer scoring from late seats) +2.7k, fewer fills |
+| book | `adapt` (crowding-adaptive size), `slip1` | +5.9k / +13.5k, runs incomplete | |
+
+The two review workflows (live-safety of the whole file, then of the R7-to-R8 diff) did not complete (usage limit); the
+differential tests above stand in for the crash/shape part.
+
 ## BASELINE (frozen 2026-11-23; v2 = book gamma 2.0, see below): `round8/final_submission/3089_round8.py`
 
 A balanced starting point that keeps the best of every team R7 bot and is robust to where we sit in the exchange race.
