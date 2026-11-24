@@ -164,4 +164,20 @@ harsh_v1 = `round8/strategies/harsh_r8_v1.py` (branch harsh_r8, b832cc5: v3 + in
 message-rate guard), raj_v3 = `round8/strategies/raj_r8_v3.py` (branch raj_r8, 35440d4: final_submission/3089_round8.py = v2 +
 rival-impact tracker + bridge), plus harsh, harsh_tr, bhavay from E11, the 6-bot crowd and 12 impact dealers. Both new bots
 passed pre-flight; 12-interval smoke test clean (no stops, halts, late, rejects).
-Results: `round8/results/bt_e12_full.md` (pending).
+Done 22:22 (30/30 sessions). Full table `round8/results/bt_e12_full.md`.
+| bot | points (5-95 %) | P(1st) | PnL (se) | P(PnL>0) | worst | orders | cust. notional | ex. trades | fees | first at open | react p50/p99 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| harsh_v1 | 4,787 (4,575-5,000) | 0.80 | 239.8k (13.2k) | 1.00 | 81.1k | 9,206 | 30.24M | 164.3k | 71.0k | 9.4 % | 28 / 389 ms |
+| raj_v3 | 4,787 (4,575-5,000) | 0.20 | 232.4k (8.5k) | 1.00 | 136.1k | 9,682 | 30.57M | 51.4k | 47.3k | 7.8 % | 126 / 698 ms |
+| crowd5 (best crowd) | 3,542 | 0 | 122.2k (13.6k) | 1.00 | 14.0k | 4,639 | 11.85M | 40.9k | 28.1k | 7.1 % | |
+| harsh_tr | 3,256 | 0 | 98.7k (10.3k) | 1.00 | 4.1k | 3,961 | 17.34M | 89.3k | 62.6k | 8.1 % | 35 / 460 ms |
+| harsh | 3,077 | 0 | 97.2k (11.0k) | 0.97 | -6.6k | 4,130 | 17.23M | 89.4k | 62.4k | 8.4 % | 35 / 442 ms |
+| bhavay | 2,668 | 0 | 94.1k (9.2k) | 1.00 | 10.2k | 3,790 | 16.39M | 90.1k | 66.1k | 8.3 % | 35 / 446 ms |
+No penalties, breaches, halts, stops or slow warnings for any candidate. Machine: tick lateness p50 16.7 ms, CPU 2.60 of 6, throttled 22 %.
+Paired (30 sessions): harsh_v1 - raj_v3 PnL +7.4k (se 8.8k, t +0.8; 18/30 ahead), orders -476 (t -1.3), notional -0.33M
+(t -0.3): a tie. Both beat harsh by ~+135-143k PnL (t +12 to +17.5, 29-30/30 ahead), +5.1-5.6k orders, +13M notional.
+harsh_tr - harsh +1.5k (t +0.4), harsh - bhavay +3.1k (t +0.7): noise.
+Verdict: the new bots (rival-impact tracker + bridge; harsh_v1 adds intra-interval trades) are a step change (~2.4x PnL and
+~2.3x flow vs the E11 winner). harsh_v1 vs raj_v3 undecided: harsh_v1 more PnL and P(1st) 0.80 but 3.2x the exchange orders
+(164k / session; live message-rate risk, it has a guard) and a worse worst session (81k vs 136k); raj_v3 steadier, more
+orders. E14 (100 sessions) decides.
