@@ -97,3 +97,20 @@ Cause, found by profiling the exchange (`--profile-exchange`): the kit's demo Re
 impact after each trade; the exchange sat at 98-99 % of a core all session. The live price model re-prices incrementally (the
 engine's `reprice` path). Fixed with `round8/backtest/fast_prices.py` (bit-identical, tested). These results are NOT the live
 regime; E7 repeats the test with the fast model.
+
+## E7 (2026-11-24): real-time 23-bot backtest with the fast price model (`bt_v1.json`, 4 sessions, same seeds as E6)
+
+| bot | mean PnL (se) | notional | orders | PS points | P(1st) | first to exchange | lag p50 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| akshit | 103.3k (24k) | 79.8M | 22,865 | 4,584 | 0.53 | | |
+| bhavay | 105.6k (34k) | 68.8M | 19,523 | 4,376 | 0.18 | 8.9 % | 257 ms |
+| harsh | 101.7k (36k) | 71.7M | 18,691 | 3,975 | 0.29 | 9.6 % | 247 ms |
+| ratio_pnl | 112.6k (41k) | 48.5M | 14,142 | 3,568 | 0 | 6.6 % | 256 ms |
+| ratio_flow | 88.2k (28k) | 73.5M | 17,157 | 3,280 | 0 | 9.3 % | 252 ms |
+| kalp_r6set | 41.0k (40k) | 28.0M | 7,518 | 1,635 | 0 | 16.1 % | 184 ms |
+| sayeed | 2.1k (45k) | 39.0M | 8,364 | 1,311 | 0 | 20.2 % | 166 ms |
+
+Health: our reaction p50 ~77 ms (p99 ~540), tick lateness p50 32 ms, CPU 4.6 of 6 busy, throttled ~50 % of periods.
+E6's reversal was the overloaded demo exchange: the ranking is back near the fast sim's. The R7 family ties on PnL; Akshit wins
+on flow (+16 % notional, +17 % orders vs bhavay at equal PnL). Hypothesis: Akshit has no rebook, so the book uses less limit
+room and more is left for customer fills (quotes are counted against limits as if they all fill). Test: E8.
