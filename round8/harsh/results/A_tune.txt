@@ -1,0 +1,10 @@
+variant v3                     pnl    234327 se  32634 fills   8492 notional  28.34M pts  5000 boot  4988 ranks (0, 0, 0) ploss 0.00 impact  170620 pen     0 brch 0.0 cpu 6s
+variant gk05                   pnl    325540 se  40518 fills   8965 notional  32.91M pts  5000 boot  4998 ranks (0, 0, 0) ploss 0.00 impact -182408 pen     0 brch 0.0 cpu 35s
+variant gk10                   pnl    291124 se  38535 fills   8323 notional  31.21M pts  5000 boot  4995 ranks (0, 0, 0) ploss 0.00 impact -169176 pen     0 brch 0.0 cpu 35s
+variant g15                    pnl    223185 se  33460 fills   7955 notional  27.38M pts  5000 boot  4984 ranks (0, 0, 0) ploss 0.00 impact  187797 pen     0 brch 0.0 cpu 6s
+variant g25                    pnl    235036 se  30734 fills   8443 notional  28.10M pts  5000 boot  4990 ranks (0, 0, 0) ploss 0.00 impact  159114 pen     0 brch 0.0 cpu 7s
+
+field=r6like gen=r8train 8 x 300 seed=70000 opts={"order_mode": "session", "seat_map": {"70000": 4, "70001": 19, "70002": 10, "70003": 1, "70004": 22, "70005": 13, "70006": 7, "70007": 16}, "live_open": true, "hl_mult": 0.5} (3000 s). Paired vs v3 (mean diff, se, share ahead):
+  pnl       v3: +0 (0, 0.00)  gk05: +91214 (10099, 1.00)  gk10: +56797 (11635, 0.88)  g15: -11141 (2946, 0.00)  g25: +709 (5489, 0.50)
+  n_fill    v3: +0 (0, 0.00)  gk05: +473 (197, 0.88)  gk10: -169 (316, 0.38)  g15: -537 (225, 0.25)  g25: -49 (247, 0.38)
+  notional  v3: +0 (0, 0.00)  gk05: +4575328 (536367, 1.00)  gk10: +2877802 (958057, 0.75)  g15: -955773 (701613, 0.25)  g25: -235384 (800297, 0.50)

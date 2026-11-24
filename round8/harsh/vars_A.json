@@ -1,0 +1,5 @@
+{"v3": ["round8/harsh/v3_frozen.py", {}],
+ "gk05": ["round8/harsh/v3_frozen.py", {"gap_k": 0.5}],
+ "gk10": ["round8/harsh/v3_frozen.py", {"gap_k": 1.0}],
+ "g15": ["round8/harsh/v3_frozen.py", {"book_gamma": 1.5}],
+ "g25": ["round8/harsh/v3_frozen.py", {"book_gamma": 2.5}]}

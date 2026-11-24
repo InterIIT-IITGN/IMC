@@ -1,0 +1,4 @@
+{"v3": ["round8/harsh/v3_frozen.py", {}],
+ "v1": ["round8/harsh/v1_frozen_c.py", {}],
+ "v1_benchA": ["round8/harsh/v1_frozen_c.py", {"gap_k": 0.5, "gap_margin_bps": 1.0}],
+ "r7sub": ["round8/ports/bhavay_v2_r8.py", {}]}
