@@ -15,6 +15,31 @@ python -m round8.backtest.check_gen                                             
 repository, which the container mounts read-only. With `--isolate`, as live, a bot can import only the standard library, numpy,
 `rfq.sdk` and its own folder. Examples: `field_smoke.json` (our R7 final, the starter and 21 `impact_dealer`s), `field_solo.json`.
 
+## Running on a Linux machine over SSH
+
+```
+ssh user@host
+git clone https://github.com/InterIIT-IITGN/IMC.git && cd IMC && git checkout kalp_r8      # or git pull
+bash round8/backtest/remote/setup_linux.sh docker      # Docker image (preferred), or:  ... setup_linux.sh native
+# start detached (survives the SSH session ending); `run` resumes, so the same command continues after a stop
+nohup python3 round8/backtest/backtest.py run --field round8/fields/bt_v2.json --sessions 20 --parallel 2 \
+      --out round8/results/bt_v2 > round8/results/bt_v2.log 2>&1 &
+tail -f round8/results/bt_v2.log                        # progress;  report at any time:
+python3 round8/backtest/backtest.py report --out round8/results/bt_v2
+python3 round8/backtest/race_stats.py round8/results/bt_v2
+```
+
+Without Docker add `--native --python .venv-bt/bin/python`: each session runs under `systemd-run --user --scope -p
+CPUQuota=600% -p MemoryMax=16G` (the same quota as `docker --cpus 6`), and every session gets its own port.
+
+- **Parallel sessions:** each takes 6 CPUs. `--parallel k` is faithful only if the machine has at least 6k + 2 cores and nothing
+  else runs; the setup script prints the maximum. Check `CPU ... throttled` in the report: a much higher figure than in a
+  `--parallel 1` run means the sessions compete.
+- **Copy results back:** `rsync -av user@host:IMC/round8/results/bt_v2 round8/results/` (the per-session folders are
+  git-ignored; commit only the report tables).
+- **Speed matters:** latency and who reaches the exchange first depend on per-core speed. Compare bots within the same machine.
+  Don't compare absolute latencies across machines.
+
 ## What matches live (organisers' notes, 2026-11-23)
 
 | Live | Backtester |
