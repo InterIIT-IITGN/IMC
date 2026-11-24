@@ -1,0 +1,6 @@
+{
+ "harsh_v1": "round8/strategies/harsh_r8_v1.py",
+ "B_qa20": ["round8/strategies/best_r8.py", {"q_alpha": 2.0}],
+ "B_qa30": ["round8/strategies/best_r8.py", {"q_alpha": 3.0}],
+ "B_qa20_sk8": ["round8/strategies/best_r8.py", {"q_alpha": 2.0, "skew_bps": 8.0}]
+}

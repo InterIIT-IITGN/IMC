@@ -203,3 +203,42 @@ or its legs, |g| >= 15 bps) avoid the bias from bots trading the small formula g
 | R6 (8) | 0.9 (6,133) | 1.0 (1,071) | 1.5 (216) | 1.5 (30) |
 All-window fits (biased low by gap trading) give 0.4-1.0 for R7. m = 0.5 is worse than m = 1 in every well-populated window.
 Verdict: live half-lives matched the kits in R6/R7 (R7 maybe ~20 % shorter); no evidence for halving; keep HALF_LIFE_MULT 1.0.
+
+## E13 (2026-11-25): live session logs R7 + R6, and the bot they suggest (`round8/LIVE_SESSIONS_ANALYSIS.md`)
+
+Organisers' per-session logs (100 sessions each; raw data outside the repo in `~/imc_r8/live_sessions/`), decomposed per fill
+into edge vs screen, outstanding impact paid / faded, and fair move to settlement (`round8/analysis/live/`; tables
+`summary_r7/tables.md`, `summary_r6/tables.md`). Main numbers (R7, per session):
+- Same flow, different price: we and 7882 (1st) both filled ~3.9k orders / ~12M notional; our flow cost 27.5 bps (−32.0k),
+  7882's 16.7 bps (−20.4k). 7882's fills mark out ~+12 bps better over the 4-interval horizon in EVERY customer type
+  (normal +9.0 vs our −3.1), so it chooses fills that agree with its own view of the move. 5709 (1st on PnL) took no smart flow.
+- Exchange: we had the most alpha (395k gross) and the most costs (walk 107k, largest orders; outstanding impact 161k; fees
+  42k): net 85k vs 95-105k for 7882 / 5709. Our trades after 1 s in the interval netted −5k. Speed was not decisive (first
+  at the open 4-7 % for everyone; 0.23-0.45 s). R6: 8511 (1st on PnL) earned +160k by fading rivals' impact.
+- Hidden settings, fitted to the fill prices: impact cap 0.002-0.010 (R7), 0.002-0.012 (R6) on the kit's log-k
+  interpolation (backtester used 0.003-0.012); impact decay ~ the kit's half-lives (control run on our backtester with
+  known kit means gives the same fit; halving not supported); customer limits top out at ~25 bps (fits LIMIT_BPS [3, 25]).
+- Our backtester (E12, `summary_bt_e12.md`): harsh_v1 / raj_v3 customer fills mark out −11 to −25 bps over 6 intervals
+  (crowd bot +10 to +20).
+Fast simulator, solo vs (raj_v3, harsh_v1, bhavay) + mixed6 crowd, paired vs harsh_v1 (`round8/results/arena_e13/`):
+| candidate (on harsh_v1) | synth 40 seeds 880000 | synth 40 seeds 881000 | real holdout 24 | fills / notional (holdout) |
+|---|---:|---:|---:|---:|
+| skew_bps 8 | −5.8k (t −0.7) | | | |
+| skew_bps 0 | −10.4k (t −1.0) | | | |
+| raj_v3 | −20.9k (t −2.7) | | | |
+| q_alpha 0.7 | −4.3k (t −0.4) | | | |
+| q_alpha 1.4 | +3.2k (t +0.4) | | | |
+| **q_alpha 2.0** | **+13.5k (t +1.5)** | **+14.2k (t +1.3)** | **+6.1k (t +0.9)** | x1.09 / x1.16 |
+| q_alpha 3.0 | | +8.8k (t +1.0) | −4.9k (t −1.2) | x1.14 / x1.24 |
+| q_alpha 2.0 + skew 8 | | +5.6k (t +0.7) | +1.1k (t +0.2) | x1.08 / x1.15 |
+New bot `round8/strategies/best_r8.py` = harsh_r8_v1 + `q_alpha` (weight of the expected move in the quotes only), default
+2.0. The other levers the logs point to (lower relief skew; no late-interval trades, ~−3k in the backtester) did not
+help or are too small. Pre-flight (history, zero, max) passed; 12-interval real-time smoke test with the E14 field clean.
+
+## E14 (2026-11-25, queued): 100-session real-time test (`round8/fields/bt_e14.json`, seeds 860000..)
+
+best_r8 (q_alpha 2.0), best_r8_qa3 (q_alpha 3.0, the flow-leaning variant), harsh_v1 (E12 winner), raj_v3 + 6 crowd + 13
+impact dealers; hidden IMPACT_CAP [0.002, 0.010] (live R7 fit, E13), kit half-lives. `round8/backtest/remote/e14.sh` waits
+for the E12b containers to finish (~05:45 IST), then runs 5 sessions at a time (~11-12 h, expected ~17:00-18:00 IST
+2026-11-25), then writes `round8/results/bt_e14_report.md`, `bt_e14_full.md` and `bt_e14_decomp.md` (customer markouts and
+exchange by time bucket, `round8/analysis/live/bt_decomp.py`).
