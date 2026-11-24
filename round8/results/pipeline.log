@@ -30,3 +30,4 @@ wrote round8/strategies/kalp_r8_r6set_tuned.py {'fade_k': 0.25, 'skew_bps': 10.0
   ✓ pre-flight passed with 375 warning(s) about money-losing choices (listed above)
 [2026-11-24 12:27:19] E9 field: defaults vs tuned
 round8/fields/bt_v3.json: 10 candidates + 6 crowd + 7 impact_dealer
+[2026-11-24 12:27:19] E9 real-time: 20 sessions, 3 at a time

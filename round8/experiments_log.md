@@ -114,3 +114,54 @@ Health: our reaction p50 ~77 ms (p99 ~540), tick lateness p50 32 ms, CPU 4.6 of 
 E6's reversal was the overloaded demo exchange: the ranking is back near the fast sim's. The R7 family ties on PnL; Akshit wins
 on flow (+16 % notional, +17 % orders vs bhavay at equal PnL). Hypothesis: Akshit has no rebook, so the book uses less limit
 room and more is left for customer fills (quotes are counted against limits as if they all fill). Test: E8.
+
+## E9 (2026-11-24): defaults vs tuned, real time (`bt_v3.json`) -- STOPPED, superseded by E10
+
+Started 12:27 by the pipeline; the first wave shared the machine with another user's 50-process job (load ~65 on 32 threads).
+Stopped at ~13:15 (user's decision) before any session finished: all ten of its bots are in E10's field. E8 (`bt_v2.json`) not run.
+
+## E10 (2026-11-24): final 23-candidate real-time test (`round8/fields/bt_final23.json`, 20 sessions, seeds 830000..)
+
+Research (public IMC Prosperity write-ups, `round8/PROSPERITY_IDEAS.md`) gave one new mechanism for the R7 family:
+`settle_trunc` (default off; bhavay / harsh / akshit / sayeed `_r8.py`): settlement is on the fair price ~1.4 intervals after the
+last match, so a customer's 6-interval information only pays for the part of its horizon before settlement. With it on, the
+expected move M (quotes) and M_now (book) of an RFQ from `a` intervals ago use min(h-1-a, left) / h instead of (h-1-a) / h.
+Default off reproduces the old bots exactly (paired holdout session identical); on: -109 on one holdout session (it acts only
+in the last ~6 intervals). Pre-flight passed for all four patched files.
+Field = the 23 candidates only (no crowd, no impact dealers), every bot from its base file plus params:
+the 5 defaults (bhavay, harsh, akshit, sayeed, kalp = kalp_r8_r6set), their tune8 "tuned" params (`_t`), for the R7 family
+`_tr` (settle_trunc), `_ttr` (tuned + settle_trunc), `_trf` (settle_trunc + flow budget x0.7: the one change with PnL t ~ +3
+for every bot in the tune8 sweep), and kalp7 (kalp_r8_r7set). Smoke test (12 intervals): all 23 connected, no errors / halts;
+reaction p50 ~80 ms (akshit ~300-370 ms), CPU 4.0 of 6 busy, throttled 38 %.
+STOPPED after 3 of 20 sessions (13:45, user's decision): EVERY bot lost money (mean PnL -31k to -223k; akshit family best
+-31k to -51k, bhavay / harsh -58k to -86k, kalp -110k to -156k, sayeed default / _tr / _trf ~ -220k). 23 bots on the same
+customer signal crowd the exchange alpha away (cf. R6: 10 clones -> everyone ~ 0); no bot eligible, so no points ranking.
+settle_trunc and flow x0.7 within noise of their parents (se 10-30k). Akshit variants and sayeed_t/_ttr react in ~340 ms vs ~105 ms.
+
+## E11 (2026-11-24): final test in a live-like field (`round8/fields/bt_final10.json`, 50 sessions, seeds 840000.., 4 at a time)
+
+The 10 least crowding-hurt E10 candidates (akshit, akshit_t, akshit_tr, akshit_ttr, akshit_trf, sayeed_t, sayeed_ttr, harsh,
+harsh_tr, bhavay) + the 6-bot crowd (kalp_r8_core, mixed6) + 7 impact dealers, the E7/E9 design; all paired on the same sessions.
+Stopped at 32 of 50 sessions (user: enough). Full table `round8/results/bt_final10_report.md` (`round8/backtest/full_table.py`).
+| bot | points (5-95 %) | P(1st) | PnL (se) | P(PnL>0) | orders | cust. notional | ex. trades | fees |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| harsh | 4,695 (3,795-4,695) | 0.50 | 81.5k (9.7k) | 0.97 | 3,407 | 12.82M | 78.7k | 58.3k |
+| harsh_tr | 4,284 (3,514-4,695) | 0.40 | 80.9k (8.1k) | 0.97 | 3,349 | 12.55M | 78.7k | 58.2k |
+| bhavay | 3,892 (3,339-4,483) | 0.07 | 78.5k (9.5k) | 0.97 | 3,277 | 12.25M | 79.6k | 60.7k |
+| crowd3 (best crowd) | 3,464 | 0.02 | 71.9k (12.8k) | 0.81 | 4,584 | 10.72M | 41.3k | 26.0k |
+| akshit_ttr (best akshit) | 2,594 | 0 | 69.9k (10.3k) | 0.94 | 2,828 | 10.81M | 33.3k | 42.8k |
+| sayeed_ttr | 1,732 | 0 | 58.7k (10.3k) | 0.81 | 2,647 | 10.79M | 26.3k | 34.5k |
+Paired (28 sessions): harsh_tr - harsh -1.7k (t -0.4); bhavay - harsh -6.8k (t -1.9); akshit_ttr - harsh -12.1k (t -2.3);
+akshit_trf - akshit_tr +8.2k (t +1.7) but fewer fills. No penalties, breaches, halts, stops for any candidate.
+"Reaction latency" (harsh 18 ms vs akshit 155 ms) is an artefact of trade count (harsh's rebook re-sends ~200 orders per
+interval); at the interval open every bot is ~123 ms behind the first and first 5-6 % of the time (random broadcast order).
+Profiling (round7/perf/record.py --round r8 + replay.py): on_market 0.52 (harsh) / 0.73 (akshit) / 0.64 ms (sayeed); speed is
+not the gap, the rebook is (exchange units 683k vs 573k).
+
+## E12 (2026-11-24): the new GitHub bots (`round8/fields/bt_e12.json`, 30 sessions, seeds 850000.., 5 at a time)
+
+harsh_v1 = `round8/strategies/harsh_r8_v1.py` (branch harsh_r8, b832cc5: v3 + intra-interval trades vs the clean fair + live
+message-rate guard), raj_v3 = `round8/strategies/raj_r8_v3.py` (branch raj_r8, 35440d4: final_submission/3089_round8.py = v2 +
+rival-impact tracker + bridge), plus harsh, harsh_tr, bhavay from E11, the 6-bot crowd and 12 impact dealers. Both new bots
+passed pre-flight; 12-interval smoke test clean (no stops, halts, late, rejects).
+Results: `round8/results/bt_e12_full.md` (pending).

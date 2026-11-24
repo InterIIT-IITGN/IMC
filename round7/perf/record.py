@@ -123,9 +123,10 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=777)
     ap.add_argument("--rfq-mode", default="uniform")
     ap.add_argument("--field", default="informed")
+    ap.add_argument("--round", default="r7")
     a = ap.parse_args(argv)
     import json
-    opts = {"source": "synth", "intervals": a.intervals, "round": "r7", "rfq_mode": a.rfq_mode}
+    opts = {"source": "synth", "intervals": a.intervals, "round": a.round, "rfq_mode": a.rfq_mode}
     K, H, roster, horizon, _ = R.round_cfg(opts)
     S = R.make_session(opts, a.seed)
     types = R.customer_types(roster)
