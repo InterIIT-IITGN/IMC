@@ -1,0 +1,622 @@
+{
+ "bhavay|default": [
+  "round8/strategies/bhavay_r8.py",
+  {}
+ ],
+ "bhavay|book_gamma=1.2": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "book_gamma": 1.2,
+   "rebook_gamma": 1.2
+  }
+ ],
+ "bhavay|book_gamma=2.0": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "book_gamma": 2.0,
+   "rebook_gamma": 2.0
+  }
+ ],
+ "bhavay|book_skew_bps=10": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "book_skew_bps": 10.0
+  }
+ ],
+ "bhavay|book_skew_bps=35": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "book_skew_bps": 35.0
+  }
+ ],
+ "bhavay|skew_bps=3": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "skew_bps": 3.0
+  }
+ ],
+ "bhavay|skew_bps=9.6": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "skew_bps": 9.600000000000001
+  }
+ ],
+ "bhavay|flow budget x0.7": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "loss_frac": 0.245,
+   "lf_lo": 0.14,
+   "lf_hi": 0.42
+  }
+ ],
+ "bhavay|flow budget x1.4": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "loss_frac": 0.49,
+   "lf_lo": 0.28,
+   "lf_hi": 0.84
+  }
+ ],
+ "bhavay|close 6/3": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "end_intervals": 6,
+   "book_stop": 3
+  }
+ ],
+ "bhavay|close 8/4": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "end_intervals": 8,
+   "book_stop": 4
+  }
+ ],
+ "bhavay|gap_w=1.0": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "gap_w": 1.0
+  }
+ ],
+ "bhavay|gap_w=2.0": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "gap_w": 2.0
+  }
+ ],
+ "bhavay|book_lim=0.6": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "book_lim": 0.6
+  }
+ ],
+ "bhavay|book_lim=1.0": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "book_lim": 1.0
+  }
+ ],
+ "bhavay|prior_strength=300": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "prior_strength": 300.0
+  }
+ ],
+ "bhavay|prior_strength=1500": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "prior_strength": 1500.0
+  }
+ ],
+ "bhavay|bonus x0.5": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "flow_bonus_bps": 3.0,
+   "order_bonus": 3.0
+  }
+ ],
+ "bhavay|bonus x1.5": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "flow_bonus_bps": 9.0,
+   "order_bonus": 9.0
+  }
+ ],
+ "bhavay|rebook off": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "rebook": false
+  }
+ ],
+ "bhavay|cap_frac=0.95": [
+  "round8/strategies/bhavay_r8.py",
+  {
+   "cap_frac": 0.95
+  }
+ ],
+ "harsh|default": [
+  "round8/strategies/harsh_r8.py",
+  {}
+ ],
+ "harsh|book_gamma=1.2": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "book_gamma": 1.2,
+   "rebook_gamma": 1.2
+  }
+ ],
+ "harsh|book_gamma=2.0": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "book_gamma": 2.0,
+   "rebook_gamma": 2.0
+  }
+ ],
+ "harsh|book_skew_bps=10": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "book_skew_bps": 10.0
+  }
+ ],
+ "harsh|book_skew_bps=35": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "book_skew_bps": 35.0
+  }
+ ],
+ "harsh|skew_bps=3": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "skew_bps": 3.0
+  }
+ ],
+ "harsh|skew_bps=9.6": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "skew_bps": 9.600000000000001
+  }
+ ],
+ "harsh|flow budget x0.7": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "loss_frac": 0.245,
+   "lf_lo": 0.14,
+   "lf_hi": 0.42
+  }
+ ],
+ "harsh|flow budget x1.4": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "loss_frac": 0.49,
+   "lf_lo": 0.28,
+   "lf_hi": 0.84
+  }
+ ],
+ "harsh|close 6/3": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "end_intervals": 6,
+   "book_stop": 3
+  }
+ ],
+ "harsh|close 8/4": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "end_intervals": 8,
+   "book_stop": 4
+  }
+ ],
+ "harsh|gap_w=1.0": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "gap_w": 1.0
+  }
+ ],
+ "harsh|gap_w=2.0": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "gap_w": 2.0
+  }
+ ],
+ "harsh|book_lim=0.6": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "book_lim": 0.6
+  }
+ ],
+ "harsh|book_lim=1.0": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "book_lim": 1.0
+  }
+ ],
+ "harsh|prior_strength=300": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "prior_strength": 300.0
+  }
+ ],
+ "harsh|prior_strength=1500": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "prior_strength": 1500.0
+  }
+ ],
+ "harsh|bonus x0.5": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "flow_bonus_bps": 3.0,
+   "order_bonus": 3.0
+  }
+ ],
+ "harsh|bonus x1.5": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "flow_bonus_bps": 9.0,
+   "order_bonus": 9.0
+  }
+ ],
+ "harsh|rebook off": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "rebook": false
+  }
+ ],
+ "harsh|cap_frac=0.95": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "cap_frac": 0.95
+  }
+ ],
+ "harsh|gate_scale=0.8": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "gate_scale": 0.8
+  }
+ ],
+ "harsh|gate_scale=1.25": [
+  "round8/strategies/harsh_r8.py",
+  {
+   "gate_scale": 1.25
+  }
+ ],
+ "akshit|default": [
+  "round8/strategies/akshit_r8.py",
+  {}
+ ],
+ "akshit|book_gamma=1.2": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "book_gamma": 1.2
+  }
+ ],
+ "akshit|book_gamma=2.0": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "book_gamma": 2.0
+  }
+ ],
+ "akshit|book_skew_bps=10": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "book_skew_bps": 10.0
+  }
+ ],
+ "akshit|book_skew_bps=35": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "book_skew_bps": 35.0
+  }
+ ],
+ "akshit|skew_bps=3": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "skew_bps": 3.0
+  }
+ ],
+ "akshit|skew_bps=9.6": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "skew_bps": 9.600000000000001
+  }
+ ],
+ "akshit|flow budget x0.7": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "loss_frac": 0.245,
+   "lf_lo": 0.14,
+   "lf_hi": 0.42
+  }
+ ],
+ "akshit|flow budget x1.4": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "loss_frac": 0.49,
+   "lf_lo": 0.28,
+   "lf_hi": 0.84
+  }
+ ],
+ "akshit|close 6/3": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "end_intervals": 6,
+   "book_stop": 3
+  }
+ ],
+ "akshit|close 8/4": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "end_intervals": 8,
+   "book_stop": 4
+  }
+ ],
+ "akshit|gap_w=1.0": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "gap_w": 1.0
+  }
+ ],
+ "akshit|gap_w=2.0": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "gap_w": 2.0
+  }
+ ],
+ "akshit|book_lim=0.6": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "book_lim": 0.6
+  }
+ ],
+ "akshit|book_lim=1.0": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "book_lim": 1.0
+  }
+ ],
+ "akshit|prior_strength=300": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "prior_strength": 300.0
+  }
+ ],
+ "akshit|prior_strength=1500": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "prior_strength": 1500.0
+  }
+ ],
+ "akshit|bonus x0.5": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "flow_bonus_bps": 3.0,
+   "order_bonus": 3.0
+  }
+ ],
+ "akshit|bonus x1.5": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "flow_bonus_bps": 9.0,
+   "order_bonus": 9.0
+  }
+ ],
+ "akshit|cap_frac=0.95": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "cap_frac": 0.95
+  }
+ ],
+ "akshit|t-gate off": [
+  "round8/strategies/akshit_r8.py",
+  {
+   "gate_from": 100000
+  }
+ ],
+ "sayeed|default": [
+  "round8/strategies/sayeed_r8.py",
+  {}
+ ],
+ "sayeed|book_gamma=1.2": [
+  "round8/strategies/sayeed_r8.py",
+  {
+   "book_gamma": 1.2,
+   "rebook_gamma": 1.2
+  }
+ ],
+ "sayeed|book_gamma=2.0": [
+  "round8/strategies/sayeed_r8.py",
+  {
+   "book_gamma": 2.0,
+   "rebook_gamma": 2.0
+  }
+ ],
+ "sayeed|book_skew_bps=5": [
+  "round8/strategies/sayeed_r8.py",
+  {
+   "book_skew_bps": 5.0
+  }
+ ],
+ "sayeed|book_skew_bps=17.5": [
+  "round8/strategies/sayeed_r8.py",
+  {
+   "book_skew_bps": 17.5
+  }
+ ],
+ "sayeed|skew_bps=6": [
+  "round8/strategies/sayeed_r8.py",
+  {
+   "skew_bps": 6.0
+  }
+ ],
+ "sayeed|skew_bps=19.2": [
+  "round8/strategies/sayeed_r8.py",
+  {
+   "skew_bps": 19.200000000000003
+  }
+ ],
+ "sayeed|flow budget x0.7": [
+  "round8/strategies/sayeed_r8.py",
+  {
+   "loss_frac": 0.315
+  }
+ ],
+ "sayeed|flow budget x1.4": [
+  "round8/strategies/sayeed_r8.py",
+  {
+   "loss_frac": 0.63
+  }
+ ],
+ "sayeed|close 6/3": [
+  "round8/strategies/sayeed_r8.py",
+  {
+   "end_intervals": 6,
+   "book_stop": 3
+  }
+ ],
+ "sayeed|close 8/4": [
+  "round8/strategies/sayeed_r8.py",
+  {
+   "end_intervals": 8,
+   "book_stop": 4
+  }
+ ],
+ "sayeed|prior_strength=300": [
+  "round8/strategies/sayeed_r8.py",
+  {
+   "prior_strength": 300.0
+  }
+ ],
+ "sayeed|prior_strength=1500": [
+  "round8/strategies/sayeed_r8.py",
+  {
+   "prior_strength": 1500.0
+  }
+ ],
+ "sayeed|bonus x0.5": [
+  "round8/strategies/sayeed_r8.py",
+  {
+   "flow_bonus_bps": 4.0,
+   "order_bonus": 2.0
+  }
+ ],
+ "sayeed|bonus x1.5": [
+  "round8/strategies/sayeed_r8.py",
+  {
+   "flow_bonus_bps": 12.0,
+   "order_bonus": 6.0
+  }
+ ],
+ "sayeed|rebook off": [
+  "round8/strategies/sayeed_r8.py",
+  {
+   "rebook": false
+  }
+ ],
+ "sayeed|t-gate off": [
+  "round8/strategies/sayeed_r8.py",
+  {
+   "gate_from": 100000
+  }
+ ],
+ "kalp|default": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {}
+ ],
+ "kalp|book_gamma=1.0": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {
+   "book_gamma": 1.0
+  }
+ ],
+ "kalp|book_gamma=2.2": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {
+   "book_gamma": 2.2
+  }
+ ],
+ "kalp|skew_bps=3.0": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {
+   "skew_bps": 3.0
+  }
+ ],
+ "kalp|skew_bps=10.0": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {
+   "skew_bps": 10.0
+  }
+ ],
+ "kalp|bonus x0.5": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {
+   "order_bonus": 3.0,
+   "vol_bonus_bps": 3.0
+  }
+ ],
+ "kalp|bonus x1.5": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {
+   "order_bonus": 9.0,
+   "vol_bonus_bps": 9.0
+  }
+ ],
+ "kalp|loss_frac=0.04": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {
+   "loss_frac": 0.04
+  }
+ ],
+ "kalp|loss_frac=0.2": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {
+   "loss_frac": 0.2
+  }
+ ],
+ "kalp|fade_k=0.25": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {
+   "fade_k": 0.25
+  }
+ ],
+ "kalp|fade_k=1.0": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {
+   "fade_k": 1.0
+  }
+ ],
+ "kalp|end_intervals=4": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {
+   "end_intervals": 4
+  }
+ ],
+ "kalp|end_intervals=8": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {
+   "end_intervals": 8
+  }
+ ],
+ "kalp|share_target=0.1": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {
+   "share_target": 0.1
+  }
+ ],
+ "kalp|share_target=0.25": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {
+   "share_target": 0.25
+  }
+ ],
+ "kalp|alpha_scale=0.8": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {
+   "alpha_scale": 0.8
+  }
+ ],
+ "kalp|alpha_scale=1.2": [
+  "round8/strategies/kalp_r8_r6set.py",
+  {
+   "alpha_scale": 1.2
+  }
+ ]
+}
