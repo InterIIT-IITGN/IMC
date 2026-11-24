@@ -224,6 +224,17 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   broadcast order and results-after-drain; fresh 400-interval sessions generated from the R8 history fit (matches it on every
   EDA statistic); 23-bot field from a JSON file; PS points + bootstrap + latency/health. Real time: ~35 min per session.
   Skipped updates count rivals' trades (each is a price version), not slowness; use reaction latency (solo 13 ms, crowd 65 ms).
+- **Workstation GOAT (10.0.205.141, user `workstation`, repo `~/imc_r8/IMC`, branch `kalp_r8`): runs the R8 pipeline**
+  (`round8/backtest/remote/pipeline.sh`, started 2026-11-24 11:25 IST, log `round8/results/pipeline.log`): tuning stages 1-3
+  (`round8/analysis/tune8.py`, results `round8/results/tune/`), pre-flight (`preflight.txt`), real-time E9 (`bt_v3_report.md`)
+  and E8 (`bt_v2_report.md`). It commits locally only.
+  - The machine is offline behind the IITGN FortiGate until someone signs in (`bash ~/fw_login.sh`): GitHub, PyPI and Docker Hub
+    fail. Code comes as `git bundle`s from a laptop.
+  - Docker images: `imc-r8-backtest` (live versions) and `imc-r8-sim` (+ pandas 2.2.2, pytest). Run Python work in them:
+    `docker run --rm -v $PWD:/work -w /work imc-r8-sim python ...`. The host Python 3.12.3 has no numpy.
+  - Shared machine: other users run heavy jobs, and a CTFd site (stopped 2026-11-24 on request; containers in
+    /home/cybersentinel/ctfd, restart policy always). Real-time backtests need a quiet machine: check reaction latency.
+  - Linger is off: start long jobs with `setsid nohup ... &`.
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 
