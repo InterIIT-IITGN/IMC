@@ -1,0 +1,2 @@
+variant baseline               pnl    139844 se  68294 fills   5497 notional  21.58M pts  4787 boot  4734 ranks (1, 0, 0) ploss 0.17 impact  396660 pen     0 brch 0.0 cpu 3s
+variant trk_split              pnl    306088 se  64133 fills  10436 notional  34.20M pts  5000 boot  4996 ranks (0, 0, 0) ploss 0.00 impact   -4318 pen     0 brch 0.0 cpu 3s
