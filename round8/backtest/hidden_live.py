@@ -5,7 +5,7 @@ Every value can be overridden per run: backtest.py --hidden '{"LIMIT_BPS": [1, 1
 Estimated from the history (round8/EDA.md):
   ROSTER, HORIZON_INTERVALS   accuracy at the 6-interval move (60 rows, the peak), n ~ 4,150 per customer
   EVENT_RULES                 7 events in 300 intervals -> 9 in 400; window 10 intervals; announced means 0.53-1.48 %
-  HALF_LIFE_MULT              0.5: organisers (via the team, 2026-11): live impact half-lives are half the kit's
+  HALF_LIFE_MULT              1.0 = the kit's PRODUCT_SPECS half-lives. A claim that live half-lives are half the kit's (harsh_r8 README) is UNVERIFIED;
                               PRODUCT_SPECS values (published in market["products"] and used by the exchange alike)
 Not observable from the kit, so the demo stand-ins (r8/hidden_demo_config_r8.py) are kept:
   LIMIT_BPS, DAMPING, IMPACT_CAP, HALF_LIFE_SIGMA. Test the bot across a range of these too.
@@ -21,7 +21,7 @@ DEFAULTS = {
     "DAMPING": 0.01,
     "IMPACT_CAP": [0.003, 0.012],
     "HALF_LIFE_SIGMA": 0.4,
-    "HALF_LIFE_MULT": 0.5,
+    "HALF_LIFE_MULT": 1.0,
     "EVENT_RULES": [{"products": "independent", "count": 9, "earliest": 2, "latest": 400, "window": 10,
                      "min_mean_pct": 0.5, "max_mean_pct": 1.5}],
 }
