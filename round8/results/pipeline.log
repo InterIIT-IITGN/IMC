@@ -1,1 +1,9 @@
 [2026-11-24 11:25:22] stage 1: sweep (resumes; only missing sessions run)
+[2026-11-24 12:03:29] stage 2: combine (32 fresh seeds)
+[2026-11-24 12:22:48] stage 2: holdout (real R8 intervals 151-289)
+[2026-11-24 12:26:41] stage 3: write tuned bots
+wrote round8/strategies/bhavay_r8_tuned.py {'prior_strength': 1500.0}
+wrote round8/strategies/harsh_r8_tuned.py {'gate_scale': 1.25}
+wrote round8/strategies/akshit_r8_tuned.py {'skew_bps': 9.600000000000001, 'gate_from': 100000}
+wrote round8/strategies/sayeed_r8_tuned.py {'book_skew_bps': 17.5, 'gate_from': 100000, 'prior_strength': 1500.0, 'rebook': False}
+wrote round8/strategies/kalp_r8_r6set_tuned.py {'fade_k': 0.25, 'skew_bps': 10.0, 'order_bonus': 9.0, 'vol_bonus_bps': 9.0, 'end_intervals': 4}
