@@ -614,7 +614,12 @@ class Dealer:
             if self._post_due:
                 self._post()
             if self.rival_track and self.ready and self._rv_inflight > 0:
-                self._rv_inflight -= 1
+                # only the ack of a TRADE batch ends an in-flight book / hedge batch (review fix): quote acks (no
+                # executions; a rejected quote is STALE_QUOTE) must not, or our own impact would be read as the rivals'
+                a_ = ack or {}
+                if ("executions" in a_ or "execution" in a_
+                        or (a_.get("status") == "rejected" and a_.get("code") != "STALE_QUOTE")):
+                    self._rv_inflight -= 1
             exs = (ack or {}).get("executions") or []
             if not exs:
                 return

@@ -1,0 +1,3 @@
+{"trk_ref": ["round8/agents/impact/bots/impact_b1.py", {"rival_track": true, "gap_split": true}],
+ "dev_trk_fixed": ["round8/raj/raj_r8_v3_dev.py", {"rival_track": true, "gap_split": true}],
+ "dev_combo_fixed": ["round8/raj/raj_r8_v3_dev.py", {"rival_track": true, "gap_split": true, "bridge": true}]}
