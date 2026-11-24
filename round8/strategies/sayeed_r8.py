@@ -32,7 +32,7 @@ GRID = np.arange(-40.0, 26.0)          # candidate edges in bps of fair; negativ
 
 
 class Dealer:
-    def __init__(self, horizon=6, alpha_scale=1.0, prior_strength=600.0, new_prior_strength=40.0,
+    def __init__(self, horizon=6, settle_trunc=False, settle_lag=1.4, alpha_scale=1.0, prior_strength=600.0, new_prior_strength=40.0,
                  skew_bps=12.0, flow_bonus_bps=8.0, order_bonus=4.0, loss_frac=0.45, boost_max=20.0, bonus_budget=10.0,
                  cap_frac=0.95,
                  accept_lo=3.0, accept_hi=25.0, rival_prior=20.0, forget=0.995, end_intervals=4, default_vol_bps=105.0,
@@ -62,6 +62,8 @@ class Dealer:
         self.book_gamma = book_gamma           # 1 = size as if we were alone; larger = leave room for rivals / error
         self.book_stop = book_stop             # no new book trades in the last few intervals
         self.h = int(horizon)                  # intervals over which a customer's information plays out
+        self.settle_trunc = bool(settle_trunc)  # count only the horizon before settlement (see _new_interval)
+        self.settle_lag = float(settle_lag)     # intervals from the last match to the settlement price
         self.alpha_scale = alpha_scale         # 1 = trust the measured accuracies fully
         self.prior_strength = prior_strength   # the roster counts as this many observed RFQs per customer
         self.new_prior_strength = new_prior_strength   # an unknown customer starts at 0.5 with this weight
@@ -414,10 +416,20 @@ class Dealer:
         # expected move of each leg AFTER this interval's match: an RFQ from `a` intervals ago has (h-1-a)/h left
         M = np.zeros(len(self.legs))
         M_now = np.zeros(len(self.legs))               # ... and from right now (what an exchange trade now can earn)
+        # settle_trunc: only the part of a customer's horizon that falls before settlement can pay. Settlement is on the
+        # fair price SETTLE_DELAY intervals after the close, i.e. ~settle_lag intervals after the last match.
+        post = now = None
+        if self.settle_trunc and self.n_intervals:
+            post = max(0.0, float(self.n_intervals) - k + self.settle_lag)   # from this interval's match
+            now = post + 1.0                                                 # from this interval's start (the book)
         for a in range(self.h):
             if k - a in self.A:
-                M += self.A[k - a] * (self.h - 1 - a) / self.h
-                M_now += self.A[k - a] * (self.h - a) / self.h
+                if post is None:
+                    M += self.A[k - a] * (self.h - 1 - a) / self.h
+                    M_now += self.A[k - a] * (self.h - a) / self.h
+                else:
+                    M += self.A[k - a] * min(self.h - 1 - a, post) / self.h
+                    M_now += self.A[k - a] * min(self.h - a, now) / self.h
         # signal gate: is the signal actually predicting the legs in THIS session? Compare what the RFQs of `horizon`
         # intervals ago predicted with what the legs then did. With no information t hovers around 0 and we stand down.
         self.L_open[k] = self.L.copy()
