@@ -132,6 +132,7 @@ def main():
     p.add_argument("--start-timeout", type=float, default=180.0)
     p.add_argument("--keep-audit", action="store_true")
     p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--profile-exchange", action="store_true", help="run the exchange under cProfile (exchange.prof in OUT)")
     a = p.parse_args()
 
     field = json.loads(Path(a.field).read_text())
@@ -154,7 +155,8 @@ def main():
            "BT_ROUND": a.round, "BT_MODE": a.mode, "BT_DATA_DIR": str(work / "data"), "BT_HIDDEN": a.hidden,
            "BT_DEALERS": str(work / "dealers.json"), "PYTHONPATH": str(ROOT)}
     exout = work / "exchange"
-    cmd = [sys.executable, "-u", "-m", "round8.backtest.serve", "--rounds", str(n_int), "--output", str(exout),
+    prof = ["-m", "cProfile", "-o", str(work / "exchange.prof")] if a.profile_exchange else []
+    cmd = [sys.executable, "-u", *prof, "-m", "round8.backtest.serve", "--rounds", str(n_int), "--output", str(exout),
            "--wait-for-dealers", str(len(names)), "--start-timeout", str(a.start_timeout), "--seed", str(a.seed),
            "--order-seed", str(a.seed * 7919 + 1), "--port", str(a.port)]
     if a.interval:
@@ -263,6 +265,8 @@ def main():
             d["breach_count"] = int(breaches[n]["breach_count"]); d["halted"] = breaches[n]["halted"] == "True"
         dealers[n] = d
     summary["dealers"] = dealers
+    if (work / "exchange.prof").is_file():
+        shutil.copyfile(work / "exchange.prof", out / "exchange.prof")
     if a.keep_audit and (exout / "audit.sqlite").is_file():
         shutil.copyfile(exout / "audit.sqlite", out / "audit.sqlite")
     (out / "summary.json").write_text(json.dumps(summary, indent=1))

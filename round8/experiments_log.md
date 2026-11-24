@@ -87,3 +87,13 @@ at 1.5 adds ~+6.7k on top of close + pnl_first (B_ratio_gate vs B_close_pnl).
 At the full flow budget the levers give nothing: the family sits on a PnL-vs-flow frontier and these parameters only slide
 along it (R7-table proxy 2,900-3,100 for all, within noise). Moving the frontier needs better execution (impact 446k is the
 largest cost against 756k inventory gain) or real-time speed. Next: E6, real-time 23-bot backtester with four frontier points.
+
+## E6 (2026-11-24): first real-time 23-bot backtest (`round8/fields/bt_v1.json`, 4 sessions) -- INVALID regime, re-run as E7
+
+Field: bhavay, harsh, ratio_pnl, ratio_flow, akshit, sayeed, kalp_r6set + 6 crowd (kalp_r8_core, mixed6) + 10 impact_dealer.
+Mean PnL: kalp_r6set 134k, crowd 60-131k, akshit 69k (1st on points: 94M notional), harsh 40k, ratio_pnl 39k, ratio_flow 17k,
+bhavay 15k. Latency 200-1,600 ms, ~1,600 late (stale) rejects per bot per session, tick lateness p99 519 ms.
+Cause, found by profiling the exchange (`--profile-exchange`): the kit's demo ReplayPrices re-prices all 300 products from every
+impact after each trade; the exchange sat at 98-99 % of a core all session. The live price model re-prices incrementally (the
+engine's `reprice` path). Fixed with `round8/backtest/fast_prices.py` (bit-identical, tested). These results are NOT the live
+regime; E7 repeats the test with the fast model.

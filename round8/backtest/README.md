@@ -28,6 +28,15 @@ repository, which the container mounts read-only. With `--isolate`, as live, a b
 | 1 s per call, 400 intervals, one session per job | the kit runner's limits (1 s, 0.5 s timer, 200 actions, 500 messages/s); 400 x 5 s in real time; one container per session |
 | Bots that fall behind skip old price updates | the kit runner's own skipping |
 
+**Price model (important).** The kit's demo price model (`ReplayPrices`) recomputes all 300 prices from every outstanding
+impact after each exchange trade. With ~13 book-trading bots that kept the demo exchange at 98-99 % of one core for the whole
+session, and every bot saw 200-1,600 ms of latency (E6). The engine supports incremental re-pricing for "the live Rounds 6-9
+price model" (`reprice`), so live does not pay that cost. `fast_prices.FastReplayPrices` is the kit's model with incremental
+re-pricing: it produces bit-identical prices, fills and accounts (`test_fast_prices.py` drives two kit engines with the same
+random trades, quotes, ticks and advances). It is the default; `BT_PRICE_MODEL=kit` restores the kit's. With it, the same field
+in a 40-interval session gives: exchange 74 % of a core, tick lateness p50 32 / p99 114 ms, our reaction ~117 ms, and the
+6-CPU quota binds (4.7 CPUs busy, throttled in 58 % of periods). `--profile-exchange` writes `exchange.prof` (cProfile).
+
 **Sessions.** The live exchange generates a fresh session for every job; the kit only replays its 300-interval history.
 `gen_session.py` writes one new 400-interval session per seed in the kit's file format, fitted on `r8_data.csv`, and the kit's
 `ReplayPrices` / `ReplayCustomers` play it:

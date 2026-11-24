@@ -76,6 +76,8 @@ def one(a, out, seed, idx):
         cmd += ["--interval", str(a.interval)]
     if a.keep_audit:
         cmd += ["--keep-audit"]
+    if a.profile_exchange:
+        cmd += ["--profile-exchange"]
     t = time.time()
     with open(sdir / "docker.log", "w") as log:
         rc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT).returncode
@@ -201,6 +203,7 @@ def main():
             q.add_argument("--parallel", type=int, default=1)
             q.add_argument("--memory", default="16g")
             q.add_argument("--keep-audit", action="store_true")
+            q.add_argument("--profile-exchange", action="store_true")
     a = p.parse_args()
     {"build": build, "run": run, "report": report}[a.cmd](a)
 
