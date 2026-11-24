@@ -1,0 +1,39 @@
+bhavay: tuned = prior_strength=1500 -> {'prior_strength': 1500.0}
+harsh: tuned = gate_scale=1.25 -> {'gate_scale': 1.25}
+akshit: tuned = skew_bps=9.6 + t-gate off -> {'skew_bps': 9.600000000000001, 'gate_from': 100000}
+sayeed: tuned = book_skew_bps=17.5 + t-gate off + prior_strength=1500 + rebook off -> {'book_skew_bps': 17.5, 'gate_from': 100000, 'prior_strength': 1500.0, 'rebook': False}
+kalp: tuned = fade_k=0.25 + skew_bps=10.0 + bonus x1.5 + end_intervals=4 -> {'fade_k': 0.25, 'skew_bps': 10.0, 'order_bonus': 9.0, 'vol_bonus_bps': 9.0, 'end_intervals': 4}
+160 sessions to run (0 done) -> round8/results/tune/holdout.json
+  20/160  elapsed 1 min, ~5 min left
+  40/160  elapsed 1 min, ~3 min left
+  60/160  elapsed 1 min, ~2 min left
+  80/160  elapsed 2 min, ~2 min left
+  100/160  elapsed 2 min, ~1 min left
+  120/160  elapsed 3 min, ~1 min left
+  140/160  elapsed 3 min, ~0 min left
+  160/160  elapsed 3 min, ~0 min left
+
+### bhavay  (default: PnL 56,476, proxy 3,008, 16 seeds)
+| change | PnL | diff (t) | x fills | x notional | proxy | proxy gain | worst | pick |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| tuned | 53,391 | -3,085 (-1.3) | 0.97 | 0.93 | 2,911 | -97 | 42,433 |  |
+
+### harsh  (default: PnL 56,940, proxy 2,870, 16 seeds)
+| change | PnL | diff (t) | x fills | x notional | proxy | proxy gain | worst | pick |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| tuned | 56,458 | -482 (-0.2) | 0.94 | 1.02 | 2,796 | -75 | 41,388 |  |
+
+### akshit  (default: PnL 51,119, proxy 2,823, 16 seeds)
+| change | PnL | diff (t) | x fills | x notional | proxy | proxy gain | worst | pick |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| tuned | 54,971 | +3,852 (+1.4) | 1.13 | 1.11 | 3,083 | +260 | 32,346 | yes |
+
+### sayeed  (default: PnL 54,042, proxy 2,432, 16 seeds)
+| change | PnL | diff (t) | x fills | x notional | proxy | proxy gain | worst | pick |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| tuned | 52,846 | -1,195 (-0.4) | 1.22 | 1.22 | 2,629 | +197 | 38,494 | yes |
+
+### kalp  (default: PnL 35,469, proxy 1,283, 16 seeds)
+| change | PnL | diff (t) | x fills | x notional | proxy | proxy gain | worst | pick |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| tuned | 51,488 | +16,019 (+5.1) | 1.05 | 1.03 | 1,739 | +456 | 34,864 | yes |

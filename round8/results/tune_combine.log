@@ -1,0 +1,47 @@
+bhavay: tuned = prior_strength=1500 -> {'prior_strength': 1500.0}
+harsh: tuned = gate_scale=1.25 -> {'gate_scale': 1.25}
+akshit: tuned = skew_bps=9.6 + t-gate off -> {'skew_bps': 9.600000000000001, 'gate_from': 100000}
+sayeed: tuned = book_skew_bps=17.5 + t-gate off + prior_strength=1500 + rebook off -> {'book_skew_bps': 17.5, 'gate_from': 100000, 'prior_strength': 1500.0, 'rebook': False}
+kalp: tuned = fade_k=0.25 + skew_bps=10.0 + bonus x1.5 + end_intervals=4 -> {'fade_k': 0.25, 'skew_bps': 10.0, 'order_bonus': 9.0, 'vol_bonus_bps': 9.0, 'end_intervals': 4}
+320 sessions to run (0 done) -> round8/results/tune/combine.json
+  20/320  elapsed 2 min, ~29 min left
+  40/320  elapsed 3 min, ~22 min left
+  60/320  elapsed 4 min, ~19 min left
+  80/320  elapsed 5 min, ~15 min left
+  100/320  elapsed 6 min, ~14 min left
+  120/320  elapsed 8 min, ~13 min left
+  140/320  elapsed 8 min, ~11 min left
+  160/320  elapsed 10 min, ~10 min left
+  180/320  elapsed 10 min, ~8 min left
+  200/320  elapsed 12 min, ~7 min left
+  220/320  elapsed 13 min, ~6 min left
+  240/320  elapsed 14 min, ~5 min left
+  260/320  elapsed 16 min, ~4 min left
+  280/320  elapsed 17 min, ~2 min left
+  300/320  elapsed 18 min, ~1 min left
+  320/320  elapsed 19 min, ~0 min left
+
+### bhavay  (default: PnL 227,864, proxy 3,008, 32 seeds)
+| change | PnL | diff (t) | x fills | x notional | proxy | proxy gain | worst | pick |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| tuned | 235,005 | +7,141 (+1.5) | 1.08 | 1.04 | 3,080 | +72 | 136,211 | yes |
+
+### harsh  (default: PnL 223,988, proxy 2,922, 32 seeds)
+| change | PnL | diff (t) | x fills | x notional | proxy | proxy gain | worst | pick |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| tuned | 225,683 | +1,695 (+0.3) | 1.04 | 1.05 | 2,943 | +20 | 141,108 |  |
+
+### akshit  (default: PnL 220,160, proxy 2,999, 32 seeds)
+| change | PnL | diff (t) | x fills | x notional | proxy | proxy gain | worst | pick |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| tuned | 221,308 | +1,149 (+0.3) | 1.05 | 1.03 | 3,025 | +26 | 134,030 | yes |
+
+### sayeed  (default: PnL 207,338, proxy 2,664, 32 seeds)
+| change | PnL | diff (t) | x fills | x notional | proxy | proxy gain | worst | pick |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| tuned | 218,740 | +11,403 (+3.7) | 1.08 | 1.04 | 2,823 | +158 | 118,444 | yes |
+
+### kalp  (default: PnL 143,710, proxy 1,092, 32 seeds)
+| change | PnL | diff (t) | x fills | x notional | proxy | proxy gain | worst | pick |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| tuned | 152,620 | +8,910 (+2.2) | 1.18 | 1.16 | 1,209 | +117 | 29,873 | yes |
