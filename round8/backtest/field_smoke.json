@@ -1,0 +1,117 @@
+[
+ {
+  "name": "3089",
+  "file": "round7/final_submission/3089_round7.py",
+  "params": {}
+ },
+ {
+  "name": "starter",
+  "file": "r8/r8_participant.py",
+  "params": {}
+ },
+ {
+  "name": "impact_01",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_02",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_03",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_04",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_05",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_06",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_07",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_08",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_09",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_10",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_11",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_12",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_13",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_14",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_15",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_16",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_17",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_18",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_19",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_20",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact_21",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ }
+]
