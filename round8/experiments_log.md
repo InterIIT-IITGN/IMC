@@ -184,3 +184,22 @@ orders. E14 (100 sessions) decides.
 NOTE: E7-E12 used the KIT impact half-lives. A claim (harsh_r8 README) that live half-lives are half the kit's is unverified
 (user disputes it); the backtester keeps the kit's values (`HALF_LIFE_MULT` 1.0) until the R7 live logs show otherwise.
 harsh_v1's intra-interval fading was tuned with halved half-lives (hl_mult 0.5).
+
+## E12b (2026-11-25 00:03): the E12 field on 30 fresh synthetic sessions (seeds 855000.., 3 at a time, kit half-lives)
+
+Same field (`round8/fields/bt_e12.json`), new sessions, to confirm E12. Started while the 23:30 routine runs a fast-sim arena
+(asked to cap it at 8 CPUs). Results: `round8/results/bt_e12b_full.md` (pending).
+
+## Live impact half-lives vs the kit (2026-11-24/25, `round8/analysis/live/hl_estimate.py`)
+
+Claim checked: "live half-lives are half the kit's" (round8/harsh/README.md on harsh_r8). Method: a formula product's fair is
+its formula of the legs' fair prices, so g = log S_p - log(W S_legs) = own impact - weighted leg impacts (fair moves, incl.
+customer information, cancel). Impact jumps are observed at impact-only price versions; each decays with a lognormal
+half-life (sigma 0.4) around m x kit; best m minimises the residual of g's changes. Quiet windows (no new jump on the product
+or its legs, |g| >= 15 bps) avoid the bias from bots trading the small formula gap.
+| round (sessions) | L = 2 ticks | L = 4 | L = 6 | L = 8 |
+|---|---|---|---|---|
+| R7 (13) | m 0.9 (n 5,187) | 0.7 (786) | 0.8 (171) | 0.5 (33) |
+| R6 (8) | 0.9 (6,133) | 1.0 (1,071) | 1.5 (216) | 1.5 (30) |
+All-window fits (biased low by gap trading) give 0.4-1.0 for R7. m = 0.5 is worse than m = 1 in every well-populated window.
+Verdict: live half-lives matched the kits in R6/R7 (R7 maybe ~20 % shorter); no evidence for halving; keep HALF_LIFE_MULT 1.0.

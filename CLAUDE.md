@@ -221,8 +221,9 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
 - **Customer horizon 6 intervals (exactly 60 rows).** Smart EL5P 0.568 / WL2X 0.567 / HL4I 0.556, dumb FI8G 0.441 / MH8G 0.441 / WC5L 0.454.
 - **Impact half-lives: use the KIT's values** (`HALF_LIFE_MULT` 1.0 in `round8/backtest/hidden_live.py`). The claim in
   `round8/harsh/README.md` (branch harsh_r8) that live half-lives are half the kit's is UNVERIFIED and disputed by the user
-  (2026-11-24 23:40); being checked against the R7 live session logs. Do not tune or test with halved half-lives unless
-  that check confirms it. Exchange closes a dealer's socket above 500 messages / second (`rfq/exchange.py`).
+  (2026-11-24 23:40). CHECKED on the live logs (`round8/analysis/live/hl_estimate.py`: formula-gap method, fair moves
+  cancel; quiet windows): R7 live half-lives = ~0.7-1.0 x the R7 kit's (13 sessions), R6 ~0.9-1.5 x (8 sessions); the
+  R8 note's own example uses the kit value (M001 12.8 s). Halving is not supported: use the kit's values. Exchange closes a dealer's socket above 500 messages / second (`rfq/exchange.py`).
 - **E12 (2026-11-24): harsh_r8_v1 (branch harsh_r8) and raj_r8_v3 (branch raj_r8 final) tie at ~235k PnL, ~2.4x harsh_r8.**
 - **Backtester `round8/backtest/` (README there):** one Docker container per session copying the organisers' job (6 CPUs quota,
   Python 3.12.13, numpy 2.3.5, websockets 16.0, BLAS 1 thread); the kit's exchange + runner `--isolate` unmodified, plus random
