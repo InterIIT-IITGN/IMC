@@ -1,0 +1,7 @@
+variant v3                     pnl    105956 se  16171 fills   3158 notional  10.14M pts  5000 boot  4995 ranks (0, 0, 0) ploss 0.00 impact   51333 pen     0 brch 0.0 cpu 3s
+variant v1                     pnl    155762 se  19006 fills   3792 notional  13.01M pts  5000 boot  5000 ranks (0, 0, 0) ploss 0.00 impact  -75777 pen     0 brch 0.0 cpu 17s
+
+field=r6like gen=holdout 8 x 139 seed=82000 opts={"order_mode": "session", "seat_map": {"82000": 20, "82001": 3, "82002": 9, "82003": 15, "82004": 1, "82005": 12, "82006": 23, "82007": 6}, "live_open": true, "hl_mult": 0.5} (625 s). Paired vs v3 (mean diff, se, share ahead):
+  pnl       v3: +0 (0, 0.00)  v1: +49807 (4966, 1.00)
+  n_fill    v3: +0 (0, 0.00)  v1: +634 (161, 1.00)
+  notional  v3: +0 (0, 0.00)  v1: +2876086 (740431, 1.00)

@@ -234,6 +234,15 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   earlier seats' trades. With that fixed (`round8/agents/impact/bench_x.py` "live_open"), on unseen data: fresh seeds
   356.4k vs v2 139.8k, held-out half 104.4k vs 47.1k, always last 202.5k vs 23.7k, uninformed +9.3k vs -26.2k.
   Reviewed, live-path tested, pre-flight passed. Details: `round8/raj/README.md` FINAL STATUS.
+- **Live R8 impact half-life is HALF the kit's (organisers, via Harsh, 2026-11-24).** Bots read `impact_half_life` from the
+  market; test with `python -m round8.harsh.bench_h ... --opts '{..., "hl_mult": 0.5}'` (arena8 + live open + hl_mult).
+- **Live exchange disconnects a dealer above 500 messages / second** (`rfq/exchange.py:247`).
+- **harsh_r8_v1 (2026-11-24, branch `harsh_r8`): `round8/strategies/harsh_r8_v1.py`** = v3 + intra-interval trades against the
+  tracker's clean fair (`gap_k` 0.4, margin 3 bps: fade rival pushes beyond the move still to come, buy screens that fell
+  back) + a live-only message-rate guard. Tuned on r8train only (benches A, B); on unseen data vs v3, paired, all 8/8:
+  fresh seeds 417.6k vs 302.3k (+115.3k, se 11.0k), held-out half +49.8k (5.0k), three v3-clone rivals +72.7k (13.4k, v3
+  loses PnL rank 1), kit half-life +82.5k (9.8k), uninformed customers +5.4k vs v3 -12.1k (v3 ineligible). R7 submission
+  ported: 39.2k, worst session -164.8k. Details, risks: `round8/harsh/README.md`. Not yet the submission file.
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 

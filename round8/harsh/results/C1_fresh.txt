@@ -1,0 +1,9 @@
+variant v3                     pnl    302298 se  65666 fills  10727 notional  34.04M pts  5000 boot  4964 ranks (0, 0, 0) ploss 0.00 impact  184654 pen     0 brch 0.0 cpu 8s
+variant v1                     pnl    417632 se  70709 fills  11671 notional  41.56M pts  5000 boot  4998 ranks (0, 0, 0) ploss 0.00 impact -213508 pen     0 brch 0.0 cpu 42s
+variant v1_benchA              pnl    402811 se  65367 fills  11369 notional  41.09M pts  5000 boot  4997 ranks (0, 0, 0) ploss 0.00 impact -248706 pen     0 brch 0.0 cpu 43s
+variant r7sub                  pnl     39164 se  88822 fills   3840 notional  14.48M pts  3693 boot  2524 ranks (4, 2, 3) ploss 0.62 impact  661457 pen     0 brch 0.0 cpu 46s
+
+field=r6like gen=r8 8 x 400 seed=81000 opts={"order_mode": "session", "seat_map": {"81000": 4, "81001": 19, "81002": 10, "81003": 1, "81004": 22, "81005": 13, "81006": 7, "81007": 16}, "live_open": true, "hl_mult": 0.5} (3331 s). Paired vs v3 (mean diff, se, share ahead):
+  pnl       v3: +0 (0, 0.00)  v1: +115334 (10955, 1.00)  v1_benchA: +100512 (12236, 1.00)  r7sub: -263134 (31193, 0.00)
+  n_fill    v3: +0 (0, 0.00)  v1: +944 (392, 0.62)  v1_benchA: +642 (359, 0.75)  r7sub: -6887 (913, 0.00)
+  notional  v3: +0 (0, 0.00)  v1: +7516868 (1171395, 1.00)  v1_benchA: +7045479 (1188722, 1.00)  r7sub: -19555651 (4359825, 0.12)
