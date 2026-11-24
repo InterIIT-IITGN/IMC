@@ -1,0 +1,7 @@
+{"v2_fast": ["round8/final_submission/candidates/3089_round8_v2_fastbuild.py", {}],
+ "dev_off": ["round8/raj/raj_r8_v3_dev.py", {}],
+ "trk_ref": ["round8/agents/impact/bots/impact_b1.py", {"rival_track": true, "gap_split": true}],
+ "dev_trk": ["round8/raj/raj_r8_v3_dev.py", {"rival_track": true, "gap_split": true}],
+ "br_ref": ["round8/agents/signal/signal_bot_frozen.py", {"bridge": true}],
+ "dev_br": ["round8/raj/raj_r8_v3_dev.py", {"bridge": true}],
+ "dev_combo": ["round8/raj/raj_r8_v3_dev.py", {"rival_track": true, "gap_split": true, "bridge": true}]}
