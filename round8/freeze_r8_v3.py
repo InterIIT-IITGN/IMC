@@ -2,16 +2,17 @@
 
     python round8/freeze_r8_v3.py            # -> round8/final_submission/3089_round8.py (v2 stays in candidates/)
 
-The code from `import math` on is round8/agents/impact/impact_bot.py (the impact agent's bot = the v2 fast build + the
-switches rival_track / rival_w / rival_same / rival_margin / gap_split) byte for byte, except the defaults in FINAL.
+The code from `import math` on is round8/raj/raj_r8_v3_dev.py (the v2 fast build + the impact agent's tracker with the
+review's ack fix + the signal agent's switches, each reproduced exactly) byte for byte, except the defaults in FINAL.
+    python round8/freeze_r8_v3.py --bridge   # also bridge=True
 """
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "round8" / "agents" / "impact" / "impact_bot.py"
+SRC = ROOT / "round8" / "raj" / "raj_r8_v3_dev.py"   # v2 fast build + tracker (review-fixed) + signal switches
 OUT = ROOT / "round8" / "final_submission" / "3089_round8.py"
-FINAL = {"rival_track": "True", "gap_split": "True"}
+FINAL = {"rival_track": "True", "gap_split": "True", "rival_margin": "0.15"}   # 0.15 s: review fix (clock lag)
 
 DOC = '''"""Round 8 dealer, team 3089 (v3).
 
@@ -46,6 +47,9 @@ of the R8 history only. Bots may not read files.
 
 
 def main():
+    import sys
+    if "--bridge" in sys.argv:
+        FINAL["bridge"] = "True"
     src = SRC.read_text(encoding="utf-8")
     code = src[src.index("\nimport math\n") + 1:]
     j = code.index("    def __init__(self, horizon=")

@@ -1,0 +1,7 @@
+variant trk_split              pnl    206144 se  57544 fills   6816 notional  23.80M pts  5000 boot  4795 ranks (0, 0, 0) ploss 0.00 impact  126367 pen     0 brch 0.0 cpu 3s
+variant bridge                 pnl    217232 se  61712 fills   6350 notional  24.10M pts  5000 boot  4823 ranks (0, 0, 0) ploss 0.00 impact  150143 pen     0 brch 0.0 cpu 2s
+
+field=r6like gen=r8 12 x 400 seed=90000 opts={"order_mode": "session", "seat_map": {"90000": 5, "90001": 1, "90002": 19, "90003": 21, "90004": 23, "90005": 15, "90006": 11, "90007": 13, "90008": 7, "90009": 9, "90010": 17, "90011": 3}} (1219 s). Paired vs trk_split (mean diff, se, share ahead):
+  pnl       trk_split: +0 (0, 0.00)  bridge: +11088 (7633, 0.67)
+  n_fill    trk_split: +0 (0, 0.00)  bridge: -465 (213, 0.17)
+  notional  trk_split: +0 (0, 0.00)  bridge: +299927 (439267, 0.67)
