@@ -219,10 +219,10 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
 - R8 = same rules, products `M001`-`M300`, RFQ cap 320 (mean 168/interval, +23 %), **fee 2.5 bps**, **impact half-life median 16.8 s**
   (R7 11.2), formula penalties up to 123 (max-risk 615), weight sums up to 98, depth 7.
 - **Customer horizon 6 intervals (exactly 60 rows).** Smart EL5P 0.568 / WL2X 0.567 / HL4I 0.556, dumb FI8G 0.441 / MH8G 0.441 / WC5L 0.454.
-- **Live impact half-lives are HALF the kit's** (organisers, via the team; `round8/harsh/README.md` on branch harsh_r8): kit median
-  16.8 s -> live ~8.4 s (R7 11.2). The backtester applies this by default since 2026-11-24 23:00 (`HALF_LIFE_MULT` 0.5 in
-  `round8/backtest/hidden_live.py`, scales PRODUCT_SPECS impact_half_life, published and applied). E7-E12 ran with the kit's values.
-  Exchange closes a dealer's socket above 500 messages / second (`rfq/exchange.py`).
+- **Impact half-lives: use the KIT's values** (`HALF_LIFE_MULT` 1.0 in `round8/backtest/hidden_live.py`). The claim in
+  `round8/harsh/README.md` (branch harsh_r8) that live half-lives are half the kit's is UNVERIFIED and disputed by the user
+  (2026-11-24 23:40); being checked against the R7 live session logs. Do not tune or test with halved half-lives unless
+  that check confirms it. Exchange closes a dealer's socket above 500 messages / second (`rfq/exchange.py`).
 - **E12 (2026-11-24): harsh_r8_v1 (branch harsh_r8) and raj_r8_v3 (branch raj_r8 final) tie at ~235k PnL, ~2.4x harsh_r8.**
 - **Backtester `round8/backtest/` (README there):** one Docker container per session copying the organisers' job (6 CPUs quota,
   Python 3.12.13, numpy 2.3.5, websockets 16.0, BLAS 1 thread); the kit's exchange + runner `--isolate` unmodified, plus random
