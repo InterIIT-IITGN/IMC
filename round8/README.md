@@ -6,6 +6,7 @@ Kit `r8/` (Drive 2026-11-21, imported 2026-11-23), P = 2,500, products `M001`-`M
 | Read | For |
 | --- | --- |
 | `EDA.md` | the R8 kit vs R6 and R7, the roster, why R7 went worse than R6, what a port must change |
+| `REMOTE.md` | running everything on the Linux machine over SSH: tuning stages 2-3, pre-flight, real-time backtests |
 | `backtest/README.md` | the backtester: the kit's exchange and runner, 23 bots, live job's machine, PS points |
 | `../common-guidelines.txt` | organisers' advice for Rounds 7-9 |
 | `../CLAUDE.md` | the whole competition's notes, rounds 1-7 |
