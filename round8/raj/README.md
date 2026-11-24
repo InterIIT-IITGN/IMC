@@ -2,31 +2,56 @@
 
 Research first: `round8/RESEARCH.md` (what changed from R7, customers, events, the R7 lessons).
 
-## FINAL STATUS (2026-11-24, work stopped at the user's request)
+## FINAL STATUS (2026-11-24, all open items finished): submission = v3
 
-**Submission: `round8/final_submission/3089_round8.py` = baseline v2** (Harsh's lineage, built by `round8/freeze_r8.py`):
-the R7 final + Akshit's book settings + Harsh's ratio gate + an information-aware gate floor 0.5 + book gamma 2.0, R8
-constants from the training half, horizon 6. Pre-flight passed; real-time 320-RFQ demo clean; call-by-call equal to the
-fast build on live-shaped and perturbed recordings.
+**`round8/final_submission/3089_round8.py` = v3** (built by `round8/freeze_r8_v3.py` from `round8/raj/raj_r8_v3_dev.py`):
+v2 (fast build; same decisions as Harsh's lineage, verified) + the impact agent's **rival-impact tracker** (`rival_track`,
+`gap_split`, with the review's ack fix and `rival_margin` 0.15 s) + the signal agent's **bridge** (each RFQ's remaining
+move conditioned on its product's move since the RFQ). v2 kept as `final_submission/candidates/3089_round8_v2.py`
+(Harsh's lineage) and `candidates/3089_round8_v2_fastbuild.py`.
 
-Evidence on data never used for tuning: fresh seeds, balanced seats 195.8k (1st on PnL, volume, orders; R7 final 155.5k);
-real held-out half 65.4k (1st x3; R7 final 48.7k); our seat always last 90.7k (v1 76.9k, R7 final ~88k on the training
-generator); every-rival-a-Sayeed-design field 131.3k (most points); customer limits 1-10 bps 165.5k (1st on flow).
-Weak spot: customers with no information -3.2k / session (R7 final -42.6k).
+### Why: the live open (found by the impact agent, confirmed in the organisers' runner)
 
-### Unfinished leads from the three agents (training generator only, 3-6 sessions, NOT confirmed on unseen data, NOT integrated)
+Live, `rfq/runner.py` `accept_market()` calls every dealer's `on_market()` with the market event's own prices (the
+interval boundary); rivals' book batches reach us afterwards as separate impact-only `prices` events. Our simulator let a
+later seat's `on_market()` already see earlier seats' book trades. `round8/agents/impact/bench_x.py` with
+`"live_open": true` restores the live semantics. Under it v2's fair absorbs ~2/3 of the rivals' pushes, so its book
+over-buys into screens about to revert, and from late seats it collapses (always last: 23.7k). The tracker attributes
+price updates without a clock move to impact (ours from the acks, the rest rivals'), decays it with each product's
+half-life and removes it before the fit (fair error 37 -> 13 bps in the agent's diagnostics).
 
-The agents stopped at the account's usage limit twice and the work was then stopped; their files are in
-`round8/agents/{impact,book,signal}/` with READMEs.
+### Confirmation on data never used for tuning (PnL per session, paired, same sessions)
 
-| agent | switch (own bot file) | result so far (paired vs the baseline) | note |
-| --- | --- | --- | --- |
-| impact | `rival_track` + `gap_split` (`impact_bot.py`, variant `trk_split`) | session order, balanced seats: +22.3k (se 10.1k, 4/6); **always last with a live-like open: +128k (se 42.8k, 3/3), where the baseline itself fell to 7.3k** | the most important open item: the agent found the simulator lets later seats see earlier seats' book trades at the open, which live they do not (`bench_x.py --opts '{"live_open": true}'`). Under that live-like open the baseline's fair absorbs ~2/3 of rivals' impact and over-estimates its edge; the tracker removes it (fair error 37 -> 13 bps). Needs confirmation on fresh seeds / held-out data before any use |
-| signal | `bridge` (remaining move conditioned on the move since the RFQ) | informed, balanced seats: +12.1k (se 6.1k, 3/4); uninformed: +2.1k; with `cust_mix`: +9.6k (se 5.3k) | offline: explains 10-17 % more of the next moves; `cust_lag` (unbiased customer scoring from late seats) +2.7k, fewer fills |
-| book | `adapt` (crowding-adaptive size), `slip1` | +5.9k / +13.5k, runs incomplete | |
+| test | v2 | v2 + tracker | v2 + bridge | **v3 (tracker + bridge)** |
+| --- | ---: | ---: | ---: | ---: |
+| fresh seeds, balanced seats, live open (12 x 400) | 139.8k | 306.1k (+166.2k, se 13.4k, 12/12) | 188.7k (+48.9k, 4.9k, 12/12) | **356.4k** (+50.3k vs tracker, 11.2k, 12/12) |
+| real held-out half, live open (8 x 139) | 47.1k | 91.5k (+44.4k, 6.2k, 8/8) | 58.0k (+10.9k, 1.3k, 8/8) | **104.4k** (+12.9k vs tracker, 4.2k, 7/8) |
+| fresh seeds, always last, live open (8 x 400) | 23.7k | 162.9k (+139.2k, 9.2k, 8/8) | | **202.5k** (+39.6k vs tracker, 6.7k, 8/8) |
+| uninformed customers, live open (6 x 400, train gen.) | −26.2k | +9.6k (+35.8k, 11.3k, 6/6) | | **+9.3k** (−0.3k vs tracker, 2.2k) |
+| fresh seeds, balanced seats, old (default) open (12 x 400) | 195.8k | 206.1k (+10.4k, 7.0k) | 217.2k (+21.5k, 3.3k, 12/12) | |
 
-The two review workflows (live-safety of the whole file, then of the R7-to-R8 diff) did not complete (usage limit); the
-differential tests above stand in for the crash/shape part.
+v3 is 1st on PnL, volume and orders in every informed test; no penalties, no breaches, no losing session in the informed
+tests. Files: `round8/results/f1_* .. f5_*` (single features), `g1_* .. g5_*` (combination), `run_finish*.sh`.
+
+### Checks of the shipped file
+
+- Merge exact: switches off = v2; tracker only = the agent's bot; bridge only = the agent's bot (identical PnL).
+- Review of the tracker and bridge (one reviewer, read-only): no crash / timeout / breach path; bridge clean. Applied:
+  only trade acks end an in-flight batch; `rival_margin` 0.15 s (tolerates our clock lagging the exchange). Not applied:
+  an optional same-version shortcut (not convinced it is right for every ack ordering).
+- Live path: the agent's live-path tests pass on the shipped code (`round8/raj/test_live_path_v3.py`); in the
+  organisers' real-time runner the tracker calibrated its clock offset (~0.02 s), counted 10 clock moves per interval and
+  attributed the example dealers' trades (mean |Rv| ~2 bps), 0 errors.
+- Live-shaped and two perturbed recordings: 0 exceptions; timing on_market p99 ~1 ms, quote ~0.6 ms.
+- Pre-flight passed (255 through-fair warnings, as v2); real-time demo at 320 RFQs / interval: whole session, 0 late
+  messages, 0 penalties. Compiles on Python 3.13.
+
+### Agents' other leads, closed
+
+- Signal agent: `cust_lag` (+2.7k, fewer fills) and `cust_mix` (insurance against changed customers) are in the file,
+  switched off; the bridge carries the measured gain.
+- Book agent: `adapt` / `slip1` were tuned on v2 to cut its exchange impact cost; the tracker removes most of that cost
+  (397k -> 11k a session on fresh seeds), so they were not carried into v3.
 
 ## BASELINE (frozen 2026-11-23; v2 = book gamma 2.0, see below): `round8/final_submission/3089_round8.py`
 

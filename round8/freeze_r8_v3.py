@@ -26,7 +26,9 @@ independent legs all 300 products settle on.
                  or, live, still inside the first 0.5 s tick slot of the interval, every dealer's book trades land
                  there) is exchange impact; what our own acks do not explain is the rivals'. Both decay with each
                  product's impact half-life. Screens that still disagree with the rest are down-weighted.
-    2. SIGNAL    each RFQ adds (2x - 1) x side x typical move to its product, shared among its legs.
+    2. SIGNAL    each RFQ adds (2x - 1) x side x typical move to its product, shared among its legs. The part of an
+                 RFQ's move still to come is conditioned on its product's fair move since the RFQ (customers call the
+                 sign of the whole 6-interval move: large where nothing has moved yet, ~0 where the move happened).
     3. GATE      the signal is scaled by the share of the predicted move still earned from the price we saw (posterior
                  mean, prior 1). Floor 0.5, itself scaled by how well the signal predicts the legs from before the RFQs
                  arrived (0 if customers carry no information).

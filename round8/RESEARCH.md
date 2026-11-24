@@ -110,3 +110,12 @@ session. Pre-flight passed; real-time 320-RFQ demo clean.
 ## Raw outputs
 
 `round8/analysis/outputs/`: R7 vs R8 comparison (all sections), horizon check by half, event-foresight test.
+
+## Final (2026-11-24)
+
+The submission is v3 (`round8/raj/README.md` FINAL STATUS). The decisive finding came late: live, every dealer's
+`on_market()` sees the interval-boundary prices and rivals' book trades arrive afterwards as separate impact-only price
+updates (`rfq/runner.py` `accept_market`). Our simulator showed later seats the earlier seats' trades, which flattered
+the baseline from late seats. With the live semantics, tracking the rivals' impact (price updates without a clock move)
+and removing it before the fair fit more than doubles PnL on unseen data; conditioning each RFQ's remaining move on the
+move already seen (the bridge) adds ~15 % more.

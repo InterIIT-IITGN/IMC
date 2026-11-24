@@ -1,0 +1,6 @@
+variant combo                  pnl    202516 se   9663 fills   8654 notional  24.33M pts  4575 boot  4575 ranks (1, 1, 1) ploss 0.00 impact  131819 pen     0 brch 0.0 cpu 3s
+
+field=r6like gen=r8 8 x 400 seed=93000 opts={"order_mode": "fixed", "seat_of": "ours", "seat": 0, "live_open": true} (508 s). Paired vs combo (mean diff, se, share ahead):
+  pnl       combo: +0 (0, 0.00)
+  n_fill    combo: +0 (0, 0.00)
+  notional  combo: +0 (0, 0.00)

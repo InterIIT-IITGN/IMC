@@ -1,0 +1,6 @@
+variant combo                  pnl      9317 se  14616 fills   1080 notional   4.12M pts  5000 boot  3598 ranks (0, 0, 0) ploss 0.50 impact  -13348 pen     0 brch 0.0 cpu 2s
+
+field=r6like gen=r8train 6 x 400 seed=64000 opts={"order_mode": "session", "acc_mult": 0.0, "live_open": true} (257 s). Paired vs combo (mean diff, se, share ahead):
+  pnl       combo: +0 (0, 0.00)
+  n_fill    combo: +0 (0, 0.00)
+  notional  combo: +0 (0, 0.00)

@@ -229,9 +229,11 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   the race order is fixed per session (live-like: 138k vs R7 final 112k, gate off 96k) and when always last (102k vs 89k
   / 57k). Random-every-row order alone rewards the gate off (bhavay_v2 223k) and is misleading. Pre-flight passed.
   Details, evidence, how to build on it: `round8/raj/README.md`.
-- **FINAL STATUS (2026-11-24, work stopped by the user): submission = baseline v2 above (Harsh's lineage).** Unconfirmed
-  leads from three agents in `round8/agents/` (most important: rival-impact tracking `trk_split`, which with a live-like
-  open kept 135k where the baseline fell to 7.3k from the last seat, 3 sessions); see `round8/raj/README.md` FINAL STATUS.
+- **FINAL (2026-11-24): `round8/final_submission/3089_round8.py` = v3 = v2 + rival-impact tracker + bridge.** Live, every
+  dealer's on_market() sees the interval-boundary prices (rfq/runner.py accept_market); our sim showed later seats the
+  earlier seats' trades. With that fixed (`round8/agents/impact/bench_x.py` "live_open"), on unseen data: fresh seeds
+  356.4k vs v2 139.8k, held-out half 104.4k vs 47.1k, always last 202.5k vs 23.7k, uninformed +9.3k vs -26.2k.
+  Reviewed, live-path tested, pre-flight passed. Details: `round8/raj/README.md` FINAL STATUS.
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 
