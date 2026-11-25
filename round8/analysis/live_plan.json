@@ -1,0 +1,204 @@
+{
+ "rivals": "round8/fields/rivals_e13.json",
+ "variants": {
+  "B": [
+   "round8/strategies/best_r8_live.py",
+   {},
+   "B"
+  ],
+  "R": [
+   "round8/strategies/raj_r8_v3_live.py",
+   {},
+   "R"
+  ],
+  "B_L1off": [
+   "round8/strategies/best_r8_live.py",
+   {
+    "smart_off": true
+   },
+   "B"
+  ],
+  "R_L1off": [
+   "round8/strategies/raj_r8_v3_live.py",
+   {
+    "smart_off": true
+   },
+   "R"
+  ],
+  "B_L1w": [
+   "round8/strategies/best_r8_live.py",
+   {
+    "smart_add": 10.0
+   },
+   "B"
+  ],
+  "R_L1w": [
+   "round8/strategies/raj_r8_v3_live.py",
+   {
+    "smart_add": 10.0
+   },
+   "R"
+  ],
+  "B_L2a": [
+   "round8/strategies/best_r8_live.py",
+   {
+    "l2_neg": 2.0
+   },
+   "B"
+  ],
+  "R_L2a": [
+   "round8/strategies/raj_r8_v3_live.py",
+   {
+    "l2_neg": 2.0
+   },
+   "R"
+  ],
+  "B_L2c": [
+   "round8/strategies/best_r8_live.py",
+   {
+    "l2_cut": 10.0
+   },
+   "B"
+  ],
+  "R_L2c": [
+   "round8/strategies/raj_r8_v3_live.py",
+   {
+    "l2_cut": 10.0
+   },
+   "R"
+  ],
+  "B_L3": [
+   "round8/strategies/best_r8_live.py",
+   {
+    "l3": [
+     -6.0,
+     0.0,
+     4.0
+    ]
+   },
+   "B"
+  ],
+  "R_L3": [
+   "round8/strategies/raj_r8_v3_live.py",
+   {
+    "l3": [
+     -6.0,
+     0.0,
+     4.0
+    ]
+   },
+   "R"
+  ],
+  "B_L4": [
+   "round8/strategies/best_r8_live.py",
+   {
+    "l4_lots": 8
+   },
+   "B"
+  ],
+  "R_L4": [
+   "round8/strategies/raj_r8_v3_live.py",
+   {
+    "l4_lots": 8
+   },
+   "R"
+  ],
+  "B_L5a": [
+   "round8/strategies/best_r8_live.py",
+   {
+    "l5_hold": 0.4,
+    "l5_min_bps": 0.0
+   },
+   "B"
+  ],
+  "R_L5a": [
+   "round8/strategies/raj_r8_v3_live.py",
+   {
+    "l5_hold": 0.4,
+    "l5_min_bps": 0.0
+   },
+   "R"
+  ],
+  "B_L5b": [
+   "round8/strategies/best_r8_live.py",
+   {
+    "l5_hold": 0.4,
+    "l5_min_bps": 2.0
+   },
+   "B"
+  ],
+  "R_L5b": [
+   "round8/strategies/raj_r8_v3_live.py",
+   {
+    "l5_hold": 0.4,
+    "l5_min_bps": 2.0
+   },
+   "R"
+  ],
+  "B_L6": [
+   "round8/strategies/best_r8_live.py",
+   {
+    "l6_sec": 2.0
+   },
+   "B"
+  ],
+  "B_L7": [
+   "round8/strategies/best_r8_live.py",
+   {
+    "l7_fade": 1.5,
+    "l7_follow": 0.5
+   },
+   "B"
+  ]
+ },
+ "scen": {
+  "synth": [
+   "B",
+   "R",
+   "B_L1off",
+   "R_L1off",
+   "B_L1w",
+   "R_L1w",
+   "B_L2a",
+   "R_L2a",
+   "B_L2c",
+   "R_L2c",
+   "B_L3",
+   "R_L3",
+   "B_L4",
+   "R_L4",
+   "B_L5a",
+   "R_L5a",
+   "B_L5b",
+   "R_L5b",
+   "B_L6",
+   "B_L7"
+  ],
+  "holdout": [
+   "B",
+   "R",
+   "B_L1off",
+   "R_L1off",
+   "B_L1w",
+   "R_L1w",
+   "B_L2a",
+   "R_L2a",
+   "B_L2c",
+   "R_L2c",
+   "B_L3",
+   "R_L3",
+   "B_L4",
+   "R_L4",
+   "B_L5a",
+   "R_L5a",
+   "B_L5b",
+   "R_L5b",
+   "B_L6",
+   "B_L7"
+  ]
+ },
+ "order": [
+  "synth",
+  "holdout"
+ ]
+}
