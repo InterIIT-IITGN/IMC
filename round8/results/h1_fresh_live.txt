@@ -1,1 +1,7 @@
 variant harsh_v1               pnl    452094 se  64692 fills  11518 notional  42.18M pts  5000 boot  5000 ranks (0, 0, 0) ploss 0.00 impact -356727 pen     0 brch 0.0 cpu 18s
+variant best_r8                pnl    482545 se  66356 fills  10864 notional  38.65M pts  5000 boot  5000 ranks (0, 0, 0) ploss 0.00 impact -363529 pen     0 brch 0.0 cpu 18s
+
+field=r6like gen=r8 12 x 400 seed=90000 opts={"order_mode": "session", "seat_map": {"90000": 5, "90001": 1, "90002": 19, "90003": 21, "90004": 23, "90005": 15, "90006": 11, "90007": 13, "90008": 7, "90009": 9, "90010": 17, "90011": 3}, "live_open": true} (2342 s). Paired vs harsh_v1 (mean diff, se, share ahead):
+  pnl       harsh_v1: +0 (0, 0.00)  best_r8: +30452 (6339, 1.00)
+  n_fill    harsh_v1: +0 (0, 0.00)  best_r8: -654 (215, 0.17)
+  notional  harsh_v1: +0 (0, 0.00)  best_r8: -3531704 (885303, 0.08)
