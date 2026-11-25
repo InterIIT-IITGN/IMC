@@ -287,3 +287,18 @@ Pipeline `round8/backtest/remote/e17.sh` (detached):
   fillers to 23.
 - Real time: a 12-interval smoke test, then 100 sessions, 5 at a time, seeds 920000.., cap [0.002, 0.010], kit half-lives.
 - Results in `round8/results/bt_e17_{pairs,full,report,decomp}.md`. ETA: fast sim ~00:30, E17 ~12:30-14:00 IST 26 Nov.
+
+## 2026-11-26: fast simulator removed; real-time backtester only (`round8/TESTING.md`, `AGENTS.md`)
+
+Team decision after E14 / E17: the fast simulator (no latency) ranked bots the wrong way round (E13 fast: harsh_v1 +20.9k over
+raj_v3, best_r8 +13.5k more; real time E14: raj_v3 +15.8k over harsh_v1 (t +5.0), +4.6k over best_r8; E17 at 27 sessions:
+raj_v3 +18k over best_r8) and its idea verdicts did not survive real time (L1off: +16-20k, t +3 fast; +1-2k, t +0.3 real
+time). Deleted: round6/sim/ (and the teammate copy), round8/analysis/{arena8,tune8,screen8,ideas_fast,ideas_check,ideas_plan*,
+live_fast,live_plan*,live_select,live_check}.py, round7 arenas / h2h / holdout scripts, round7/perf recording tools (record,
+replay, ab, difftest, liveshape, runner_bench, ctrl, h2h, arena_exact, export_synth400), round8/backtest/remote/{pipeline,
+ideas_fast,ideas_guard}.sh. `round8/fields/make_bt_field.py` now holds the crowd settings itself (identical field). Results made
+with the fast simulator (E1-E5, tune stages, screen, E13 arena, fast steps of E15 / E17) are not evidence.
+
+E17: 3 sessions (920013, 920014, 920029) moved to `round8/results/bt_e17_excluded/` (other users' logins overlapped them:
+lpl 00:35-00:57 with a CPU spike at 00:50, digis desktop 02:17-02:30; tick p99 111.9 / p50 29.5 ms, crowd reaction 304-315 ms
+vs <= 280 elsewhere); the cumulative chunk loop re-runs their seeds.

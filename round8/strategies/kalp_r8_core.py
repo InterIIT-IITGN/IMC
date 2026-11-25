@@ -1,4 +1,4 @@
-"""R8 core dealer with the body's own defaults (arena rivals: round6/sim/arena_pair.py CROWDS).
+"""R8 core dealer with the body's own defaults (the backtester crowd: round8/fields/make_bt_field.py CROWDS).
 
 Built by round8/strategies/build_kalp.py from round7/strategies/_body_core.py with defaults {}; edit the body or the build script, not this file."""
 import math

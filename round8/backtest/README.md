@@ -1,5 +1,7 @@
 # Round 8 backtester: the kit's exchange and runner, on the live job's machine
 
+**This is the only testing tool for Rounds 8-9 (`round8/TESTING.md`).** The fast simulator was deleted on 2026-11-26.
+
 Every session is one Linux container that copies the organisers' session job: the kit's exchange (`rfq.exchange`, `rfq.engine`,
 `kit/round_kit.py`) and one kit runner per bot (`rfq.runner --isolate`), all on one machine over localhost.
 
