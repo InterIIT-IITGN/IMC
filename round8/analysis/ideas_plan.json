@@ -1,0 +1,513 @@
+{
+ "rivals": "round8/fields/rivals_e13.json",
+ "variants": {
+  "B": [
+   "round8/strategies/best_r8_ideas.py",
+   {},
+   "B"
+  ],
+  "B_S2": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "vol_pow": 0.5
+   },
+   "B"
+  ],
+  "B_S4": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "hl_lognorm": true
+   },
+   "B"
+  ],
+  "B_S6tr": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "settle_trunc": true
+   },
+   "B"
+  ],
+  "B_S6bs0": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "book_stop": 0,
+    "settle_trunc": true
+   },
+   "B"
+  ],
+  "B_S6ei5": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "end_intervals": 5,
+    "settle_trunc": true
+   },
+   "B"
+  ],
+  "B_B1": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "late_book": true
+   },
+   "B"
+  ],
+  "B_B2": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "b2_front": 0.6,
+    "b2_k": 0.4
+   },
+   "B"
+  ],
+  "B_B4": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "b4": true
+   },
+   "B"
+  ],
+  "B_S7": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "room_frac": 0.6
+   },
+   "B"
+  ],
+  "B_B6": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "ev_cut": 0.0
+   },
+   "B"
+  ],
+  "B_B6h": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "ev_cut": 0.5
+   },
+   "B"
+  ],
+  "Q": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 3.0
+   },
+   "Q"
+  ],
+  "Q_S2": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 3.0,
+    "vol_pow": 0.5
+   },
+   "Q"
+  ],
+  "Q_S4": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 3.0,
+    "hl_lognorm": true
+   },
+   "Q"
+  ],
+  "Q_S6tr": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 3.0,
+    "settle_trunc": true
+   },
+   "Q"
+  ],
+  "Q_S6bs0": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 3.0,
+    "book_stop": 0,
+    "settle_trunc": true
+   },
+   "Q"
+  ],
+  "Q_S6ei5": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 3.0,
+    "end_intervals": 5,
+    "settle_trunc": true
+   },
+   "Q"
+  ],
+  "Q_B1": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 3.0,
+    "late_book": true
+   },
+   "Q"
+  ],
+  "Q_B2": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 3.0,
+    "b2_front": 0.6,
+    "b2_k": 0.4
+   },
+   "Q"
+  ],
+  "Q_B4": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 3.0,
+    "b4": true
+   },
+   "Q"
+  ],
+  "Q_S7": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 3.0,
+    "room_frac": 0.6
+   },
+   "Q"
+  ],
+  "Q_B6": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 3.0,
+    "ev_cut": 0.0
+   },
+   "Q"
+  ],
+  "H": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 1.0
+   },
+   "H"
+  ],
+  "H_S2": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 1.0,
+    "vol_pow": 0.5
+   },
+   "H"
+  ],
+  "H_S4": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 1.0,
+    "hl_lognorm": true
+   },
+   "H"
+  ],
+  "H_S6tr": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 1.0,
+    "settle_trunc": true
+   },
+   "H"
+  ],
+  "H_S6bs0": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 1.0,
+    "book_stop": 0,
+    "settle_trunc": true
+   },
+   "H"
+  ],
+  "H_S6ei5": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 1.0,
+    "end_intervals": 5,
+    "settle_trunc": true
+   },
+   "H"
+  ],
+  "H_B1": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 1.0,
+    "late_book": true
+   },
+   "H"
+  ],
+  "H_B2": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 1.0,
+    "b2_front": 0.6,
+    "b2_k": 0.4
+   },
+   "H"
+  ],
+  "H_B4": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 1.0,
+    "b4": true
+   },
+   "H"
+  ],
+  "H_S7": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 1.0,
+    "room_frac": 0.6
+   },
+   "H"
+  ],
+  "H_B6": [
+   "round8/strategies/best_r8_ideas.py",
+   {
+    "q_alpha": 1.0,
+    "ev_cut": 0.0
+   },
+   "H"
+  ],
+  "R": [
+   "round8/strategies/raj_r8_v3_ideas.py",
+   {},
+   "R"
+  ],
+  "R_S2": [
+   "round8/strategies/raj_r8_v3_ideas.py",
+   {
+    "vol_pow": 0.5
+   },
+   "R"
+  ],
+  "R_S4": [
+   "round8/strategies/raj_r8_v3_ideas.py",
+   {
+    "hl_lognorm": true
+   },
+   "R"
+  ],
+  "R_S6tr": [
+   "round8/strategies/raj_r8_v3_ideas.py",
+   {
+    "settle_trunc": true
+   },
+   "R"
+  ],
+  "R_S6bs0": [
+   "round8/strategies/raj_r8_v3_ideas.py",
+   {
+    "book_stop": 0,
+    "settle_trunc": true
+   },
+   "R"
+  ],
+  "R_S6ei5": [
+   "round8/strategies/raj_r8_v3_ideas.py",
+   {
+    "end_intervals": 5,
+    "settle_trunc": true
+   },
+   "R"
+  ],
+  "R_B1": [
+   "round8/strategies/raj_r8_v3_ideas.py",
+   {
+    "late_book": true
+   },
+   "R"
+  ],
+  "R_B2": [
+   "round8/strategies/raj_r8_v3_ideas.py",
+   {
+    "b2_front": 0.6,
+    "b2_k": 0.4
+   },
+   "R"
+  ],
+  "R_B4": [
+   "round8/strategies/raj_r8_v3_ideas.py",
+   {
+    "b4": true
+   },
+   "R"
+  ],
+  "R_S7": [
+   "round8/strategies/raj_r8_v3_ideas.py",
+   {
+    "room_frac": 0.6
+   },
+   "R"
+  ],
+  "R_B6": [
+   "round8/strategies/raj_r8_v3_ideas.py",
+   {
+    "ev_cut": 0.0
+   },
+   "R"
+  ],
+  "R_B6h": [
+   "round8/strategies/raj_r8_v3_ideas.py",
+   {
+    "ev_cut": 0.5
+   },
+   "R"
+  ]
+ },
+ "scen": {
+  "synth": [
+   "B",
+   "B_S2",
+   "B_S4",
+   "B_S6tr",
+   "B_S6bs0",
+   "B_S6ei5",
+   "B_B1",
+   "B_B2",
+   "B_B4",
+   "B_S7",
+   "B_B6",
+   "B_B6h",
+   "Q",
+   "Q_S2",
+   "Q_S4",
+   "Q_S6tr",
+   "Q_S6bs0",
+   "Q_S6ei5",
+   "Q_B1",
+   "Q_B2",
+   "Q_B4",
+   "Q_S7",
+   "Q_B6",
+   "H",
+   "H_S2",
+   "H_S4",
+   "H_S6tr",
+   "H_S6bs0",
+   "H_S6ei5",
+   "H_B1",
+   "H_B2",
+   "H_B4",
+   "H_S7",
+   "H_B6",
+   "R",
+   "R_S2",
+   "R_S4",
+   "R_S6tr",
+   "R_S6bs0",
+   "R_S6ei5",
+   "R_B1",
+   "R_B2",
+   "R_B4",
+   "R_S7",
+   "R_B6",
+   "R_B6h"
+  ],
+  "holdout": [
+   "B",
+   "B_S2",
+   "B_S4",
+   "B_S6tr",
+   "B_S6bs0",
+   "B_S6ei5",
+   "B_B1",
+   "B_B2",
+   "B_B4",
+   "B_S7",
+   "Q",
+   "Q_S2",
+   "Q_S4",
+   "Q_S6tr",
+   "Q_S6bs0",
+   "Q_S6ei5",
+   "Q_B1",
+   "Q_B2",
+   "Q_B4",
+   "Q_S7",
+   "H",
+   "H_S2",
+   "H_S4",
+   "H_S6tr",
+   "H_S6bs0",
+   "H_S6ei5",
+   "H_B1",
+   "H_B2",
+   "H_B4",
+   "H_S7",
+   "R",
+   "R_S2",
+   "R_S4",
+   "R_S6tr",
+   "R_S6bs0",
+   "R_S6ei5",
+   "R_B1",
+   "R_B2",
+   "R_B4",
+   "R_S7"
+  ],
+  "unif": [
+   "B",
+   "Q",
+   "H",
+   "R"
+  ],
+  "half": [
+   "B",
+   "Q",
+   "H",
+   "R"
+  ],
+  "drift": [
+   "B",
+   "Q",
+   "H",
+   "R",
+   "B_B4",
+   "R_B4"
+  ],
+  "h5": [
+   "B",
+   "Q",
+   "H",
+   "R",
+   "B_B4",
+   "R_B4"
+  ],
+  "h7": [
+   "B",
+   "Q",
+   "H",
+   "R",
+   "B_B4",
+   "R_B4"
+  ],
+  "rfq0": [
+   "B",
+   "Q",
+   "H",
+   "R"
+  ],
+  "rfq320": [
+   "B",
+   "Q",
+   "H",
+   "R"
+  ],
+  "slow": [
+   "B",
+   "Q",
+   "H",
+   "R"
+  ]
+ },
+ "order": [
+  "synth",
+  "holdout",
+  "unif",
+  "half",
+  "drift",
+  "h5",
+  "h7",
+  "rfq0",
+  "rfq320",
+  "slow"
+ ]
+}
