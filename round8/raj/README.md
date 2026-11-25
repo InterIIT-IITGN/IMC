@@ -2,6 +2,28 @@
 
 Research first: `round8/RESEARCH.md` (what changed from R7, customers, events, the R7 lessons).
 
+## Teammates' new bots vs our v3 (2026-11-25)
+
+New on `kalp_r8`: `harsh_r8_v1` (Harsh: our v3 + intra-interval trades against the clean fair, `gap_k` 0.4, + a message-rate
+guard) and `best_r8` (Kalp: harsh_r8_v1 + `q_alpha` 2.0, the expected move weighted twice in quotes). Copies in
+`round8/teammates_r8/` (their `raj_r8_v3.py` is byte-identical to our submission). Same unseen-data sessions as v3's
+confirmation (live-like open), paired with v3:
+
+| test | v3 | harsh_r8_v1 | best_r8 | v3 + q_alpha 2 |
+| --- | ---: | ---: | ---: | ---: |
+| fresh seeds, balanced seats (12 x 400) | 356.4k | +95.7k (se 11.2k, 12/12) | **+126.2k (10.3k, 12/12)** | +25.3k (7.8k) |
+| real held-out half (8 x 139) | 104.4k | +40.7k (5.6k, 8/8) | **+47.3k (4.2k, 8/8)** | +4.3k (2.3k) |
+| always last (8 x 400) | 202.5k | +104.7k (6.1k, 8/8) | **+127.7k (7.9k, 8/8)** | +17.7k (4.2k) |
+| **latency 0.5 / stale 0.3**, held-out half | 110.9k | +6.2k (7.2k) | +13.4k (5.5k, 7/8) | |
+| **latency 0.5 / stale 0.3**, fresh seeds (6 x 400) | 344.0k | +15.5k (17.4k) | +56.7k (15.1k, 5/6) | |
+
+Flow: best_r8 has ~5-15 % fewer fills and notional than v3 (q_alpha); harsh_r8_v1 about the same as v3.
+- With no latency the intra-interval trades are a large gain (they collect rivals' impact instead of paying it). With late /
+  rejected batches (the round6 latency model, all bots) harsh_r8_v1's edge shrinks to noise; best_r8 stays ahead on PnL.
+- Kalp's real-time backtester (models real latency): E12 harsh_r8_v1 vs v3 a tie; E12b (loaded machine) v3 ahead by 55.6k;
+  best_r8 not yet run there: **E14 (100 real-time sessions) decides**.
+- Verdict: in our simulator we are no longer the best: best_r8 beats v3 on PnL in every setting, at somewhat less flow.
+
 ## FINAL STATUS (2026-11-24, all open items finished): submission = v3
 
 **`round8/final_submission/3089_round8.py` = v3** (built by `round8/freeze_r8_v3.py` from `round8/raj/raj_r8_v3_dev.py`):

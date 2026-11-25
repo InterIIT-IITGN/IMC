@@ -1,0 +1,6 @@
+variant v3_qa2                 pnl    220207 se  10799 fills   7767 notional  21.41M pts  4575 boot  4575 ranks (1, 1, 1) ploss 0.00 impact  124300 pen     0 brch 0.0 cpu 4s
+
+field=r6like gen=r8 8 x 400 seed=93000 opts={"order_mode": "fixed", "seat_of": "ours", "seat": 0, "live_open": true} (575 s). Paired vs v3_qa2 (mean diff, se, share ahead):
+  pnl       v3_qa2: +0 (0, 0.00)
+  n_fill    v3_qa2: +0 (0, 0.00)
+  notional  v3_qa2: +0 (0, 0.00)
