@@ -1,0 +1,13 @@
+variant best_r8                pnl    391039 se  27914 fills   9518 notional  33.50M pts  5000 boot  4926 ranks (0, 0, 0) ploss 0.00 impact   61455 pen     0 brch 0.0 cpu 6s
+variant flow_lf                pnl    364113 se  32372 fills  10652 notional  38.32M pts  5000 boot  4927 ranks (0, 0, 0) ploss 0.00 impact   53936 pen    16 brch 0.2 cpu 6s
+variant flow_bonus9            pnl    395817 se  31332 fills   9492 notional  33.15M pts  5000 boot  4941 ranks (0, 0, 0) ploss 0.00 impact   60932 pen     0 brch 0.0 cpu 7s
+variant qa1.5                  pnl    388772 se  30580 fills  10275 notional  35.58M pts  5000 boot  4953 ranks (0, 0, 0) ploss 0.00 impact   53464 pen     0 brch 0.0 cpu 6s
+variant gapk0.25               pnl    388619 se  32722 fills   9551 notional  32.91M pts  5000 boot  4935 ranks (0, 0, 0) ploss 0.00 impact   97211 pen     0 brch 0.0 cpu 6s
+variant gapk0.6                pnl    383591 se  32763 fills   9394 notional  33.07M pts  5000 boot  4938 ranks (0, 0, 0) ploss 0.00 impact   34046 pen     0 brch 0.0 cpu 8s
+variant gapmargin5             pnl    387051 se  30909 fills   9438 notional  32.89M pts  5000 boot  4947 ranks (0, 0, 0) ploss 0.00 impact   67423 pen     0 brch 0.0 cpu 7s
+variant gamma1.75              pnl    394020 se  37775 fills   9881 notional  34.24M pts  5000 boot  4940 ranks (0, 0, 0) ploss 0.00 impact   62218 pen     0 brch 0.0 cpu 6s
+
+field=r6like gen=r8train 8 x 400 seed=70000 opts={"order_mode": "session", "seat_map": {"70000": 17, "70001": 1, "70002": 14, "70003": 4, "70004": 20, "70005": 10, "70006": 23, "70007": 7}, "live_open": true, "latency": 0.5, "stale": 0.3} (1741 s). Paired vs best_r8 (mean diff, se, share ahead):
+  pnl       best_r8: +0 (0, 0.00)  flow_lf: -26926 (7736, 0.25)  flow_bonus9: +4778 (6327, 0.62)  qa1.5: -2267 (9679, 0.38)  gapk0.25: -2421 (10101, 0.38)  gapk0.6: -7449 (8381, 0.25)  gapmargin5: -3988 (8006, 0.38)  gamma1.75: +2981 (14506, 0.38)
+  n_fill    best_r8: +0 (0, 0.00)  flow_lf: +1134 (212, 1.00)  flow_bonus9: -26 (366, 0.75)  qa1.5: +756 (215, 0.88)  gapk0.25: +33 (177, 0.50)  gapk0.6: -124 (231, 0.62)  gapmargin5: -80 (289, 0.38)  gamma1.75: +362 (280, 0.50)
+  notional  best_r8: +0 (0, 0.00)  flow_lf: +4816788 (1198048, 0.88)  flow_bonus9: -346031 (490899, 0.50)  qa1.5: +2081583 (799881, 0.62)  gapk0.25: -584481 (751555, 0.50)  gapk0.6: -426312 (365915, 0.25)  gapmargin5: -604317 (780036, 0.25)  gamma1.75: +739986 (583268, 0.62)

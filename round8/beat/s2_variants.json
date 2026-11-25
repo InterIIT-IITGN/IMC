@@ -1,0 +1,3 @@
+{"best_r8": ["round8/teammates_r8/best_r8.py", {}],
+ "qa1.5_g1.75": ["round8/teammates_r8/best_r8.py", {"q_alpha": 1.5, "book_gamma": 1.75}],
+ "qa1.75": ["round8/teammates_r8/best_r8.py", {"q_alpha": 1.75}]}
