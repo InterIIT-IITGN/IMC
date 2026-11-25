@@ -1,0 +1,8 @@
+variant best_r8                pnl    400308 se  50139 fills   9992 notional  34.46M pts  5000 boot  4997 ranks (0, 0, 0) ploss 0.00 impact   18061 pen     0 brch 0.1 cpu 6s
+variant qa1.5_g1.75            pnl    389697 se  47394 fills  10317 notional  36.30M pts  5000 boot  4998 ranks (0, 0, 0) ploss 0.00 impact   26455 pen     0 brch 0.0 cpu 6s
+variant qa1.75                 pnl    385671 se  47129 fills   9974 notional  34.50M pts  5000 boot  4998 ranks (0, 0, 0) ploss 0.00 impact   17913 pen     0 brch 0.0 cpu 6s
+
+field=r6like gen=r8 12 x 400 seed=90000 opts={"order_mode": "session", "seat_map": {"90000": 5, "90001": 1, "90002": 19, "90003": 21, "90004": 23, "90005": 15, "90006": 11, "90007": 13, "90008": 7, "90009": 9, "90010": 17, "90011": 3}, "live_open": true, "latency": 0.5, "stale": 0.3} (925 s). Paired vs best_r8 (mean diff, se, share ahead):
+  pnl       best_r8: +0 (0, 0.00)  qa1.5_g1.75: -10611 (7103, 0.33)  qa1.75: -14637 (9571, 0.17)
+  n_fill    best_r8: +0 (0, 0.00)  qa1.5_g1.75: +324 (291, 0.58)  qa1.75: -18 (286, 0.58)
+  notional  best_r8: +0 (0, 0.00)  qa1.5_g1.75: +1835157 (895617, 0.67)  qa1.75: +34629 (977433, 0.58)

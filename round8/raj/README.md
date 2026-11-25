@@ -2,6 +2,18 @@
 
 Research first: `round8/RESEARCH.md` (what changed from R7, customers, events, the R7 lessons).
 
+## Trying to beat best_r8 (2026-11-25, `round8/beat/`)
+
+Stage 1 (tuning, training generator, latency 0.5 / stale 0.3, balanced seats, 8 x 400, seeds 70000), paired vs best_r8
+(391.0k): wider flow budget (lf 0.3-0.8) −26.9k (se 7.7k) for +1,134 fills; flow / order bonus 9 +4.8k (6.3k); q_alpha 1.5
+−2.3k (9.7k) for +756 fills / +2.1M notional; gap_k 0.25 −2.4k, 0.6 −7.4k; gap margin 5 bps −4.0k; book gamma 1.75 +3.0k
+(14.5k). No lever beats best_r8 on PnL: its defaults sit at a local optimum.
+Stage 2 (unseen data, same latency), paired vs best_r8: q_alpha 1.5 + gamma 1.75: held-out half −1.9k (4.9k, +209 fills,
++0.5M), fresh seeds −10.6k (7.1k, +324 fills, +1.8M); q_alpha 1.75: +2.1k (7.5k) / −14.6k (9.6k).
+Verdict: parameter tuning does not beat best_r8; q_alpha 1.5 + gamma 1.75 is a flow-leaning variant (~−2.5 % PnL, +3-5 %
+flow), only worth it if the volume / orders ranks are the close ones. **best_r8 is the strongest bot we have**, pending
+Kalp's real-time E14.
+
 ## Teammates' new bots vs our v3 (2026-11-25)
 
 New on `kalp_r8`: `harsh_r8_v1` (Harsh: our v3 + intra-interval trades against the clean fair, `gap_k` 0.4, + a message-rate
