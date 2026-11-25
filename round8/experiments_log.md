@@ -286,4 +286,4 @@ Pipeline `round8/backtest/remote/e17.sh` (detached):
 - Field `round8/fields/bt_e17.json`: the selected ideas plus bases best_r8, best_r8_qa3, harsh_v1, raj_v3, then crowd and impact
   fillers to 23.
 - Real time: a 12-interval smoke test, then 100 sessions, 5 at a time, seeds 920000.., cap [0.002, 0.010], kit half-lives.
-- Results in `round8/results/bt_e17_{pairs,full,report,decomp}.md`. ETA ~14:00-16:00 IST 26 Nov.
+- Results in `round8/results/bt_e17_{pairs,full,report,decomp}.md`. ETA: fast sim ~00:30, E17 ~12:30-14:00 IST 26 Nov.

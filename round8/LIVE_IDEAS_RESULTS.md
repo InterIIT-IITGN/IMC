@@ -46,7 +46,7 @@ in E13 (no gain), the close in S6, and limit room in S7 (it loses).
 - Output: `round8/results/live/fast_report.md` gives the mean paired PnL difference, se, t, x fills (= orders), x notional,
   the R7-row PS points proxy, P(PnL < 0) and internal failures.
 
-Results: _pending (ETA ~01:30-02:30 IST 26 Nov)._ Interim:
+Results: _pending (88 s per synth session on 20 workers: ETA ~00:30 IST 26 Nov)._ Interim:
 `docker run --rm -v $PWD:/work -w /work imc-r8-sim python round8/analysis/live_fast.py report --plan round8/analysis/live_plan.json --out round8/results/live/fast.json`
 
 ## (b) E17 real time (queued in the same pipeline)
@@ -70,8 +70,8 @@ Results: _pending (ETA ~01:30-02:30 IST 26 Nov)._ Interim:
 6. Outputs: `round8/results/bt_e17_pairs.md` (each variant vs its own base: B_* vs best_r8, R_* vs raj_v3),
    `bt_e17_full.md`, `bt_e17_report.md`, `bt_e17_decomp.md`.
 
-ETA: fast sim ~4-5 h, then 100 sessions × ~35 min / 5 ≈ 12 h, so **E17 ends ~14:00-16:00 IST 26 Nov**. First paired table
-(20 sessions) ~05:00 IST.
+ETA: fast sim ~3.5 h (done ~00:30 IST 26 Nov), then 100 sessions × ~35 min / 5 ≈ 12 h: **E17 ends ~12:30-14:00 IST 26 Nov**;
+first paired table (20 sessions) ~03:00 IST. Progress: `round8/results/bt_e17.log`.
 
 ## Verdicts
 
