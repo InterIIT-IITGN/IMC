@@ -1,0 +1,1 @@
+variant harsh_v1               pnl    452094 se  64692 fills  11518 notional  42.18M pts  5000 boot  5000 ranks (0, 0, 0) ploss 0.00 impact -356727 pen     0 brch 0.0 cpu 18s
