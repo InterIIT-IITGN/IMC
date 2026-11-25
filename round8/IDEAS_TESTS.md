@@ -51,6 +51,8 @@ internal errors. Pre-flight (`r8_demo.py --check-only`) passed for all three fil
 Points proxy in the fast-sim report: our live R7 row (3,008 points) scaled by the variant / default ratios of PnL, fills and
 notional, re-scored on the R7 table (PS rule). Use it as a direction only. The real-time fields give the actual PS points.
 
+Guard: `round8/backtest/remote/ideas_guard.sh` checks tick lateness every 30 min. Above 20 ms it throttles the fast sim to 4 CPUs (log `round8/results/ideas/guard.log`). The fast plan is 12,400 sessions, so with 8 CPUs it ends around 20:00 IST on 26 Nov. Any throttling pushes that later. Seed blocks keep every variant at the same n, so the interim report can be read at any time.
+
 ## For stage 2
 
 1. Read `fast_report.md` (or run the interim report) and `bt_e15{a,b}_pairs.md`. Keep an idea for a bot only if its paired t is
