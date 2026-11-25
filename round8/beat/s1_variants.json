@@ -1,0 +1,8 @@
+{"best_r8": ["round8/teammates_r8/best_r8.py", {}],
+ "flow_lf": ["round8/teammates_r8/best_r8.py", {"lf_lo": 0.3, "lf_hi": 0.8}],
+ "flow_bonus9": ["round8/teammates_r8/best_r8.py", {"flow_bonus_bps": 9.0, "order_bonus": 9.0}],
+ "qa1.5": ["round8/teammates_r8/best_r8.py", {"q_alpha": 1.5}],
+ "gapk0.25": ["round8/teammates_r8/best_r8.py", {"gap_k": 0.25}],
+ "gapk0.6": ["round8/teammates_r8/best_r8.py", {"gap_k": 0.6}],
+ "gapmargin5": ["round8/teammates_r8/best_r8.py", {"gap_margin_bps": 5.0}],
+ "gamma1.75": ["round8/teammates_r8/best_r8.py", {"book_gamma": 1.75}]}
