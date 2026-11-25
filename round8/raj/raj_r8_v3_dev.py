@@ -159,7 +159,10 @@ class Dealer:
                  floor_info=True, floor_z=0.0,
                  rival_track=False, rival_w=1.0, rival_same=10, rival_margin=0.05, gap_split=False,
                  cust_mix=False, mix_pi=0.9, mix_tau1=None, mix_mu2=0.0, mix_tau2=1.0, theta_lag=0, theta_dil=0.753,
-                 bridge=False, cust_lag=0, mix_clip=False, mix_min_prec=0.0, mix_mode="center", trace=False):
+                 bridge=False, cust_lag=0, mix_clip=False, mix_min_prec=0.0, mix_mode="center", trace=False,
+                 q_alpha=1.0):
+        # q_alpha (Kalp's E13, best_r8): weight of the expected move in the value of a customer fill (quotes only)
+        self.q_alpha = float(q_alpha)
         # cust_lag 1 (signal agent, R8): score each customer against the fair one interval BEFORE its RFQs arrived and
         # undo the dilution (theta_dil): faster dealers' book trades on those RFQs are in the fair of the RFQ interval's
         # own open, which makes every customer look ~0.4x as informed as it is from a late seat (probe_inf_s23.txt).
@@ -1353,7 +1356,7 @@ class Dealer:
         # value of the fill beyond the edge, in bps of notional; beta and M change only with the interval's signal
         if sig is None or sig[0] != self._sigv:
             move = np.take(self.beta, pi, axis=0) @ self.M           # expected log move of the product after the match
-            alpha = -sd * move * 1e4                                 # we are short after a customer BUY: a fall pays us
+            alpha = -sd * move * (1e4 * self.q_alpha)                # we are short after a customer BUY: a fall pays us
             rq[9] = sig = (self._sigv, alpha)
         alpha = sig[1]
         inventory = -self.skew_bps * np.sign(d) * (pos[pi] + d / 2) / room      # freeing a limit is worth something
