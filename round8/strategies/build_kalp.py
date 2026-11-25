@@ -88,7 +88,7 @@ FINAL6 = {**BAL, **HF, "share_target": 0.15, "loss_frac": 0.08, "bonus_budget": 
 FINAL7 = {**FINAL6, "loss_frac": 0.35, "boost_max": 20.0}
 
 BOTS = {
-    "kalp_r8_core.py": ("R8 core dealer with the body's own defaults (arena rivals: round6/sim/arena_pair.py CROWDS).", {}),
+    "kalp_r8_core.py": ("R8 core dealer with the body's own defaults (the backtester crowd: round8/fields/make_bt_field.py CROWDS).", {}),
     "kalp_r8_r6set.py": ("R8 port of the R6 final (live R6: 3rd, PnL 106k/session): alpha-priced quotes, hybrid fair, fade, "
                          "row-0 alpha book, flow-share controller (loss_frac 0.08), signal gate, book controller. R8 rules, "
                          "roster, horizon 6.", FINAL6),

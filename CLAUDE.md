@@ -1,5 +1,18 @@
 # CLAUDE.md: IMC dealer-bot competition (team 3089)
 
+## TESTING RULE (2026-11-26, team decision): real-time backtester ONLY (`round8/TESTING.md`)
+
+- Every bot comparison, tuning step, idea test and submission decision uses the **real-time backtester** `round8/backtest/`.
+- The fast simulator (`round6/sim/` and everything that ran it: arena8 / tune8 / screen8 / ideas_fast / live_fast, the R7 arenas,
+  `round7/perf` recordings) was **deleted**: it has no latency and ranked bots the wrong way round (E13 fast sim: harsh_v1 +20.9k
+  over raj_v3; real time E14: raj_v3 +15.8k over harsh_v1, t +5.0). Do not restore it, rebuild it or write any other offline /
+  fast engine, arena, sweep or replay to rank bots; do not use `round2/sim` ... `round5/sim` for R8+.
+- Fast-sim results anywhere in this file or in `round8/` (E1-E5, tune8 picks / `*_tuned.py`, screen, E13 arena, the fast steps of
+  E15 / E17) are NOT evidence. Mentions of `round6/sim` below are history only.
+- Protocol: <= ~10 candidates per field + crowd / impact fillers; paired comparisons on the same seeds; 100 sessions for a
+  decision; kit half-lives, IMPACT_CAP [0.002, 0.010]; quiet machine only (check load first, check every session's health after,
+  move disturbed sessions to `<run>_excluded/` and re-run their seeds); pre-flight before submission.
+
 Working notes and plan for Claude and the team. Read this first in every session.
 
 ## THE OBJECTIVE IS POINTS, NOT PnL (problem statement, "Scoring mechanism"; found 2026-10-23)
@@ -102,7 +115,7 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   TC8R/BL2Y/PG1H, dumb YK3S/VN9G/MW1V). Kit analysis: `round5/EDA.md`. Plan and status: `round5/PLAN.md`. Log: `round5/experiments_log.md`.
 - R4 lesson (organisers' live logs, `round5/analysis/r4_live/`): we lost on the exchange arb (~153k vs ~210-223k for the top cluster), not on
   flow. The R4 official points already use the quadratic rule. The top cluster's extra edge is still unexplained.
-- **Fast simulator `round5/sim/`**: numpy engine with the organisers' call order, verified identical to `rfq/engine.py`; R4-calibrated rival
+- **Fast simulator `round5/sim/`** (R5 only; never for R8+): numpy engine with the organisers' call order, verified identical to `rfq/engine.py`; R4-calibrated rival
   field; PS-rule points; `run.py` / `grid.py` (~4.5 sessions/s on 12 cores).
 - Live spec (organisers, via Harsh): **100 intervals, 150 RFQs per interval, 1,000 sessions**; customers as in the demo data.
 - **Final submission (2026-11-06, ~22:00 IST): `round5/final_submission/3089_round5.py` = Harsh's `strategy_r5_v2`** (alpha book on the
@@ -119,7 +132,7 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   - Three-tier limits for products and 50 groups; max_risk breaches, halt after 10.
   - Announced price events. Settlement at fair 1 interval after the close.
 - **The zip lacks `kit/round_kit.py`, the new `rfq/` sdk and `PARTICIPANTS.md`**, so `r6_demo.py` cannot run. We have our own
-  sim `round6/sim/` (tests pass) and the sdk helpers in `round6/sim/sdk6.py`.
+  sim `round6/sim/` (DELETED 2026-11-26, see the testing rule) and its sdk helpers.
 - EDA:
   - Prices are pure Gaussian random walks; the formula gap (~1.8 bps) is below the fee.
   - Customers: smart UU9Y / FR3J / CJ2K (x ≈ 0.54-0.56), dumb CE3M / TJ3G / TN8B (≈ 0.43-0.45), the rest ≈ 0.5.
@@ -195,7 +208,7 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
 - Submission candidate (2026-11-15, superseded): `round7/strategies/kalp_r7_final.py`: the R6
   final body with R7 constants, roster and horizon 4 (`build.py --sync` derives the body from round6). Every R6 setting re-tested
   on R7 holds (`round7/experiments_log.md` E1-E8). Solo 400 int: 274k per session (sd 61k); replay 289 int: 161k (horizon 5 would give 144k);
-  mixed crowd: 12k vs 2k for the crowd; uninformed customers ≈ 0. Sim: `round6/sim/` with `--round r7`.
+  mixed crowd: 12k vs 2k for the crowd; uninformed customers ≈ 0. Sim: `round6/sim/` with `--round r7` (DELETED 2026-11-26; numbers from it are not evidence).
 - Scoring: quadratic PS rule; ignore the linear table in `PARTICIPANTS.md` (re-confirmed by the user 2026-11-15).
 - **Harsh's R7 work (2026-11-19, branch `harsh_r7` = kalp_r7 + raj_r7 + sayeed_r7 + this): start at `round7/harsh/README.md`.**
   - **Arena.** A 23-team shared arena (`round7/harsh/arena23.py`, PS points, rivals modelled on the R6 live table).
@@ -232,7 +245,7 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   Skipped updates count rivals' trades (each is a price version), not slowness; use reaction latency (solo 13 ms, crowd 65 ms).
 - **Workstation GOAT (10.0.205.141, user `workstation`, repo `~/imc_r8/IMC`, branch `kalp_r8`): runs the R8 pipeline**
   (`round8/backtest/remote/pipeline.sh`, started 2026-11-24 11:25 IST, log `round8/results/pipeline.log`): tuning stages 1-3
-  (`round8/analysis/tune8.py`, results `round8/results/tune/`), pre-flight (`preflight.txt`), real-time E9 (`bt_v3_report.md`)
+  (`round8/analysis/tune8.py`, DELETED: fast-sim tuning; results `round8/results/tune/` are not evidence), pre-flight (`preflight.txt`), real-time E9 (`bt_v3_report.md`)
   and E8 (`bt_v2_report.md`). It commits locally only.
   - The machine is offline behind the IITGN FortiGate until someone signs in (`bash ~/fw_login.sh`): GitHub, PyPI and Docker Hub
     fail. Code comes as `git bundle`s from a laptop.

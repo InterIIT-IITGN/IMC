@@ -10,26 +10,13 @@ git clone https://github.com/InterIIT-IITGN/IMC.git && cd IMC && git checkout ka
 bash round8/backtest/remote/setup_linux.sh native    # .venv-bt: Python 3.12.13, numpy 2.3.5, websockets 16.0, pandas, pytest
 bash round8/backtest/remote/setup_linux.sh docker    # the backtester's Docker image (if Docker is there)
 source .venv-bt/bin/activate
-W=$(( $(nproc) - 1 ))                                # workers for the fast simulator
 ```
 
 Long jobs: start them with `nohup ... > LOG 2>&1 &` (or inside `tmux`). Every stage below resumes if it is started again.
 
-## 1. Tuning, stages 2 and 3 (fast simulator; uses all cores, no real time)
+## 1. Tuning (removed)
 
-```
-python round8/analysis/tune8.py report  --out round8/results/tune                 # stage 1 tables and the picks per bot
-nohup python round8/analysis/tune8.py combine --seeds 32 --workers $W --out round8/results/tune > round8/results/tune_combine.log 2>&1 &
-nohup python round8/analysis/tune8.py holdout --seeds 16 --workers $W --out round8/results/tune > round8/results/tune_holdout.log 2>&1 &   # after combine
-python round8/analysis/tune8.py write   --out round8/results/tune                 # round8/strategies/<bot>_r8_tuned.py
-```
-
-- `combine`: each bot's picked changes together (`tuned_params.json`), vs its default, on 32 FRESH seeds (not those the picks
-  were made on).
-- `holdout`: the same on the real R8 second half (intervals 151-289), with priors from the first half only.
-- Keep a tuned bot only if it beats its default in `combine` AND does not lose in `holdout`. Otherwise drop that bot's file,
-  or edit `tuned_params.json` (remove the failing change) and run `write` again.
-- The sweep was run with numpy 1.26 on Windows; Linux runs use numpy 2.3.5. Compare only results from the same machine.
+The fast-simulator tuning (tune8.py) was deleted on 2026-11-26: see `round8/TESTING.md`. Tune in the real-time backtester.
 
 ## 2. Pre-flight every bot that might be submitted (live numpy)
 

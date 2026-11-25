@@ -8,8 +8,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
-from round6.sim.arena_pair import CROWDS  # noqa: E402
+
+# The crowd: kalp_r8_core.py with these settings (3 fast "racers" + 3 balanced bots)
+RACER = {"book_lambda": None, "book_gamma": 0.75, "book_formula": False, "book_vs_screen": False, "book_frac": 1.0,
+         "cap_frac": 0.97, "order_bonus": 3.0}
+BAL = {"book_formula": True, "book_vs_screen": False, "cap_frac": 0.97, "book_frac": 1.0, "hedge_frac": 0.99,
+       "book_gamma": 1.5, "order_bonus": 6.0, "vol_bonus_bps": 6.0, "bonus_budget": 50.0}
+CROWDS = {"mixed6": [RACER] * 3 + [BAL] * 3}
 
 
 def main():

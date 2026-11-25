@@ -32,13 +32,6 @@ SIGMA = 0.4
 TICK = 0.5
 
 
-def kit(rn):
-    ex = importlib.import_module(f"{rn}.{rn}_exchange")
-    from round6.sim import kit6
-    K = kit6.load_kit(rn) if hasattr(kit6, "load_kit") else None
-    return ex, K
-
-
 def formula_matrix(rn, products):
     """W[p, j]: units of independent leg j in product p (formulas of formulas expanded), from the settlement rules csv."""
     import csv, re
