@@ -2,6 +2,30 @@
 
 Research first: `round8/RESEARCH.md` (what changed from R7, customers, events, the R7 lessons).
 
+## Is raj_v3 the best? Real-time evidence (2026-11-26)
+
+raj_v3 = `round8/final_submission/3089_round8.py` (`kalp_r8`'s `round8/strategies/raj_r8_v3.py` is byte-identical).
+Kalp's real-time backtester (`round8/backtest/` on `kalp_r8`: the kit's exchange and runner, one runner per bot, real 5 s
+intervals, real latency) is now the team's only ranking tool. Our fast simulator, even with the latency model, ranked these bots
+the wrong way round: there best_r8 led v3 (section below). In real time:
+
+| test (kalp_r8 `round8/experiments_log.md`) | raj_v3 | rivals (paired diff vs raj_v3) |
+| --- | --- | --- |
+| E14, 100 sessions | **1st on points (5,000), P(1st) 0.91**, 261.4k, 8,542 orders | best_r8_qa3 256.8k / 7,734 orders; best_r8 256.8k (−4.6k) / 7,009; harsh_v1 245.6k (−15.8k, t −5.0) / 7,292 |
+| E17, 57 sessions | **1st on points (4,206), P(1st) 0.94**, 202.3k, 5,785 orders | best_r8 184.0k, best_r8_qa3 182.7k, harsh_v1 179.6k (~−18k to −23k); L2c cut +21.4k PnL but −1,679 orders, lower points |
+| E12 (quiet machine) / E12b (loaded) | 232.4k / 236.1k | harsh_v1 +7.4k (t +0.8) / −55.6k (t −4.2) |
+
+Why: harsh_v1 / best_r8 trade inside the interval (~130-160k exchange orders a session vs ~50k). Those trades need speed:
+with real latency they arrive after the rivals' impact and eat limit room (base-product position at customer fills 0.80 of the
+limit vs 0.37 for raj_v3), so raj_v3 also wins more customer orders. Harsh's new `harsh_r8_v2` (branch `harsh_r8`) is raj_v3 +
+flow budget x1.3; its deciding real-time test (E19) had not run yet.
+
+**Our own real-time run (this branch, `round8/results/rt_raj/`).** Harsh's E19 field (raj_v3 = the submission file, harsh_v2,
+v2_f16, v2_qpos, v2_qa3, R_qa2_L2c, R_L2c20, best_r8_qa3, harsh_v1, 6 crowd, 8 impact dealers), live R7 impact cap
+[0.002, 0.010], kit half-lives, fresh seeds 950000.. (not E19's 940000..). Run natively on this 4-CPU container
+(`--native --cpuset 0,1,2,3 --cpus 4`, Python 3.12.3): the live job has 6 CPUs, so every bot's reaction is ~2.5x slower than on
+Kalp's workstation (smoke: raj_v3 p50 324 ms). One session at a time, ~35 min each. Results below when done.
+
 ## Trying to beat best_r8 (2026-11-25, `round8/beat/`)
 
 Stage 1 (tuning, training generator, latency 0.5 / stale 0.3, balanced seats, 8 x 400, seeds 70000), paired vs best_r8
