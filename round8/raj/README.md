@@ -24,7 +24,39 @@ flow budget x1.3; its deciding real-time test (E19) had not run yet.
 v2_f16, v2_qpos, v2_qa3, R_qa2_L2c, R_L2c20, best_r8_qa3, harsh_v1, 6 crowd, 8 impact dealers), live R7 impact cap
 [0.002, 0.010], kit half-lives, fresh seeds 950000.. (not E19's 940000..). Run natively on this 4-CPU container
 (`--native --cpuset 0,1,2,3 --cpus 4`, Python 3.12.3): the live job has 6 CPUs, so every bot's reaction is ~2.5x slower than on
-Kalp's workstation (smoke: raj_v3 p50 324 ms). One session at a time, ~35 min each. Results below when done.
+Kalp's workstation (raj_v3 p50 377 ms). One session at a time, 34 min each.
+
+12 sessions, all healthy (tick lateness p50 31-35 ms, p99 <= 151 ms; no stops, halts, breaches or penalties; ~150 late /
+rejected messages per bot per session from the 4-CPU machine, the same for every bot). raj_v3: 201.0k, 4,543 orders, 18.8M
+notional, worst session 100.5k, no losing session. Paired vs raj_v3 (`round8/results/rt_raj/pairs.md`, `report.txt`):
+
+| bot | PnL diff (se, t) | ahead | orders | notional | worst session | live-like points vs raj_v3 | arena points |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| raj_v3 | 201.0k | | 4,543 | 18.8M | 100.5k | 3,691 | 3,790 (4th) |
+| best_r8_qa3 | **−49.2k (7.4k, t −6.7)** | 0/12 | −782 | −3.2M | 55.4k | −570 | 2,424 |
+| harsh_v1 | **−52.9k (6.8k, t −7.8)** | 0/12 | −821 | −2.5M | 43.9k | −521 | 2,292 |
+| harsh_v2 (flow x1.3) | −19.1k (7.9k, t −2.4) | 4/12 | +179 | +1.0M | 83.8k | −53 | 3,353 |
+| v2_f16 (flow x1.6) | −13.8k (7.9k, t −1.7) | 5/12 | +485 | +2.6M | 101.2k | +17 | 3,819 |
+| v2_qpos (agreeing-side boost 3) | −8.6k (6.2k, t −1.4) | 5/12 | **+840 (t +4.6)** | **+3.6M (t +4.8)** | 105.5k | **+78** | **4,206 (1st)** |
+| v2_qa3 | −4.1k (8.9k) | 5/12 | +375 | +0.8M | 77.8k | +58 | 3,878 |
+| R_qa2_L2c | +42.7k (14.8k, t +2.9) | 7/12 | −1,508 | −5.7M | 91.4k | −174 | 3,223 |
+| R_L2c20 | +22.7k (11.6k, t +2.0) | 8/12 | −984 | −3.7M | 113.5k | −107 | 3,292 |
+
+("Live-like points": Harsh's `live_points.py`, our R7 live row x each bot's ratios, other teams x1-3. "Arena points": PS
+points inside this 23-bot field, where 7 raj_v3 variants split the flow.)
+
+**Verdict.**
+1. raj_v3 is the right base. In real time it beats Kalp's best_r8 family and Harsh's harsh_v1 by ~50k a session (t −6.7 /
+   −7.8, ahead in all 12 sessions) and wins ~800 more orders. That is the third independent real-time test that says so (E14 100
+   sessions, E17 57, this run 12 on a different machine and seeds).
+2. Nothing beats raj_v3 clearly on live-like points. The PnL-for-flow trades cancel out:
+   - the L2c cuts (+23k to +43k PnL, −22 % to −33 % orders) score lower;
+   - Harsh's flow budget x1.3 (harsh_v2) costs 19k (t −2.4) for only +4 % orders here, also lower (−53);
+   - the best is v2_qpos: +18.5 % orders and +19 % notional for −4 % PnL (t −1.4); +78 live-like points (2 % of raj_v3's
+     3,691) and 1st in this arena. That is a possible small upgrade, not a decisive one: 12 sessions, and the PnL cost is
+     not yet resolved from zero.
+3. Recommendation: keep raj_v3 as the submission. If the team wants more flow, v2_qpos is the variant to confirm on Kalp's
+   workstation (100 sessions, 6 CPUs); harsh_v2's x1.3 budget did not pay here.
 
 ## Trying to beat best_r8 (2026-11-25, `round8/beat/`)
 

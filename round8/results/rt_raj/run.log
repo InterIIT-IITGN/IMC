@@ -1,0 +1,71 @@
+CPU slots: 0,1,2,3
+12 session(s), 1 at a time, 400 intervals each -> /tmp/claude-0/-workspace-IMC/bee9c5fb-3e4e-5288-848a-4c0ab7d8d74d/scratchpad/kalp/out/rt_raj
+[1/12] seed 950000: rc 0 in 2029 s on CPUs 0,1,2,3
+[2/12] seed 950001: rc 0 in 2029 s on CPUs 0,1,2,3
+[3/12] seed 950002: rc 0 in 2029 s on CPUs 0,1,2,3
+[4/12] seed 950003: rc 0 in 2027 s on CPUs 0,1,2,3
+[5/12] seed 950004: rc 0 in 2026 s on CPUs 0,1,2,3
+[6/12] seed 950005: rc 0 in 2027 s on CPUs 0,1,2,3
+[7/12] seed 950006: rc 0 in 2028 s on CPUs 0,1,2,3
+[8/12] seed 950007: rc 0 in 2028 s on CPUs 0,1,2,3
+[9/12] seed 950008: rc 0 in 2028 s on CPUs 0,1,2,3
+[10/12] seed 950009: rc 0 in 2028 s on CPUs 0,1,2,3
+[11/12] seed 950010: rc 0 in 2027 s on CPUs 0,1,2,3
+[12/12] seed 950011: rc 0 in 2027 s on CPUs 0,1,2,3
+
+12 completed session(s), 400 intervals; PS points with N = 23, P = 2500
+ # dealer            mean PnL        se        notional    orders   points        p5-p95  P(1st)
+------------------------------------------------------------------------------------------------
+ 1 v2_qpos            192,430    14,762     268,459,674    64,590   4206.0                      
+ 2 v2_qa3             196,868    18,250     235,446,270    59,013   3877.6                      
+ 3 v2_f16             187,211    16,424     256,431,057    60,332   3818.5                      
+ 4 raj_v3             201,001    16,367     225,373,203    54,511   3790.2                      
+ 5 harsh_v2           181,937    16,221     237,735,489    56,661   3353.0                      
+ 6 R_L2c20            223,723    21,813     180,621,151    42,701   3291.6                      
+ 7 R_qa2_L2c          243,669    25,097     156,548,971    36,409   3223.1                      
+ 8 best_r8_qa3        151,848    18,994     186,759,090    45,125   2424.4                      
+ 9 harsh_v1           148,103    14,732     195,100,329    44,654   2292.1                      
+10 crowd4             128,219    25,879      93,536,894    51,282   1928.2                      
+11 crowd3             123,523    25,213      97,738,574    51,187   1767.5                      
+12 crowd5             118,010    25,332      88,125,064    46,624   1476.8                      
+13 crowd2               5,076    10,757     117,826,570    36,654   1257.1                      
+14 crowd1               4,971    11,256     117,803,816    36,687   1153.1                      
+15 crowd0               2,658    10,043     118,451,375    36,561   1082.2                      
+16 impact01          -134,137    58,859      11,301,925       454      0.0                      
+17 impact02           -86,192    11,967      10,973,006       396      0.0                      
+18 impact03          -140,438    46,341      12,207,471       497      0.0                      
+19 impact04           -83,424    10,935      11,553,318       430      0.0                      
+20 impact05          -102,520    23,181      12,558,613       502      0.0                      
+21 impact06           -87,178    13,459      11,691,551       486      0.0                      
+22 impact07           -84,098    10,838       9,481,049       368      0.0                      
+23 impact08           -73,390    14,429       9,951,084       422      0.0                      
+
+health (counts summed over sessions; reaction = price broadcast -> trade arrival, median of session p50 / worst p99):
+  dealer          react p50      p99 slow_warning         late     rejected   reconnects breach_count skipped_upda  stops / halts / not conn.
+  raj_v3            376.9ms    989ms            0         1893         1893            0            0       113654  0 / 0 / 0
+  harsh_v2          379.3ms    911ms            0         1902         1902            0            0       113703  0 / 0 / 0
+  v2_f16            374.8ms    881ms            0         1891         1891            0            0       114127  0 / 0 / 0
+  v2_qpos           373.5ms    902ms            0         1901         1901            0            0       113996  0 / 0 / 0
+  v2_qa3            380.1ms    916ms            0         1823         1823            0            0       113392  0 / 0 / 0
+  R_qa2_L2c         383.8ms    906ms            0         1608         1608            0            0       112596  0 / 0 / 0
+  R_L2c20           388.5ms    927ms            0         1725         1725            0            0       113169  0 / 0 / 0
+  best_r8_qa3        60.1ms    549ms            0         1787         1787            0            0       110200  0 / 0 / 0
+  harsh_v1           59.6ms    556ms            0         1824         1824            0            0       110572  0 / 0 / 0
+  crowd0            409.5ms    928ms            0          334          334            0            0       106765  0 / 0 / 0
+  crowd1            400.6ms    913ms            0          334          334            0            0       106680  0 / 0 / 0
+  crowd2            414.1ms    910ms            0          334          334            0            0       106744  0 / 0 / 0
+  crowd3            398.3ms    980ms            0          312          312            0            0       105175  0 / 0 / 0
+  crowd4            401.9ms    872ms            0          332          332            0            2       105209  0 / 0 / 0
+  crowd5            397.5ms    879ms            0          345          345            0            0       105076  0 / 0 / 0
+  impact01          224.5ms   1042ms            0           54           72            0          137        63509  0 / 12 / 0
+  impact02          247.6ms   1011ms            0           51           69            0          137        63473  0 / 12 / 0
+  impact03          236.7ms    973ms            0           59           69            0          135        67345  0 / 12 / 0
+  impact04          240.4ms    909ms            0           47           57            0          134        63746  0 / 12 / 0
+  impact05          242.2ms    894ms            0           58           81            0          134        68042  0 / 12 / 0
+  impact06          247.6ms    980ms            0           56           66            0          134        65867  0 / 12 / 0
+  impact07          234.3ms    866ms            0           51           78            0          136        63784  0 / 12 / 0
+  impact08          256.2ms   1066ms            0           43           67            0          134        63675  0 / 12 / 0
+
+exchange tick lateness: median of session p50 33.9 ms, worst p99 151.3 ms, worst 1607.0 ms
+
+CPU: 2.53 CPUs busy on average (of 4.0); throttled in 0.0% of scheduler periods; python 3.12.3, numpy 2.3.5, websockets 16.0
