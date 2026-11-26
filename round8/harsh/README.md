@@ -1,4 +1,85 @@
+# harsh_r8_v2 (2026-11-26): the current recommendation
+
+**Bot: `round8/strategies/harsh_r8_v2.py`** = Raj's v3 (`raj_r8_v3` = `round8/final_submission/3089_round8.py`) with ONE decision
+change: the customer-flow budget is **1.3x** (`flow_mult` 1.3: `loss_frac` / `lf_lo` / `lf_hi` 0.35 / 0.2 / 0.6 -> 0.455 / 0.26 /
+0.78). Plus harsh_r8_v1's live-only message-rate guard, and test options that are off by default (`q_alpha`, `q_pos`, `l2_cut`).
+With `flow_mult=1` it is raj_v3 exactly (every recorded field of a paired session identical, for us and the 22 others).
+
+## 1. What the evidence says (real-time backtester first; Kalp's runs on kalp_r8, `round8/experiments_log.md` there)
+
+| finding | numbers (per session, paired on the same sessions) | v2 |
+| --- | --- | --- |
+| raj_v3 is the best base in real time | E14 (100): 261.4k, 8,542 orders, 31.8M, 1st on points 91 %; vs harsh_v1 +15.8k (t +5.0), +1,251 orders (t +10.3); E17 (57) +22.7k, +1,357 orders | base = raj_v3 |
+| v1's intra-interval trades need speed and eat limit room | quiet machine E12: tie; loaded E12b / E14 / E17: −16k to −56k; base-product position at customer fills 0.80 of the limit vs 0.37, so fewer orders | none (`gap_k` 0) |
+| the L2c cut buys PnL with orders | E17 cut 10: +21.4k (t +4.3), −1,679 orders, −4.2M; E18 (30-session interim): cut 10 +52k / −3,352 orders; qa2 + cut 10 +58k / −3,220; cut 20 +19k / −1,630 | off |
+| the flow budget buys flow cheaply | real time, harsh_v1 base (E15, 20 sessions): x1.3 +391 orders (t +1.5), +5.0k PnL; x0.7 −419 orders (t −2.4), +5.2k (noise). Fast sim, raj_v3 base (below): x1.3 +502 orders (t +2.9), +1.4M (t +3.4), −3.8k (t −1.3) | **x1.3** |
+| q_alpha 3 (weigh the expected move 3x in quotes) | real time, harsh_v1 base: E14 +11.2k, +441 orders; E17 +3.1k, +35. Fast sim, raj_v3 base: +5.3k (t +0.8), −729 orders (−13 %, t −3), −2.7M. On raj_v3 most fills are relief fills against our view, and 3x prices them out (a soft cut) | off (test option) |
+| L1off, L2cBig, cut 30, order bonus, S7 room, S1 small-RFQ bonus | noise on PnL, or flow lost, or −18k to −43k | not used |
+
+Live R7 logs (`round8/LIVE_SESSIONS_ANALYSIS.md` on kalp_r8) say the same about points: customer flow loses money for every
+team, so the ranking is about its price; the flow leaders (2477, 2792: 7.2k / 6.9k orders a session) finished 4th and 6th on
+points with mid-table PnL, and we were 5th with the most exchange alpha but PnL rank 8.
+
+## 2. Points: why flow, not more PnL (`python -m round8.harsh.live_points`)
+
+The backtester's points rank our own variants against each other (8 of 23 bots in E18 are raj_v3 clones), so a clone that gives
+up flow to its siblings and tops PnL scores well there. Live we are one bot among 22 other teams. Model: our row on the **R7 live
+table** (`r7/scoring.csv`) x (raj_v3 / R7-submission port in real time, E12: PnL 2.47, notional 1.87, orders 2.55) x (variant /
+raj_v3); the other 22 teams x g in {1, ..., 3}, separately for PnL and for flow (25 fields, PS rule). Grid mean:
+
+| variant (ratios to its own base) | source | xPnL | xNotional | xOrders | live-like points | vs raj_v3 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| raj_v3 | | 1 | 1 | 1 | 3,691 | |
+| **flow budget x1.3 (= harsh_v2)** | fast sim, raj base | 0.976 | 1.077 | 1.085 | **3,750** | **+59** |
+| agreeing-side boost (q_pos 3) | fast sim, raj base | 0.989 | 1.059 | 1.024 | 3,708 | +17 |
+| q_alpha 3 + budget x1.3 | fast sim, raj base | 1.083 | 0.893 | 0.921 | 3,592 | −99 |
+| q_alpha 3 | fast sim, raj base | 1.033 | 0.848 | 0.873 | 3,533 | −158 |
+| q_alpha 3 | real time E14 / E17, harsh base | 1.046 / 1.017 | 1.022 / 0.943 | 1.061 / 1.008 | 3,728 / 3,635 | +37 / −56 |
+| R_L2c20 | real time E18 (30) | 1.094 | 0.948 | 0.735 | 3,609 | −82 |
+| R_L2c | real time E17 / E18 | 1.106 / 1.255 | 0.797 / 0.630 | 0.710 / 0.455 | 3,526 / 3,337 | −165 / −354 |
+| R_qa2_L2c (E18's leader in its own arena) | real time E18 (30) | 1.282 | 0.651 | 0.477 | 3,419 | −273 |
+| harsh_v1 | real time E14 | 0.940 | 0.898 | 0.854 | 3,498 | −193 |
+
+Live PnL ranks are tight at the top (R7: 95.6k, 73.2k, 72.7k, 71.1k) and flow ranks wide, so around raj_v3 +1 % PnL is worth
+about +2 % flow (`--grid`). Refusing flow for PnL is a loss; buying flow at ~1 % PnL per 3 % flow is a gain. The controller
+still follows the field: `lf` rises while a rival out-fills us (every customer result names its winner) and falls with a
+comfortable lead, so the larger budget is spent only where the field asks for it. PnL stays far from the eligibility cliff
+(raj_v3: every real-time session positive, worst 85-136k; the budget costs ~2-3 %).
+
+## 3. Checks run on this machine (light: identity, pre-flight, unit tests, two small fast-sim runs)
+
+| check | result |
+| --- | --- |
+| `flow_mult=1` vs raj_v3, one paired 40-interval session | identical (all fields but CPU time, us and the 22 others); 0 internal errors with every option |
+| pre-flight `r8/r8_demo.py --check-only` (`results/preflight_v2.txt`) | passed; 255 money-losing warnings, as raj_v3 (flow-buying quotes) |
+| live path (`test_live_path_v2.py`), rate guard (`test_rate_guard_v2.py`) | pass |
+| fast sim, 6 paired sessions x 200 intervals, fresh seeds (`--gen r8`), live-like open, kit half-lives (`results/D_v2_sanity.*`, `D_v2b.*`) | table in section 2. Direction only: the team's rule (kalp_r8 `round8/TESTING.md`) ranks bots in real time only, and raj_v3 itself differs between the two runs (162.6k vs 156.4k), so pairing holds within a run only |
+
+## 4. Deciding test: E19, real time, on the workstation (not run yet)
+
+`round8/fields/bt_e19_h.json`: raj_v3, **harsh_v2**, v2_f16 (budget x1.6), v2_qpos, v2_qa3, R_qa2_L2c, R_L2c20, best_r8_qa3, harsh_v1
+(a fader, as live has) + 6 crowd + 8 impact dealers. `round8/backtest/remote/e19_h.sh` (its header lists the files to bring onto the
+kalp_r8 checkout) runs a 12-interval smoke test, then 50 sessions, 5 at a time (~6 h), seeds 940000.., live R7 impact cap, kit
+half-lives, and writes `bt_e19_h_pairs.md` (paired vs raj_v3 + live-like points) and `bt_e19_h_full.md`. Decision rule, fixed
+before the run: submit the candidate with the highest live-like points among those with PnL t > −3 vs raj_v3 and no losing
+session; raj_v3 if none beats it. `round8/final_submission/3089_round8.py` is still raj_v3.
+
+## 5. Risks
+
+| risk | cover |
+| --- | --- |
+| x1.3 measured on the raj base only in the fast sim (real time: harsh base, 20 sessions) | E19 (real time, raj base, 50 paired sessions, x1.0 / x1.3 / x1.6) |
+| a flow-heavy live field keeps `lf` at its ceiling (0.78) all session | flow costs ~40 bps of notional; raj_v3's real-time PnL is 200-260k with every session positive |
+| customers carry less information live | the gate scales the expected move (0 if uninformed); the budget is a share of profit made, so it shrinks with PnL |
+| live half-life (kit's per Kalp's R6/R7 fit, or half per the organisers' note) | read from `market["products"]`; the budget does not depend on it |
+| message rate | ~1 message per callback (the runner batches 500 items), a few a second; guard at 300 / s, live only |
+
+---
+
 # harsh_r8_v1: Round 8 bot (branch `harsh_r8`, from `raj_r8`)
+
+> Superseded by harsh_r8_v2 above: in Kalp's real-time backtester raj_v3 beat v1 (E14 +15.8k, +1,251 orders). The fast-simulator
+> results below hold in a no-latency engine only.
 
 **Bot: `round8/strategies/harsh_r8_v1.py`** = Raj's v3 (`round8/final_submission/3089_round8.py`, our R7 lineage + rival-impact
 tracker + bridge) + **intra-interval trading against the clean fair** (`gap_k` 0.4, `gap_margin_bps` 3) + a live-only

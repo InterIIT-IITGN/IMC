@@ -243,6 +243,18 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   fresh seeds 417.6k vs 302.3k (+115.3k, se 11.0k), held-out half +49.8k (5.0k), three v3-clone rivals +72.7k (13.4k, v3
   loses PnL rank 1), kit half-life +82.5k (9.8k), uninformed customers +5.4k vs v3 -12.1k (v3 ineligible). R7 submission
   ported: 39.2k, worst session -164.8k. Details, risks: `round8/harsh/README.md`. Not yet the submission file.
+  Real time (Kalp's backtester, kalp_r8 E12-E17) reversed this: raj_v3 beat harsh_v1 (E14, 100 sessions: +15.8k, +1,251 orders);
+  the intra-interval trades need speed and fill the limits customer orders need. kalp_r8 removed the fast simulator
+  (`round8/TESTING.md` there: real-time backtester only).
+- **harsh_r8_v2 (2026-11-26, branch `harsh_r8`): `round8/strategies/harsh_r8_v2.py`** = raj_v3 + customer-flow budget x1.3
+  (`flow_mult`: loss_frac / lf_lo / lf_hi 0.455 / 0.26 / 0.78) + v1's live-only rate guard; no intra-interval trades.
+  `flow_mult=1` reproduces raj_v3 exactly. Why: live-like points (`round8/harsh/live_points.py`: our row on the R7 live table x
+  real-time ratios, the other 22 teams x1-3) say flow ranks are where points are cheap (+1 % PnL ~ +2 % flow); every L2c cut
+  variant (incl. E18's leader R_qa2_L2c, -273) scores below raj_v3. Budget x1.3: real time on the harsh_v1 base (E15, 20) +391
+  orders at +5k; fast sim on the raj base (6 paired x 200) +502 orders (t +2.9), +1.4M, -3.8k (t -1.3), live-like +59.
+  q_alpha 3 (off, test option) costs flow on the raj base (fast sim -13 % orders). Deciding real-time test E19
+  (`round8/fields/bt_e19_h.json`, `round8/backtest/remote/e19_h.sh`, run on the workstation's kalp_r8 checkout; decision rule
+  in the script) not run yet. Not yet the submission file (`final_submission/3089_round8.py` is still raj_v3).
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 

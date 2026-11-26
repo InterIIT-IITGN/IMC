@@ -1,0 +1,9 @@
+variant v3                     pnl    156419 se  29239 fills   5920 notional  18.49M pts  5000 boot  4985 ranks (0, 0, 0) ploss 0.00 impact    8984 pen     0 brch 0.0 cpu 5s
+variant v3_f13                 pnl    152632 se  30378 fills   6422 notional  19.90M pts  5000 boot  4980 ranks (0, 0, 0) ploss 0.00 impact    7514 pen     0 brch 0.0 cpu 5s
+variant v2_f13                 pnl    169345 se  32822 fills   5452 notional  16.50M pts  5000 boot  4985 ranks (0, 0, 0) ploss 0.00 impact    -270 pen     0 brch 0.0 cpu 4s
+variant qpos3                  pnl    154686 se  28728 fills   6062 notional  19.57M pts  5000 boot  4988 ranks (0, 0, 0) ploss 0.00 impact    6233 pen     0 brch 0.0 cpu 5s
+
+field=r6like gen=r8 6 x 200 seed=84000 opts={"order_mode": "session", "seat_map": {"84000": 5, "84001": 18, "84002": 11, "84003": 2, "84004": 21, "84005": 14}, "live_open": true} (1739 s). Paired vs v3 (mean diff, se, share ahead):
+  pnl       v3: +0 (0, 0.00)  v3_f13: -3787 (2846, 0.50)  v2_f13: +12926 (6059, 1.00)  qpos3: -1733 (4143, 0.50)
+  n_fill    v3: +0 (0, 0.00)  v3_f13: +502 (174, 0.83)  v2_f13: -468 (309, 0.33)  qpos3: +142 (223, 0.67)
+  notional  v3: +0 (0, 0.00)  v3_f13: +1415063 (415275, 0.83)  v2_f13: -1987190 (748301, 0.00)  qpos3: +1082563 (471246, 0.83)

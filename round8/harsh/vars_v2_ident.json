@@ -1,0 +1,1 @@
+{"v3": ["round8/final_submission/3089_round8.py", {}], "v2f1": ["round8/strategies/harsh_r8_v2.py", {"flow_mult": 1.0}], "v2": ["round8/strategies/harsh_r8_v2.py", {}], "v2opt": ["round8/strategies/harsh_r8_v2.py", {"q_alpha": 3.0, "q_pos": 2.0, "l2_cut": 20.0}]}
