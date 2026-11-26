@@ -302,3 +302,25 @@ with the fast simulator (E1-E5, tune stages, screen, E13 arena, fast steps of E1
 E17: 3 sessions (920013, 920014, 920029) moved to `round8/results/bt_e17_excluded/` (other users' logins overlapped them:
 lpl 00:35-00:57 with a CPU spike at 00:50, digis desktop 02:17-02:30; tick p99 111.9 / p50 29.5 ms, crowd reaction 304-315 ms
 vs <= 280 elsewhere); the cumulative chunk loop re-runs their seeds.
+
+## E17 final (stopped 2026-11-26 06:45 at 57 of 100 sessions, user: enough): `round8/results/bt_e17_full.md`, `bt_e17_pairs.md`
+
+| bot | points (5-95 %) | P(1st) | PnL (se) | orders | cust. notional |
+|---|---|---:|---:|---:|---:|
+| raj_v3 | 4,206 (4,031-4,390) | 0.94 | 202.3k (5.2k) | 5,785 | 20.74M |
+| R_L1off (smart_off) | 3,818 | 0.06 | 201.5k (5.6k) | 4,946 | 19.11M |
+| R_L2c (l2_cut 10) | 3,703 | 0.01 | 223.7k (7.8k) | 4,106 | 16.53M |
+| R_LC (both) | 3,341 | 0 | 238.2k (7.5k) | 3,064 | 12.37M |
+| best_r8_qa3 / harsh_v1 / best_r8 | 3,051 / 2,914 / 2,828 | 0 | 182.7k / 179.6k / 184.0k | 4,463 / 4,428 / 4,158 | 16.6 / 17.6 / 15.8M |
+| B_LC / B_L2c / B_L1off | 2,724 / 2,613 / 2,512 | 0 | 227.9k / 207.0k / 186.9k | 1,759 / 2,339 / 3,444 | 8.9 / 11.7 / 14.7M |
+L2c: +21-24k PnL (t ~ +4) for -1,650 to -1,780 orders; both ideas +36-45k (t ~ +7.5) for -2,400 to -2,700 orders; L1off noise
+on PnL, -700 to -840 orders. raj_v3 the best base and 1st on points. Machine: tick p50 26.7 ms; 3 disturbed sessions re-run.
+
+## E18 (2026-11-26 06:50 IST): L2c's PnL with raj_v3's flow (`round8/fields/bt_e18.json`, 50 sessions, seeds 930000..)
+
+All from `round8/strategies/raj_r8_v3_live.py` (make_live.py; new default-off options `l2_minq` = the cut only for RFQs of at
+least this size, `lq_alpha` = weight of the expected move in the quote value; default path unchanged by construction):
+raj_v3, R_L2c (cut 10 bps), R_L2c20, R_L2c30 (cut only the most adverse), R_L2cBig (cut 10 only for size-10 RFQs: loss scales
+with notional, an order counts the same at any size), R_L2c_bonus (+ order_bonus 9, x1.5), R_L2c_flow13 (+ flow budget x1.3),
+R_qa2_L2c (+ lq_alpha 2); 6 crowd + 9 impact dealers; live R7 impact cap, kit half-lives. Pre-flight passed; 12-interval smoke
+clean (tick p50 8.2 ms). `round8/backtest/remote/e18.sh`, interim tables at 25 sessions. Results: `round8/results/bt_e18_full.md`.

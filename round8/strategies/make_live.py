@@ -19,6 +19,8 @@ Options (defaults = parent):
      l5_row=1             ... decided on this price row (0.5 s per row) with the book's edge re-evaluated at the current screen
      l5_min_bps=0.0       ... and sent only if the rivals' tracked impact since our book pushed the screen our way by >= this
   L6 l6_sec=None          no intra-interval (gap) trades later than this many seconds into the interval
+  E18 l2_minq=0          the L2 cut applies only to RFQs of at least this quantity (0 = all)
+      lq_alpha=1.0        extra weight of the expected move in the quote value: value += (lq_alpha - 1) alpha
   L7 l7_fade=1.0          size multiplier of intra-interval trades that mostly fade the screen's gap to fair
      l7_follow=1.0        ... and of those that mostly follow the expected move
 """
@@ -28,7 +30,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 PARAMS = (", smart_off=False, smart_add=0.0, smart_x=0.54, l2_neg=1.0, l2_cut=None, l3=None, l4_lots=0, l4_max_sec=2.5, "
-          "l5_hold=0.0, l5_row=1, l5_min_bps=0.0, l6_sec=None, l7_fade=1.0, l7_follow=1.0")
+          "l5_hold=0.0, l5_row=1, l5_min_bps=0.0, l6_sec=None, l7_fade=1.0, l7_follow=1.0, l2_minq=0, lq_alpha=1.0")
 
 INIT = '''        # ---- E17 live-session options (round8/strategies/make_live.py). All OFF by default = the parent bot.
         self.smart_off = bool(smart_off); self.smart_add = float(smart_add); self.smart_x = float(smart_x)   # L1
@@ -39,8 +41,9 @@ INIT = '''        # ---- E17 live-session options (round8/strategies/make_live.p
         self.l5_hold = float(l5_hold); self.l5_row = int(l5_row); self.l5_min_bps = float(l5_min_bps)        # L5
         self.l6_sec = None if l6_sec is None else float(l6_sec)                                             # L6
         self.l7_fade = float(l7_fade); self.l7_follow = float(l7_follow)                                     # L7
+        self.l2_minq = int(l2_minq); self.lq_alpha = float(lq_alpha)                                     # E18
         self.lv_q = self.smart_off or self.smart_add != 0.0 or self.l2_neg != 1.0 or self.l2_cut is not None \\
-            or self.l3 is not None
+            or self.l3 is not None or self.lq_alpha != 1.0
         self._lv_rows = 0; self._lv_q = []; self._lv_qk = None; self._lv_sent = 0; self._lv_Rv0 = None
         self.lv_n = [0, 0, 0, 0, 0]            # L4 chunks sent, L5 sent, L5 dropped, L6 skips, L1/L2 refusals
 '''
@@ -50,6 +53,8 @@ METHODS = '''
     def _lv_value(self, value, alpha, cs, qty, m):
         """L1 / L2 / L3: the value (bps of notional) of each RFQ's fill; -1e9 = refused."""
         v = value.copy()
+        if self.lq_alpha != 1.0:                    # E18: weight of the expected move in the quotes (as best_r8's q_alpha)
+            v += (self.lq_alpha - 1.0) * alpha
         if self.l2_neg != 1.0:
             v += (self.l2_neg - 1.0) * np.minimum(alpha, 0.0)
         if self.l3 is not None:
@@ -65,6 +70,8 @@ METHODS = '''
                     v[sm] -= self.smart_add
         if self.l2_cut is not None:
             bad = alpha < -self.l2_cut
+            if self.l2_minq > 0:                    # E18: the cut only for RFQs of at least this size
+                bad &= qty >= self.l2_minq
             if bad.any():
                 v[bad] = -1e9; self.lv_n[4] += int(bad.sum())
         return v
