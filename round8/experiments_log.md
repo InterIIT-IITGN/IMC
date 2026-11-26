@@ -324,3 +324,20 @@ raj_v3, R_L2c (cut 10 bps), R_L2c20, R_L2c30 (cut only the most adverse), R_L2cB
 with notional, an order counts the same at any size), R_L2c_bonus (+ order_bonus 9, x1.5), R_L2c_flow13 (+ flow budget x1.3),
 R_qa2_L2c (+ lq_alpha 2); 6 crowd + 9 impact dealers; live R7 impact cap, kit half-lives. Pre-flight passed; 12-interval smoke
 clean (tick p50 8.2 ms). `round8/backtest/remote/e18.sh`, interim tables at 25 sessions. Results: `round8/results/bt_e18_full.md`.
+E18 result (done 12:28, 50/50 sessions, all clean: tick p50 13.0 ms, max 14.6; no stops / breaches / halts):
+| bot | points (5-95 %) | P(1st) | PnL (se) | orders | cust. notional | PnL diff vs raj_v3 (t) | orders diff |
+|---|---|---:|---:|---:|---:|---:|---:|
+| raj_v3 | 3,818 (3,653-3,925) | 0.63 | 211.3k (6.4k) | 6,207 | 20.61M | | |
+| R_L2c20 | 3,693 | 0.01 | 228.5k (9.0k) | 4,547 | 19.44M | +17.2k (+3.5) | -1,660 |
+| R_L2cBig | 3,561 | 0.13 | 208.8k (6.8k) | 6,320 | 19.22M | -2.5k (-0.8) | +113 |
+| R_L2c_bonus | 3,504 | 0 | 263.2k (9.4k) | 2,716 | 12.19M | +51.9k (+10.5) | -3,491 |
+| R_L2c30 | 3,502 | 0.01 | 203.5k (6.9k) | 5,646 | 22.28M | -7.8k (-2.2) | -561 |
+| R_L2c | 3,433 | 0.03 | 263.2k (9.6k) | 2,781 | 12.63M | +51.9k (+9.9) | -3,426 |
+| R_L2c_flow13 | 3,381 | 0.07 | 262.4k (9.3k) | 2,799 | 12.70M | +51.1k (+8.8) | -3,408 |
+| R_qa2_L2c | 3,348 | 0.13 | 262.3k (9.9k) | 2,854 | 12.82M | +51.0k (+8.7) | -3,353 |
+The bonus / flow x1.3 / lq_alpha 2 add-ons change nothing on top of the 10 bps cut (all ~263k, ~2,800 orders). Points in this
+field are distorted: four near-identical ~263k bots share the top PnL ranks. Scored ALONE on the official R7 table (each bot's
+PnL / orders / notional ratios to raj_v3 applied to a row; other 22 teams as published, PS rule reproduces the official 7882 /
+3089 totals): with raj_v3 at our R7 level, raj_v3 3,008 (5th), L2c20 2,994, L2c / combos 2,921 (6th); with raj_v3 at the R7
+winner's level, raj_v3 4,095 (1st), L2c20 3,915, L2cBig 3,795, L2c / combos 3,502-3,585 (2nd-3rd). Trading flow for PnL at
+these rates loses points against the real field: raj_v3 stays the pick; R_L2c20 the only close alternative.
