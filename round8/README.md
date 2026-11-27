@@ -6,6 +6,8 @@ Kit `r8/` (Drive 2026-11-21, imported 2026-11-23), P = 2,500, products `M001`-`M
 | Read | For |
 | --- | --- |
 | `EDA.md` | the R8 kit vs R6 and R7, the roster, why R7 went worse than R6, what a port must change |
+| `TESTING.md` | **how to test: the real-time backtester only** (rules, protocol, machine hygiene) |
+| `REMOTE.md` | running everything on the Linux machine over SSH: tuning stages 2-3, pre-flight, real-time backtests |
 | `backtest/README.md` | the backtester: the kit's exchange and runner, 23 bots, live job's machine, PS points |
 | `../common-guidelines.txt` | organisers' advice for Rounds 7-9 |
 | `../CLAUDE.md` | the whole competition's notes, rounds 1-7 |
@@ -39,7 +41,7 @@ Each is its R7 parent with the R8 tables (rules, volatilities, roster) and horiz
   - `kalp_r8_r6set.py` = the R6 final's settings (live R6 PnL 106k, 3rd);
   - `kalp_r8_r7set.py` = the R7 Kalp final's flow budget.
 
-The fast simulator knows R8: `python -m round6.sim.run --round r8 ...` (`synth_r8.json`, roster, horizon 6, cap 320).
+**Testing: the real-time backtester only (`round8/TESTING.md`).** The fast simulator (`round6/sim/`) was deleted on 2026-11-26.
 
 ## Workflow
 
@@ -50,5 +52,5 @@ The fast simulator knows R8: `python -m round6.sim.run --round r8 ...` (`synth_r
    Read the bootstrap band and P(1st), not only the mean.
 5. Log every result in `experiments_log.md`.
 
-Real-time sessions take ~35 min each. Use the fast simulator (`round6/sim/`, numpy, no latency) for wide sweeps. Confirm the
+Real-time sessions take ~35 min each (100 sessions ~12 h at 5 at a time): plan fewer, better-chosen variants instead of sweeps. Confirm the
 finalists in the backtester, which is the only place latency, contention and halts show up.

@@ -1,0 +1,196 @@
+[
+ {
+  "name": "raj_v3",
+  "file": "round8/strategies/raj_r8_v3_ideas.py",
+  "params": {}
+ },
+ {
+  "name": "R_S1",
+  "file": "round8/strategies/raj_r8_v3_ideas.py",
+  "params": {
+   "small_bonus": 6.0
+  }
+ },
+ {
+  "name": "R_S5lo",
+  "file": "round8/strategies/raj_r8_v3_ideas.py",
+  "params": {
+   "loss_frac": 0.245,
+   "lf_lo": 0.14,
+   "lf_hi": 0.42
+  }
+ },
+ {
+  "name": "R_S5hi",
+  "file": "round8/strategies/raj_r8_v3_ideas.py",
+  "params": {
+   "loss_frac": 0.455,
+   "lf_lo": 0.26,
+   "lf_hi": 0.78
+  }
+ },
+ {
+  "name": "R_B3",
+  "file": "round8/strategies/raj_r8_v3_ideas.py",
+  "params": {
+   "b3": true
+  }
+ },
+ {
+  "name": "R_S7",
+  "file": "round8/strategies/raj_r8_v3_ideas.py",
+  "params": {
+   "room_frac": 0.6
+  }
+ },
+ {
+  "name": "best_r8_qa3",
+  "file": "round8/strategies/best_r8_ideas.py",
+  "params": {
+   "q_alpha": 3.0
+  }
+ },
+ {
+  "name": "Q_S7",
+  "file": "round8/strategies/best_r8_ideas.py",
+  "params": {
+   "q_alpha": 3.0,
+   "room_frac": 0.6
+  }
+ },
+ {
+  "name": "Q_S1",
+  "file": "round8/strategies/best_r8_ideas.py",
+  "params": {
+   "q_alpha": 3.0,
+   "small_bonus": 6.0
+  }
+ },
+ {
+  "name": "Q_B3",
+  "file": "round8/strategies/best_r8_ideas.py",
+  "params": {
+   "q_alpha": 3.0,
+   "b3": true
+  }
+ },
+ {
+  "name": "crowd0",
+  "file": "round8/strategies/kalp_r8_core.py",
+  "params": {
+   "book_lambda": null,
+   "book_gamma": 0.75,
+   "book_formula": false,
+   "book_vs_screen": false,
+   "book_frac": 1.0,
+   "cap_frac": 0.97,
+   "order_bonus": 3.0
+  }
+ },
+ {
+  "name": "crowd1",
+  "file": "round8/strategies/kalp_r8_core.py",
+  "params": {
+   "book_lambda": null,
+   "book_gamma": 0.75,
+   "book_formula": false,
+   "book_vs_screen": false,
+   "book_frac": 1.0,
+   "cap_frac": 0.97,
+   "order_bonus": 3.0
+  }
+ },
+ {
+  "name": "crowd2",
+  "file": "round8/strategies/kalp_r8_core.py",
+  "params": {
+   "book_lambda": null,
+   "book_gamma": 0.75,
+   "book_formula": false,
+   "book_vs_screen": false,
+   "book_frac": 1.0,
+   "cap_frac": 0.97,
+   "order_bonus": 3.0
+  }
+ },
+ {
+  "name": "crowd3",
+  "file": "round8/strategies/kalp_r8_core.py",
+  "params": {
+   "book_formula": true,
+   "book_vs_screen": false,
+   "cap_frac": 0.97,
+   "book_frac": 1.0,
+   "hedge_frac": 0.99,
+   "book_gamma": 1.5,
+   "order_bonus": 6.0,
+   "vol_bonus_bps": 6.0,
+   "bonus_budget": 50.0
+  }
+ },
+ {
+  "name": "crowd4",
+  "file": "round8/strategies/kalp_r8_core.py",
+  "params": {
+   "book_formula": true,
+   "book_vs_screen": false,
+   "cap_frac": 0.97,
+   "book_frac": 1.0,
+   "hedge_frac": 0.99,
+   "book_gamma": 1.5,
+   "order_bonus": 6.0,
+   "vol_bonus_bps": 6.0,
+   "bonus_budget": 50.0
+  }
+ },
+ {
+  "name": "crowd5",
+  "file": "round8/strategies/kalp_r8_core.py",
+  "params": {
+   "book_formula": true,
+   "book_vs_screen": false,
+   "cap_frac": 0.97,
+   "book_frac": 1.0,
+   "hedge_frac": 0.99,
+   "book_gamma": 1.5,
+   "order_bonus": 6.0,
+   "vol_bonus_bps": 6.0,
+   "bonus_budget": 50.0
+  }
+ },
+ {
+  "name": "impact01",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact02",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact03",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact04",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact05",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact06",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact07",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ }
+]

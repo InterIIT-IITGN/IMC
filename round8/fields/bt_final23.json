@@ -1,0 +1,177 @@
+[
+ {
+  "name": "bhavay",
+  "file": "round8/strategies/bhavay_r8.py",
+  "params": {}
+ },
+ {
+  "name": "bhavay_t",
+  "file": "round8/strategies/bhavay_r8.py",
+  "params": {
+   "prior_strength": 1500.0
+  }
+ },
+ {
+  "name": "harsh",
+  "file": "round8/strategies/harsh_r8.py",
+  "params": {}
+ },
+ {
+  "name": "harsh_t",
+  "file": "round8/strategies/harsh_r8.py",
+  "params": {
+   "gate_scale": 1.25
+  }
+ },
+ {
+  "name": "akshit",
+  "file": "round8/strategies/akshit_r8.py",
+  "params": {}
+ },
+ {
+  "name": "akshit_t",
+  "file": "round8/strategies/akshit_r8.py",
+  "params": {
+   "skew_bps": 9.600000000000001,
+   "gate_from": 100000
+  }
+ },
+ {
+  "name": "sayeed",
+  "file": "round8/strategies/sayeed_r8.py",
+  "params": {}
+ },
+ {
+  "name": "sayeed_t",
+  "file": "round8/strategies/sayeed_r8.py",
+  "params": {
+   "book_skew_bps": 17.5,
+   "gate_from": 100000,
+   "prior_strength": 1500.0,
+   "rebook": false
+  }
+ },
+ {
+  "name": "kalp",
+  "file": "round8/strategies/kalp_r8_r6set.py",
+  "params": {}
+ },
+ {
+  "name": "kalp_t",
+  "file": "round8/strategies/kalp_r8_r6set.py",
+  "params": {
+   "fade_k": 0.25,
+   "skew_bps": 10.0,
+   "order_bonus": 9.0,
+   "vol_bonus_bps": 9.0,
+   "end_intervals": 4
+  }
+ },
+ {
+  "name": "bhavay_tr",
+  "file": "round8/strategies/bhavay_r8.py",
+  "params": {
+   "settle_trunc": true
+  }
+ },
+ {
+  "name": "bhavay_ttr",
+  "file": "round8/strategies/bhavay_r8.py",
+  "params": {
+   "prior_strength": 1500.0,
+   "settle_trunc": true
+  }
+ },
+ {
+  "name": "bhavay_trf",
+  "file": "round8/strategies/bhavay_r8.py",
+  "params": {
+   "settle_trunc": true,
+   "loss_frac": 0.245,
+   "lf_lo": 0.14,
+   "lf_hi": 0.42
+  }
+ },
+ {
+  "name": "harsh_tr",
+  "file": "round8/strategies/harsh_r8.py",
+  "params": {
+   "settle_trunc": true
+  }
+ },
+ {
+  "name": "harsh_ttr",
+  "file": "round8/strategies/harsh_r8.py",
+  "params": {
+   "gate_scale": 1.25,
+   "settle_trunc": true
+  }
+ },
+ {
+  "name": "harsh_trf",
+  "file": "round8/strategies/harsh_r8.py",
+  "params": {
+   "settle_trunc": true,
+   "loss_frac": 0.245,
+   "lf_lo": 0.14,
+   "lf_hi": 0.42
+  }
+ },
+ {
+  "name": "akshit_tr",
+  "file": "round8/strategies/akshit_r8.py",
+  "params": {
+   "settle_trunc": true
+  }
+ },
+ {
+  "name": "akshit_ttr",
+  "file": "round8/strategies/akshit_r8.py",
+  "params": {
+   "skew_bps": 9.600000000000001,
+   "gate_from": 100000,
+   "settle_trunc": true
+  }
+ },
+ {
+  "name": "akshit_trf",
+  "file": "round8/strategies/akshit_r8.py",
+  "params": {
+   "settle_trunc": true,
+   "loss_frac": 0.245,
+   "lf_lo": 0.14,
+   "lf_hi": 0.42
+  }
+ },
+ {
+  "name": "sayeed_tr",
+  "file": "round8/strategies/sayeed_r8.py",
+  "params": {
+   "settle_trunc": true
+  }
+ },
+ {
+  "name": "sayeed_ttr",
+  "file": "round8/strategies/sayeed_r8.py",
+  "params": {
+   "book_skew_bps": 17.5,
+   "gate_from": 100000,
+   "prior_strength": 1500.0,
+   "rebook": false,
+   "settle_trunc": true
+  }
+ },
+ {
+  "name": "sayeed_trf",
+  "file": "round8/strategies/sayeed_r8.py",
+  "params": {
+   "settle_trunc": true,
+   "loss_frac": 0.315
+  }
+ },
+ {
+  "name": "kalp7",
+  "file": "round8/strategies/kalp_r8_r7set.py",
+  "params": {}
+ }
+]
