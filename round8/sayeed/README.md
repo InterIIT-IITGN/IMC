@@ -1,5 +1,12 @@
 # sayeed_r8: v3 + a paced mid-interval fade (2026-11-24)
 
+> **Status (2026-11-27): an experiment, NOT a submission candidate.** The team's real-time 23-bot tests of the same idea
+> (`harsh_r8_v1` = v3 + intra-interval trades, `gap_k` 0.4 with a message-rate guard) contradict the simulator numbers
+> below: a tie on a quiet machine, about 16k and 23k a session behind v3 in the 100- and 57-session runs (E14, E17), and
+> 52.9k behind (se 6.8k, 0/12 ahead, 821 fewer orders) in the 12-session run on `raj_r8`. The trades need speed and use
+> up limit room, so fewer customer orders are won. The pacing here addresses the speed part only, and this paced
+> version has not been run in a 23-bot real-time field. Keep v3 (`round8/final_submission/3089_round8.py`).
+
 `sayeed_r8.py` is the team's v3 submission (`round8/final_submission/3089_round8.py`) with one addition: between
 interval starts it trades back screens that rivals have pushed past where the signal says the product is going.
 `python round8/sayeed/build.py` writes it from v3 (three small patches and two defaults; nothing else differs).
