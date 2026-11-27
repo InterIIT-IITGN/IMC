@@ -341,3 +341,17 @@ PnL / orders / notional ratios to raj_v3 applied to a row; other 22 teams as pub
 3089 totals): with raj_v3 at our R7 level, raj_v3 3,008 (5th), L2c20 2,994, L2c / combos 2,921 (6th); with raj_v3 at the R7
 winner's level, raj_v3 4,095 (1st), L2c20 3,915, L2cBig 3,795, L2c / combos 3,502-3,585 (2nd-3rd). Trading flow for PnL at
 these rates loses points against the real field: raj_v3 stays the pick; R_L2c20 the only close alternative.
+
+## E19 (2026-11-27 17:35, stopped at 15 of 30 for E20): harsh_r8_v2 (branch harsh_r8, feb1afa) vs raj_v3 and contenders
+
+`round8/fields/bt_e19_h.json`, seeds 940000.., two other users' jobs on the machine (tick p50 19-21 ms). At 15 sessions (paired vs
+raj_v3): harsh_v2 -10.2k (t -1.6), +401 orders; v2_f16 -25.3k (t -4.5); v2_qpos -8.8k, +640 orders; v2_qa3 +3.2k; R_L2c20 +36.2k
+(t +3.9), -984 orders; R_qa2_L2c +43.5k, -1,839 orders; best_r8_qa3 -4.6k; harsh_v1 -21.0k. Live-like grid vs raj_v3: R_L2c20 +89,
+v2_qpos +43, v2_qa3 +37, harsh_v2 +23, v2_f16 -73, R_qa2_L2c -220.
+
+## E20 (2026-11-27 19:34, done 22:57): untested ideas on raj_v3 (`round8/fields/bt_e20.json`, 30 sessions, seeds 960000..)
+
+Clean (tick p50 max 13.2 ms, no stops / slow warnings). Paired vs raj_v3: gamma25 -4.4k (t -1.5), gamma15 -2.4k (-0.5; -339
+orders t -3.3), skew30 -20.1k (t -4.7), close5 (end_intervals 5, book_stop 3) +0.5k (t +0.1), close8 (8 / 5) -2.6k (t -0.5; the
++3.8k at 15 sessions vanished). Points: raj_v3 4,787 (P(1st) 0.73), close5 4,390, gamma25 3,892, skew30 3,717, gamma15 3,703,
+close8 3,509; live-like vs raj_v3 all negative (close5 -54, close8 -110). No idea improves raj_v3: submit raj_v3.
