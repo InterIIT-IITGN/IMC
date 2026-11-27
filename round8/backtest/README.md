@@ -1,5 +1,7 @@
 # Round 8 backtester: the kit's exchange and runner, on the live job's machine
 
+**This is the only testing tool for Rounds 8-9 (`round8/TESTING.md`).** The fast simulator was deleted on 2026-11-26.
+
 Every session is one Linux container that copies the organisers' session job: the kit's exchange (`rfq.exchange`, `rfq.engine`,
 `kit/round_kit.py`) and one kit runner per bot (`rfq.runner --isolate`), all on one machine over localhost.
 
@@ -15,6 +17,31 @@ python -m round8.backtest.check_gen                                             
 repository, which the container mounts read-only. With `--isolate`, as live, a bot can import only the standard library, numpy,
 `rfq.sdk` and its own folder. Examples: `field_smoke.json` (our R7 final, the starter and 21 `impact_dealer`s), `field_solo.json`.
 
+## Running on a Linux machine over SSH
+
+```
+ssh user@host
+git clone https://github.com/InterIIT-IITGN/IMC.git && cd IMC && git checkout kalp_r8      # or git pull
+bash round8/backtest/remote/setup_linux.sh docker      # Docker image (preferred), or:  ... setup_linux.sh native
+# start detached (survives the SSH session ending); `run` resumes, so the same command continues after a stop
+nohup python3 round8/backtest/backtest.py run --field round8/fields/bt_v2.json --sessions 20 --parallel 2 \
+      --out round8/results/bt_v2 > round8/results/bt_v2.log 2>&1 &
+tail -f round8/results/bt_v2.log                        # progress;  report at any time:
+python3 round8/backtest/backtest.py report --out round8/results/bt_v2
+python3 round8/backtest/race_stats.py round8/results/bt_v2
+```
+
+Without Docker add `--native --python .venv-bt/bin/python`: each session runs under `systemd-run --user --scope -p
+CPUQuota=600% -p MemoryMax=16G` (the same quota as `docker --cpus 6`), and every session gets its own port.
+
+- **Parallel sessions:** each takes 6 CPUs. `--parallel k` is faithful only if the machine has at least 6k + 2 cores and nothing
+  else runs; the setup script prints the maximum. Check `CPU ... throttled` in the report: a much higher figure than in a
+  `--parallel 1` run means the sessions compete.
+- **Copy results back:** `rsync -av user@host:IMC/round8/results/bt_v2 round8/results/` (the per-session folders are
+  git-ignored; commit only the report tables).
+- **Speed matters:** latency and who reaches the exchange first depend on per-core speed. Compare bots within the same machine.
+  Don't compare absolute latencies across machines.
+
 ## What matches live (organisers' notes, 2026-11-23)
 
 | Live | Backtester |
@@ -27,6 +54,15 @@ repository, which the container mounts read-only. With `--isolate`, as live, a b
 | numpy/BLAS one thread per bot | `OPENBLAS_NUM_THREADS=1` (also OMP, MKL) for every process |
 | 1 s per call, 400 intervals, one session per job | the kit runner's limits (1 s, 0.5 s timer, 200 actions, 500 messages/s); 400 x 5 s in real time; one container per session |
 | Bots that fall behind skip old price updates | the kit runner's own skipping |
+
+**Price model (important).** The kit's demo price model (`ReplayPrices`) recomputes all 300 prices from every outstanding
+impact after each exchange trade. With ~13 book-trading bots that kept the demo exchange at 98-99 % of one core for the whole
+session, and every bot saw 200-1,600 ms of latency (E6). The engine supports incremental re-pricing for "the live Rounds 6-9
+price model" (`reprice`), so live does not pay that cost. `fast_prices.FastReplayPrices` is the kit's model with incremental
+re-pricing: it produces bit-identical prices, fills and accounts (`test_fast_prices.py` drives two kit engines with the same
+random trades, quotes, ticks and advances). It is the default; `BT_PRICE_MODEL=kit` restores the kit's. With it, the same field
+in a 40-interval session gives: exchange 74 % of a core, tick lateness p50 32 / p99 114 ms, our reaction ~117 ms, and the
+6-CPU quota binds (4.7 CPUs busy, throttled in 58 % of periods). `--profile-exchange` writes `exchange.prof` (cProfile).
 
 **Sessions.** The live exchange generates a fresh session for every job; the kit only replays its 300-interval history.
 `gen_session.py` writes one new 400-interval session per seed in the kit's file format, fitted on `r8_data.csv`, and the kit's

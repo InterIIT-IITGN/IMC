@@ -23,6 +23,7 @@ r = 0 for 1st, N = the field size, P = 2,500), a bootstrap over sessions for poi
 """
 import argparse
 import json
+import os
 import random
 import shutil
 import subprocess
@@ -60,6 +61,33 @@ def check_field(field):
             sys.exit(f"{b['file']}: not a file inside the repository (the container sees only the repository)")
 
 
+SLOTS = None      # --cpuset: queue of free CPU lists, one per concurrent session
+
+
+def cpu_slots(spec, parallel, cpus):
+    """CPU lists for concurrent sessions. 'auto': `cpus` logical CPUs on distinct physical cores per slot (lscpu), slots of
+    consecutive cores; otherwise an explicit 'LIST;LIST;...' of taskset lists."""
+    import queue
+    if spec == "auto":
+        rows = [l.split(",") for l in subprocess.run(["lscpu", "-p=CPU,CORE"], capture_output=True, text=True).stdout.splitlines()
+                if l and not l.startswith("#")]
+        first = {}
+        for cpu, core in rows:
+            first.setdefault(int(core), int(cpu))
+        phys = [first[c] for c in sorted(first)]
+        n = int(cpus)
+        lists = [",".join(map(str, phys[i:i + n])) for i in range(0, len(phys) - n + 1, n)]
+    else:
+        lists = spec.split(";")
+    if len(lists) < parallel:
+        sys.exit(f"--cpuset gives {len(lists)} slot(s) of {cpus:g} CPUs, fewer than --parallel {parallel}")
+    q = queue.Queue()
+    for l in lists[:parallel]:
+        q.put(l)
+    print("CPU slots:", " | ".join(lists[:parallel]), flush=True)
+    return q
+
+
 def one(a, out, seed, idx):
     sdir = out / f"s{seed}"
     if (sdir / "summary.json").is_file():
@@ -67,19 +95,39 @@ def one(a, out, seed, idx):
     if sdir.exists():
         shutil.rmtree(sdir)
     sdir.mkdir(parents=True)
-    cmd = ["docker", "run", "--rm", "--name", f"bt_{out.name}_{seed}", "--cpus", str(a.cpus), "--memory", a.memory,
-           "--memory-swap", a.memory, "--pids-limit", "4096",
-           "-v", f"{docker_path(ROOT)}:/work:ro", "-v", f"{docker_path(out)}:/out", "-w", "/work", IMAGE,
-           "python", "-u", "-m", "round8.backtest.session", "--field", "/out/field.json", "--seed", str(seed),
-           "--out", f"/out/s{seed}", "--intervals", str(a.intervals), "--hidden", a.hidden, "--mode", a.mode]
+    args = ["--seed", str(seed), "--intervals", str(a.intervals), "--hidden", a.hidden, "--mode", a.mode,
+            "--port", str(8765 + idx if a.native else 8765)]
+    if a.native:
+        # Linux without Docker: the same session driver, under a systemd scope with the job's CPU quota and memory cap
+        # (the quota is CPU time, not pinning, as docker --cpus). Without systemd-run it runs unconfined (warned once).
+        py = a.python or sys.executable
+        cmd = [py, "-u", "-m", "round8.backtest.session", "--field", str(out / "field.json"), "--out", str(sdir), *args]
+        if a.cpuset:
+            slot = SLOTS.get()
+            cmd = ["taskset", "-c", slot, *cmd]
+        elif shutil.which("systemd-run"):
+            cmd = ["systemd-run", "--user", "--scope", "--quiet", "-p", f"CPUQuota={int(a.cpus * 100)}%",
+                   "-p", f"MemoryMax={a.memory.upper().rstrip('B')}", *cmd]
+    else:
+        cmd = ["docker", "run", "--rm", "--name", f"bt_{out.name}_{seed}", "--cpus", str(a.cpus), "--memory", a.memory,
+               "--memory-swap", a.memory, "--pids-limit", "4096",
+               "-v", f"{docker_path(ROOT)}:/work:ro", "-v", f"{docker_path(out)}:/out", "-w", "/work", IMAGE,
+               "python", "-u", "-m", "round8.backtest.session", "--field", "/out/field.json", "--out", f"/out/s{seed}", *args]
     if a.interval:
         cmd += ["--interval", str(a.interval)]
     if a.keep_audit:
         cmd += ["--keep-audit"]
+    if a.profile_exchange:
+        cmd += ["--profile-exchange"]
     t = time.time()
-    with open(sdir / "docker.log", "w") as log:
-        rc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT).returncode
-    return seed, f"rc {rc} in {time.time() - t:.0f} s"
+    try:
+        with open(sdir / "docker.log", "w") as log:
+            rc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=ROOT,
+                                env={**os.environ, "PYTHONPATH": str(ROOT)}).returncode
+    finally:
+        if a.native and a.cpuset:
+            SLOTS.put(slot)
+    return seed, f"rc {rc} in {time.time() - t:.0f} s" + (f" on CPUs {slot}" if a.native and a.cpuset else "")
 
 
 def run(a):
@@ -90,6 +138,13 @@ def run(a):
     out = Path(a.out).resolve(); out.mkdir(parents=True, exist_ok=True)
     (out / "field.json").write_text(json.dumps(field, indent=1))
     (out / "run.json").write_text(json.dumps(vars(a), indent=1))
+    global SLOTS
+    if a.native and a.cpuset:
+        SLOTS = cpu_slots(a.cpuset, a.parallel, a.cpus)
+    elif a.native and not shutil.which("systemd-run"):
+        print("! systemd-run not found: sessions run WITHOUT the 6-CPU quota and memory cap", flush=True)
+    if a.native and a.parallel * a.cpus > (os.cpu_count() or 1):
+        print(f"! {a.parallel} x {a.cpus:g} CPUs > {os.cpu_count()} on this machine: parallel sessions will compete", flush=True)
     seeds = [a.seed0 + i for i in range(a.sessions)]
     print(f"{len(seeds)} session(s), {a.parallel} at a time, {a.intervals} intervals each -> {out}", flush=True)
     with ThreadPoolExecutor(a.parallel) as pool:
@@ -201,6 +256,12 @@ def main():
             q.add_argument("--parallel", type=int, default=1)
             q.add_argument("--memory", default="16g")
             q.add_argument("--keep-audit", action="store_true")
+            q.add_argument("--profile-exchange", action="store_true")
+            q.add_argument("--native", action="store_true", help="Linux without Docker: run sessions directly (systemd-run quota)")
+            q.add_argument("--python", default=None, help="--native: the Python 3.12.13 interpreter to use (default: this one)")
+            q.add_argument("--cpuset", default=None, help="--native: confine each session to its own CPUs with taskset: 'auto' "
+                           "(--cpus logical CPUs on distinct physical cores per concurrent session) or 'LIST;LIST;...'. Use it "
+                           "where systemd --user scopes do not survive logout (no linger)")
     a = p.parse_args()
     {"build": build, "run": run, "report": report}[a.cmd](a)
 

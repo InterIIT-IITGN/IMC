@@ -1,0 +1,20 @@
+== round8/strategies/akshit_r8.py
+  ✓ pre-flight passed with 272 warning(s) about money-losing choices (listed above)
+== round8/strategies/bhavay_r8.py
+  ✓ pre-flight passed with 272 warning(s) about money-losing choices (listed above)
+== round8/strategies/harsh_r8.py
+  ✓ pre-flight passed with 272 warning(s) about money-losing choices (listed above)
+== round8/strategies/sayeed_r8.py
+  ✓ pre-flight passed with 260 warning(s) about money-losing choices (listed above)
+== round8/strategies/akshit_r8_tuned.py
+  ✓ pre-flight passed with 270 warning(s) about money-losing choices (listed above)
+== round8/strategies/bhavay_r8_tuned.py
+  ✓ pre-flight passed with 272 warning(s) about money-losing choices (listed above)
+== round8/strategies/harsh_r8_tuned.py
+  ✓ pre-flight passed with 272 warning(s) about money-losing choices (listed above)
+== round8/strategies/sayeed_r8_tuned.py
+  ✓ pre-flight passed with 260 warning(s) about money-losing choices (listed above)
+== round8/strategies/kalp_r8_r6set.py
+  ✓ pre-flight passed with 357 warning(s) about money-losing choices (listed above)
+== round8/strategies/kalp_r8_r6set_tuned.py
+  ✓ pre-flight passed with 375 warning(s) about money-losing choices (listed above)
