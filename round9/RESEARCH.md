@@ -109,3 +109,15 @@ Interim A (3 sessions): raj_v3 1st on points (4,128) and on PnL (126k); on the R
 (harsh_v2 -73, qpos -185, v2_qpos -195, L2c20 -240, g15 -595, best_r9 -819, harsh_v1 -928). Reaction ~340 ms on this
 4-CPU container (as in the R8 run here; slower than live).
 3. Pre-flight, freeze `round9/final_submission/3089_round9.py`.
+
+## Status 2026-11-29 20:45 UTC
+
+- Field A stopped at 6 sessions (the container restarted at ~16:37 and killed session 7; set aside in
+  `out/bt9_a_excluded/`). Paired vs raj_v3 on the R7 live table: v2_qpos +40, qpos -56, L2c20 -113, harsh_v2 -123,
+  g15 -309, best_r9 -672, harsh_v1 -728. raj_v3 highest PnL (133.8k).
+- Field B (seeds 971000.., run in tracked 3-session blocks), 3 sessions: raj_v3 1st on points (4,584, P(1st) 0.74) and
+  on PnL (122.8k). Live table vs raj_v3: harsh_v2 -170, g25 -189, skew30 -234, g30 -240, lf50 -353, v2_qpos -409,
+  ob10 -639. Smaller book, more skew, a bigger flow budget and bigger bonuses all trail so far.
+- **Provisional final: `round9/final_submission/3089_round9.py` = `round9/strategies/raj_r9_v3.py`** (raj_v3 with R9
+  rules, roster from the train half, horizon 5). Pre-flight passed (226 warnings about quotes through the market: the
+  flow-buying quotes, as in R8).
