@@ -47,6 +47,13 @@
   "params": {}
  },
  {
+  "name": "v2_qpos",
+  "file": "round9/strategies/harsh_r9_v2.py",
+  "params": {
+   "q_pos": 3.0
+  }
+ },
+ {
   "name": "crowd0",
   "file": "round9/strategies/kalp_r9_core.py",
   "params": {
@@ -172,11 +179,6 @@
  },
  {
   "name": "impact09",
-  "file": "examples/impact_dealer.py",
-  "params": {}
- },
- {
-  "name": "impact10",
   "file": "examples/impact_dealer.py",
   "params": {}
  }
