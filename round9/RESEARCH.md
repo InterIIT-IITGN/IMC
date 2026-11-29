@@ -42,6 +42,29 @@ Scripts: `round9/analysis/compare_rounds.py r8 r9` (every section; output `analy
 - The bot embeds the TRAIN-half roster (`round9/constants_r9.json`). The backtester's truth is the whole-history roster.
 - Signal: accuracy-weighted flow vs the fair move, corr 0.069 at 5 intervals (R8 0.070).
 
+## Where we stand (official tables R1-R7; R8 results not out yet, 2026-11-29)
+
+Cumulative after R7 (`r7/cumulative_scores.csv`): 1. 7882 11,035.6, 2. 7669 10,914.6, 3. 5709 10,214.2, 4. 2792 9,779.1,
+**5. us 8,440.4**. R8 and R9 are worth up to 5,000 each: closing a 2,600-point gap to 1st needs ~1,300 more than 7882 in each
+of the last two rounds, i.e. winning the rounds outright, not a safe 3rd.
+
+How the Rounds 6-7 winners scored (per session = official totals / 100):
+
+| round | team | PnL | notional | orders | points (PnL / vol / orders) |
+| --- | --- | ---: | ---: | ---: | --- |
+| R7 1st | 7882 | 73.2k | 12.2M | 3.8k | 2,287 / 1,042 / 766 = 4,095 |
+| R7 1st PnL | 5709 | 95.6k | 5.8M | 1.8k | 2,500 / 399 / 532 = 3,431 |
+| R7 flow leaders | 2477 / 2792 | 40.6k / 29.2k | 14.0M / 17.6M | 7.2k / 6.9k | orders 1,250 / volume 1,250 |
+| R7 us (5th) | 3089 | 52.8k | 11.6M | 3.9k | 1,210 / 945 / 853 = 3,008 |
+| R6 1st | 7882 | 115.2k | 17.6M | 5.9k | 4,473 |
+| R6 us (3rd) | 3089 | 106.2k | 5.0M | 1.8k | 3,381 |
+
+- The round winner is near the top of all three rankings at once; the PnL ranks at the top are tight (R7: 95.6k, 73.2k, 72.7k,
+  71.1k) while flow ranks spread wide (orders 0.8k to 7.2k a session). Each step at the top is worth ~8 % of a weight.
+- Every team's flow loses money (R7: −23 bps of notional on average), so the question is only its price; flow bought at ~1 %
+  PnL per 3 % flow is a points gain around raj_v3 (Harsh's `live_points.py`, R7 table).
+- Eligibility was never close for us (R7 P(session > 0) 0.98).
+
 ## What we know going in (R6-R8)
 
 1. **raj_v3 (our R8 submission) is the best base in real time.** Kalp's real-time backtester (the kit's exchange and runner,
