@@ -34,7 +34,7 @@ def build():
     else:
         os.environ["RFQ_DEMO_DATA"] = str(here / f"{rn}_data.csv")
         os.environ["RFQ_DEMO_RFQ_HISTORY"] = str(here / f"{rn}_rfqs.csv")
-    hidden = AsModule(settings(json.loads(os.environ.get("BT_HIDDEN", "{}"))))
+    hidden = AsModule(settings(json.loads(os.environ.get("BT_HIDDEN", "{}")), rn))
     specs = ex.PRODUCT_SPECS
     if float(hidden.HALF_LIFE_MULT) != 1.0:          # live half-lives differ from the kit's (published and applied alike)
         specs = {p: {**v, "impact_half_life": round(float(v["impact_half_life"]) * float(hidden.HALF_LIFE_MULT), 4)}

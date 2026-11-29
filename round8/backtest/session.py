@@ -140,7 +140,7 @@ def main():
     assert len(set(names)) == len(names), "dealer names must be unique"
     out = Path(a.out); (out / "logs").mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="bt_session_"))
-    hidden = settings(json.loads(a.hidden))
+    hidden = settings(json.loads(a.hidden), a.round)
     t0 = time.time()
     n_int = a.intervals
     if a.mode == "live":
