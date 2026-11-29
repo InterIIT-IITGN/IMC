@@ -121,3 +121,28 @@ Interim A (3 sessions): raj_v3 1st on points (4,128) and on PnL (126k); on the R
 - **Provisional final: `round9/final_submission/3089_round9.py` = `round9/strategies/raj_r9_v3.py`** (raj_v3 with R9
   rules, roster from the train half, horizon 5). Pre-flight passed (226 warnings about quotes through the market: the
   flow-buying quotes, as in R8).
+
+## Verdict 2026-11-30 00:00 UTC: submit raj_v3 (`round9/final_submission/3089_round9.py`)
+
+Real-time backtester only, 4-CPU container, R9 hidden settings (kit impact half-lives, IMPACT_CAP [0.002, 0.010]),
+23-bot fields. Saved: `round9/results/` (reports, live-table points, fields, per-session summaries).
+
+- Field A (6 sessions) + field B (9 sessions), every session healthy (no breaches, halts or reconnects; reaction ~330 ms).
+- Field B, 9 sessions: raj_v3 1st on points (4,086, P(1st) 0.41; harsh_v2 3,878, 0.38). Paired vs raj_v3:
+
+| variant | dPnL (t) | dorders (t) | R7 live table vs raj_v3 |
+| --- | ---: | ---: | ---: |
+| harsh_v2 | -3.7k (-0.3) | +3 % (+0.3) | +17 |
+| raj_ob10 (order / volume bonus 10) | -5.3k (-0.5) | -3 % | -89 |
+| v2_qpos | -21.8k (-2.6) | +19 % (+2.5) | -70 |
+| raj_lf50 (flow budget 0.5, cap 0.8) | -17.3k (-1.8) | +5 % | -113 |
+| raj_g25 (smaller book) | -2.6k (-0.3) | -8 % | -128 |
+| raj_skew30 | +0.8k (+0.1) | -9 % | -128 |
+| raj_g30 (smaller book) | -13.9k (-2.1) | -5 % | -241 |
+
+- Pooled A + B (15 paired sessions): harsh_v2 -10.5k PnL (t -1.2), +6 % orders, -53 live-table points; v2_qpos -19.3k
+  (t -2.5), +21 % orders (t +3.9), +29 % notional (t +6.7), +29 live-table points on the grid average but -297 at g 2.0
+  and +314 at g 1.5: a coin flip that depends on how strong the live field is, and 7th instead of 4th on PnL.
+- Book size: gamma 1.5 (bigger) -17.7k (t -4.1), 2.5 -2.6k, 3.0 -13.9k (t -2.1): R8's 2.0 still fits R9.
+- No variant beats raj_v3 with any confidence; raj_v3 has the highest PnL in both fields and the best P(1st) in its own
+  field. Final = raj_v3 port (pre-flight passed).
