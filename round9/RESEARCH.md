@@ -100,5 +100,12 @@ How the Rounds 6-7 winners scored (per session = official totals / 100):
 
 1. Real-time field A (`round9/fields/bt9_a.json`, 30 sessions, seeds 970000.., 4-CPU container): raj_v3 port vs book gamma
    1.5, q_pos 3 (with and without the x1.3 budget), harsh_v2, L2c20, and best_r9 / harsh_v1 as fast rivals.
-2. Field B: the winners of A combined, plus whatever A suggests.
+2. Field B (`round9/fields/bt9_b.json`, after 10 sessions of A): `book_gamma` divides the book's size, and gamma 1.5 (a
+   BIGGER book) lost 27k / session after 3 sessions of A (t -14.5), so B tries a smaller book (gamma 2.5, 3.0) and cheaper
+   ways to buy flow inside raj_v3 (flow budget 0.5 / cap 0.8, order and volume bonus 10, inventory skew 30), against
+   raj_v3 and harsh_v2.
+
+Interim A (3 sessions): raj_v3 1st on points (4,128) and on PnL (126k); on the R7 live table every variant trails it
+(harsh_v2 -73, qpos -185, v2_qpos -195, L2c20 -240, g15 -595, best_r9 -819, harsh_v1 -928). Reaction ~340 ms on this
+4-CPU container (as in the R8 run here; slower than live).
 3. Pre-flight, freeze `round9/final_submission/3089_round9.py`.
