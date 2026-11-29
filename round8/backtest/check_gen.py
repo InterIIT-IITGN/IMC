@@ -38,28 +38,31 @@ def stats(products, H, rfq_path, fit, horizon_rows=(40, 50, 60, 70, 80)):
         acc[h] = {cid: float(agree[c[ok] == cid].mean()) for cid in sorted(set(c))}
     dev = {h: sum(abs(v - .5) for v in a.values() if abs(v - .5) > .03) for h, a in acc.items()}
     out["horizon peak (rows)"] = max(dev, key=dev.get)
-    out["smart acc @60 (EL5P/WL2X/HL4I)"] = "/".join(f"{acc[60][k]:.3f}" for k in ("EL5P", "WL2X", "HL4I"))
-    out["dumb acc @60 (FI8G/MH8G/WC5L)"] = "/".join(f"{acc[60][k]:.3f}" for k in ("FI8G", "MH8G", "WC5L"))
+    hz = max(dev, key=dev.get)
+    ids = sorted(acc[hz], key=acc[hz].get)
+    out["smart acc @peak (top 3)"] = " ".join(f"{k}:{acc[hz][k]:.3f}" for k in ids[-3:])
+    out["dumb acc @peak (bottom 3)"] = " ".join(f"{k}:{acc[hz][k]:.3f}" for k in ids[:3])
     return out
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--seeds", type=int, default=3)
+    p.add_argument("--round", default="r8")
     a = p.parse_args()
-    fit = Fit("r8")
+    fit = Fit(a.round)
     root = Path(__file__).resolve().parents[2]
-    res = {"history": stats(fit.products, fit.H, root / "r8" / "r8_rfqs.csv", fit)}
+    res = {"history": stats(fit.products, fit.H, root / a.round / f"{a.round}_rfqs.csv", fit)}
     with tempfile.TemporaryDirectory() as d:
         for s in range(a.seeds):
             o = Path(d) / str(s)
-            write_session(o, 1000 + s, 400, settings(), fit=fit)
+            write_session(o, 1000 + s, 400, settings(rn=a.round), rn=a.round, fit=fit)
             products, H = read_history(o / "data.csv")
             res[f"seed {1000 + s}"] = stats(products, H, o / "rfqs.csv", fit)
     keys = list(res["history"])
-    print(f"{'':36}" + "".join(f"{k:>22}" for k in res))
+    print(f"{'':36}" + "".join(f"{k:>34}" for k in res))
     for k in keys:
-        print(f"{k:36}" + "".join(f"{(f'{v[k]:.4g}' if isinstance(v[k], float) else str(v[k])):>22}" for v in res.values()))
+        print(f"{k:36}" + "".join(f"{(f'{v[k]:.4g}' if isinstance(v[k], float) else str(v[k])):>34}" for v in res.values()))
 
 
 if __name__ == "__main__":

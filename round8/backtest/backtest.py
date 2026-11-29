@@ -95,7 +95,7 @@ def one(a, out, seed, idx):
     if sdir.exists():
         shutil.rmtree(sdir)
     sdir.mkdir(parents=True)
-    args = ["--seed", str(seed), "--intervals", str(a.intervals), "--hidden", a.hidden, "--mode", a.mode,
+    args = ["--seed", str(seed), "--intervals", str(a.intervals), "--hidden", a.hidden, "--mode", a.mode, "--round", a.round,
             "--port", str(8765 + idx if a.native else 8765)]
     if a.native:
         # Linux without Docker: the same session driver, under a systemd scope with the job's CPU quota and memory cap
@@ -252,6 +252,7 @@ def main():
             q.add_argument("--intervals", type=int, default=400)
             q.add_argument("--interval", type=float, default=None, help="seconds per interval; leave unset (5 s, live)")
             q.add_argument("--hidden", default="{}", help="JSON overrides of hidden_live.py")
+            q.add_argument("--round", default="r8", help="kit folder: r8 or r9 (products, history fit, hidden defaults)")
             q.add_argument("--mode", default="live", choices=("live", "history"))
             q.add_argument("--parallel", type=int, default=1)
             q.add_argument("--memory", default="16g")
