@@ -33,6 +33,7 @@ def one(d, fit, rn):
                     usecols=["interval_id", "dealer_id", "counterparty", "customer_id", "product_id", "side", "quantity",
                              "price", "reference_price"])
     t = t[t.counterparty != "exchange"].copy()
+    t["quantity"] = t.quantity.round().astype(int)     # trades.csv writes floats
     hit = set()
     ev = os.path.join(d, "events.csv")
     if os.path.exists(ev):

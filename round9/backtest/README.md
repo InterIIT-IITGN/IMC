@@ -1,6 +1,6 @@
 # Round 9 real-time backtest: how to run it (Linux workstation, Docker)
 
-Status 2026-11-30: the code in this commit is UNTESTED. Nothing here has been executed yet; `run_k1.sh` runs the tests first and
+Status 2026-11-30: smoke-tested on a laptop (tests, pre-flight, 12-interval session), no results yet. `run_k1.sh` runs all checks first and
 stops at the first failure. Deadline for the R9 submission: 4 December 2026. One session takes ~35 min.
 
 ```

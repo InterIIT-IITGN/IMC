@@ -259,7 +259,7 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
 
 - Products `T001`-`T300`, RFQ cap 300, fee 2 bps, customer horizon 5. Kit code unchanged. Baseline: `round9/strategies/raj_r9_v3.py`.
 - Backtester: `--round r9` is now the default. How to run on a workstation: `round9/backtest/README.md`.
-- Hypothesis under test (`make_kalp.py` -> `kalp_r9_v1`, NOT yet run): raj_v3 never quotes below -40 bps, but live R7 cleared at a
+- Hypothesis under test (`make_kalp.py` -> `kalp_r9_v1`, smoke-tested only): raj_v3 never quotes below -40 bps, but live R7 cleared at a
   median -44 to -57 bps on size 2 (2477: -74 to -98 on independents). The smallest 25 % of R9 orders are 1.4 % of notional, so order
   points are cheap there. Earlier fields had no rivals that deep; `make_live_field.py` adds them.
 - Run nothing heavy on Kalp's laptop: workstation only.
