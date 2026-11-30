@@ -18,7 +18,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "round8", "analysis", "live"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "round8", "analysis", "live"))
 from extract import TBUCKETS, load_specs  # noqa: E402
 
 SMART = {"EL5P", "WL2X", "HL4I"}
@@ -36,7 +36,7 @@ def one(d, specs, lks):
     t = pd.read_csv(os.path.join(d, "trades.csv"), usecols=["trade_no", "time_utc", "interval_id", "price_version", "dealer_id",
                                                            "counterparty", "customer_id", "product_id", "side", "quantity",
                                                            "price", "fee", "reference_price"])
-    t["ts"] = pd.to_datetime(t.time_utc, format="ISO8601").astype("int64") / 1e9
+    t["ts"] = (pd.to_datetime(t.time_utc, format="ISO8601", utc=True) - pd.Timestamp(0, tz="UTC")) / pd.Timedelta(seconds=1)   # unit-safe (pandas 3 parses to ms)
     t["ts"] -= t.ts.min()
     t["sgn"] = np.where(t.side == "BUY", 1.0, -1.0)
     t["ex"] = t.counterparty == "exchange"
