@@ -1,4 +1,4 @@
-"""Our best estimates of Round 8's hidden settings (the live ones are not published).
+"""Our best estimates of the hidden settings of Rounds 8 and 9 (`settings(rn=...)`) (the live ones are not published).
 
 Every value can be overridden per run: backtest.py --hidden '{"LIMIT_BPS": [1, 10]}'.
 

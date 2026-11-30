@@ -48,7 +48,7 @@ def stats(products, H, rfq_path, fit, horizon_rows=(40, 50, 60, 70, 80)):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--seeds", type=int, default=3)
-    p.add_argument("--round", default="r8")
+    p.add_argument("--round", default="r9")
     a = p.parse_args()
     fit = Fit(a.round)
     root = Path(__file__).resolve().parents[2]

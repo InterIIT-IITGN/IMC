@@ -39,3 +39,17 @@ def test_points_match_the_official_r7_table():
     pts = points_for(table, 23)
     for r in rows:
         assert abs(pts[r["team"]] - float(r["total_points"])) < 0.02, r["team"]
+
+
+def test_r9_settings_match_the_r9_kit():
+    from r9.r9_exchange import ROUND_INFO
+    from round8.backtest.gen_session import Fit
+    from round8.backtest.hidden_live import settings
+    s = settings(rn="r9")
+    ids = {r["customer_id"] for r in csv.DictReader(open(ROOT / "r9" / "r9_rfqs.csv"))}
+    assert set(s["ROSTER"]) == ids and len(ids) == 12
+    assert s["HORIZON_INTERVALS"] == 5 and ROUND_INFO["MAX_RFQS_PER_INTERVAL"] == 300
+    assert s["EVENT_RULES"][0]["latest"] <= ROUND_INFO["NUM_INTERVALS"]
+    fit = Fit("r9")
+    assert len(fit.products) == 300 and fit.products[0] == "T001"
+    assert len({round(x, 12) for x in s["IMPACT_CAP"]}) == 2 and s["IMPACT_CAP"] == [0.002, 0.010]

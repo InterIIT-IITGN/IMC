@@ -128,7 +128,7 @@ def main():
     p.add_argument("--interval", type=float, default=None, help="seconds per interval (live: 5; only change it for smoke tests)")
     p.add_argument("--hidden", default="{}")
     p.add_argument("--mode", default="live", choices=("live", "history"))
-    p.add_argument("--round", default="r8")
+    p.add_argument("--round", default="r9")
     p.add_argument("--start-timeout", type=float, default=180.0)
     p.add_argument("--keep-audit", action="store_true")
     p.add_argument("--port", type=int, default=8765)

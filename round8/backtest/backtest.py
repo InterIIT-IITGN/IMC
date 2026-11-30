@@ -1,4 +1,4 @@
-"""Round 8 backtester: every session is one Linux container with the live job's machine, running the kit's exchange and runner.
+"""Round 8-9 backtester (default --round r9): every session is one Linux container with the live job's machine, running the kit's exchange and runner.
 
     python round8/backtest/backtest.py build                                   # docker image (once)
     python round8/backtest/backtest.py run --field FIELD.json --sessions 20 --out round8/results/bt1
@@ -8,7 +8,7 @@
 FIELD.json: a list of 23 {"name": "3089", "file": "round8/strategies/my_bot.py", "params": {}} (files inside the repository,
 which is mounted read-only; a bot may import only the standard library, numpy, rfq.sdk and its own folder, as live).
 
-Per session (round8/backtest/session.py): a fresh 400-interval session generated from the R8 history fit (gen_session.py, hidden
+Per session (round8/backtest/session.py): a fresh 400-interval session generated from the round's history fit (--round, default r9; gen_session.py, hidden
 settings in hidden_live.py), the kit's exchange with broadcast updates in random order, all bots connected through
 rfq.runner --isolate. Container: --cpus 6 (quota, no pinning) --memory 16g, Python 3.12.13, numpy 2.3.5, websockets 16.0, BLAS 1
 thread. A session takes ~35 min of wall time (400 x 5 s): it runs in real time, because timing is what is being tested.
@@ -252,7 +252,7 @@ def main():
             q.add_argument("--intervals", type=int, default=400)
             q.add_argument("--interval", type=float, default=None, help="seconds per interval; leave unset (5 s, live)")
             q.add_argument("--hidden", default="{}", help="JSON overrides of hidden_live.py")
-            q.add_argument("--round", default="r8", help="kit folder: r8 or r9 (products, history fit, hidden defaults)")
+            q.add_argument("--round", default="r9", help="kit folder: r8 or r9 (products, history fit, hidden defaults)")
             q.add_argument("--mode", default="live", choices=("live", "history"))
             q.add_argument("--parallel", type=int, default=1)
             q.add_argument("--memory", default="16g")

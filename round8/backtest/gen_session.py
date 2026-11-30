@@ -135,7 +135,7 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--intervals", type=int, default=400)
     p.add_argument("--hidden", default="{}", help="JSON overrides of round8/backtest/hidden_live.py")
-    p.add_argument("--round", default="r8")
+    p.add_argument("--round", default="r9")
     a = p.parse_args()
     print(json.dumps(write_session(a.out, a.seed, a.intervals, settings(json.loads(a.hidden)), a.round)))
 
