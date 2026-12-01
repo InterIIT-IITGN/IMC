@@ -97,6 +97,8 @@ def one(a, out, seed, idx):
     sdir.mkdir(parents=True)
     args = ["--seed", str(seed), "--intervals", str(a.intervals), "--hidden", a.hidden, "--mode", a.mode, "--round", a.round,
             "--port", str(8765 + idx if a.native else 8765)]
+    if a.r9_training_only:
+        args.append("--r9-training-only")
     if a.native:
         # Linux without Docker: the same session driver, under a systemd scope with the job's CPU quota and memory cap
         # (the quota is CPU time, not pinning, as docker --cpus). Without systemd-run it runs unconfined (warned once).
@@ -254,6 +256,8 @@ def main():
             q.add_argument("--hidden", default="{}", help="JSON overrides of hidden_live.py")
             q.add_argument("--round", default="r9", help="kit folder: r8 or r9 (products, history fit, hidden defaults)")
             q.add_argument("--mode", default="live", choices=("live", "history"))
+            q.add_argument("--r9-training-only", action="store_true",
+                           help="fit only the R9 training rows and use the training-half roster")
             q.add_argument("--parallel", type=int, default=1)
             q.add_argument("--memory", default="16g")
             q.add_argument("--keep-audit", action="store_true")

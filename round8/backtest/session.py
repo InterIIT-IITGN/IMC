@@ -128,6 +128,8 @@ def main():
     p.add_argument("--interval", type=float, default=None, help="seconds per interval (live: 5; only change it for smoke tests)")
     p.add_argument("--hidden", default="{}")
     p.add_argument("--mode", default="live", choices=("live", "history"))
+    p.add_argument("--r9-training-only", action="store_true",
+                   help="fit only the first 1500 R9 price rows and use the training-half roster")
     p.add_argument("--round", default="r9")
     p.add_argument("--start-timeout", type=float, default=180.0)
     p.add_argument("--keep-audit", action="store_true")
@@ -141,10 +143,22 @@ def main():
     out = Path(a.out); (out / "logs").mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="bt_session_"))
     hidden = settings(json.loads(a.hidden), a.round)
+    if a.r9_training_only:
+        if a.round != "r9" or a.mode != "live":
+            p.error("--r9-training-only requires --round r9 and --mode live")
+        # The baseline embeds the team's training-half roster. Do not read
+        # the all-history roster or the reserved historical RFQs.
+        import ast
+        source = (ROOT / "round9/strategies/raj_r9_v3.py").read_text(encoding="utf-8")
+        assigns = (n for n in ast.parse(source).body if isinstance(n, ast.Assign))
+        roster = next(n.value for n in assigns if any(isinstance(t, ast.Name) and t.id == "ROSTER" for t in n.targets))
+        hidden["ROSTER"] = ast.literal_eval(roster)
     t0 = time.time()
     n_int = a.intervals
     if a.mode == "live":
-        truth = write_session(work / "data", a.seed, n_int, hidden, a.round)
+        truth = write_session(work / "data", a.seed, n_int, hidden, a.round,
+                              max_history_rows=1500 if a.r9_training_only else None)
+        truth["training_only"] = a.r9_training_only
     else:
         n_int = min(n_int, 297)        # the history has 3,001 rows: 297 intervals + close window + settlement delay
         truth = {"mode": "history", "intervals": n_int}
@@ -152,7 +166,8 @@ def main():
     tokens = {n: secrets.token_hex(8) for n in names}
     (work / "dealers.json").write_text(json.dumps(tokens))
     env = {**os.environ, **THREAD_ENV, "PYTHONUNBUFFERED": "1", "PYTHONDONTWRITEBYTECODE": "1",
-           "BT_ROUND": a.round, "BT_MODE": a.mode, "BT_DATA_DIR": str(work / "data"), "BT_HIDDEN": a.hidden,
+           "BT_ROUND": a.round, "BT_MODE": a.mode, "BT_DATA_DIR": str(work / "data"),
+           "BT_HIDDEN": json.dumps(hidden) if a.r9_training_only else a.hidden,
            "BT_DEALERS": str(work / "dealers.json"), "PYTHONPATH": str(ROOT)}
     exout = work / "exchange"
     prof = ["-m", "cProfile", "-o", str(work / "exchange.prof")] if a.profile_exchange else []

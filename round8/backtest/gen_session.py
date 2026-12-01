@@ -18,6 +18,7 @@ fitted on the published history (r8/r8_data.csv), and the kit's ReplayPrices / R
 import argparse
 import csv
 import json
+from itertools import islice
 from pathlib import Path
 
 import numpy as np
@@ -42,19 +43,20 @@ def read_rules(path):
     return rules
 
 
-def read_history(path):
+def read_history(path, max_rows=None):
     with open(path, newline="", encoding="utf-8-sig") as f:
         reader = csv.reader(f)
         header = next(reader)
         products = header[3:]
-        rows = np.array([[float(x) for x in r[3:]] for r in reader])
+        selected = reader if max_rows is None else islice(reader, max_rows)
+        rows = np.array([[float(x) for x in r[3:]] for r in selected])
     return products, rows
 
 
 class Fit:
-    def __init__(self, rn="r8"):
+    def __init__(self, rn="r8", max_history_rows=None):
         self.rn = rn
-        self.products, self.H = read_history(ROOT / rn / f"{rn}_data.csv")
+        self.products, self.H = read_history(ROOT / rn / f"{rn}_data.csv", max_history_rows)
         self.rules = read_rules(ROOT / rn / f"{rn}_settlement_rules.csv")
         self.col = {p: i for i, p in enumerate(self.products)}
         self.indep = [p for p in self.products if p not in self.rules]
@@ -106,8 +108,8 @@ def generate(fit, seed, n_int, horizon, roster, rfq_max, settle_delay=1):
     return P, orders, start
 
 
-def write_session(out, seed, n_int, hidden, rn="r8", fit=None):
-    fit = fit or Fit(rn)
+def write_session(out, seed, n_int, hidden, rn="r8", fit=None, max_history_rows=None):
+    fit = fit or Fit(rn, max_history_rows)
     import importlib
     info = importlib.import_module(f"{rn}.{rn}_exchange").ROUND_INFO
     P, orders, start = generate(fit, seed, n_int, int(hidden["HORIZON_INTERVALS"]), hidden["ROSTER"], info["MAX_RFQS_PER_INTERVAL"],
