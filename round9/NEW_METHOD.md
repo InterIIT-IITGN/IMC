@@ -121,6 +121,24 @@ reason is that the trigger is alpha − X: our expected move for a heavily trade
 push, because the crowd uses the same estimate, while the clean move that follows is only ~10 + 0.45 × push.
 `fade_alpha_w` (< 1) shrinks alpha for the fade decision only.
 
+### Field C, 6 sessions (2026-12-01; `round9/results/bt9_c_report.txt`, `bt9_c_live_points.txt`)
+
+Every session healthy (rc 0, no breaches, halts or stops for our bots). Paired vs raj_v3:
+
+| variant | dPnL | t | ahead | d orders / session | live-table points (d vs raj_v3) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| fade (40 bps, k 0.5) | +14.3k | +2.9 | 5/6 | +392 | 4,029 (+338) |
+| fade_agg (30 bps, k 1) | -1.1k | -0.2 | 3/6 | -83 | 3,708 (+17) |
+| raj_ob10 | +6.2k | +0.8 | 4/6 | +11 | +48 |
+| raj_g25 | +1.3k | +0.1 | 2/6 | +121 | +37 |
+| raj_skew30 | -2.7k | -0.2 | 3/6 | +198 | +37 |
+| harsh_v2 | -12.6k | -1.8 | 2/6 | +148 | -113 |
+| v2_qpos | -10.7k | -1.5 | 2/6 | +1,584 | +177 |
+
+The default fade keeps its lead at 6 sessions, but the clean-price valuation at 3 sessions put its own fades at about zero,
+so most of the lead is still unexplained (book placement noise or a side effect of the fade on the book). It needs a field
+of its own before it can replace raj_v3.
+
 Field D (`round9/fields/bt9_d.json`, after 6 sessions of C):
 - **Base and rivals:** raj_v3, raj_ob10, harsh_v2 and v2_qpos.
 - **Fade variants:**
