@@ -169,7 +169,8 @@ class Dealer:
                  cust_mix=False, mix_pi=0.9, mix_tau1=None, mix_mu2=0.0, mix_tau2=1.0, theta_lag=0, theta_dil=0.753,
                  bridge=True, cust_lag=0, mix_clip=False, mix_min_prec=0.0, mix_mode="center", trace=False,
                  size_learn=True, size_cuts=(700.0, 1700.0, 4800.0), cost_cap=2.0, base_floor_bps=40.0,
-                 cap_adapt=False, cap_lo=0.5, cap_hi=6.0, cap_step=0.03):
+                 cap_adapt=False, cap_lo=0.5, cap_hi=6.0, cap_step=0.03,
+                 cap_sep=False, small_frac=0.08, small_per_k=10.0):
         # cust_lag 1 (signal agent, R8): score each customer against the fair one interval BEFORE its RFQs arrived and
         # undo the dilution (theta_dil): faster dealers' book trades on those RFQs are in the fair of the RFQ interval's
         # own open, which makes every customer look ~0.4x as informed as it is from a late seat (probe_inf_s23.txt).
@@ -260,6 +261,8 @@ class Dealer:
         self.cost_cap = float(cost_cap); self.base_floor = float(base_floor_bps)
         self.cap_adapt = bool(cap_adapt); self.cap_lo = float(cap_lo); self.cap_hi = float(cap_hi)
         self.cap_step = float(cap_step)
+        self.cap_sep = bool(cap_sep); self.small_frac = float(small_frac); self.small_per_k = float(small_per_k)
+        self.small_pnl = 0.0; self._cap_on = True      # the cap's own spending; whether it is still allowed
         self.book_stop = book_stop             # no new book trades in the last few intervals
         self.h = int(horizon)                  # intervals over which a customer's information plays out
         self.alpha_scale = alpha_scale         # 1 = trust the measured accuracies fully
@@ -1259,7 +1262,11 @@ class Dealer:
                         st[0] += 1.0; st[1] += float(px) * q; st[2] += (e + alpha) * fair * q / 1e4
             if traded:                                     # we won: the best rival was somewhere beyond our edge
                 if mine is not None:
-                    self.flow_pnl += (mine + alpha) * notional / 1e4      # what this fill should earn (or cost) us
+                    if self.cap_sep and mine < -self.base_floor:   # the cap's extra depth has its own budget
+                        self.small_pnl += (mine + self.base_floor) * notional / 1e4
+                        self.flow_pnl += (alpha - self.base_floor) * notional / 1e4
+                    else:
+                        self.flow_pnl += (mine + alpha) * notional / 1e4      # what this fill should earn (or cost) us
                     self.n_fills += 1
                     r = round(mine)
                     censored[(_G0 if r < _G0 else (_G1 if r > _G1 else r)) - _G0] += 1.0
@@ -1397,6 +1404,8 @@ class Dealer:
                 self.lam = min(self.boost_max, max(self.lam, 0.05) * 1.15)
             else:
                 self.lam *= 0.7
+            if self.cap_sep:
+                self._cap_on = -self.small_pnl < self.small_frac * max(0.0, float(pnl)) + self.small_per_k * k
         bonus = self.lam * (self.flow_bonus_bps / self.tilt + self.tilt * self.order_bonus / notional * 1e4)
         value = alpha + inventory + bonus
         # edge that maximises (edge + value) x P(win) x P(accept)
@@ -1404,7 +1413,8 @@ class Dealer:
         score *= self._p_win_rows(cs, m, rq)
         score *= self.p_accept
         # deepest edge allowed per RFQ: base_floor bps, or cost_cap currency on the whole order if that is deeper
-        flo = np.minimum(-GRID[0], np.maximum(self.base_floor, self.cost_cap / notional * 1e4))
+        scap = self.cost_cap if self._cap_on else 0.0
+        flo = np.minimum(-GRID[0], np.maximum(self.base_floor, scap / notional * 1e4))
         score[GRID[None, :] < -flo[:, None]] = -1e18
         best = score.argmax(1)
         edge = GRID[best]

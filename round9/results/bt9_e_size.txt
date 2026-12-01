@@ -1,0 +1,25 @@
+
+6 sessions; RFQs / session 58675; filled 92.6%
+
+| bucket | RFQs / s | filled | winner edge p10 / p50 / p90 (bps) | raj_v3 fills / s, p50 edge | sz_learn fills / s, p50 edge | sz_c2 fills / s, p50 edge | sz_c4 fills / s, p50 edge | sz_dyn fills / s, p50 edge | top winners (fills / s) |
+|---|---:|---:|---|---|---|---|---|---|---|
+| Q1 <=678 | 14549 | 100% | -164 / -64 / -40 | 211, -48 | 347, -48 | 1484, -78 | 3435, -97 | 3454, -106 | sz_dyn 3454, sz_c4 3435, sz_c2 1484, crowd5 1119 |
+| Q2 <=1682 | 14374 | 99% | -64 / -43 / -23 | 796, -46 | 1060, -45 | 700, -47 | 994, -51 | 2162, -57 | sz_dyn 2162, crowd5 1840, crowd3 1486, crowd4 1149 |
+| Q3 <=4823 | 15103 | 94% | -56 / -37 / -8 | 1270, -42 | 1666, -40 | 1112, -43 | 827, -42 | 863, -41 | sz_learn 1666, v2_qpos 1628, fade_agg 1623, raj_v3 1270 |
+| Q4 larger | 14650 | 78% | -53 / -21 / 3 | 961, -37 | 1018, -34 | 783, -37 | 708, -35 | 664, -29 | v2_qpos 1390, fade_agg 1260, harsh_v2 1071, sz_learn 1018 |
+
+Cost of beating the field: per bucket, the winning edge's quantiles in CURRENCY per order (+ = the winner paid)
+
+| bucket | median notional | cost p50 | cost p90 | cost to beat p90 winner by 5 bps |
+|---|---:|---:|---:|---:|
+| Q1 <=678 | 350 | 2.38 | 4.67 | 5.91 |
+| Q2 <=1682 | 1081 | 4.69 | 7.26 | 7.39 |
+| Q3 <=4823 | 2718 | 8.76 | 17.62 | 16.36 |
+| Q4 larger | 10273 | 19.80 | 80.92 | 54.40 |
+
+Per bucket and session: RFQs nobody filled / filled by others than the listed bots
+
+Q1 <=678: unfilled 10, others 5608
+Q2 <=1682: unfilled 203, others 8460
+Q3 <=4823: unfilled 864, others 8500
+Q4 larger: unfilled 3256, others 7260
