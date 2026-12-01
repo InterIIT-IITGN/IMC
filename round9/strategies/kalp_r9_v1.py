@@ -166,7 +166,7 @@ class Dealer:
                  gate_mode="ratio", gate_tau=0.5, gate_b0=1.0, gate_scale=1.0, gate_floor=0.5, roster_band=0.0,
                  floor_info=True, floor_z=0.0,
                  rival_track=True, rival_w=1.0, rival_same=10, rival_margin=0.15, gap_split=True,
-                 grid_lo=-40.0, rival_key="cust", edge_beta=False, beta_max=1.0,
+                 grid_lo=-40.0, rival_key="cust", edge_beta=False, beta_max=1.5, q_alpha=1.0, order_val_max=None, flow_val_max=None, l2_cut=None,
                  cust_mix=False, mix_pi=0.9, mix_tau1=None, mix_mu2=0.0, mix_tau2=1.0, theta_lag=0, theta_dil=0.753,
                  bridge=True, cust_lag=0, mix_clip=False, mix_min_prec=0.0, mix_mode="center", trace=False):
         # cust_lag 1 (signal agent, R8): score each customer against the fair one interval BEFORE its RFQs arrived and
@@ -207,6 +207,10 @@ class Dealer:
         self.grid = np.concatenate([self.glo + 4.0 * np.arange(self.nc), GRID])
         self.rival_key = rival_key; self._ks = None
         self.edge_beta = bool(edge_beta); self.beta_max = float(beta_max)
+        self.q_alpha = float(q_alpha)          # weight of the expected move in a quote's value
+        self.order_val_max = order_val_max     # caps on what one filled order (currency) / one unit of notional (bps) is worth
+        self.flow_val_max = flow_val_max
+        self.l2_cut = l2_cut                   # refuse RFQs whose expected move against us exceeds this (bps)
         self.eb = [0.0] * 5                    # weights, sums of alpha, edge, alpha^2, alpha x edge (winning rivals)
         self.b_edge = 0.0
         self.gap_w = gap_w                     # weight of the fair-vs-screen gap in the book's edge
@@ -1199,7 +1203,7 @@ class Dealer:
 
     def _learn_slope(self, alpha, e):
         """Regress the winning rival edge on our alpha (exponential memory, ~2,000 results); b_edge = -slope in [0, max]."""
-        if not -100.0 < alpha < 100.0 or not -250.0 < e < 60.0:
+        if not -100.0 < alpha < 100.0 or not -150.0 < e < 60.0:
             return
         s = self.eb; f = 0.9995
         s[0] = f * s[0] + 1.0; s[1] = f * s[1] + alpha; s[2] = f * s[2] + e
@@ -1426,8 +1430,16 @@ class Dealer:
                 self.lam = min(self.boost_max, max(self.lam, 0.05) * 1.15)
             else:
                 self.lam *= 0.7
-        bonus = self.lam * (self.flow_bonus_bps / self.tilt + self.tilt * self.order_bonus / notional * 1e4)
-        value = alpha + inventory + bonus
+        fb = self.lam * self.flow_bonus_bps / self.tilt
+        ob = self.lam * self.tilt * self.order_bonus
+        if self.flow_val_max is not None:
+            fb = min(fb, self.flow_val_max)
+        if self.order_val_max is not None:
+            ob = min(ob, self.order_val_max)
+        bonus = fb + ob / notional * 1e4
+        value = self.q_alpha * alpha + inventory + bonus
+        if self.l2_cut is not None:
+            value = np.where(alpha < -self.l2_cut, -1e6, value)
         # edge that maximises (edge + value) x P(win) x P(accept)
         kr = self._ks
         if kr is None or kr[0] is not rq:              # keys of this interval's RFQs, computed once per parse

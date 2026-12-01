@@ -5,6 +5,7 @@
 Every earlier field filled the top with siblings that never quote below -40 bps, while live R7 cleared at a median -57 bps on
 size 2. A deep quote would win every small RFQ in those fields. Rivals here (params of kalp_r9_v1):
   deepO / deepB / deepV   flow buyers: order-heavy (like 2477 / 5624), balanced (9786), volume-heavy (2792)
+  gapper                  trades all interval long (like 5709 / 2152 in R8)
   pnl1 / pnl2             profit first, little flow (like 5709 / 3962)
   crowd0-5                the mixed6 crowd (kalp_r9_core)
 The rest are kit impact_dealers. Check the clearing edges with round9/analysis/edge_report.py against live R7.
@@ -18,13 +19,14 @@ sys.path.insert(0, str(ROOT))
 from round8.fields.make_bt_field import CROWDS  # noqa: E402
 
 K = "round9/strategies/kalp_r9_v1.py"
-DEEP = {"grid_lo": -200.0, "rival_key": "class"}
+DEEP = {"grid_lo": -400.0, "rival_key": "class", "edge_beta": True, "order_val_max": 10.0, "flow_val_max": 40.0, "skew_bps": 8.0}
 RIVALS = [
-    ("deepO", {**DEEP, "order_bonus": 12.0, "flow_bonus_bps": 3.0, "loss_frac": 0.4, "book_gamma": 3.0}),
+    ("deepO", {**DEEP, "order_bonus": 12.0, "order_val_max": 15.0, "flow_bonus_bps": 3.0, "loss_frac": 0.4, "book_gamma": 3.0}),
     ("deepB", {**DEEP, "book_gamma": 2.5}),
-    ("deepV", {**DEEP, "order_bonus": 3.0, "flow_bonus_bps": 10.0, "loss_frac": 0.5, "book_gamma": 3.0}),
+    ("deepV", {**DEEP, "order_bonus": 3.0, "flow_bonus_bps": 10.0, "flow_val_max": 60.0, "loss_frac": 0.5, "book_gamma": 3.0}),
     ("pnl1", {"loss_frac": 0.1, "flow_adapt": False, "book_gamma": 2.5}),
     ("pnl2", {"loss_frac": 0.1, "flow_adapt": False, "book_gamma": 1.5}),
+    ("gapper", {**DEEP, "gap_k": 0.4, "gap_margin_bps": 3.0}),
 ]
 
 

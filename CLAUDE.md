@@ -259,9 +259,14 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
 
 - Products `T001`-`T300`, RFQ cap 300, fee 2 bps, customer horizon 5. Kit code unchanged. Baseline: `round9/strategies/raj_r9_v3.py`.
 - Backtester: `--round r9` is now the default. How to run on a workstation: `round9/backtest/README.md`.
-- Hypothesis under test (`make_kalp.py` -> `kalp_r9_v1`, smoke-tested only): raj_v3 never quotes below -40 bps, but live R7 cleared at a
-  median -44 to -57 bps on size 2 (2477: -74 to -98 on independents). The smallest 25 % of R9 orders are 1.4 % of notional, so order
-  points are cheap there. Earlier fields had no rivals that deep; `make_live_field.py` adds them.
+- **R8 official (`r8/scoring.csv`): 6th, 2,682** (PnL 136k = 7th, volume 1.64B = 5th, orders 289k = 10th); 1st 5709 4,376. Cumulative 5th,
+  11,122 (1st 7882 14,750, 4th 2792 12,333).
+- Live R8 sessions (`round9/analysis/live8.py`, organisers' sessions.zip, 2 sessions): (1) orders under $800 are 34 % of all fills, we won
+  0.6 % of them (raj_v3 stops at -40 bps; winners clear under $200 at -170 to -275); (2) our customer fills are adversely selected:
+  edge -29 and 12-interval fair move -16 bps, against 7882 -29 / +19 and 5709 -50 / +27; (3) the PnL leaders trade all interval in small
+  lots and pay 3-7 bps of impact, we pay 16; (4) fading a push is NOT tradable screen to screen (+4-6 bps on pushes > 60 bps, cost 8-10).
+- Under test (`make_kalp.py` -> `kalp_r9_v1`, field `round9/backtest/run_k2.sh`): grid to -400, clearing curves per customer class x order
+  size, rivals' edge vs our alpha, capped bonuses, lower inventory skew, alpha weight, gap trades. No real-time result yet.
 - Run nothing heavy on Kalp's laptop: workstation only.
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)

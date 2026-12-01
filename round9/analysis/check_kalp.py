@@ -54,7 +54,9 @@ def play(name, params, n):
 a = argparse.ArgumentParser(); a.add_argument("--intervals", type=int, default=60); n = a.parse_args().intervals
 base = play("raj_r9_v3", {}, n); ok = True
 D = {"grid_lo": -200}; C = {"rival_key": "class"}
-for tag, p in (("same", {}), ("deep", D), ("key", C), ("deepkey", {**D, **C}), ("all", {**D, **C, "edge_beta": True})):
+for tag, p in (("same", {}), ("deep", D), ("key", C), ("deepkey", {**D, **C}), ("all", {**D, **C, "edge_beta": True}),
+               ("v2", {"grid_lo": -400, **C, "edge_beta": True, "skew_bps": 8, "q_alpha": 1.5, "order_val_max": 10, "flow_val_max": 40, "gap_k": 0.2,
+                       "gap_margin_bps": 5, "l2_cut": 30})):
     r = play("kalp_r9_v1", p, n); b = r[0]
     print(f"{tag:8s} errors {b.failed}  identical-to-raj {r[1] == base[1]}  won {r[2]}  deeper than -45: {r[3]} of {r[4]}  "
           f"b_edge {b.b_edge:.2f}  keys {b._nR}  quote ms p50 {r[5]:.2f} p99 {r[6]:.2f}")

@@ -1,6 +1,6 @@
 # Round 9 real-time backtest: how to run it (Linux workstation, Docker)
 
-Status 2026-11-30: smoke-tested on a laptop (tests, pre-flight, 12-interval session), no results yet. `run_k1.sh` runs all checks first and
+Status 2026-11-30: smoke-tested on a laptop (tests, pre-flight, 12-interval session), no results yet. `run_k2.sh` runs all checks first and
 stops at the first failure. Deadline for the R9 submission: 4 December 2026. One session takes ~35 min.
 
 ```
@@ -9,16 +9,16 @@ python3 round8/backtest/backtest.py build         # only if the image imc-r8-bac
 docker build -t imc-r8-sim -f round9/backtest/Dockerfile round9/backtest      # only if imc-r8-sim is missing
 uptime; docker ps                                 # the machine must be quiet: results are timing-sensitive
 mkdir -p out
-setsid nohup bash round9/backtest/run_k1.sh > out/k1.log 2>&1 < /dev/null &
-tail -f out/k1.log
+setsid nohup bash round9/backtest/run_k2.sh > out/k2.log 2>&1 < /dev/null &
+tail -f out/k2.log
 ```
 
-- Defaults: 30 sessions, 4 at a time (6 CPUs each, needs ~26 free cores), seeds 980000.. Change with `SESSIONS=100 PAR=5 bash ...`.
+- Defaults: 30 sessions, 4 at a time (6 CPUs each, needs ~26 free cores), seeds 990000.. Change with `SESSIONS=100 PAR=5 bash ...`.
   Fewer cores: PAR = (cores - 2) / 6.
 - The machine stops half way: run the same command again, finished sessions are skipped.
-- Progress, any time: `python3 round8/backtest/backtest.py report --out round9/results/bt9_k1 --us k_all`
-- **Send back:** `out/k1.log`, `round9/results/k1_live_points.txt`, `round9/results/k1_edges.txt`, and the whole
-  `round9/results/bt9_k1/` folder (git-ignored; zip it).
+- Progress, any time: `python3 round8/backtest/backtest.py report --out round9/results/bt9_k2 --us k_sk8`
+- **Send back:** `out/k2.log`, `round9/results/k2_live_points.txt`, `round9/results/k2_edges.txt`, and the whole
+  `round9/results/bt9_k2/` folder (git-ignored; zip it).
 - Offline machine, on a laptop with the repo: `git bundle create kalp_r9.bundle origin/kalp_r9`, copy it over, then
   `git fetch kalp_r9.bundle origin/kalp_r9 && git checkout -b kalp_r9 FETCH_HEAD`.
   Images: `docker save imc-r8-backtest imc-r8-sim | gzip > images.tgz`, then `docker load < images.tgz`.

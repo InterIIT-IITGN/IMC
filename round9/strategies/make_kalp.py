@@ -7,6 +7,8 @@ Quote-engine options. With the defaults kalp_r9_v1 behaves like raj_r9_v3 (grid 
               embedded accuracy) x notional bucket: live clearing edges depend on size far more than on who asks.
   edge_beta   rivals see the same RFQ signal, so their edge moves with our alpha. True: learn the slope b online and learn
               the clearing curve in the frame e + b x alpha.
+  q_alpha, l2_cut            weight of our expected move in the quote value; refuse fills with a worse expected move
+  order_val_max, flow_val_max  caps on the bonuses (the controller's lam reaches 20: without a cap it would pay any price)
 """
 from pathlib import Path
 
@@ -20,13 +22,17 @@ def rep(old, new, n=1):
     src = src.replace(old, new)
 
 
-rep('cust_mix=False, mix_pi=0.9,', 'grid_lo=-40.0, rival_key="cust", edge_beta=False, beta_max=1.0,\n                 cust_mix=False, mix_pi=0.9,')
+rep('cust_mix=False, mix_pi=0.9,', 'grid_lo=-40.0, rival_key="cust", edge_beta=False, beta_max=1.5, q_alpha=1.0, order_val_max=None, flow_val_max=None, l2_cut=None,\n                 cust_mix=False, mix_pi=0.9,')
 rep('        self.gap_w = gap_w ', '''        # --- quote engine options (make_kalp.py)
         self.nc = max(0, int(round((GRID[0] - grid_lo) / 4.0)))      # coarse bins below GRID[0], 4 bps apart
         self.glo = float(GRID[0]) - 4.0 * self.nc
         self.grid = np.concatenate([self.glo + 4.0 * np.arange(self.nc), GRID])
         self.rival_key = rival_key; self._ks = None
         self.edge_beta = bool(edge_beta); self.beta_max = float(beta_max)
+        self.q_alpha = float(q_alpha)          # weight of the expected move in a quote's value
+        self.order_val_max = order_val_max     # caps on what one filled order (currency) / one unit of notional (bps) is worth
+        self.flow_val_max = flow_val_max
+        self.l2_cut = l2_cut                   # refuse RFQs whose expected move against us exceeds this (bps)
         self.eb = [0.0] * 5                    # weights, sums of alpha, edge, alpha^2, alpha x edge (winning rivals)
         self.b_edge = 0.0
         self.gap_w = gap_w ''')
@@ -62,7 +68,7 @@ rep('    def _rival(self, c):\n', '''    def _bin(self, e):
 
     def _learn_slope(self, alpha, e):
         """Regress the winning rival edge on our alpha (exponential memory, ~2,000 results); b_edge = -slope in [0, max]."""
-        if not -100.0 < alpha < 100.0 or not -250.0 < e < 60.0:
+        if not -100.0 < alpha < 100.0 or not -150.0 < e < 60.0:
             return
         s = self.eb; f = 0.9995
         s[0] = f * s[0] + 1.0; s[1] = f * s[1] + alpha; s[2] = f * s[2] + e
@@ -87,6 +93,21 @@ rep('''                r = round(e)
                 if self.edge_beta:
                     self._learn_slope(alpha, e)''')
 rep('censored[int(self.accept_lo - GRID[0])] += 1.0', 'censored[self._bin(self.accept_lo + sh)] += 1.0')
+# quote value: alpha weight, capped bonuses, adverse cut
+rep('        bonus = self.lam * (self.flow_bonus_bps / self.tilt + self.tilt * self.order_bonus / notional * 1e4)' + chr(10),
+    """        fb = self.lam * self.flow_bonus_bps / self.tilt
+        ob = self.lam * self.tilt * self.order_bonus
+        if self.flow_val_max is not None:
+            fb = min(fb, self.flow_val_max)
+        if self.order_val_max is not None:
+            ob = min(ob, self.order_val_max)
+        bonus = fb + ob / notional * 1e4
+""")
+rep('        value = alpha + inventory + bonus' + chr(10),
+    """        value = self.q_alpha * alpha + inventory + bonus
+        if self.l2_cut is not None:
+            value = np.where(alpha < -self.l2_cut, -1e6, value)
+""")
 # quote: keys instead of customers, the wider grid, the shifted curve
 rep('        score = GRID[None, :] + value[:, None]\n        score *= self._p_win_rows(cs, m, rq)\n',
     '''        kr = self._ks
