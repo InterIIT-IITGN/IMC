@@ -113,3 +113,6 @@ Next, field F (`round9/fields/bt9_f.json`): `cap_sep` charges the cap's extra de
 (8 % of PnL + 10 per interval; the cap is off while it is spent), so the large orders keep their bonus. Candidates:
 raj_v3, sz_learn, sz_c2s, sz_c4s, sz_dyns (the three cap variants with cap_sep), fade (the default from field C),
 harsh_v2, v2_qpos.
+The rebuilt file passed the twin check again: with the new options off, 0 differences from raj_v3 over 32 book, 411 quote
+and 353 hedge calls; with cap 2 + cap_sep + cap_adapt it ran the 30-interval demo with no errors.
+Field F block 1: seeds 975000-975002.
