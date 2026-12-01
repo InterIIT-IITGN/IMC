@@ -1,0 +1,66 @@
+{
+ "v3": [
+  "round8/final_submission/3089_round8.py",
+  {}
+ ],
+ "gk10": [
+  "round8/final_submission/3089_round8.py",
+  {
+   "gap_k": 0.1
+  }
+ ],
+ "gk15": [
+  "round8/final_submission/3089_round8.py",
+  {
+   "gap_k": 0.15
+  }
+ ],
+ "gk35": [
+  "round8/final_submission/3089_round8.py",
+  {
+   "gap_k": 0.35
+  }
+ ],
+ "gk25m0": [
+  "round8/final_submission/3089_round8.py",
+  {
+   "gap_k": 0.25,
+   "gap_margin_bps": 0
+  }
+ ],
+ "gk25m2": [
+  "round8/final_submission/3089_round8.py",
+  {
+   "gap_k": 0.25,
+   "gap_margin_bps": 2
+  }
+ ],
+ "gk25n1": [
+  "round8/final_submission/3089_round8.py",
+  {
+   "gap_k": 0.25,
+   "gap_min": 1
+  }
+ ],
+ "gk25n4": [
+  "round8/final_submission/3089_round8.py",
+  {
+   "gap_k": 0.25,
+   "gap_min": 4
+  }
+ ],
+ "gk25e5": [
+  "round8/final_submission/3089_round8.py",
+  {
+   "gap_k": 0.25,
+   "end_intervals": 5
+  }
+ ],
+ "gk25g25": [
+  "round8/final_submission/3089_round8.py",
+  {
+   "gap_k": 0.25,
+   "book_gamma": 2.5
+  }
+ ]
+}

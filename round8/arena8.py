@@ -110,6 +110,9 @@ def window(H, start_int):
         pass
     w = W()
     w.P = H.P[10 * start_int:]
+    if isinstance(H.rfqs, list):            # pandas-free history (kit6 fallback): a list of namedtuples
+        w.rfqs = type(H.rfqs)(r._replace(interval_id=r.interval_id - start_int) for r in H.rfqs if r.interval_id > start_int)
+        return w
     rf = H.rfqs[H.rfqs.interval_id > start_int].copy()
     rf["interval_id"] = rf["interval_id"] - start_int
     w.rfqs = rf

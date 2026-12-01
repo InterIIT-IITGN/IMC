@@ -138,8 +138,27 @@ def load_round(name="r6"):
 
 
 def load_history(K, folder=R6, prefix="r6"):
-    import pandas as pd
     H = History()
+    try:
+        import pandas as pd
+    except Exception:                       # pandas blocked on some machines: standard-library fallback
+        import csv
+        from collections import namedtuple
+
+        class _Rows(list):
+            def itertuples(self, index=False):
+                return iter(self)
+        with open(folder / f"{prefix}_data.csv", newline="") as f:
+            rd = csv.reader(f)
+            head = next(rd)
+            cols = [head.index(p) for p in K.products]
+            H.P = np.array([[float(r[c]) for c in cols] for r in rd], dtype=float)
+        with open(folder / f"{prefix}_rfqs.csv", newline="") as f:
+            rd = csv.DictReader(f)
+            Row = namedtuple("Row", rd.fieldnames)
+            conv = {"interval_id": int, "quantity": float}
+            H.rfqs = _Rows(Row(**{k: conv.get(k, str)(v) for k, v in r.items()}) for r in rd)
+        return H
     d = pd.read_csv(folder / f"{prefix}_data.csv")
     H.P = d[K.products].to_numpy(dtype=float)
     H.rfqs = pd.read_csv(folder / f"{prefix}_rfqs.csv")
