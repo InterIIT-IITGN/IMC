@@ -117,31 +117,41 @@ The rebuilt file passed the twin check again: with the new options off, 0 differ
 and 353 hedge calls; with cap 2 + cap_sep + cap_adapt it ran the 30-interval demo with no errors.
 Field F block 1: seeds 975000-975002.
 
-### Field F, 3 sessions (2026-12-01; seeds 975000-975002)
+### Field F, 6 sessions (2026-12-01; seeds 975000-975005; `round9/results/bt9_f_*`)
 
 Every session healthy (rc 0; no breaches, halts, stops or rejections for our bots; reaction p50 ~290-300 ms). Paired vs
 raj_v3, per session:
 
 | variant | dPnL | t | ahead | d orders | t | d notional | t | live-table points (d vs raj_v3) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| sz_learn | +9.1k | +4.2 | 3/3 | +204 | +0.5 | -0.0M | -0.0 | 3,770 (+79) |
-| sz_c2s (cap 2, own budget) | +25.8k | +3.9 | 3/3 | +2,101 | +6.1 | +3.3M | +2.1 | 4,218 (+527) |
-| sz_c4s (cap 4, own budget) | +17.7k | +1.0 | 2/3 | +5,704 | +9.5 | +5.5M | +2.6 | 4,344 (+653) |
-| sz_dyns (adaptive, own budget) | +4.0k | +0.4 | 2/3 | +4,141 | +2.2 | +0.3M | +0.1 | 3,967 (+276) |
-| fade | +32.1k | +1.3 | 2/3 | +440 | +2.1 | +2.4M | +2.1 | 4,115 (+423) |
-| harsh_v2 | +2.9k | +0.3 | 2/3 | +337 | +0.5 | +2.0M | +0.8 | +58 |
-| v2_qpos | +1.1k | +0.1 | 2/3 | +1,575 | +2.8 | +9.9M | +2.9 | +328 |
+| sz_learn | -8.3k | -0.9 | 3/6 | -433 | -1.1 | -3.1M | -2.0 | 3,440 (-252) |
+| sz_c2s (cap 2, own budget) | +6.3k | +0.6 | 4/6 | +1,339 | +2.2 | +0.4M | +0.2 | 3,856 (+165) |
+| sz_c4s (cap 4, own budget) | +4.4k | +0.4 | 3/6 | +3,766 | +3.9 | +0.8M | +0.3 | 3,946 (+255) |
+| sz_dyns (adaptive, own budget) | -4.0k | -0.6 | 2/6 | +3,488 | +3.7 | -1.2M | -1.0 | 3,853 (+162) |
+| fade | +9.3k | +0.6 | 2/6 | -328 | -0.8 | -1.5M | -0.8 | 3,606 (-85) |
+| harsh_v2 | -4.9k | -0.8 | 2/6 | +453 | +1.2 | +1.5M | +1.0 | +23 |
+| v2_qpos | -15.0k | -1.5 | 2/6 | +978 | +2.5 | +7.5M | +3.8 | +60 |
 
 Fills per session by notional bucket (p50 edge vs the screen, bps):
 
 | bucket | winner edge p10 / p50 | raj_v3 | sz_learn | sz_c2s | sz_c4s | sz_dyns |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| <= 678 | -185 / -71 | 131 (-47) | 218 (-48) | 1,580 (-84) | 4,868 (-95) | 3,300 (-107) |
-| <= 1,682 | -64 / -43 | 691 (-47) | 782 (-46) | 926 (-46) | 1,572 (-50) | 2,125 (-57) |
-| <= 4,823 | -57 / -38 | 1,159 (-43) | 1,201 (-42) | 1,484 (-42) | 1,250 (-40) | 947 (-42) |
-| larger | -56 / -26 | 959 (-40) | 942 (-39) | 1,050 (-38) | 954 (-35) | 709 (-38) |
+| <= 678 | -159 / -63 | 233 (-46) | 243 (-47) | 1,642 (-79) | 3,954 (-93) | 3,232 (-98) |
+| <= 1,682 | -62 / -42 | 877 (-44) | 770 (-45) | 839 (-45) | 1,329 (-49) | 1,995 (-55) |
+| <= 4,823 | -56 / -36 | 1,296 (-41) | 1,135 (-41) | 1,327 (-41) | 1,088 (-39) | 963 (-39) |
+| larger | -54 / -20 | 1,014 (-36) | 838 (-37) | 952 (-36) | 816 (-31) | 718 (-32) |
 
-With its own budget the fixed cap keeps the large orders: sz_c2s and sz_c4s fill at least as many orders above 1,682 as
-raj_v3 and sz_learn, and gain notional as well as orders. The adaptive cap still loses large orders (it lowers the cap
-once we lead in fills, and its Q2 depth goes to -57 bps). The PnL gains are larger than the small-order cost could
-explain in either direction, so they are mostly the book's random place in the batch; 3 more sessions are running.
+What fields E and F say together (12 sessions):
+- **The fixed cap with its own budget is the robust gain.** sz_c4s: +3,766 orders a session (t +3.9), notional and PnL
+  unchanged within noise, +255 on the live table; sz_c2s: +1,339 orders, +165. In field E, without its own budget, the
+  same cap lost notional (sz_c4 -0.8M) and scored +180.
+- **The per-size learner alone does not hold up.** Field E: +854 orders (t +3.1), +2.0M; field F: -433 (t -1.1), -3.1M
+  (t -2.0). Its large-order gains in field E were not repeated. It is still needed for the cap: with the pooled curve a
+  small order looks won at the depth that wins a large one (~-60 bps) and would not be quoted deep enough. Field G tests
+  that directly (pool_c4s).
+- **The adaptive cap is worse than a fixed one** in both fields: it cuts the cap once we lead in fills, while live the
+  orders leader made 7.2k a session (R7), far above any rival in our fields.
+- The first block's large PnL gains (+26k / +18k) did not repeat; they were the book's random place in the batch.
+
+Field G (`round9/fields/bt9_g.json`, fresh seeds 976000..): raj_v3, sz_c4s, sz_c3s, sz_c6s, pool_c4s (cap 4 + own budget
+with the pooled learner), sz_c4s_wide (own budget 15 % of PnL + 20 per interval), harsh_v2, v2_qpos.
