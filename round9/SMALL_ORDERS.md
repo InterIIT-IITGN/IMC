@@ -116,3 +116,32 @@ harsh_v2, v2_qpos.
 The rebuilt file passed the twin check again: with the new options off, 0 differences from raj_v3 over 32 book, 411 quote
 and 353 hedge calls; with cap 2 + cap_sep + cap_adapt it ran the 30-interval demo with no errors.
 Field F block 1: seeds 975000-975002.
+
+### Field F, 3 sessions (2026-12-01; seeds 975000-975002)
+
+Every session healthy (rc 0; no breaches, halts, stops or rejections for our bots; reaction p50 ~290-300 ms). Paired vs
+raj_v3, per session:
+
+| variant | dPnL | t | ahead | d orders | t | d notional | t | live-table points (d vs raj_v3) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| sz_learn | +9.1k | +4.2 | 3/3 | +204 | +0.5 | -0.0M | -0.0 | 3,770 (+79) |
+| sz_c2s (cap 2, own budget) | +25.8k | +3.9 | 3/3 | +2,101 | +6.1 | +3.3M | +2.1 | 4,218 (+527) |
+| sz_c4s (cap 4, own budget) | +17.7k | +1.0 | 2/3 | +5,704 | +9.5 | +5.5M | +2.6 | 4,344 (+653) |
+| sz_dyns (adaptive, own budget) | +4.0k | +0.4 | 2/3 | +4,141 | +2.2 | +0.3M | +0.1 | 3,967 (+276) |
+| fade | +32.1k | +1.3 | 2/3 | +440 | +2.1 | +2.4M | +2.1 | 4,115 (+423) |
+| harsh_v2 | +2.9k | +0.3 | 2/3 | +337 | +0.5 | +2.0M | +0.8 | +58 |
+| v2_qpos | +1.1k | +0.1 | 2/3 | +1,575 | +2.8 | +9.9M | +2.9 | +328 |
+
+Fills per session by notional bucket (p50 edge vs the screen, bps):
+
+| bucket | winner edge p10 / p50 | raj_v3 | sz_learn | sz_c2s | sz_c4s | sz_dyns |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| <= 678 | -185 / -71 | 131 (-47) | 218 (-48) | 1,580 (-84) | 4,868 (-95) | 3,300 (-107) |
+| <= 1,682 | -64 / -43 | 691 (-47) | 782 (-46) | 926 (-46) | 1,572 (-50) | 2,125 (-57) |
+| <= 4,823 | -57 / -38 | 1,159 (-43) | 1,201 (-42) | 1,484 (-42) | 1,250 (-40) | 947 (-42) |
+| larger | -56 / -26 | 959 (-40) | 942 (-39) | 1,050 (-38) | 954 (-35) | 709 (-38) |
+
+With its own budget the fixed cap keeps the large orders: sz_c2s and sz_c4s fill at least as many orders above 1,682 as
+raj_v3 and sz_learn, and gain notional as well as orders. The adaptive cap still loses large orders (it lowers the cap
+once we lead in fills, and its Q2 depth goes to -57 bps). The PnL gains are larger than the small-order cost could
+explain in either direction, so they are mostly the book's random place in the batch; 3 more sessions are running.
