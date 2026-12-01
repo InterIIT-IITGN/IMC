@@ -35,3 +35,13 @@ round7/results/synth_data/
 
 # Bhavay: local-only strategy notes
 round7/bhavay_strategy_plan.md
+# Round 7 real-time race outputs (GBs of per-dealer logs and trades) and exported synthetic sessions (regenerable)
+round7/results/rt_race_*/
+round7/results/rt_synth400/
+round7/results/final500/*.log
+# Round 8 backtester session outputs
+round8/results/bt*/
+# Round 9 backtester session outputs
+round9/results/bt*/
+round8/results/ideas/bt_e15*/
+round8/results/ideas/fast.json

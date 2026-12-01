@@ -1,0 +1,25 @@
+{
+ "bhavay": {
+  "prior_strength": 1500.0
+ },
+ "harsh": {
+  "gate_scale": 1.25
+ },
+ "akshit": {
+  "skew_bps": 9.600000000000001,
+  "gate_from": 100000
+ },
+ "sayeed": {
+  "book_skew_bps": 17.5,
+  "gate_from": 100000,
+  "prior_strength": 1500.0,
+  "rebook": false
+ },
+ "kalp": {
+  "fade_k": 0.25,
+  "skew_bps": 10.0,
+  "order_bonus": 9.0,
+  "vol_bonus_bps": 9.0,
+  "end_intervals": 4
+ }
+}

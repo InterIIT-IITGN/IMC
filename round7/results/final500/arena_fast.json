@@ -1,0 +1,9 @@
+{"kalp_final": "round7/strategies/kalp_harsh_r7_fast.py",
+ "harsh": "round7/harsh/harsh_r7_v1_fast.py",
+ "akshit": ["round7/team_bots/bhavay_r7.py", {"rebook": false}],
+ "bhavay": "round7/team_bots/bhavay_r7.py",
+ "bhavay_close": "round7/team_bots/bhavay_r7_close.py",
+ "sayeed_new": "round7/team_bots/sayeed_r7_new.py",
+ "sayeed_old": "round7/strategies/kalp_sayeed_r7.py",
+ "raj_v1": "round7/raj/raj_r7_v1.py",
+ "raj_kA_end": "round7/raj/raj_r7_kA_end.py"}

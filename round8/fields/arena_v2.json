@@ -1,0 +1,10 @@
+{
+ "bhavay_r8": "round8/strategies/bhavay_r8.py",
+ "pnl_first": ["round8/strategies/bhavay_r8.py", {"loss_frac": 0.15, "lf_lo": 0.1, "lf_hi": 0.3, "flow_bonus_bps": 3.0, "order_bonus": 3.0}],
+ "flow_more": ["round8/strategies/bhavay_r8.py", {"loss_frac": 0.5, "lf_lo": 0.3, "lf_hi": 0.8, "boost_max": 30.0}],
+ "book_big": ["round8/strategies/bhavay_r8.py", {"book_gamma": 1.0, "rebook_gamma": 1.0}],
+ "book_small": ["round8/strategies/bhavay_r8.py", {"book_gamma": 2.2, "rebook_gamma": 2.2}],
+ "alpha_up": ["round8/strategies/bhavay_r8.py", {"alpha_scale": 1.25}],
+ "close_late": ["round8/strategies/bhavay_r8.py", {"end_intervals": 6, "book_stop": 3}],
+ "harsh_r8": "round8/strategies/harsh_r8.py"
+}

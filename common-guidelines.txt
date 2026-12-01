@@ -1,0 +1,24 @@
+Common guidelines for Rounds 7-9 (all teams)
+
+These directions apply to every team. Your own file has comments specific to your approach.
+
+Making money
+- Customer informedness: treat each customer as having a probability of being right about the next price move. Start near 50/50 and update it from what prices do after their requests. Win flow cheaply from customers likely to be wrong, and charge more to (or follow) customers likely to be right.
+- Trade against other dealers' impact: impact is shared and fades over time. When someone else's hedge pushes the screen away from the fair price, it tends to drift back, which is an opportunity, not just a cost.
+- Use customers to unwind: customer fills pay no exchange fee and cause no impact. Quoting tighter on the side that reduces your inventory is often cheaper than hedging on the exchange.
+- Settlement uses the fair price after a short delay, not the screen. Think about which positions are worth holding into the close.
+
+Pricing and sizing
+- Spread: let your quote width grow with the product's volatility, how long you expect to hold, and how much inventory you already carry.
+- Market impact: your trades walk the book and move the price. Value positions on the fair price, size trades so the gain beats fees plus impact, and spread large trades over several updates.
+- Hedge with the cheapest product: impact on independent products passes only a little to formula products, so compare the cost of each possible hedge.
+- Work in percentages of price: customer limits are a fraction of price, so quote widths, caps and edges should scale with price.
+
+Risk
+- Announced price events: widen spreads and cut inventory before an event window, so you are not near your limits when the move comes.
+- Keep headroom: max_risk is checked after every fill and trade, and repeated breaches stop your bot. Plan as if all your quotes in an interval could fill together.
+
+Process
+- Learn live: estimate customer accuracy, how fast impact fades and how much rivals spend during the session, starting from a sensible prior instead of fixed values from past rounds.
+- Decide what volume is worth: treat customer volume as a budget you set against PnL, not an afterthought.
+- Test against realistic rivals: include shared impact and opponents that spend like the live field in your simulator.
