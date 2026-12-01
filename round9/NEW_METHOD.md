@@ -102,4 +102,29 @@ Field C (`round9/fields/bt9_c.json`, seeds 972000.., 3-session tracked blocks):
 
 Smoke runs (24 and 30 intervals) were clean: no errors, stops or breaches, and normal customer orders.
 
-Results: _running_.
+### Field C, 3 sessions (2026-12-01)
+
+PnL paired vs raj_v3: fade +14.9k (t +4.1, 3/3 ahead), fade_agg −2.6k (t −0.2); on the R7 live table fade +317, fade_agg
++37 points. Every session healthy (no breaches, halts or stops).
+
+The PnL differences are mostly noise (the book's random place in the batch). Splitting each bot's own order batches (first
+action of an interval = book, later actions = fades) and valuing the fades on the exact clean prices (impact faded + clean
+5-interval move − walk − fee):
+
+| bot | fade units / session | impact faded | walk | clean m5 | value / session |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| fade (40 bps, k 0.5) | 7.2k | +10.9 | −4.5 | −4.8 | −1.2k |
+| fade_agg (30 bps, k 1) | 24.0k | +18.7 | −8.2 | +3.1 | **+15.4k** |
+
+The fade makes money, but far less than the opportunity (40-130k units of pushes beyond 35-50 bps a session). The likely
+reason is that the trigger is alpha − X: our expected move for a heavily traded product is about as large as the crowd's
+push, because the crowd uses the same estimate, while the clean move that follows is only ~10 + 0.45 × push.
+`fade_alpha_w` (< 1) shrinks alpha for the fade decision only.
+
+Field D (`round9/fields/bt9_d.json`, after 6 sessions of C):
+- **Base and rivals:** raj_v3, raj_ob10, harsh_v2 and v2_qpos.
+- **Fade variants:**
+  - fade_agg (the control from field C);
+  - fade_w06 (alpha weight 0.6);
+  - fade_w03 (weight 0.3, trigger 25 bps);
+  - fade_w06k5 (weight 0.6, half size).

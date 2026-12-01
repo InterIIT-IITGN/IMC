@@ -30,7 +30,7 @@ PATCHES = [
     ("                 bridge=True, cust_lag=0, mix_clip=False, mix_min_prec=0.0, mix_mode=\"center\", trace=False):\n",
      "                 bridge=True, cust_lag=0, mix_clip=False, mix_min_prec=0.0, mix_mode=\"center\", trace=False,\n"
      "                 fade_k=0.5, fade_min_bps=40.0, fade_margin_bps=6.0, fade_every=0.3, fade_max_lots=40,\n"
-     "                 fade_lot_min=1, fade_ttl=2.0):\n"),
+     "                 fade_lot_min=1, fade_ttl=2.0, fade_alpha_w=1.0):\n"),
     # 3. store them (after book_gamma, a line that exists once)
     ("        self.book_gamma = book_gamma           # 1 = size as if we were alone; larger = leave room for rivals / error\n",
      "        self.book_gamma = book_gamma           # 1 = size as if we were alone; larger = leave room for rivals / error\n"
@@ -38,7 +38,8 @@ PATCHES = [
      "        self.fade_k = float(fade_k); self.fade_min = fade_min_bps / 1e4; self.fade_margin = fade_margin_bps / 1e4\n"
      "        self.fade_every = float(fade_every); self.fade_max_lots = int(fade_max_lots); self.fade_lot_min = int(fade_lot_min)\n"
      "        self._fade_t = 0.0; self.fade_n = [0, 0, 0]      # calls, orders, lots\n"
-     "        self.fade_ttl = float(fade_ttl); self._fade_pend = []    # (time sent, product, signed lots): own reservation\n"),
+     "        self.fade_ttl = float(fade_ttl); self._fade_pend = []    # (time sent, product, signed lots): own reservation\n"
+     "        self.fade_alpha_w = float(fade_alpha_w)   # weight of our expected move in the fade's edge (< 1: shrunk)\n"),
     # 4. call it from hedge() mid-session, before the (default-off) gap path
     ("            if self.gap_k > 0 and self.book_k == self.k:\n"
      "                return self._gap(market, portfolio)\n"
@@ -66,7 +67,9 @@ PATCHES = [
         fair = self._fair(market)
         S = self.screen
         X = np.log(S / fair)                       # everyone's outstanding impact on each screen (ours included)
-        alpha = self.beta @ self.M                 # expected log move still to come (signed)
+        # expected log move still to come (signed). fade_alpha_w < 1 shrinks it for the fade decision only: on the exact
+        # clean prices of field B the move after a push X was ~10 bps + 0.45 X, smaller than the crowd's (and our) estimate
+        alpha = self.fade_alpha_w * (self.beta @ self.M)
         edge = alpha - X                           # log gain of one unit bought at the screen
         sgn = np.sign(edge)
         ok = (np.abs(X) >= self.fade_min) & (sgn == -np.sign(X))

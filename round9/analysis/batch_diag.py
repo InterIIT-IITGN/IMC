@@ -42,7 +42,8 @@ def one(d, fit, rn, bot, specs, caps):
     P, truth = clean_path(d, fit, rn)
     col = {p: i for i, p in enumerate(fit.products)}
     t = pd.read_csv(os.path.join(d, "trades.csv"), usecols=["time_utc", "interval_id", "dealer_id", "counterparty",
-                                                           "product_id", "side", "quantity", "price", "reference_price"])
+                                                           "product_id", "side", "quantity", "price", "reference_price",
+                                                           "action_id"])
     t = t[t.counterparty == "exchange"].copy()
     t["ts"] = (pd.to_datetime(t.time_utc, format="ISO8601", utc=True) - pd.Timestamp(0, tz="UTC")) / pd.Timedelta(seconds=1)   # unit-safe (pandas 3 parses to ms)
     t = t.sort_values("ts")
@@ -142,6 +143,23 @@ def one(d, fit, rn, bot, specs, caps):
                                                             follow_m3=float((s.d * (s.m3 - s.Xpost)).mean() * 1e4),
                                                             follow_m5=float((s.d * (s.m5 - s.Xpost)).mean() * 1e4),
                                                             move5=float((s.d * s.m5).mean() * 1e4))
+    # the bot's order batches: the first action of each interval is the book, later ones are intra-interval (fades, trims)
+    mine = t[t.dealer_id == bot].copy()
+    mine["act"] = mine.action_id.astype(str).str.split(":").str[0]
+    fa = mine.groupby("act").ts.min().rename("t_act")
+    mine = mine.join(fa, on="act")
+    mine["act_rank"] = mine.groupby("interval_id").t_act.rank(method="dense")
+    for name, s_ in (("book (1st action)", mine[mine.act_rank == 1]), ("later actions", mine[mine.act_rank > 1])):
+        if len(s_):
+            ww = s_.quantity
+            out[name] = dict(units=float(ww.sum()), prem=float(np.average(-s_.sgn * s_.X, weights=ww) * 1e4),
+                             slip=float(np.average(-s_.slip, weights=ww) * 1e4),
+                             m1=float(np.average(s_.sgn * s_.m1, weights=ww) * 1e4),
+                             m5=float(np.average(s_.sgn * s_.m5, weights=ww) * 1e4))
+            if name == "later actions":
+                px = s_.price.to_numpy()
+                gain = (s_.quantity * px * (-s_.sgn * s_.X + s_.sgn * s_.m5 - s_.slip.abs() - 2e-4)).sum()
+                out[name]["money_m5"] = float(gain)
     # the bot's fills after the batch (intra-interval trades), by time after the interval's first trade
     late = t[(t.dealer_id == bot) & (t.dt > 1.0)]
     for lo, hi in ((1.0, 1.5), (1.5, 2.5), (2.5, 5.5)):
@@ -181,7 +199,8 @@ def main():
     print("| rank | units / session | prem | slip | m1 | m5 |\n|---|---:|---:|---:|---:|---:|")
     for k, vs in A.items():
         print(f"| {k} | {np.mean([v['units'] for v in vs]):,.0f} | " +
-              " | ".join(f"{np.mean([v[x] for v in vs]):+.2f}" for x in ("prem", "slip", "m1", "m5")) + " |")
+              " | ".join(f"{np.mean([v[x] for v in vs]):+.2f}" for x in ("prem", "slip", "m1", "m5")) +
+              (f" | money (clean m5, after walk and fee) {np.mean([v['money_m5'] for v in vs]):+,.0f} / session" if "money_m5" in vs[0] else "") + " |")
     print("\n## After the batch: one unit in the crowd's direction at the post-batch screen (bps; fade = minus follow)\n")
     print("| crowd push | (interval, product) / session | mean push | follow m1 | follow m3 | follow m5 | clean move m5 |")
     print("|---|---:|---:|---:|---:|---:|---:|")
