@@ -7,6 +7,9 @@ Quote-engine options. With the defaults kalp_r9_v1 behaves like raj_r9_v3 (grid 
               embedded accuracy) x notional bucket: live clearing edges depend on size far more than on who asks.
   edge_beta   rivals see the same RFQ signal, so their edge moves with our alpha. True: learn the slope b online and learn
               the clearing curve in the frame e + b x alpha.
+  book_margin_bps            the opening book trades only what earns this much beyond the fee (live R8: our open trades netted 11-13 bps,
+                             7882 / 5709 / 5624 20-30 with smaller orders)
+  gap_k + gap_every, gap_skew, gap_alpha_w, gap_max_lots   small trades through the interval (the PnL leaders earn 5-9 bps after 1 s)
   q_alpha, l2_cut            weight of our expected move in the quote value; refuse fills with a worse expected move
   order_val_max, flow_val_max  caps on the bonuses (the controller's lam reaches 20: without a cap it would pay any price)
 """
@@ -22,7 +25,7 @@ def rep(old, new, n=1):
     src = src.replace(old, new)
 
 
-rep('cust_mix=False, mix_pi=0.9,', 'grid_lo=-40.0, rival_key="cust", edge_beta=False, beta_max=1.5, q_alpha=1.0, order_val_max=None, flow_val_max=None, l2_cut=None,\n                 cust_mix=False, mix_pi=0.9,')
+rep('cust_mix=False, mix_pi=0.9,', 'grid_lo=-40.0, rival_key="cust", edge_beta=False, beta_max=1.5, q_alpha=1.0, order_val_max=None, flow_val_max=None, l2_cut=None, book_margin_bps=0.0, gap_every=0.0, gap_skew=False, gap_alpha_w=1.0, gap_max_lots=0,\n                 cust_mix=False, mix_pi=0.9,')
 rep('        self.gap_w = gap_w ', '''        # --- quote engine options (make_kalp.py)
         self.nc = max(0, int(round((GRID[0] - grid_lo) / 4.0)))      # coarse bins below GRID[0], 4 bps apart
         self.glo = float(GRID[0]) - 4.0 * self.nc
@@ -32,6 +35,9 @@ rep('        self.gap_w = gap_w ', '''        # --- quote engine options (make_k
         self.q_alpha = float(q_alpha)          # weight of the expected move in a quote's value
         self.order_val_max = order_val_max     # caps on what one filled order (currency) / one unit of notional (bps) is worth
         self.flow_val_max = flow_val_max
+        self.book_margin = float(book_margin_bps) * 1e-4   # the book trades only what earns this beyond the fee
+        self.gap_every = float(gap_every); self._gap_t = 0.0; self._gap_pend = []   # seconds between gap evaluations (0 = every update)
+        self.gap_skew = bool(gap_skew); self.gap_alpha_w = float(gap_alpha_w); self.gap_max_lots = int(gap_max_lots)
         self.l2_cut = l2_cut                   # refuse RFQs whose expected move against us exceeds this (bps)
         self.eb = [0.0] * 5                    # weights, sums of alpha, edge, alpha^2, alpha x edge (winning rivals)
         self.b_edge = 0.0
@@ -93,6 +99,42 @@ rep('''                r = round(e)
                 if self.edge_beta:
                     self._learn_slope(alpha, e)''')
 rep('censored[int(self.accept_lo - GRID[0])] += 1.0', 'censored[self._bin(self.accept_lo + sh)] += 1.0')
+# execution: thresholds at the open, throttled small trades through the interval
+rep('        net = np.abs(edge) - self.fee                 # ... after the fee',
+    '        net = np.abs(edge) - self.fee - self.book_margin      # ... after the fee (and the margin)')
+rep('        fair = self._fair(market)' + chr(10) + '        S = self.screen' + chr(10) + '        edge = self.beta @ self.M + np.log(fair / S)' + chr(10),
+    '''        if self.gap_every > 0:
+            now = time.time()
+            if now - self._gap_t < self.gap_every:
+                return []
+            self._gap_t = now
+        fair = self._fair(market)
+        S = self.screen
+        edge = self.gap_alpha_w * (self.beta @ self.M) + np.log(fair / S)
+        if self.gap_skew:
+            ps = self._pos(portfolio)
+            lim = np.where(ps > 0, self.ilong1, self.ishort1)
+            edge = edge - self.book_skew * np.minimum(np.maximum(ps / lim, -1.0), 1.0)
+''')
+rep('        size = np.floor(self.gap_k * self.liq * net)' + chr(10),
+    '''        size = np.floor(self.gap_k * self.liq * net)
+        if self.gap_max_lots > 0:
+            size = np.minimum(size, self.gap_max_lots)
+''')
+# gap orders keep their own 2 s reservation: a rejected one must not hold the room the quotes need (Raj, NEW_METHOD.md)
+rep('        up = pos + self.q_up + self.infl_up' + chr(10) + '        dn = pos - self.q_dn - self.infl_dn' + chr(10),
+    '''        tn = time.time()
+        self._gap_pend = [x for x in self._gap_pend if tn - x[0] < 2.0]
+        up = pos + self.q_up + self.infl_up
+        dn = pos - self.q_dn - self.infl_dn
+        for _, j, q in self._gap_pend:
+            if q > 0:
+                up[j] += q
+            else:
+                dn[j] += q
+''')
+rep('up[i] += nlot; self.infl_up[i] += nlot', 'up[i] += nlot; self._gap_pend.append((tn, int(i), nlot))')
+rep('dn[i] -= nlot; self.infl_dn[i] += nlot', 'dn[i] -= nlot; self._gap_pend.append((tn, int(i), -nlot))')
 # quote value: alpha weight, capped bonuses, adverse cut
 rep('        bonus = self.lam * (self.flow_bonus_bps / self.tilt + self.tilt * self.order_bonus / notional * 1e4)' + chr(10),
     """        fb = self.lam * self.flow_bonus_bps / self.tilt

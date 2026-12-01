@@ -261,12 +261,16 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
 - Backtester: `--round r9` is now the default. How to run on a workstation: `round9/backtest/README.md`.
 - **R8 official (`r8/scoring.csv`): 6th, 2,682** (PnL 136k = 7th, volume 1.64B = 5th, orders 289k = 10th); 1st 5709 4,376. Cumulative 5th,
   11,122 (1st 7882 14,750, 4th 2792 12,333).
-- Live R8 sessions (`round9/analysis/live8.py`, organisers' sessions.zip, 2 sessions): (1) orders under $800 are 34 % of all fills, we won
-  0.6 % of them (raj_v3 stops at -40 bps; winners clear under $200 at -170 to -275); (2) our customer fills are adversely selected:
-  edge -29 and 12-interval fair move -16 bps, against 7882 -29 / +19 and 5709 -50 / +27; (3) the PnL leaders trade all interval in small
-  lots and pay 3-7 bps of impact, we pay 16; (4) fading a push is NOT tradable screen to screen (+4-6 bps on pushes > 60 bps, cost 8-10).
-- Under test (`make_kalp.py` -> `kalp_r9_v1`, field `round9/backtest/run_k2.sh`): grid to -400, clearing curves per customer class x order
-  size, rivals' edge vs our alpha, capped bonuses, lower inventory skew, alpha weight, gap trades. No real-time result yet.
+- **Live R8, 12 sessions** (`round9/results/live8_12sessions.txt`, `live8_deep_12sessions.txt`; scripts `round9/analysis/live8*.py`):
+  - The leaders have no better signal: after a customer fill the fair moves within -1 to +2 bps of OUR signal's forecast for 7882 / 5709.
+    They use it better. Our signal live: slope 0.75, corr 0.19 at 6 intervals.
+  - Customers: 28 % of our notional is in RFQs whose expected move is worse than -30 bps (7882: 3 %); those cost everyone -56 bps. Our
+    fills cost -44 bps in total, 7882's -9, 5709's -34. Orders under $800 are 34 % of fills, we won ~0.6 %.
+  - Exchange (5-interval markout, net of impact, walk, fee): our open trades net 11-13 bps, 7882 24-30, 5624 18-23 (smaller, more
+    selective, walk 2-4 bps against our 5-6.5). After 1 s: 5709 +69k, 2152 +114k, 8511 +114k, 4389 +44k a session; we +6k.
+  - Fading a push is not tradable screen to screen (+3-4 bps on pushes > 60 bps, round trip costs 8-10).
+- Under test (`make_kalp.py` -> `kalp_r9_v1`, field `round9/backtest/run_k3.sh`): grid to -400, clearing curves per class x size, rivals'
+  edge vs alpha, capped bonuses, alpha weight 1.5, adverse cut 30, book margin / gamma 3, small gap trades. No real-time result yet.
 - Run nothing heavy on Kalp's laptop: workstation only.
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)

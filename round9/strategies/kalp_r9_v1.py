@@ -166,7 +166,7 @@ class Dealer:
                  gate_mode="ratio", gate_tau=0.5, gate_b0=1.0, gate_scale=1.0, gate_floor=0.5, roster_band=0.0,
                  floor_info=True, floor_z=0.0,
                  rival_track=True, rival_w=1.0, rival_same=10, rival_margin=0.15, gap_split=True,
-                 grid_lo=-40.0, rival_key="cust", edge_beta=False, beta_max=1.5, q_alpha=1.0, order_val_max=None, flow_val_max=None, l2_cut=None,
+                 grid_lo=-40.0, rival_key="cust", edge_beta=False, beta_max=1.5, q_alpha=1.0, order_val_max=None, flow_val_max=None, l2_cut=None, book_margin_bps=0.0, gap_every=0.0, gap_skew=False, gap_alpha_w=1.0, gap_max_lots=0,
                  cust_mix=False, mix_pi=0.9, mix_tau1=None, mix_mu2=0.0, mix_tau2=1.0, theta_lag=0, theta_dil=0.753,
                  bridge=True, cust_lag=0, mix_clip=False, mix_min_prec=0.0, mix_mode="center", trace=False):
         # cust_lag 1 (signal agent, R8): score each customer against the fair one interval BEFORE its RFQs arrived and
@@ -210,6 +210,9 @@ class Dealer:
         self.q_alpha = float(q_alpha)          # weight of the expected move in a quote's value
         self.order_val_max = order_val_max     # caps on what one filled order (currency) / one unit of notional (bps) is worth
         self.flow_val_max = flow_val_max
+        self.book_margin = float(book_margin_bps) * 1e-4   # the book trades only what earns this beyond the fee
+        self.gap_every = float(gap_every); self._gap_t = 0.0; self._gap_pend = []   # seconds between gap evaluations (0 = every update)
+        self.gap_skew = bool(gap_skew); self.gap_alpha_w = float(gap_alpha_w); self.gap_max_lots = int(gap_max_lots)
         self.l2_cut = l2_cut                   # refuse RFQs whose expected move against us exceeds this (bps)
         self.eb = [0.0] * 5                    # weights, sums of alpha, edge, alpha^2, alpha x edge (winning rivals)
         self.b_edge = 0.0
@@ -750,7 +753,7 @@ class Dealer:
             lim = np.where(pos > 0, self.ilong1, self.ishort1)
             edge = edge - self.book_skew * np.minimum(np.maximum(pos / lim, -1.0), 1.0)
         sgn = np.sign(edge)
-        net = np.abs(edge) - self.fee                 # ... after the fee
+        net = np.abs(edge) - self.fee - self.book_margin      # ... after the fee (and the margin)
         # lot i costs i/k more than the first: the n-th lot stops paying at n = k x net
         size = np.floor(self.liq * net / self.book_gamma)
         want = np.nonzero(size >= 1)[0]
@@ -882,11 +885,22 @@ class Dealer:
         is traded, limit-priced, inside the same worst-case limits as the book."""
         if int(portfolio.get("breach_count", portfolio.get("breaches", 0)) or 0) >= self.max_breaches - 2:
             return []
+        if self.gap_every > 0:
+            now = time.time()
+            if now - self._gap_t < self.gap_every:
+                return []
+            self._gap_t = now
         fair = self._fair(market)
         S = self.screen
-        edge = self.beta @ self.M + np.log(fair / S)
+        edge = self.gap_alpha_w * (self.beta @ self.M) + np.log(fair / S)
+        if self.gap_skew:
+            ps = self._pos(portfolio)
+            lim = np.where(ps > 0, self.ilong1, self.ishort1)
+            edge = edge - self.book_skew * np.minimum(np.maximum(ps / lim, -1.0), 1.0)
         net = np.abs(edge) - self.fee - self.gap_margin
         size = np.floor(self.gap_k * self.liq * net)
+        if self.gap_max_lots > 0:
+            size = np.minimum(size, self.gap_max_lots)
         want = np.nonzero(size >= self.gap_min)[0]
         if not len(want):
             return []
@@ -897,8 +911,15 @@ class Dealer:
                 pos[self.idx[p]] = float(v)
         cap = self.cap_frac
         # worst case: every live quote of this interval fills, every order in flight fills
+        tn = time.time()
+        self._gap_pend = [x for x in self._gap_pend if tn - x[0] < 2.0]
         up = pos + self.q_up + self.infl_up
         dn = pos - self.q_dn - self.infl_dn
+        for _, j, q in self._gap_pend:
+            if q > 0:
+                up[j] += q
+            else:
+                dn[j] += q
         gup = np.array([sum(w * up[i] if w > 0 else w * dn[i] for i, w in mem) for mem in self.g_members])
         gdn = np.array([sum(w * dn[i] if w > 0 else w * up[i] for i, w in mem) for mem in self.g_members])
         trades = []
@@ -914,9 +935,9 @@ class Dealer:
             if nlot < self.gap_min:
                 continue
             if s > 0:
-                up[i] += nlot; self.infl_up[i] += nlot
+                up[i] += nlot; self._gap_pend.append((tn, int(i), nlot))
             else:
-                dn[i] -= nlot; self.infl_dn[i] += nlot
+                dn[i] -= nlot; self._gap_pend.append((tn, int(i), -nlot))
             for g, w in self.g_of[i]:
                 if w * s > 0:
                     gup[g] += abs(w) * nlot

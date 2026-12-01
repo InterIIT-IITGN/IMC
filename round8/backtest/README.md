@@ -1,7 +1,7 @@
 # Rounds 8-9 backtester: the kit's exchange and runner, on the live job's machine
 
 **Round 9 is the default (`--round r9`; pass `--round r8` to resume an R8 run).** R9 fields: `round9/fields/make_live_field.py` (rivals that
-quote as deep as the live R7 winners), clearing-edge check `round9/analysis/edge_report.py`, pipeline `round9/backtest/run_k2.sh`.
+quote as deep as the live R7 winners), clearing-edge check `round9/analysis/edge_report.py`, pipeline `round9/backtest/run_k3.sh`.
 
 **This is the only testing tool for Rounds 8-9 (`round8/TESTING.md`).** The fast simulator was deleted on 2026-11-26.
 

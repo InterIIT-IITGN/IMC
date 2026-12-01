@@ -19,14 +19,16 @@ sys.path.insert(0, str(ROOT))
 from round8.fields.make_bt_field import CROWDS  # noqa: E402
 
 K = "round9/strategies/kalp_r9_v1.py"
-DEEP = {"grid_lo": -400.0, "rival_key": "class", "edge_beta": True, "order_val_max": 10.0, "flow_val_max": 40.0, "skew_bps": 8.0}
+DEEP = {"grid_lo": -400.0, "rival_key": "class", "edge_beta": True, "order_val_max": 10.0, "flow_val_max": 40.0, "skew_bps": 8.0,
+        "q_alpha": 1.5, "l2_cut": 30.0}
 RIVALS = [
     ("deepO", {**DEEP, "order_bonus": 12.0, "order_val_max": 15.0, "flow_bonus_bps": 3.0, "loss_frac": 0.4, "book_gamma": 3.0}),
     ("deepB", {**DEEP, "book_gamma": 2.5}),
     ("deepV", {**DEEP, "order_bonus": 3.0, "flow_bonus_bps": 10.0, "flow_val_max": 60.0, "loss_frac": 0.5, "book_gamma": 3.0}),
     ("pnl1", {"loss_frac": 0.1, "flow_adapt": False, "book_gamma": 2.5}),
     ("pnl2", {"loss_frac": 0.1, "flow_adapt": False, "book_gamma": 1.5}),
-    ("gapper", {**DEEP, "gap_k": 0.4, "gap_margin_bps": 3.0}),
+    ("gapper", {**DEEP, "gap_k": 0.3, "gap_margin_bps": 4.0, "gap_every": 0.4, "gap_skew": True, "gap_max_lots": 6, "book_margin_bps": 4.0,
+                "book_gamma": 2.5}),
 ]
 
 
