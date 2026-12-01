@@ -18,8 +18,8 @@ docker run --rm -v "$PWD:/work:ro" -w /work -e HOME=/tmp imc-r8-backtest python 
 K=round9/strategies/kalp_own_r9.py
 py round9/fields/make_live_field.py round9/fields/bt9_ownA.json "raj_v3=round9/strategies/raj_r9_v3.py" "own_base=$K" \
   "own_sel=$K:{\"q_alpha\":1.8,\"relief_bps\":4}" \
-  "own_flow=$K:{\"share\":0.45,\"v_order\":6,\"v_flow\":24,\"lam_max\":3}" \
-  "own_pnl=$K:{\"share\":0.15,\"v_order\":2.5,\"v_flow\":8}"
+  "own_flow=$K:{\"share\":0.45,\"lam0\":1.8,\"lam_max\":6}" \
+  "own_pnl=$K:{\"share\":0.15,\"lam0\":0.8}"
 py round9/fields/make_live_field.py round9/fields/bt9_ownB.json "raj_v3=round9/strategies/raj_r9_v3.py" "own_base=$K" \
   "own_open=$K:{\"flow_on\":false,\"open_eta\":0.5}" \
   "own_calm=$K:{\"slice_every\":1.0,\"slice_margin\":9,\"open_margin\":8}" \

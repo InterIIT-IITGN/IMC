@@ -57,8 +57,8 @@ class Dealer:
                  flow_on=True, slice_margin=5.0, slice_eta=0.25, slice_lots=6, slice_every=0.4, slice_from=0.3,
                  slice_until=4.7, x_fade=0.6, inv_bps=12.0, lim_frac=0.5, cap=0.985,
                  # customers
-                 quote_on=True, q_alpha=1.3, relief_bps=8.0, v_order=4.0, v_flow=16.0, share=0.30, per_interval=40.0,
-                 lam0=0.7, lam_max=2.5, lam_min=0.15, max_pay_bps=600.0, accept_lo=3.0, accept_hi=25.0, quote_every=0.2,
+                 quote_on=True, q_alpha=1.3, relief_bps=8.0, v_order=5.0, v_flow=18.0, share=0.30, per_interval=40.0,
+                 lam0=1.2, lam_max=4.0, lam_min=0.15, max_pay_bps=600.0, accept_lo=3.0, accept_hi=25.0, quote_every=0.2,
                  # fair
                  fit_s0=3.0, fit_x=0.10, fit_c=3.0, fit_iter=4,
                  # close
@@ -611,7 +611,7 @@ class Dealer:
         pnl = float(portfolio.get("pnl") or 0.0)
         profit = max(0.0, pnl + self.cost)
         if self.cost < self.share * profit + self.per_interval * self.kint:
-            self.lam = min(self.lam_max, self.lam * 1.04)
+            self.lam = min(self.lam_max, self.lam * 1.06)
         else:
             self.lam = max(self.lam_min, self.lam * 0.92)
 
