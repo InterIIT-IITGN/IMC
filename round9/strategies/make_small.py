@@ -17,6 +17,10 @@ Changes (everything else is raj_r9_v3 byte for byte):
   3. cap_adapt: the cap follows our standing in fills against the best plausibly eligible rival (live results name the
      winner of every RFQ, as _adapt already reads): it rises while we do not lead by lead_margin, falls with a comfortable
      lead, within [cap_lo, cap_hi]. Orders beyond first place earn no points.
+  4. cap_sep: the cap's extra depth (beyond base_floor_bps) is charged to its own budget, not to the flow-loss budget that
+     sets lam. Field E showed why: small-order spending used up the shared budget, lam fell, and large orders lost their
+     bonus (capped variants filled fewer orders above 1,682 than the learner alone). The cap is switched off while its
+     spending exceeds small_frac x our PnL + small_per_k per interval.
 With size_learn=False, cost_cap=0 and cap_adapt=False the decisions are the baseline's (the deeper GRID only splits the
 learner's lowest bin, and with no censoring below -40 the product-limit P(win) at -40 and above is unchanged).
 """
@@ -39,7 +43,8 @@ PATCHES = [
     ("                 bridge=True, cust_lag=0, mix_clip=False, mix_min_prec=0.0, mix_mode=\"center\", trace=False):\n",
      "                 bridge=True, cust_lag=0, mix_clip=False, mix_min_prec=0.0, mix_mode=\"center\", trace=False,\n"
      "                 size_learn=True, size_cuts=(700.0, 1700.0, 4800.0), cost_cap=2.0, base_floor_bps=40.0,\n"
-     "                 cap_adapt=False, cap_lo=0.5, cap_hi=6.0, cap_step=0.03):\n"),
+     "                 cap_adapt=False, cap_lo=0.5, cap_hi=6.0, cap_step=0.03,\n"
+     "                 cap_sep=False, small_frac=0.08, small_per_k=10.0):\n"),
     # 4. store them (after book_gamma, a line that exists once)
     ("        self.book_gamma = book_gamma           # 1 = size as if we were alone; larger = leave room for rivals / error\n",
      "        self.book_gamma = book_gamma           # 1 = size as if we were alone; larger = leave room for rivals / error\n"
@@ -48,7 +53,9 @@ PATCHES = [
      "        self.size_learn = bool(size_learn); self.size_cuts = np.array(sorted(size_cuts), dtype=float)\n"
      "        self.cost_cap = float(cost_cap); self.base_floor = float(base_floor_bps)\n"
      "        self.cap_adapt = bool(cap_adapt); self.cap_lo = float(cap_lo); self.cap_hi = float(cap_hi)\n"
-     "        self.cap_step = float(cap_step)\n"),
+     "        self.cap_step = float(cap_step)\n"
+     "        self.cap_sep = bool(cap_sep); self.small_frac = float(small_frac); self.small_per_k = float(small_per_k)\n"
+     "        self.small_pnl = 0.0; self._cap_on = True      # the cap's own spending; whether it is still allowed\n"),
     # 5. the learner's key: customer + notional bucket (fixed for the interval at the first parse of its RFQs)
     ("            qty = np.fromiter(map(float, qs), dtype=float, count=m)\n"
      "            d = -sd * qty                                                          # what the fill does to OUR position\n",
@@ -62,7 +69,8 @@ PATCHES = [
      "        best = score.argmax(1)\n",
      "        score *= self.p_accept\n"
      "        # deepest edge allowed per RFQ: base_floor bps, or cost_cap currency on the whole order if that is deeper\n"
-     "        flo = np.minimum(-GRID[0], np.maximum(self.base_floor, self.cost_cap / notional * 1e4))\n"
+     "        scap = self.cost_cap if self._cap_on else 0.0\n"
+     "        flo = np.minimum(-GRID[0], np.maximum(self.base_floor, scap / notional * 1e4))\n"
      "        score[GRID[None, :] < -flo[:, None]] = -1e18\n"
      "        best = score.argmax(1)\n"),
     # 7. adaptive cap: no plausibly eligible rival -> fall
@@ -81,17 +89,33 @@ PATCHES = [
      "                self.cost_cap = min(self.cap_hi, max(self.cost_cap, self.cap_lo) * (1.0 + self.cap_step))\n"
      "            elif rf > 1.0 + 2.0 * self.lead_margin:\n"
      "                self.cost_cap = max(self.cap_lo, self.cost_cap * (1.0 - self.cap_step))\n"),
+    # 8. cap_sep: what a fill cost beyond base_floor goes to small_pnl, the rest to flow_pnl as before (same sum)
+    ("                    self.flow_pnl += (mine + alpha) * notional / 1e4      # what this fill should earn (or cost) us\n",
+     "                    if self.cap_sep and mine < -self.base_floor:   # the cap's extra depth has its own budget\n"
+     "                        self.small_pnl += (mine + self.base_floor) * notional / 1e4\n"
+     "                        self.flow_pnl += (alpha - self.base_floor) * notional / 1e4\n"
+     "                    else:\n"
+     "                        self.flow_pnl += (mine + alpha) * notional / 1e4      # what this fill should earn (or cost) us\n"),
+    # 9. cap_sep: the cap stays on while its spending is within its budget (checked once per interval, with lam)
+    ("            else:\n"
+     "                self.lam *= 0.7\n",
+     "            else:\n"
+     "                self.lam *= 0.7\n"
+     "            if self.cap_sep:\n"
+     "                self._cap_on = -self.small_pnl < self.small_frac * max(0.0, float(pnl)) + self.small_per_k * k\n"),
 ]
 
 
 def main():
+    import sys
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
     src = SRC.read_text(encoding="utf-8")
     for old, new in PATCHES:
         n = src.count(old)
         assert n == 1, (n, old[:80])
         src = src.replace(old, new)
-    OUT.write_text(src, encoding="utf-8", newline="\n")
-    print("wrote", OUT, len(src), "bytes")
+    out.write_text(src, encoding="utf-8", newline="\n")
+    print("wrote", out, len(src), "bytes")
 
 
 if __name__ == "__main__":
