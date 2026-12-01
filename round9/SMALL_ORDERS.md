@@ -71,3 +71,36 @@ Field E (`round9/fields/bt9_e.json`):
 
 The small-order variants compete with each other and with the crowd for the same small orders, which is closer to the
 live field than a field where everyone stops at -40 bps.
+
+### Field E, 3 sessions (2026-12-01; seeds 974000-974002)
+
+Every session healthy (rc 0; no breaches, halts, stops or rejections for our bots; reaction p50 ~290-305 ms, the same for
+all candidates). Paired vs raj_v3, per session:
+
+| variant | dPnL | t | ahead | d orders | t | d notional | t | live-table points (d vs raj_v3) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| sz_learn (learner only) | +20.6k | +1.5 | 2/3 | +1,261 | +2.9 | +4.2M | +3.1 | 4,200 (+509) |
+| sz_c2 (learner + cap 2) | -15.4k | -1.8 | 1/3 | +1,372 | +7.3 | +0.2M | +0.4 | +43 |
+| sz_c4 (learner + cap 4) | -2.0k | -0.1 | 1/3 | +3,180 | +2.6 | -1.5M | -1.0 | +146 |
+| sz_dyn (adaptive cap) | -7.8k | -0.9 | 1/3 | +4,508 | +5.4 | -1.3M | -1.3 | +168 |
+| fade_agg | +3.0k | +0.3 | 1/3 | +670 | +19.9 | +5.1M | +20.8 | +190 |
+| harsh_v2 | -1.4k | -0.1 | 1/3 | +274 | +1.3 | +3.0M | +4.0 | +78 |
+| v2_qpos | -24.9k | -3.5 | 0/3 | +555 | +1.2 | +6.3M | +2.4 | -107 |
+
+Fills per session by notional bucket (`flow_size_diag.py`; p50 edge vs the screen, bps):
+
+| bucket | winner edge p10 / p50 | raj_v3 | sz_learn | sz_c2 | sz_c4 | sz_dyn |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| <= 678 | -185 / -71 | 142 (-46) | 267 (-49) | 1,421 (-81) | 3,788 (-105) | 3,730 (-114) |
+| <= 1,682 | -65 / -43 | 733 (-47) | 1,052 (-45) | 791 (-47) | 1,015 (-51) | 2,415 (-58) |
+| <= 4,823 | -57 / -38 | 1,219 (-44) | 1,883 (-41) | 1,330 (-43) | 785 (-43) | 823 (-41) |
+| larger | -55 / -25 | 998 (-39) | 1,151 (-36) | 923 (-39) | 685 (-39) | 632 (-32) |
+
+What it says so far (3 sessions, not yet a decision):
+- **The per-size learner is the useful part.** It wins more orders in every bucket, and on the two larger buckets at a
+  shallower median edge (-41 vs -44, -36 vs -39 bps): the pooled curve overpaid on large orders, as the analysis expected.
+  More orders and more notional, PnL not worse.
+- **The cap buys small orders and loses large ones.** With competing capped bots the small orders now clear at -71 bps
+  median (field B: -45), and every capped variant fills fewer orders above 1,682 than sz_learn. The likely cause is
+  `_adapt`: once our fills lead the best rival, it cuts the loss budget and the points tilt, so the large orders lose their
+  bonus. On the live table the extra orders mostly land after we are already 1st on orders, while volume and PnL fall.
