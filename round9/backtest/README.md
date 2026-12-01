@@ -1,6 +1,6 @@
 # Round 9 real-time backtest: how to run it (Linux workstation, Docker)
 
-Status 2026-11-30: smoke-tested on a laptop (tests, pre-flight, 12-interval session), no results yet. `run_k2.sh` runs all checks first and
+Status 2026-11-30: field K2 has not been run yet (an earlier K1 smoke session passed). `run_k2.sh` runs all checks first and
 stops at the first failure. Deadline for the R9 submission: 4 December 2026. One session takes ~35 min.
 
 ```
@@ -25,7 +25,8 @@ tail -f out/k2.log
 
 ## What is tested
 
-`kalp_r9_v1` (built by `round9/strategies/make_kalp.py` from `raj_r9_v3`), in a field whose rivals quote as deep as live R7
-(`round9/fields/make_live_field.py`). Candidates: `raj_v3` (base), `k_same` (all options off: must match raj_v3 within noise),
-`k_deep` (quotes to -200 bps), `k_key` (clearing prices learned per customer class and order size), `k_deepkey` (both),
-`k_all` (both + rivals' edge vs our alpha). 30 sessions are a progress check; a submission decision needs 100 (`round8/TESTING.md`).
+`kalp_r9_v1` (built by `round9/strategies/make_kalp.py` from `raj_r9_v3`) against rivals that quote as deep as live R8
+(`round9/fields/make_live_field.py`). Candidates: `raj_v3` (base), `k_deep` (quotes to -400 bps, clearing prices per customer class
+and order size, rivals' edge vs our alpha, capped bonuses), then `k_deep` with inventory skew 8 (`k_sk8`) or 0 (`k_sk0`), and `k_sk8`
+with alpha weight 1.5 (`k_sk8q`), an adverse-fill cut (`k_cut`) or trades all interval long (`k_gap`). 30 sessions are a progress
+check; a submission decision needs 100 (`round8/TESTING.md`).
