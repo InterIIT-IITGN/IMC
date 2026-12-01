@@ -1,8 +1,10 @@
 # Round 9: cheap orders points from small customer orders (2026-12-01, branch `raj_r9`)
 
 Baseline: raj_v3 (`round9/final_submission/3089_round9.py`). New bot: `round9/strategies/raj_r9_small.py`, built by
-`round9/strategies/make_small.py` from the baseline. With `size_learn=False, cost_cap=0` its decisions should be the
-baseline's (twin-wrapper check on the kit demo: pending). Kit pre-flight passed (the same 226 warnings as raj_v3).
+`round9/strategies/make_small.py` from the baseline. With `size_learn=False, cost_cap=0` its decisions are the
+baseline's. The check: a twin wrapper fed both bots the same callbacks, with one frozen clock per callback, in a 30-interval
+kit demo; 32 book, 412 quote and 356 hedge outputs were identical. quote() takes the same ~1.1 ms with the deeper grid.
+The kit pre-flight passed, with the same 226 warnings as raj_v3.
 
 ## 1. The finding (team analysis of R8, checked here)
 
