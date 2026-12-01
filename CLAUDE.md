@@ -269,8 +269,11 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   - Exchange (5-interval markout, net of impact, walk, fee): our open trades net 11-13 bps, 7882 24-30, 5624 18-23 (smaller, more
     selective, walk 2-4 bps against our 5-6.5). After 1 s: 5709 +69k, 2152 +114k, 8511 +114k, 4389 +44k a session; we +6k.
   - Fading a push is not tradable screen to screen (+3-4 bps on pushes > 60 bps, round trip costs 8-10).
-- Under test (`make_kalp.py` -> `kalp_r9_v1`, field `round9/backtest/run_k3.sh`): grid to -400, clearing curves per class x size, rivals'
-  edge vs alpha, capped bonuses, alpha weight 1.5, adverse cut 30, book margin / gamma 3, small gap trades. No real-time result yet.
+- **Candidate (user's decision 2026-12-01: our own design, not derived from raj_v3): `round9/strategies/kalp_own_r9.py`** = `own_body.py` +
+  R9 constants (`make_own.py`). Fair = robust fit of 50 legs + tracked impact (2-3 bps error vs known clean prices, screen 19); exact
+  Bayesian customer signal, full-history shrunk roster (live R8: the half-history roster's slope was 0.77); clearing-price regression on
+  size / class / signal, no quote floor; small exchange slices all interval. Correctness: `round9/analysis/check_own.py` (not a
+  ranking tool). Overnight test: `round9/backtest/run_own.sh`. No 23-bot result yet.
 - Run nothing heavy on Kalp's laptop: workstation only.
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
