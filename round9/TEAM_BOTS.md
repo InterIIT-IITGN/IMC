@@ -298,3 +298,27 @@ about +9.6k (t +2.7) over 29 sessions.
 - Next: **raj_v12 = raj_v6 + Hem's add-ons (raj_v10 without sep_all)**, `round9/raj_bots/raj_v12.py` (source
   `raj_r9_c4s_hem.py` with its own defaults; make_raj_bots `--check` OK; pre-flight passed, 226 warnings). Field J4 =
   J3 with raj_v12 in raj_v11's seat (`round9/fields/bt9_j4.json`). Block 1 is running on seeds 979017-979019.
+
+## Field J4, block 1 (seeds 979017-979019; `round9/results/bt9_j4_report.txt`, `bt9_j4_live_points.txt`, `bt9_j4_live_points_vs_v6.txt`)
+
+Every session healthy: rc 0, no stops, breaches or slow warnings, tick p99 133-141 ms. Paired vs raj_v3 (raj_v3 itself:
+93.2k, 1,793 orders, 13.1M a session):
+
+| seat | dPnL | t | ahead | d orders | t | d notional | dPnL vs raj_v6 | t | live-like (d vs raj_v3) | field points (rank) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| raj_v6 | +5.3k | +0.5 | 2/3 | +868 | +1.0 | +1.0M | | | 3,884 (+193) | 3,452 (2nd) |
+| raj_v12 | -6.6k | -0.5 | 2/3 | +909 | +3.0 | +2.0M | -12.0k | -1.5 | 3,843 (+152) | 2,847 (4th) |
+| raj_v10 | -21.1k | -1.9 | 1/3 | +266 | +0.9 | -1.1M | -26.4k | -2.2 | 3,300 (-392) | |
+| raj_v8 | -22.2k | -2.5 | 0/3 | +3 | +0.0 | -1.6M | -27.5k | -2.5 | 3,258 (-433) | |
+| hem_v2 | -14.1k | -1.4 | 1/3 | +24 | +0.1 | +0.4M | | | 3,558 (-134) | 2,335 (10th) |
+
+raj_v3 was 7th on field points; deepV was 1st (P(1st) 0.94).
+
+- **sep_all lost again, by more:** raj_v8 and raj_v10 trail raj_v6 by 26-27k in every one of the 3 sessions. Over
+  J3 + J4 (14 sessions), raj_v8 - raj_v6 = **-11.7k (t -2.7)** at equal flow. raj_v12 (no sep_all) beats raj_v10 by
+  +14.4k in all 3 sessions, so the loss comes from sep_all, not from Hem's add-ons.
+- raj_v12 vs raj_v6: -12.0k (t -1.5) on 3 sessions, at the same orders and +1M notional. Not separable yet: in J3, Hem's
+  add-ons on raj_v8 gave +5.8k.
+- Pooled over our team fields (J, J2, J3, J4: 20 sessions), raj_v6 - raj_v3 = **+8.1k (t +1.8, ahead 12/20), +599
+  orders (t +3.6)**, notional equal.
+- Block 2 (seeds 979020-979022) is running.

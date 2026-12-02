@@ -48,7 +48,12 @@ Pooled, paired vs raj_v3:
 The small-order code adds ~550-900 orders a session at the same notional and does not cost PnL. **sep_all costs PnL in
 the crowded team field**: raj_v8 - raj_v6 is -7.4k (t -1.8) over J3's 11 sessions at equal flow, so it is dropped.
 **Hem's add-ons add orders**: raj_v10 - raj_v8 is +5.8k (t +1.2) and +350 orders. raj_v12 (raj_v6 + those add-ons) is
-in field J4 (`round9/fields/bt9_j4.json` = J3 with raj_v12 in raj_v11's seat), seeds 979017-979019, running.
+in field J4 (`round9/fields/bt9_j4.json` = J3 with raj_v12 in raj_v11's seat).
+
+J4 block 1 (seeds 979017-979019): raj_v6 +5.3k / +868 orders vs raj_v3 (live-like +193, field points 2nd); raj_v12
+-6.6k / +909 orders (+152, 4th); raj_v10 -21.1k; raj_v8 -22.2k. Over J3 + J4 (14 sessions), raj_v8 - raj_v6 = -11.7k
+(t -2.7). Over 20 team-field sessions, raj_v6 - raj_v3 = +8.1k (t +1.8), +599 orders (t +3.6). Block 2 (979020-979022)
+is running.
 Live-like = grid-mean points vs raj_v3 on the live-like table (`round8/harsh/live_points.py`).
 
 Details: `round9/TEAM_BOTS.md` (team field, fields J / J2 / J3 / J4), `round9/SMALL_ORDERS.md` (raj_v5-raj_v9, fields E-I),
