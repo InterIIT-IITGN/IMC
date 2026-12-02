@@ -2,7 +2,7 @@
 
 Our bots now have numbered names (2026-12-02): raj_v3 = the submission, raj_v4 = fade, raj_v5 = learn, raj_v6 = c4s,
 raj_v7 = c4s_fix35, raj_v8 = c4s_sa, raj_v9 = c4s_fix35_sa, raj_v10 = raj_v8 + Hem's group relief and mid-order tilt,
-raj_v11 = raj_v8 + group relief only. Standalone files and the full mapping:
+raj_v11 = raj_v8 + group relief only, raj_v12 = raj_v6 + Hem's group relief and mid-order tilt. Standalone files and the full mapping:
 `round9/raj_bots/README.md`. The tables below keep the seat names the runs used.
 
 Source: Kalp's 12-session real-time team backtest (branch `kalp_r9`, commit 6c10af4, seeds 930000-930011,
@@ -262,4 +262,39 @@ raj_v3 itself: 84.1k, 1,621 orders, 13.7M a session; field points 2,810 (7th). B
   sep_all's case rests on the solo field I, where raj_v6 lost -14.1k (t -2.9) to raj_v3 and raj_v8 did not (+0.5k).
 - Hem's add-ons on raj_v3 (hem_v2) are +6.0k over 24 sessions (t +1.5); they did not add anything measurable on raj_v8.
 - raj_v4 (fade) is flat on PnL and loses orders: dropped.
-- Next: J3 block 3 (seeds 979012-979014, running) to bring the raj_v6 / raj_v8 / raj_v10 comparison to 9 sessions.
+
+### J3 blocks 3-4: 11 sessions (seeds 979006-979016; `round9/results/bt9_j3_11s_report.txt`, `bt9_j3_11s_live_points.txt`, `bt9_j3_11s_live_points_vs_v6.txt`, `bt9_j3_11s_fills.txt`)
+
+**Excluded: seed 979013's first run** (`out/bt9_j3_excluded/`). The machine stalled at interval 43. Eight bots were stopped
+for a callback over 1 s: raj_v8, raj_v10, raj_v11, own_sel, deepV, gapper, crowd0 and crowd4. raj_v6 survived with
+on_market at 1.00 s, and reaction p99 reached ~15 s. The seed was re-run clean, and seeds 979015-979016 were added. Every
+counted session is healthy: rc 0, no stops, breaches or slow warnings.
+
+Paired vs raj_v3 over the 11 sessions (raj_v3 itself: 91.6k, 1,763 orders, 14.1M a session):
+
+| seat | dPnL | se | t | ahead | d orders | t | d notional | live-like grid (d vs raj_v3) | field points (rank) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| raj_v10 | +3.3k | 5.9k | +0.6 | 7/11 | +884 | +2.7 | +0.2M | 3,884 (+193) | 3,469 (1st, P(1st) 0.51) |
+| raj_v6 | +4.9k | 5.0k | +1.0 | 6/11 | +585 | +3.3 | -0.1M | 3,771 (+79) | 3,433 (2nd) |
+| raj_v8 | -2.5k | 7.7k | -0.3 | 5/11 | +534 | +2.3 | -0.8M | 3,732 (+41) | 2,710 (6th) |
+| raj_v11 | -7.2k | 7.7k | -0.9 | 3/11 | +406 | +1.7 | -0.9M | 3,672 (-20) | 2,082 (12th) |
+| hem_v2 | -2.9k | 7.1k | -0.4 | 4/11 | -140 | -0.6 | -1.4M | 3,533 (-158) | 2,231 (11th) |
+| raj_v4 | -3.2k | 5.3k | -0.6 | 6/11 | -396 | -2.1 | -1.4M | 3,501 (-190) | 1,957 (14th) |
+| pnl1 | +25.7k | 6.5k | +4.0 | 10/11 | -1,286 | -6.5 | -9.5M | 2,836 (-855) | 2,803 (5th) |
+
+Between the candidates (11 sessions): raj_v8 - raj_v6 **-7.4k (t -1.8)**, orders equal; raj_v10 - raj_v6 -1.5k (t -0.3),
++299 orders (t +0.9), live-like +58; raj_v10 - raj_v8 +5.8k (t +1.2); raj_v11 - raj_v8 -4.7k (t -1.1).
+
+Over every team-field session we ran (J, J2, J3: 17), paired vs raj_v3: raj_v6 +8.6k (t +1.7, ahead 10/17), +552 orders
+(t +3.9); raj_v8 +0.6k (14 sessions), +420 orders; raj_v8 - raj_v6 -4.0k (t -1.0, 14). With Kalp's 12 sessions, raj_v6 is
+about +9.6k (t +2.7) over 29 sessions.
+
+- **sep_all costs PnL in the crowded team field.** raj_v8 trails raj_v6 by 4-7k at the same flow. It helped only in the
+  solo field I, where raj_v6 overbought small orders. Live R6 / R7 flow was far tighter than any of our fields, so the
+  team field is the closer guide. sep_all is dropped from the candidates.
+- **Hem's add-ons add orders, and on raj_v8 PnL too.** raj_v10 beats raj_v8 by +5.8k and +350 orders. Mid-size and large
+  fills rise (Q2 386, Q3 742 vs raj_v6's 379 / 689), and late fills hold up (Q3 + Q4, intervals 201-400: 891 vs 729).
+  Group relief alone (raj_v11) does not help: the tilt is the active part.
+- Next: **raj_v12 = raj_v6 + Hem's add-ons (raj_v10 without sep_all)**, `round9/raj_bots/raj_v12.py` (source
+  `raj_r9_c4s_hem.py` with its own defaults; make_raj_bots `--check` OK; pre-flight passed, 226 warnings). Field J4 =
+  J3 with raj_v12 in raj_v11's seat (`round9/fields/bt9_j4.json`). Block 1 is running on seeds 979017-979019.

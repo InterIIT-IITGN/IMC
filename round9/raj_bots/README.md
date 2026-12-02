@@ -1,4 +1,4 @@
-# Our R9 bots, numbered (raj_v3 ... raj_v11)
+# Our R9 bots, numbered (raj_v3 ... raj_v12)
 
 Every file here is a standalone bot: drop it into a field or the kit with no parameters. Each is a copy of its source
 in `round9/strategies/` with the tested settings written into the constructor defaults, generated and verified by
@@ -20,6 +20,7 @@ results table, Kalp's included, uses that name for it. The new bots continue the
 | raj_v9 | raj_v8 with the flow budget fixed at 35 % of PnL | as raj_v8, flow_adapt False | c4s_fix35_sa |
 | raj_v10 | raj_v8 + Hem's group relief and mid-order tilt (hem_r9_v2's add-ons) | `raj_r9_c4s_hem.py` (`make_hem.py`), as raj_v8 | raj_v10 |
 | raj_v11 | raj_v8 + Hem's group relief only | as raj_v10, mid_order_tilt 0 | raj_v11 |
+| raj_v12 | raj_v6 + Hem's group relief and mid-order tilt (raj_v10 without sep_all) | `raj_r9_c4s_hem.py` (its defaults) | raj_v12 |
 
 ## Results so far (real-time backtester, per session, paired vs raj_v3 on the same seeds)
 
@@ -34,23 +35,23 @@ results table, Kalp's included, uses that name for it. The new bots continue the
 | raj_v10 | | | | **+9.9k (t +1.2), +456 orders (t +4.9), +1.5M notional; +319; field points 1st** | |
 | raj_v11 | | | | +2.0k, +83 orders; +37 | |
 
-J3 block 2 (seeds 979009-979011) reversed block 1's PnL order (raj_v10 -7.9k, raj_v8 -7.9k, raj_v6 +6.3k vs raj_v3);
-the order gains held. Pooled, paired vs raj_v3:
+Pooled, paired vs raj_v3:
 
-| bot | J3, 6 sessions | every team-field session we ran (J, J2, J3) | with Kalp's 12 sessions |
-| --- | --- | --- | --- |
-| raj_v6 | +7.4k (t +1.1), +643 orders (t +2.4); live-like +176; field points 1st | 12: +11.4k (t +1.8), +567 orders (t +3.2) | **24: +10.9k (t +2.8)** |
-| raj_v8 | -1.8k (t -0.2), +714 orders (t +2.5); +139; 9th | 9: +2.7k (t +0.5), +477 orders (t +2.1) | |
-| raj_v10 | +1.0k (t +0.1), +576 orders (t +3.2); +113; 2nd | 6: same | |
-| raj_v11 | -4.1k (t -0.4), +656 orders; +117; 6th | 6: same | |
-| raj_v4 | -6.4k (t -0.7), -276 orders; -234; 12th | 12: -2.2k (t -0.5), -328 orders (t -2.3) | 24: +0.0k |
+| bot | J3, 11 sessions (one disturbed run excluded, seed re-run) | every team-field session we ran (J, J2, J3) |
+| --- | --- | --- |
+| raj_v6 | +4.9k (t +1.0, 6/11), +585 orders (t +3.3); live-like +79; field points 2nd | 17: +8.6k (t +1.7), +552 orders (t +3.9); with Kalp's 12: ~+9.6k (t +2.7) |
+| raj_v10 | +3.3k (t +0.6, 7/11), +884 orders (t +2.7); **+193; field points 1st** | 11: same |
+| raj_v8 | -2.5k (t -0.3), +534 orders (t +2.3); +41; 6th | 14: +0.6k, +420 orders |
+| raj_v11 | -7.2k (t -0.9), +406 orders; -20; 12th | 11: same |
+| raj_v4 | -3.2k (t -0.6), -396 orders (t -2.1); -190; 14th | 17: -1.4k, -391 orders (t -2.8) |
 
-The small-order code adds ~500-700 orders a session at the same notional and does not cost PnL; raj_v6 is the
-best-supported bot. sep_all (raj_v8) and Hem's add-ons (raj_v10 / raj_v11) cannot be told apart from raj_v6 in the team
-field yet; sep_all's case is the solo field I (raj_v6 -14.1k there, raj_v8 +0.5k). J3 block 3 (seeds 979012-979014) is
-running. Live-like = grid-mean points vs raj_v3 on the live-like table (`round8/harsh/live_points.py`).
+The small-order code adds ~550-900 orders a session at the same notional and does not cost PnL. **sep_all costs PnL in
+the crowded team field**: raj_v8 - raj_v6 is -7.4k (t -1.8) over J3's 11 sessions at equal flow, so it is dropped.
+**Hem's add-ons add orders**: raj_v10 - raj_v8 is +5.8k (t +1.2) and +350 orders. raj_v12 (raj_v6 + those add-ons) is
+in field J4 (`round9/fields/bt9_j4.json` = J3 with raj_v12 in raj_v11's seat), seeds 979017-979019, running.
+Live-like = grid-mean points vs raj_v3 on the live-like table (`round8/harsh/live_points.py`).
 
-Details: `round9/TEAM_BOTS.md` (team field, fields J / J2 / J3), `round9/SMALL_ORDERS.md` (raj_v5-raj_v9, fields E-I),
+Details: `round9/TEAM_BOTS.md` (team field, fields J / J2 / J3 / J4), `round9/SMALL_ORDERS.md` (raj_v5-raj_v9, fields E-I),
 `round9/NEW_METHOD.md` (raj_v4). Not numbered: settings that were tested and clearly lost (sz_c2, sz_dyn, sz_c3s, sz_c6s,
 the wider / last / q4 caps, c4s_lf20, c4s_lean); they stay as parameters of the source files.
 

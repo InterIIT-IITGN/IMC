@@ -38,6 +38,8 @@ BOTS = [
      "raj_v8 + Hem's group relief and mid-order tilt (hem_r9_v2's two add-ons, make_hem.py)"),
     ("raj_v11", "raj_r9_c4s_hem.py", dict(SA, mid_order_tilt=0.0), "raj_v11",
      "raj_v8 + Hem's group relief only (no mid-order tilt)"),
+    ("raj_v12", "raj_r9_c4s_hem.py", {}, "raj_v12",
+     "raj_v6 + Hem's group relief and mid-order tilt (raj_v10 without sep_all)"),
 ]
 
 
