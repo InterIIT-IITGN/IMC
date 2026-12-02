@@ -34,12 +34,21 @@ results table, Kalp's included, uses that name for it. The new bots continue the
 | raj_v10 | | | | **+9.9k (t +1.2), +456 orders (t +4.9), +1.5M notional; +319; field points 1st** | |
 | raj_v11 | | | | +2.0k, +83 orders; +37 | |
 
-Pooled J2 + J3 block 1 (6 sessions): raj_v8 +8.1k vs raj_v3 (t +1.1, ahead 5/6), flow equal. raj_v10 vs raj_v8 (J3
-only): +5.6k (t +0.4), +98 orders, +1.6M notional. For reference, Hem's hem_v2 (raj_v3 + the same add-ons) vs raj_v3:
-+7.6k / +15.7k / +11.7k / -9.4k in the four team fields.
+J3 block 2 (seeds 979009-979011) reversed block 1's PnL order (raj_v10 -7.9k, raj_v8 -7.9k, raj_v6 +6.3k vs raj_v3);
+the order gains held. Pooled, paired vs raj_v3:
 
-J3 block 2 (seeds 979009-979011, same field) is running. Live-like = grid-mean points vs raj_v3 on the live-like table
-(`round8/harsh/live_points.py`).
+| bot | J3, 6 sessions | every team-field session we ran (J, J2, J3) | with Kalp's 12 sessions |
+| --- | --- | --- | --- |
+| raj_v6 | +7.4k (t +1.1), +643 orders (t +2.4); live-like +176; field points 1st | 12: +11.4k (t +1.8), +567 orders (t +3.2) | **24: +10.9k (t +2.8)** |
+| raj_v8 | -1.8k (t -0.2), +714 orders (t +2.5); +139; 9th | 9: +2.7k (t +0.5), +477 orders (t +2.1) | |
+| raj_v10 | +1.0k (t +0.1), +576 orders (t +3.2); +113; 2nd | 6: same | |
+| raj_v11 | -4.1k (t -0.4), +656 orders; +117; 6th | 6: same | |
+| raj_v4 | -6.4k (t -0.7), -276 orders; -234; 12th | 12: -2.2k (t -0.5), -328 orders (t -2.3) | 24: +0.0k |
+
+The small-order code adds ~500-700 orders a session at the same notional and does not cost PnL; raj_v6 is the
+best-supported bot. sep_all (raj_v8) and Hem's add-ons (raj_v10 / raj_v11) cannot be told apart from raj_v6 in the team
+field yet; sep_all's case is the solo field I (raj_v6 -14.1k there, raj_v8 +0.5k). J3 block 3 (seeds 979012-979014) is
+running. Live-like = grid-mean points vs raj_v3 on the live-like table (`round8/harsh/live_points.py`).
 
 Details: `round9/TEAM_BOTS.md` (team field, fields J / J2 / J3), `round9/SMALL_ORDERS.md` (raj_v5-raj_v9, fields E-I),
 `round9/NEW_METHOD.md` (raj_v4). Not numbered: settings that were tested and clearly lost (sz_c2, sz_dyn, sz_c3s, sz_c6s,

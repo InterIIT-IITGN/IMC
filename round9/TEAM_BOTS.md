@@ -223,4 +223,43 @@ Customer fills a session by size (notional quartile) and Q3 + Q4 fills by 100-in
 - **raj_v8 pooled over J2 + J3 (6 sessions): +8.1k vs raj_v3 (t +1.1, ahead in 5/6)**, orders +181, notional equal.
   raj_v6 +6.1k (t +1.1); raj_v8 - raj_v6 +2.0k (t +0.4).
 - raj_v11 (group relief alone) is below raj_v10 on PnL and flow: the tilt is the part that adds flow.
-- Next: J3 block 2 (seeds 979009-979011, same field) to pool raj_v10 / raj_v8 / raj_v3 over 6 sessions.
+
+### J3 block 2 (seeds 979009-979011) and the 6-session pool (`round9/results/bt9_j3_6s_report.txt`, `bt9_j3_6s_live_points.txt`, `bt9_j3_6s_live_points_vs_v8.txt`, `bt9_j3_6s_fills.txt`)
+
+Every session healthy (rc 0; no breaches, halts or stops; reaction p50 385-420 ms for the raj family). Block 2 alone
+reversed block 1's PnL order: vs raj_v3, raj_v10 -7.9k, raj_v8 -7.9k, raj_v6 +6.3k, hem_v2 -12.2k, raj_v4 -15.7k; the
+order gains held (+700 to +1,230 for the raj_v6 family). Pooled over J3's 6 sessions, paired vs raj_v3:
+
+| seat | dPnL | t | ahead | d orders | t | d notional | t | live-like grid (d vs raj_v3) | field points (rank) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| raj_v6 | +7.4k | +1.1 | 3/6 | +643 | +2.4 | -0.1M | -0.0 | 3,867 (+176) | 3,292 (1st) |
+| raj_v10 | +1.0k | +0.1 | 4/6 | +576 | +3.2 | +0.2M | +0.2 | 3,805 (+113) | 3,190 (2nd) |
+| raj_v8 | -1.8k | -0.2 | 3/6 | +714 | +2.5 | -0.2M | -0.2 | 3,831 (+139) | 2,769 (9th) |
+| raj_v11 | -4.1k | -0.4 | 1/6 | +656 | +2.1 | +0.5M | +0.4 | 3,809 (+117) | 2,847 (6th) |
+| hem_v2 | -10.8k | -1.5 | 1/6 | +118 | +0.4 | -1.5M | -1.6 | 3,475 (-216) | 1,749 (13th) |
+| raj_v4 | -6.4k | -0.7 | 2/6 | -276 | -1.4 | -1.8M | -2.2 | 3,457 (-234) | 1,897 (12th) |
+| pnl1 | +30.9k | +4.1 | 6/6 | -1,082 | -5.6 | -9.0M | -6.4 | 3,040 (-652) | 2,803 (8th) |
+
+raj_v3 itself: 84.1k, 1,621 orders, 13.7M a session; field points 2,810 (7th). Between the candidates: raj_v10 - raj_v8
++2.8k (t +0.4), raj_v8 - raj_v6 -9.3k (t -1.9), raj_v11 - raj_v8 -2.3k (t -0.5).
+
+**Pooled over every team-field session we ran (J, J2, J3: 12 sessions), paired vs raj_v3:**
+
+| seat | n | dPnL | t | d orders | t | d notional | with Kalp's 12 sessions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| raj_v6 | 12 | +11.4k | +1.8 | +567 | +3.2 | +0.2M | **24 sessions: +10.9k (t +2.8)** |
+| raj_v8 | 9 | +2.7k | +0.5 | +477 | +2.1 | -0.1M | |
+| raj_v10 | 6 | +1.0k | +0.1 | +576 | +3.2 | +0.2M | |
+| hem_v2 | 12 | +1.4k | +0.2 | +31 | +0.1 | -0.6M | 24 sessions: +6.0k (t +1.5) |
+| raj_v4 | 12 | -2.2k | -0.5 | -328 | -2.3 | -0.9M | 24 sessions: +0.0k (t +0.0) |
+| pnl1 | 12 | +39.2k | +6.4 | -1,261 | -8.6 | -10.1M | |
+
+- **What is established:** the small-order code (raj_v6 and everything built on it) adds ~500-700 customer orders a session
+  over raj_v3 at the same notional (t +2 to +3 in every pool), and does not cost PnL. raj_v6 is the best-supported bot:
+  +10.9k (t +2.8) over 24 team-field sessions.
+- **What is not:** sep_all (raj_v8) and Hem's add-ons (raj_v10, raj_v11) cannot be told apart from raj_v6 in the team
+  field; each 3-session block moves their PnL differences by 8-16k. raj_v8 - raj_v6 is -3.4k over 9 sessions (t -0.7).
+  sep_all's case rests on the solo field I, where raj_v6 lost -14.1k (t -2.9) to raj_v3 and raj_v8 did not (+0.5k).
+- Hem's add-ons on raj_v3 (hem_v2) are +6.0k over 24 sessions (t +1.5); they did not add anything measurable on raj_v8.
+- raj_v4 (fade) is flat on PnL and loses orders: dropped.
+- Next: J3 block 3 (seeds 979012-979014, running) to bring the raj_v6 / raj_v8 / raj_v10 comparison to 9 sessions.
