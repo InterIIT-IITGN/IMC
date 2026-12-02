@@ -136,4 +136,7 @@ raj_v3 itself: 110.4k, 1,619 orders, 16.6M a session (14th on the field's points
 - The exchange split (`bt9_j_decomp.md`) moves hundreds of thousands between "premium" and "alpha" with the impact-free
   fair estimate, so bot-to-bot exchange comparisons from it are not reliable. Totals agree with the PnL.
 
-Next: field J block 2 (seeds 979003-979005) after the solo field I_c (c4s + `sep_all`, `round9/SMALL_ORDERS.md`).
+Next: the solo field I_c showed `sep_all` (c4s's small fills charged wholly to their own budget) at +14.7k PnL and +2.7M
+notional over c4s on the same seeds (`round9/SMALL_ORDERS.md`). So block 2 runs as field J2 (`round9/fields/bt9_j2.json`,
+seeds 979003-979005): field J with c4s_lf20 and c4s_lean, both clearly behind, replaced by c4s_sa (c4s + `sep_all`,
+small_frac 0.12, small_per_k 15) and c4s_fix35_sa (the same, `flow_adapt` off). The other seats are unchanged.
