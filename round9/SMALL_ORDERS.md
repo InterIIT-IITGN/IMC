@@ -310,3 +310,28 @@ v2_qpos, qpos, harsh_v1, best_r9, fade, raj_skew30 and the same fillers. Paired 
   cap-funded fill's whole cost goes to the small budget. Its budget is raised so the small orders keep their volume
   (small_frac 0.12, small_per_k 15).
 - Field I_c (`round9/fields/bt9_ic.json`): the same solo field and seeds, our seat = c4s + sep_all, paired with I_a and I_b.
+
+**Field I_c (c4s + `sep_all`, small_frac 0.12, small_per_k 15; seeds 978000-978002; `round9/results/bt9_ic_pair.txt`,
+`bt9_ic_report.txt`).** Healthy (rc 0, no breaches / halts / stops; reaction p50 339 ms as for the other raj-family seats).
+
+| per session, paired by seed | vs raj_v3 (I_a) | t | vs c4s (I_b) | t |
+| --- | ---: | ---: | ---: | ---: |
+| PnL (c4s_sa 139.1k) | +0.5k | +0.1 | +14.7k | +2.2 (3/3 ahead) |
+| customer orders (9,586) | +5,438 | +11.9 | -194 | -0.4 |
+| customer notional (22.4M) | +0.6M | +0.7 | +2.7M | +6.2 (3/3 ahead) |
+| live-like grid mean | +276 | | +242 | |
+
+Fills a session by size and by 100-interval block (`round9/analysis/fills_by_quarter.py`):
+
+| seat | Q1 <= 678 | Q2 <= 1,682 | Q3 <= 4,823 | Q4 larger | Q3 + Q4, int 1-100 | 101-200 | 201-300 | 301-400 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| raj_v3 (I_a) | 852 | 1,037 | 1,221 | 1,038 | 653 | 798 | 417 | 391 |
+| c4s (I_b) | 6,432 | 1,774 | 889 | 686 | 592 | 325 | 323 | 335 |
+| c4s_sa (I_c) | 5,883 | 1,731 | 1,103 | 870 | 525 | 723 | 344 | 381 |
+
+- `sep_all` removes the budget squeeze: mid + large fills in intervals 101-200 come back from 325 to 723 (raj_v3 798), and
+  c4s_sa keeps 92 % of c4s's small fills. Total Q3 + Q4 fills: raj_v3 2,259, c4s 1,575, c4s_sa 1,973.
+- Alone in the field, c4s_sa matches raj_v3's PnL and notional with 2.3x its orders, where c4s gave up 14k and 2.1M.
+- The rivals' PnL moves by 10-32k a session between runs on the same seeds, so three seeds are a direction, not a decision.
+- Next: c4s_sa and c4s_fix35_sa in the crowded team field (field J2 = field J with c4s_lf20 / c4s_lean, both clearly behind
+  in J block 1, replaced by the two `sep_all` seats; seeds 979003-979005; `round9/TEAM_BOTS.md`).
