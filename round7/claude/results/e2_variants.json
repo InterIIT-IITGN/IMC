@@ -1,0 +1,6 @@
+{"harsh": ["round7/harsh/harsh_r7_v1.py", {}],
+ "s20_g1.5": ["round7/claude/claude_r7.py", {"book_skew_bps": 20.0, "gap_w": 1.5}],
+ "s20_g1.5_l8_c99": ["round7/claude/claude_r7.py", {"book_skew_bps": 20.0, "gap_w": 1.5, "book_lim": 0.8, "cap_frac": 0.99}],
+ "s30_g2_l8_c99": ["round7/claude/claude_r7.py", {"book_skew_bps": 30.0, "gap_w": 2.0, "book_lim": 0.8, "cap_frac": 0.99}],
+ "s40_g3_l8_c99": ["round7/claude/claude_r7.py", {"book_skew_bps": 40.0, "gap_w": 3.0, "book_lim": 0.8, "cap_frac": 0.99}],
+ "s20_g2.5_l1_c99": ["round7/claude/claude_r7.py", {"book_skew_bps": 20.0, "gap_w": 2.5, "book_lim": 1.0, "cap_frac": 0.99}]}

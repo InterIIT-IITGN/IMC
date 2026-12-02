@@ -1,0 +1,4 @@
+f4_weak: field=r6like gen=r7 10 x 400 int, seeds 98000+, opts {"acc_mult": 0.5} drop [] (235 s)
+variant                       pnl     se   worst  fills  notl M  impact   pen | points  boot P(el) |   d pnl   (se) d fills d notl  d pts best rival pnl
+harsh                      -11707   5194  -38218   3505   12.51   80914     0 |      0    10  0.00 |     ref                              x_starte    40
+claude                        412   4672  -32337   3687   12.18   54590     0 |   5000  2644  0.54 |  +12119   4013    +182  -0.33  +5000 x_starte     6
