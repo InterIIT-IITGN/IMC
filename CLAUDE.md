@@ -275,6 +275,11 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   size / class / signal, no quote floor; small exchange slices all interval. Correctness: `round9/analysis/check_own.py` (not a
   ranking tool). Overnight test: `round9/backtest/run_own.sh`. No 23-bot result yet.
 - Run nothing heavy on Kalp's laptop: workstation only.
+- **Harsh's own R9 bot (branch `harsh_r9`, 2026-12-02): `round9/harsh/harsh_r9_v1.py`** (start at `round9/harsh/README.md`): own_body
+  plumbing + a new flow engine (rival clearing curve per notional bucket, rank controller pricing one more order / unit of notional
+  from the rivals' live counts, spend brake). Training half only. 8-session real-time test in Kalp's team field: beats raj_v3
+  (+2.2k orders t 4.1, +7.7M notional t 3.4, +17k PnL t 1.4; live-like P >= 0.99), ties own_base on points (+15k PnL, -1.4k
+  orders); pays 29-41 % less per fill than own_base in every size bucket. Not the submission.
 
 ## What Round 1 taught us (details: `round1/POSTMORTEM.md`)
 
