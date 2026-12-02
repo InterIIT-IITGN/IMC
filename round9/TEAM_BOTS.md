@@ -85,3 +85,55 @@ rival seats are kept: own_base, own_sel, own_flow, deepO, deepV, gapper, crowd0/
 Decide on the live-like points (`round8/harsh/live_points.py`), not on the field's own points ranking. Also split
 every bot's PnL into flow and exchange (`round9/analysis/bt_decomp9.py`), to see whether own_base's exchange side
 earns more than raj_v3's. If it does, its slices are the next thing to port.
+
+## Field J, block 1 (seeds 979000-979002; `round9/results/bt9_j_report.txt`, `bt9_j_live_points.txt`, `bt9_j_decomp.md`)
+
+Every session healthy (rc 0; no breaches, halts or stops for our bots; reaction p50 ~380-410 ms for the raj family, 94 ms
+for Kalp's own_*). Paired vs raj_v3, per session:
+
+| seat | dPnL | t | d orders | t | d notional | t | live-like grid (d vs raj_v3) | ranks at g 2 (PnL, vol, ord) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| c4s (adaptive budget) | +27.3k | +1.2 | +939 | +5.4 | +1.2M | +0.6 | 4,199 (+508) | 1, 3, 0 |
+| c4s_fix35 | +49.6k | +2.2 | +402 | +0.6 | -2.7M | -1.2 | 4,182 (+491) | 1, 4, 2 |
+| c4s_lf20 | +55.3k | +27.9 | -509 | -1.5 | -7.8M | -4.4 | 3,599 (-92) | 0, 10, 5 |
+| c4s_lean (pnl1's settings) | +61.6k | +12.2 | -907 | -2.2 | -11.1M | -4.2 | 3,266 (-425) | 0, 13, 7 |
+| pnl1 | +49.4k | +2.8 | -1,101 | -3.7 | -11.0M | -4.0 | 3,127 (-565) | 1, 13, 8 |
+| own_base | +10.1k | +0.4 | +4,946 | +9.1 | +6.7M | +1.9 | 4,160 (+468) | 3, 1, 0 |
+| deepV | +2.0k | +0.7 | +2,606 | +4.4 | +0.5M | +0.5 | 3,967 (+276) | 4, 3, 0 |
+| hem_v2 | +15.7k | +0.5 | -52 | -0.1 | -0.3M | -0.1 | 3,954 (+262) | 1, 3, 2 |
+| fade | +4.6k | +1.3 | +58 | +0.9 | +1.0M | +1.3 | 3,728 (+37) | 4, 3, 2 |
+
+raj_v3 itself: 110.4k, 1,619 orders, 16.6M a session (14th on the field's points).
+
+- **The flow budget of c4s should stay where it is.** Cutting it raises PnL a lot (lf 0.2: +55k, t +28) but gives up flow
+  that the live-like table values more: every low-budget seat (lf 0.2, pnl1's settings, pnl1) loses 92-565 points.
+  The adaptive c4s and lf fixed at 0.35 tie (+508 / +491). fix35 makes 22k more PnL with 537 fewer orders and 3.8M less
+  notional than c4s, so it is the safer of the two for eligibility. Three sessions do not separate them.
+- c4s leads every seat on the live-like table, own_base included (+468).
+
+**Customer fills: what they cost (edge vs the impact-free fair, plus the 5-interval markout = the customers' horizon):**
+
+| bot | fills | notional | edge bps | 5-int markout bps | edge + markout |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| raj_v3 | 1,618 | 16.6M | -27.1 | -13.8 | -67.8k |
+| c4s | 2,558 | 17.7M | -27.1 | -15.4 | -75.5k |
+| c4s_fix35 | 2,021 | 13.9M | -24.9 | -10.2 | -48.9k |
+| pnl1 | 517 | 5.6M | -22.6 | -20.2 | -23.9k |
+| hem_v2 | 1,566 | 16.2M | -28.7 | -13.8 | -68.9k |
+| own_base | 6,564 | 23.2M | -44.2 | +5.7 | -89.4k |
+| own_flow | 7,339 | 25.6M | -49.6 | +10.4 | -100.6k |
+| deepV | 4,225 | 17.0M | -50.9 | +10.8 | -68.3k |
+
+- **The raj family's fills are adversely selected; the deep quoters' fills are not.** Quoting 25-30 bps through fair, we
+  win when the rivals quote wider, and the fair then moves against us: -10 to -20 bps over the customers' horizon, for all
+  three customer types. Kalp's deep quoters (own_*, deepV: 45-50 bps through fair) win most of what they quote, and their
+  fills gain 6-11 bps.
+- Per unit of notional the two cost about the same (raj_v3 -41 bps, c4s -43, own_base -39, deepV -40), so depth does not
+  buy flow more cheaply. The deep quoters buy more of it.
+- deepV (raj_v3 + Kalp's deep-quote options: grid to -400 bps, rival curves per customer class, q_alpha 1.5, flow value
+  up to 60 bps) gets c4s's notional with 1.65x its orders, at a cost 7k lower. On the live-like table it is still behind
+  c4s (+276 vs +508), because its PnL is not higher.
+- The exchange split (`bt9_j_decomp.md`) moves hundreds of thousands between "premium" and "alpha" with the impact-free
+  fair estimate, so bot-to-bot exchange comparisons from it are not reliable. Totals agree with the PnL.
+
+Next: field J block 2 (seeds 979003-979005) after the solo field I_c (c4s + `sep_all`, `round9/SMALL_ORDERS.md`).
