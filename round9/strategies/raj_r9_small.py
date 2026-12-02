@@ -170,7 +170,7 @@ class Dealer:
                  bridge=True, cust_lag=0, mix_clip=False, mix_min_prec=0.0, mix_mode="center", trace=False,
                  size_learn=True, size_cuts=(700.0, 1700.0, 4800.0), cost_cap=2.0, base_floor_bps=40.0,
                  cap_adapt=False, cap_lo=0.5, cap_hi=6.0, cap_step=0.03,
-                 cap_sep=False, small_frac=0.08, small_per_k=10.0):
+                 cap_sep=False, small_frac=0.08, small_per_k=10.0, cap_last=False, cap_qty=0.0):
         # cust_lag 1 (signal agent, R8): score each customer against the fair one interval BEFORE its RFQs arrived and
         # undo the dilution (theta_dil): faster dealers' book trades on those RFQs are in the fair of the RFQ interval's
         # own open, which makes every customer look ~0.4x as informed as it is from a late seat (probe_inf_s23.txt).
@@ -263,6 +263,7 @@ class Dealer:
         self.cap_step = float(cap_step)
         self.cap_sep = bool(cap_sep); self.small_frac = float(small_frac); self.small_per_k = float(small_per_k)
         self.small_pnl = 0.0; self._cap_on = True      # the cap's own spending; whether it is still allowed
+        self.cap_last = bool(cap_last); self.cap_qty = float(cap_qty)   # limit room: cap-funded quotes go last
         self.book_stop = book_stop             # no new book trades in the last few intervals
         self.h = int(horizon)                  # intervals over which a customer's information plays out
         self.alpha_scale = alpha_scale         # 1 = trust the measured accuracies fully
@@ -1414,7 +1415,10 @@ class Dealer:
         score *= self.p_accept
         # deepest edge allowed per RFQ: base_floor bps, or cost_cap currency on the whole order if that is deeper
         scap = self.cost_cap if self._cap_on else 0.0
-        flo = np.minimum(-GRID[0], np.maximum(self.base_floor, scap / notional * 1e4))
+        capb = scap / notional * 1e4
+        if self.cap_qty > 0:                                       # the cap only for orders of at most cap_qty units
+            capb = np.where(qty <= self.cap_qty, capb, 0.0)
+        flo = np.minimum(-GRID[0], np.maximum(self.base_floor, capb))
         score[GRID[None, :] < -flo[:, None]] = -1e18
         best = score.argmax(1)
         edge = GRID[best]
@@ -1425,6 +1429,8 @@ class Dealer:
         order = np.argsort(-expected)
         npos = int(np.count_nonzero(expected > 0))                  # those come first in `order`; the rest are refused
         cand = order[:npos]
+        if self.cap_last and npos:                                  # cap-funded quotes take the limit room left over
+            cand = cand[np.argsort(edge[cand] < -self.base_floor, kind="stable")]
         if npos:
             # the sequential pass of the original, on Python floats, over the candidates only (best-first); at ~200
             # candidates one tight loop beats any vectorised form (each numpy call costs about a microsecond)

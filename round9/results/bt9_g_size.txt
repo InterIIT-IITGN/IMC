@@ -1,0 +1,31 @@
+done out/bt9_g/s976000
+done out/bt9_g/s976001
+done out/bt9_g/s976002
+done out/bt9_g/s976003
+done out/bt9_g/s976004
+done out/bt9_g/s976005
+
+6 sessions; RFQs / session 60988; filled 93.1%
+
+| bucket | RFQs / s | filled | winner edge p10 / p50 / p90 (bps) | raj_v3 fills / s, p50 edge | sz_c3s fills / s, p50 edge | sz_c4s fills / s, p50 edge | sz_c6s fills / s, p50 edge | pool_c4s fills / s, p50 edge | sz_c4s_wide fills / s, p50 edge | top winners (fills / s) |
+|---|---:|---:|---|---|---|---|---|---|---|---|
+| Q1 <=678 | 15226 | 100% | -218 / -87 / -40 | 138, -46 | 1214, -94 | 2513, -114 | 2902, -119 | 2057, -95 | 2648, -112 | sz_c6s 2902, sz_c4s_wide 2648, sz_c4s 2513, pool_c4s 2057 |
+| Q2 <=1682 | 15192 | 99% | -66 / -44 / -24 | 924, -46 | 856, -45 | 1152, -50 | 2489, -58 | 1201, -50 | 1220, -50 | sz_c6s 2489, crowd3 1702, sz_c4s_wide 1220, pool_c4s 1201 |
+| Q3 <=4823 | 15606 | 95% | -56 / -39 / -9 | 1558, -42 | 1408, -42 | 1277, -42 | 916, -40 | 1249, -42 | 1258, -42 | harsh_v2 1602, v2_qpos 1589, raj_v3 1558, sz_c3s 1408 |
+| Q4 larger | 14966 | 79% | -54 / -24 / 2 | 1121, -37 | 1010, -37 | 939, -36 | 755, -31 | 1013, -37 | 900, -37 | v2_qpos 1353, harsh_v2 1219, raj_v3 1121, pool_c4s 1013 |
+
+Cost of beating the field: per bucket, the winning edge's quantiles in CURRENCY per order (+ = the winner paid)
+
+| bucket | median notional | cost p50 | cost p90 | cost to beat p90 winner by 5 bps |
+|---|---:|---:|---:|---:|
+| Q1 <=678 | 345 | 3.34 | 5.21 | 7.68 |
+| Q2 <=1682 | 1077 | 4.80 | 7.31 | 7.61 |
+| Q3 <=4823 | 2716 | 9.11 | 18.08 | 16.55 |
+| Q4 larger | 10239 | 21.86 | 83.92 | 55.64 |
+
+Per bucket and session: RFQs nobody filled / filled by others than the listed bots
+
+Q1 <=678: unfilled 17, others 3736
+Q2 <=1682: unfilled 219, others 7130
+Q3 <=4823: unfilled 838, others 7103
+Q4 larger: unfilled 3137, others 6091

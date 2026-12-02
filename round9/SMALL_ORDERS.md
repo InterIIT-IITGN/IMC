@@ -56,6 +56,11 @@ points per currency. So an order is worth up to ~4 currency, and a small order c
 3. `cap_adapt`: the cap follows our standing in fills against the best plausibly eligible rival (every customer result
    names its winner; `_adapt` already keeps this table). It rises 3 % an interval while we do not lead by `lead_margin`
    (15 %), falls with a 30 % lead, within [0.5, 6].
+4. `cap_sep`: the cap's extra depth (beyond 40 bps) is charged to its own budget (`small_frac` x PnL + `small_per_k` per
+   interval; the cap is off while that is spent), not to the flow-loss budget that sets lam.
+5. `cap_last` / `cap_qty` (for field H): limits are in units, and a cheap order is not small in units. `cap_last` lets the
+   cap-funded quotes (deeper than 40 bps) take limit room only after every other quote in the best-first pass; `cap_qty`
+   gives the cap only to orders of at most that many units (R9 sizes are 2 / 4 / 10, a third each).
 
 ## 3. Tests (real-time backtester only)
 
@@ -148,10 +153,65 @@ What fields E and F say together (12 sessions):
 - **The per-size learner alone does not hold up.** Field E: +854 orders (t +3.1), +2.0M; field F: -433 (t -1.1), -3.1M
   (t -2.0). Its large-order gains in field E were not repeated. It is still needed for the cap: with the pooled curve a
   small order looks won at the depth that wins a large one (~-60 bps) and would not be quoted deep enough. Field G tests
-  that directly (pool_c4s).
+  that directly (pool_c4s). [Field G: not needed; the pooled learner with the cap gets most of the gain, see below.]
 - **The adaptive cap is worse than a fixed one** in both fields: it cuts the cap once we lead in fills, while live the
   orders leader made 7.2k a session (R7), far above any rival in our fields.
 - The first block's large PnL gains (+26k / +18k) did not repeat; they were the book's random place in the batch.
 
 Field G (`round9/fields/bt9_g.json`, fresh seeds 976000..): raj_v3, sz_c4s, sz_c3s, sz_c6s, pool_c4s (cap 4 + own budget
 with the pooled learner), sz_c4s_wide (own budget 15 % of PnL + 20 per interval), harsh_v2, v2_qpos.
+
+### Field G, 6 sessions (2026-12-02; seeds 976000-976005; `round9/results/bt9_g_*`)
+
+Every session healthy (rc 0; no breaches, halts, stops or rejections for our bots; reaction p50 ~280-300 ms). Session
+976003 was cut by a container restart; it was moved to `out/bt9_g_excluded/` and seeds 976003-976005 were re-run.
+Paired vs raj_v3, per session:
+
+| variant | dPnL | t | ahead | d orders | t | d notional | t | live-table points (d vs raj_v3) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| sz_c3s (cap 3, own budget) | -8.4k | -0.9 | 2/6 | +748 | +1.6 | -1.3M | -1.0 | 3,678 (-14) |
+| sz_c4s (cap 4, own budget) | -4.5k | -0.4 | 3/6 | +2,140 | +4.0 | -0.8M | -0.5 | 3,830 (+138) |
+| sz_c6s (cap 6, own budget) | -15.3k | -2.0 | 1/6 | +3,320 | +4.7 | -1.2M | -0.6 | 3,703 (+11) |
+| pool_c4s (cap 4, pooled learner) | -5.6k | -0.7 | 2/6 | +1,778 | +4.1 | -0.7M | -0.5 | 3,795 (+103) |
+| sz_c4s_wide (budget 15 % + 20) | -7.4k | -1.0 | 3/6 | +2,284 | +3.7 | -1.5M | -1.1 | 3,776 (+85) |
+| harsh_v2 | -16.7k | -2.7 | 1/6 | +108 | +0.2 | +1.8M | +0.8 | -134 |
+| v2_qpos | -21.5k | -2.0 | 1/6 | +158 | +0.5 | +4.0M | +4.0 | -166 |
+
+PS points in this field (23 teams): sz_c4s 1st (4,182, P(1st) 0.41), raj_v3 2nd (4,074, 0.20), pool_c4s 3rd (3,975).
+
+Fills per session by notional bucket (p50 edge vs the screen, bps):
+
+| bucket | winner edge p10 / p50 | raj_v3 | sz_c3s | sz_c4s | sz_c6s | pool_c4s | sz_c4s_wide |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| <= 678 | -218 / -87 | 138 (-46) | 1,214 (-94) | 2,513 (-114) | 2,902 (-119) | 2,057 (-95) | 2,648 (-112) |
+| <= 1,682 | -66 / -44 | 924 (-46) | 856 (-45) | 1,152 (-50) | 2,489 (-58) | 1,201 (-50) | 1,220 (-50) |
+| <= 4,823 | -56 / -39 | 1,558 (-42) | 1,408 (-42) | 1,277 (-42) | 916 (-40) | 1,249 (-42) | 1,258 (-42) |
+| larger | -54 / -24 | 1,121 (-37) | 1,010 (-37) | 939 (-36) | 755 (-31) | 1,013 (-37) | 900 (-37) |
+
+Fills above 1,682 notional, paired vs raj_v3 per session (`bt9_g_large_pair.txt`): sz_c3s -261 (t -1.1), sz_c4s -463
+(t -1.7), sz_c6s -1,008 (t -3.7), pool_c4s -417 (t -2.2), sz_c4s_wide -522 (t -1.8); harsh_v2 +143 (t +0.3).
+
+What field G adds (18 sessions over E-G):
+- **Cap 4 with its own budget is still the best variant**: +2,140 orders (t +4.0), PnL and notional within noise, +138 on
+  the live table, 1st on PS points in this field. Across F and G: +3,766 and +2,140 orders a session.
+- **Cap 3 is too shallow and cap 6 too deep.** Cap 3 buys only +748 orders; cap 6 buys +3,320 but costs 15k PnL (t -2.0)
+  and 1,008 large orders a session. Small orders clear at -87 bps median here (E, F: -63) because sz_c6s bids deeper,
+  so our own variants raise the price for each other; the live field is likely cheaper.
+- **The pooled learner works with the cap.** pool_c4s gets 83 % of sz_c4s's extra orders (-361 vs sz_c4s, t -0.8): it
+  quotes small orders less deep (-95 vs -114 bps median) and fills fewer of them. The per-size learner is kept (more
+  orders, same PnL), but it is not essential.
+- **A wider cap budget adds nothing** (sz_c4s_wide vs sz_c4s: +144 orders, t +0.5).
+- **The large-order loss comes from the cap's depth**, not from the learner or the shared budget: it grows with the cap
+  (cap 3: -261, cap 4: -463, cap 6: -1,008) and the pooled learner has it too. sz_c4s's small fills (3 sessions): 1,502
+  size 2, 797 size 4, 178 size 10 a session.
+
+Field H (`round9/fields/bt9_h.json`, fresh seeds 977000..) tests the limit-room fixes:
+- raj_v3 and sz_c4s;
+- sz_c4s_last (+ `cap_last`);
+- sz_c4s_q4 (+ `cap_qty` 4: no cap for size 10);
+- sz_c4s_q2 (+ `cap_qty` 2: cap for size 2 only);
+- sz_c6s_q4l (cap 6 + `cap_qty` 4 + `cap_last`: can the deeper cap pay once it stops crowding out large orders?);
+- harsh_v2 and v2_qpos, plus the same fillers.
+
+The rebuilt file passed the twin check: with the new options off, 0 differences from raj_v3 over 32 book, 415 quote and
+357 hedge calls; with cap 4 + `cap_sep` + `cap_last` + `cap_qty` 2 it ran the 30-interval demo with no errors.
