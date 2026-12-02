@@ -168,7 +168,7 @@ class Dealer:
                  cust_mix=False, mix_pi=0.9, mix_tau1=None, mix_mu2=0.0, mix_tau2=1.0, theta_lag=0, theta_dil=0.753,
                  bridge=True, cust_lag=0, mix_clip=False, mix_min_prec=0.0, mix_mode="center", trace=False,
                  fade_k=0.5, fade_min_bps=40.0, fade_margin_bps=6.0, fade_every=0.3, fade_max_lots=40,
-                 fade_lot_min=1, fade_ttl=2.0):
+                 fade_lot_min=1, fade_ttl=2.0, fade_alpha_w=1.0):
         # cust_lag 1 (signal agent, R8): score each customer against the fair one interval BEFORE its RFQs arrived and
         # undo the dilution (theta_dil): faster dealers' book trades on those RFQs are in the fair of the RFQ interval's
         # own open, which makes every customer look ~0.4x as informed as it is from a late seat (probe_inf_s23.txt).
@@ -258,6 +258,7 @@ class Dealer:
         self.fade_every = float(fade_every); self.fade_max_lots = int(fade_max_lots); self.fade_lot_min = int(fade_lot_min)
         self._fade_t = 0.0; self.fade_n = [0, 0, 0]      # calls, orders, lots
         self.fade_ttl = float(fade_ttl); self._fade_pend = []    # (time sent, product, signed lots): own reservation
+        self.fade_alpha_w = float(fade_alpha_w)   # weight of our expected move in the fade's edge (< 1: shrunk)
         self.book_stop = book_stop             # no new book trades in the last few intervals
         self.h = int(horizon)                  # intervals over which a customer's information plays out
         self.alpha_scale = alpha_scale         # 1 = trust the measured accuracies fully
@@ -883,7 +884,9 @@ class Dealer:
         fair = self._fair(market)
         S = self.screen
         X = np.log(S / fair)                       # everyone's outstanding impact on each screen (ours included)
-        alpha = self.beta @ self.M                 # expected log move still to come (signed)
+        # expected log move still to come (signed). fade_alpha_w < 1 shrinks it for the fade decision only: on the exact
+        # clean prices of field B the move after a push X was ~10 bps + 0.45 X, smaller than the crowd's (and our) estimate
+        alpha = self.fade_alpha_w * (self.beta @ self.M)
         edge = alpha - X                           # log gain of one unit bought at the screen
         sgn = np.sign(edge)
         ok = (np.abs(X) >= self.fade_min) & (sgn == -np.sign(X))
