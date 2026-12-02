@@ -34,6 +34,10 @@ BOTS = [
      "raj_v6 + sep_all: a small fill's whole cost goes to the small budget (12 % of PnL + 15 an interval)"),
     ("raj_v9", "raj_r9_small_c4s.py", dict(SA, flow_adapt=False), "c4s_fix35_sa",
      "raj_v8 with the flow budget fixed at 35 % of PnL (flow_adapt off)"),
+    ("raj_v10", "raj_r9_c4s_hem.py", dict(SA), "raj_v10",
+     "raj_v8 + Hem's group relief and mid-order tilt (hem_r9_v2's two add-ons, make_hem.py)"),
+    ("raj_v11", "raj_r9_c4s_hem.py", dict(SA, mid_order_tilt=0.0), "raj_v11",
+     "raj_v8 + Hem's group relief only (no mid-order tilt)"),
 ]
 
 

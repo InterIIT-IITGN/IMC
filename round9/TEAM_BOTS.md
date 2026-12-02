@@ -144,3 +144,41 @@ Next: the solo field I_c showed `sep_all` (c4s's small fills charged wholly to t
 notional over c4s on the same seeds (`round9/SMALL_ORDERS.md`). So block 2 runs as field J2 (`round9/fields/bt9_j2.json`,
 seeds 979003-979005): field J with c4s_lf20 and c4s_lean, both clearly behind, replaced by c4s_sa (c4s + `sep_all`,
 small_frac 0.12, small_per_k 15) and c4s_fix35_sa (the same, `flow_adapt` off). The other seats are unchanged.
+
+## Field J2, block 1 (seeds 979003-979005; `round9/results/bt9_j2_report.txt`, `bt9_j2_live_points.txt`)
+
+Field J with c4s_lf20 / c4s_lean replaced by raj_v8 (c4s_sa) and raj_v9 (c4s_fix35_sa). Every session healthy (rc 0; no
+breaches, halts or stops for our bots; reaction p50 415-440 ms for the raj family, ~100 ms for own_*). Paired vs raj_v3,
+per session (seat names as run; numbered names in brackets):
+
+| seat | dPnL | t | d orders | t | d notional | t | live-like grid (d vs raj_v3) | ranks at g 2 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| c4s_sa (raj_v8) | +11.9k | +2.4 (3/3) | +3 | +0.0 | -0.0M | -0.0 | 3,859 (+167) | 3, 3, 2 |
+| c4s (raj_v6) | +3.6k | +1.0 | +44 | +0.2 | -0.2M | -0.8 | 3,674 (-17) | 4, 3, 2 |
+| c4s_fix35 (raj_v7) | +19.9k | +2.3 | -1,165 | -9.0 | -5.6M | -6.4 | 3,388 (-303) | 1, 6, 7 |
+| c4s_fix35_sa (raj_v9) | +16.1k | +1.0 | -953 | -4.2 | -5.2M | -2.9 | 3,466 (-226) | 1, 5, 6 |
+| pnl1 | +45.7k | +5.0 | -1,778 | -11.6 | -11.4M | -4.5 | 2,977 (-715) | 1, 13, 8 |
+| hem_v2 | +11.7k | +8.3 (3/3) | -61 | -0.1 | +1.0M | +0.7 | 3,875 (+184) | 3, 3, 2 |
+| fade (raj_v4) | -0.7k | -0.1 | -817 | -3.2 | -1.2M | -1.0 | 3,419 (-273) | 4, 4, 5 |
+| own_base | -15.2k | -0.7 | +3,058 | +3.4 | +4.1M | +0.8 | 3,894 (+202) | 6, 2, 0 |
+| own_sel | -10.9k | -0.4 | +3,350 | +6.2 | +7.4M | +1.6 | 3,979 (+288) | 6, 1, 0 |
+| deepV | -13.2k | -3.1 | +2,517 | +5.2 | +0.0M | +0.0 | 3,779 (+88) | 6, 3, 0 |
+
+raj_v3 itself: 107.4k, 2,348 orders, 16.8M a session. Field points (the field's own PS ranking): c4s_sa 1st (3,178), own_sel
+2nd, hem_v2 3rd, c4s 4th, raj_v3 7th.
+
+- **raj_v8 (c4s + `sep_all`) beats raj_v6 again at the same flow**: +8.2k PnL vs c4s in the same sessions (t +1.0), orders and
+  notional equal; solo field I_c gave +14.7k (t +2.2). Against raj_v3: +11.9k, ahead in 3/3, flow equal.
+- **A fixed 35 % budget (raj_v7, raj_v9) lost flow here** (-950 to -1,165 orders, -5M notional) and the live-like points
+  with it (-226 / -303). In J block 1 it tied the adaptive budget. Pooled over J and J2 the adaptive budget is ahead; drop
+  the fixed one.
+- **hem_v2 leads raj_v3 on PnL in every team field** (Kalp's +7.6k, J +15.7k, J2 +11.7k with t +8.3) at the same flow. Its
+  two add-ons are independent of the small-order code, so they are ported onto raj_v8 next.
+
+## Field J3 (seeds 979006-979008; `round9/fields/bt9_j3.json`): Hem's add-ons on raj_v8
+
+Our seats now use the numbered files (`round9/raj_bots/`). J2's code with two seats changed: raj_v7 / raj_v9 (fixed budget)
+are replaced by raj_v10 = raj_v8 + Hem's group relief and mid-order tilt (`round9/strategies/make_hem.py`; its
+`--check` rebuilds Hem's bot from raj_v3 with the same patches, AST-identical) and raj_v11 = raj_v8 + group relief only.
+With raj_v3 / hem_v2 / raj_v8 / raj_v10 in the same sessions the field is a 2 x 2: Hem's add-ons with and without the
+small-order code.
