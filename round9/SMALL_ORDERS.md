@@ -289,3 +289,24 @@ v2_qpos, qpos, harsh_v1, best_r9, fade, raj_skew30 and the same fillers. Paired 
   sits in the exchange / book side, whose path changes with the inventory. With 3 seeds, that is mostly noise.
 - The rivals' PnL moves by 4-35k a session between the two runs on the same seeds (mean |d|), so the solo field is
   chaotic too. Three seeds do not decide this. Next I blocks: seeds 978003+, after field J.
+
+**Where the large orders go (block 1, `round9/analysis/flow_size_diag.py` and fills by session quarter):**
+
+| our fills a session | Q1 <= 678 | Q2 <= 1,682 | Q3 <= 4,823 | Q4 larger |
+| --- | ---: | ---: | ---: | ---: |
+| raj_v3 seat | 854 (p50 -50 bps) | 1,037 (-48) | 1,217 (-43) | 1,040 (-37) |
+| c4s seat | 6,433 (-74) | 1,774 (-51) | 888 (-44) | 686 (-37) |
+
+| Q3 + Q4 fills, by 100 intervals | 1-100 | 101-200 | 201-300 | 301-400 |
+| --- | ---: | ---: | ---: | ---: |
+| raj_v3 seat | 653 | 798 | 417 | 391 |
+| c4s seat | 592 | 325 | 322 | 335 |
+
+- c4s fills at the same edges as raj_v3 on mid and large orders, and keeps pace for the first 100 intervals, then fills about
+  half as many. A limit-room squeeze would show from the start; a budget squeeze shows once the spending builds up.
+- `cap_sep` moves only the depth beyond 40 bps to the small budget. The 40 bps base (plus alpha) of every one of the ~6,400
+  small fills a session (~7k more than raj_v3's small fills) is still charged to the shared budget that sets lam.
+- New option `sep_all` (make_small.py; off by default, so the c4s file's decisions are unchanged): with `cap_sep`, a
+  cap-funded fill's whole cost goes to the small budget. Its budget is raised so the small orders keep their volume
+  (small_frac 0.12, small_per_k 15).
+- Field I_c (`round9/fields/bt9_ic.json`): the same solo field and seeds, our seat = c4s + sep_all, paired with I_a and I_b.
