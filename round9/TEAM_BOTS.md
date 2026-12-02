@@ -1,5 +1,9 @@
 # R9: what the teammates' bots do differently, and what to take
 
+Our bots now have numbered names (2026-12-02): raj_v3 = the submission, raj_v4 = fade, raj_v5 = learn, raj_v6 = c4s,
+raj_v7 = c4s_fix35, raj_v8 = c4s_sa, raj_v9 = c4s_fix35_sa. Standalone files and the full mapping:
+`round9/raj_bots/README.md`. The tables below keep the seat names the runs used.
+
 Source: Kalp's 12-session real-time team backtest (branch `kalp_r9`, commit 6c10af4, seeds 930000-930011,
 `round9/results/bt9_team_report.txt` and `bt9_team_live_points.txt` there). Frozen copies of the bots are in
 `round9/team_bots/` (`kalp_r9_core.py` is identical to `round9/strategies/kalp_r9_core.py`).
