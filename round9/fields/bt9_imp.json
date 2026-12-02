@@ -107,16 +107,13 @@
   "params": {}
  },
  {
-  "name": "raj_c4s",
-  "file": "round9/team_bots/raj_r9_small.py",
-  "params": {
-   "cost_cap": 4.0,
-   "cap_sep": true
-  }
+  "name": "raj_v6",
+  "file": "round9/raj_bots/raj_v6.py",
+  "params": {}
  },
  {
-  "name": "hem_v2",
-  "file": "round9/team_bots/hem_r9_v2.py",
+  "name": "raj_v10",
+  "file": "round9/raj_bots/raj_v10.py",
   "params": {}
  },
  {
