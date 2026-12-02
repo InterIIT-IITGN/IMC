@@ -1,6 +1,7 @@
 """Build round9/strategies/raj_r9_small.py: raj_r9_v3 (the R9 baseline) + cheap points from SMALL customer orders.
 
-    python3 round9/strategies/make_small.py
+    python3 round9/strategies/make_small.py          # raj_r9_small.py (all options off by default except size_learn, cost_cap 2)
+    python3 round9/strategies/make_small.py --c4s    # raj_r9_small_c4s.py: the sz_c4s candidate as defaults
 
 Why (team analysis of R8, checked on the R9 kit and our sessions, round9/SMALL_ORDERS.md):
   - Orders points count filled RFQs, whatever their size. The smallest 25 % of R9 RFQs (notional <= ~680) hold 1.4 % of
@@ -120,11 +121,28 @@ PATCHES = [
 ]
 
 
+# --c4s: the candidate tested as sz_c4s in fields F-H (cap 4 + own budget, per-size learner) with those settings as the
+# DEFAULTS, since the live runner calls Dealer() with no parameters. Only the constructor's default values differ.
+C4S = [
+    ("                 size_learn=True, size_cuts=(700.0, 1700.0, 4800.0), cost_cap=2.0, base_floor_bps=40.0,\n",
+     "                 size_learn=True, size_cuts=(700.0, 1700.0, 4800.0), cost_cap=4.0, base_floor_bps=40.0,\n"),
+    ("                 cap_sep=False, small_frac=0.08, small_per_k=10.0, cap_last=False, cap_qty=0.0):\n",
+     "                 cap_sep=True, small_frac=0.08, small_per_k=10.0, cap_last=False, cap_qty=0.0):\n"),
+    ("# raj_r9_small: + per-size rival learner and a per-order cost cap for small orders (round9/strategies/make_small.py,\n",
+     "# raj_r9_small_c4s: defaults = sz_c4s (cost_cap 4, cap_sep). + per-size rival learner and a per-order cost cap for\n"
+     "# small orders (round9/strategies/make_small.py --c4s,\n"),
+]
+OUT_C4S = HERE / "raj_r9_small_c4s.py"
+
+
 def main():
     import sys
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
+    args = sys.argv[1:]
+    c4s = "--c4s" in args
+    args = [a for a in args if a != "--c4s"]
+    out = Path(args[0]) if args else (OUT_C4S if c4s else OUT)
     src = SRC.read_text(encoding="utf-8")
-    for old, new in PATCHES:
+    for old, new in PATCHES + (C4S if c4s else []):
         n = src.count(old)
         assert n == 1, (n, old[:80])
         src = src.replace(old, new)

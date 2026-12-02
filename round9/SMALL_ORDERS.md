@@ -215,3 +215,59 @@ Field H (`round9/fields/bt9_h.json`, fresh seeds 977000..) tests the limit-room 
 
 The rebuilt file passed the twin check: with the new options off, 0 differences from raj_v3 over 32 book, 415 quote and
 357 hedge calls; with cap 4 + `cap_sep` + `cap_last` + `cap_qty` 2 it ran the 30-interval demo with no errors.
+
+### Field H, 6 sessions (2026-12-02; seeds 977000-977005; `round9/results/bt9_h_*`)
+
+Every session healthy (rc 0; no breaches, halts, stops or rejections for our bots; reaction p50 ~280-290 ms). Paired vs
+raj_v3, per session:
+
+| variant | dPnL | t | ahead | d orders | t | d notional | t | live-table points (d vs raj_v3) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| sz_c4s | +12.3k | +2.0 | 5/6 | +2,507 | +5.4 | +2.0M | +1.9 | 4,132 (+440) |
+| sz_c4s_last (+ `cap_last`) | -2.4k | -0.4 | 3/6 | +2,113 | +8.2 | +0.1M | +0.1 | 3,888 (+197) |
+| sz_c4s_q4 (cap only for <= 4 units) | +2.0k | +0.2 | 3/6 | +2,538 | +4.3 | +2.8M | +1.2 | 3,945 (+254) |
+| sz_c4s_q2 (cap only for 2 units) | +10.1k | +1.3 | 4/6 | +2,323 | +3.2 | +3.1M | +1.3 | 4,041 (+349) |
+| sz_c6s_q4l (cap 6, <= 4 units, last) | +3.4k | +0.8 | 4/6 | +3,251 | +7.2 | +1.1M | +0.8 | 3,946 (+255) |
+| harsh_v2 | -3.7k | -0.4 | 2/6 | +1,034 | +2.1 | +4.3M | +3.0 | +190 |
+| v2_qpos | -9.3k | -1.8 | 2/6 | +1,476 | +3.9 | +9.0M | +6.0 | +238 |
+
+PS points in this field: sz_c4s 1st (4,395, P(1st) 0.41), sz_c4s_q2 2nd (4,275), sz_c6s_q4l 3rd, sz_c4s_q4 4th,
+raj_v3 8th (2,701).
+
+Fills above 1,682 notional, paired vs raj_v3 (`bt9_h_large_pair.txt`): sz_c4s +20 (t +0.1), sz_c4s_last -192 (t -0.8),
+sz_c4s_q4 +197 (t +0.6), sz_c4s_q2 +296 (t +1.1), sz_c6s_q4l -500 (t -2.2).
+
+What field H says:
+- **The limit-room fixes do not beat plain sz_c4s.** `cap_last` is worse on every axis. `cap_qty` keeps more large orders
+  (after 3 sessions q4 was ahead), but over 6 sessions sz_c4s has the best PnL, points and live table. In this field
+  sz_c4s lost no large orders (+20), so field G's -463 was at least partly noise.
+- A deeper cap restricted to small quantities (sz_c6s_q4l) still loses large orders (-500, t -2.2) and trails sz_c4s.
+
+### sz_c4s vs raj_v3 pooled (`round9/results/sz_c4s_pooled_efgh.txt`, `round9/analysis/pool_pair_c4s.py`)
+
+| sessions | dPnL (t) | d orders (t), sessions ahead | d notional (t) |
+| --- | ---: | ---: | ---: |
+| F + G + H, 18 (cap 4 + own budget) | +4.0k (+0.7) | +2,804 (+6.8), 18/18 | +0.7M (+0.7) |
+| + E, 24 (E: cap 4 without own budget) | +2.3k (+0.5) | +2,785 (+8.2), 24/24 | +0.3M (+0.4) |
+
+sz_c4s was 1st on PS points in fields F, G and H. Orders: +75 % over raj_v3 (2,870-3,741 a session), every session;
+PnL and notional unchanged within noise.
+
+### Candidate: `round9/strategies/raj_r9_small_c4s.py`
+
+`python3 round9/strategies/make_small.py --c4s` builds it: raj_r9_small.py with sz_c4s's settings (cost_cap 4,
+cap_sep) as the constructor defaults (the live runner calls `Dealer()` without parameters); the diff to raj_r9_small.py
+is those two defaults and the header comment.
+- Pre-flight (`r9/r9_demo.py --check-only`, Python 3.12, numpy 2.3.5): passed, 226 warnings about quotes through the
+  market (raj_v3: the same 226).
+- `--rfq-mode zero`, 6 intervals: clean.
+- `--rfq-mode max`, 6 intervals: clean; PnL -6.5k (raj_v3 in the same run: -5.8k; in 6 intervals the book has no time to
+  pay). 6 exchange legs refused for LIMIT (raj_v3: 0): with 300 RFQs every interval the extra small fills bring a few
+  positions near their interval limits, so some book / hedge legs are refused. A refused leg does not trade and costs
+  nothing; no breaches or halts. In fields E-H (24 real-time sessions) no bot of ours had a rejection.
+
+### Field I: our seat alone (fresh seeds 978000..; `round9/fields/bt9_ia.json`, `bt9_ib.json`)
+
+In fields E-H our variants compete with each other for small orders. Live there is one bot of ours, so field I runs two
+fields on the same seeds that differ only in our seat: raj_v3 (ia) or the c4s candidate file (ib), against harsh_v2,
+v2_qpos, qpos, harsh_v1, best_r9, fade, raj_skew30 and the same fillers. Paired by seed.
