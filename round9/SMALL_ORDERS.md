@@ -271,3 +271,21 @@ is those two defaults and the header comment.
 In fields E-H our variants compete with each other for small orders. Live there is one bot of ours, so field I runs two
 fields on the same seeds that differ only in our seat: raj_v3 (ia) or the c4s candidate file (ib), against harsh_v2,
 v2_qpos, qpos, harsh_v1, best_r9, fade, raj_skew30 and the same fillers. Paired by seed.
+
+**Block 1 (seeds 978000-978002; `round9/results/bt9_i_pair.txt`, `bt9_ia_report.txt`, `bt9_ib_report.txt`):**
+
+| per session, paired by seed | raj_v3 seat (ia) | c4s seat (ib) | d | t | ahead |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PnL | 138.6k | 124.5k | -14.1k | -2.9 | 0/3 |
+| customer orders | 4,148 | 9,781 | +5,633 | +7.5 | 3/3 |
+| customer notional | 21.8M | 19.7M | -2.1M | -2.2 | 0/3 |
+
+- Field points: raj_v3 3,957.9 (3rd), c4s 4,099.7 (3rd). Live-like grid mean: +50 vs raj_v3 (ratios PnL 0.898,
+  notional 0.904, orders 2.358).
+- Alone in the field, the small orders come with less notional (in fields E-H: +0.7M) and less PnL (E-H pooled: +2.3k,
+  t +0.5; Kalp's team field: +10.5k, t +2.1).
+- The customer side does not explain the PnL gap. Edge cost (slip + premium vs the impact-free fair) is about the same
+  in currency: 60.4k vs 59.3k a session, for 2.4x the orders. The 6-interval markouts net to about -0.6k. So the gap
+  sits in the exchange / book side, whose path changes with the inventory. With 3 seeds, that is mostly noise.
+- The rivals' PnL moves by 4-35k a session between the two runs on the same seeds (mean |d|), so the solo field is
+  chaotic too. Three seeds do not decide this. Next I blocks: seeds 978003+, after field J.
