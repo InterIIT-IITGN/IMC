@@ -1,7 +1,8 @@
 # R9: what the teammates' bots do differently, and what to take
 
 Our bots now have numbered names (2026-12-02): raj_v3 = the submission, raj_v4 = fade, raj_v5 = learn, raj_v6 = c4s,
-raj_v7 = c4s_fix35, raj_v8 = c4s_sa, raj_v9 = c4s_fix35_sa. Standalone files and the full mapping:
+raj_v7 = c4s_fix35, raj_v8 = c4s_sa, raj_v9 = c4s_fix35_sa, raj_v10 = raj_v8 + Hem's group relief and mid-order tilt,
+raj_v11 = raj_v8 + group relief only. Standalone files and the full mapping:
 `round9/raj_bots/README.md`. The tables below keep the seat names the runs used.
 
 Source: Kalp's 12-session real-time team backtest (branch `kalp_r9`, commit 6c10af4, seeds 930000-930011,
@@ -182,3 +183,44 @@ are replaced by raj_v10 = raj_v8 + Hem's group relief and mid-order tilt (`round
 `--check` rebuilds Hem's bot from raj_v3 with the same patches, AST-identical) and raj_v11 = raj_v8 + group relief only.
 With raj_v3 / hem_v2 / raj_v8 / raj_v10 in the same sessions the field is a 2 x 2: Hem's add-ons with and without the
 small-order code.
+
+### J3 block 1 (seeds 979006-979008; `round9/results/bt9_j3_report.txt`, `bt9_j3_live_points.txt`, `bt9_j3_live_points_vs_v8.txt`, `bt9_j3_fills.txt`)
+
+Every session healthy (rc 0; no breaches, halts or stops; reaction p50 410-435 ms for the raj family, as in J2). Paired
+per session:
+
+| seat | dPnL vs raj_v3 | t | d orders | t | d notional | t | dPnL vs raj_v8 | t | live-like grid (d vs raj_v3) | ranks at g 2 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| raj_v10 | +9.9k | +1.2 | +456 | +4.9 | +1.5M | +2.0 | +5.6k | +0.4 | 4,011 (+319) | 2, 3, 2 |
+| raj_v8 | +4.2k | +0.3 | +359 | +1.2 | -0.2M | -0.1 | | | 3,771 (+79) | 4, 3, 2 |
+| raj_v6 | +8.5k | +0.8 | +349 | +1.2 | -0.6M | -0.7 | +4.3k | +1.1 | 3,851 (+159) | 3, 4, 2 |
+| raj_v11 | +2.0k | +0.1 | +83 | +0.5 | +0.9M | +0.4 | -2.3k | -0.3 | 3,728 (+37) | 4, 3, 2 |
+| hem_v2 | -9.4k | -0.8 | -144 | -0.3 | -1.9M | -3.2 | -13.6k | -1.7 | 3,383 (-309) | 6, 4, 4 |
+| raj_v4 | +2.9k | +0.2 | -411 | -2.1 | -1.3M | -1.0 | -1.4k | -0.6 | 3,483 (-208) | 4, 4, 5 |
+| pnl1 | +31.9k | +3.4 | -1,161 | -3.6 | -9.2M | -10.1 | +27.7k | +2.5 | 3,023 (-668) | 1, 13, 8 |
+| deepV | +1.1k | +0.1 | +2,644 | +7.0 | +2.4M | +1.1 | -3.1k | -0.3 | 3,987 (+295) | 4, 2, 0 |
+| own_base | -12.2k | -0.6 | +2,436 | +8.6 | +4.2M | +3.0 | -16.4k | -1.9 | 3,914 (+223) | 6, 1, 0 |
+| own_sel | -14.4k | -1.5 | +3,504 | +4.9 | +9.9M | +5.3 | -18.7k | -3.5 | 3,902 (+211) | 7, 0, 0 |
+
+raj_v3 itself: 84.4k, 1,735 orders, 13.5M a session. Field points (the field's own PS ranking): **raj_v10 1st (3,672,
+P(1st) 0.48)**, deepV 2nd, own_sel 3rd, raj_v8 4th (2,958), raj_v6 5th, raj_v3 12th (2,032), hem_v2 15th.
+
+Customer fills a session by size (notional quartile) and Q3 + Q4 fills by 100-interval block:
+
+| seat | Q1 <=678 | Q2 <=1,682 | Q3 <=4,823 | Q4 | Q3+Q4 int 1-100 | 101-200 | 201-300 | 301-400 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| raj_v3 | 85 | 292 | 633 | 725 | 397 | 324 | 416 | 221 |
+| raj_v8 | 467 | 352 | 585 | 689 | 350 | 337 | 337 | 251 |
+| raj_v10 | 460 | 267 | 686 | 778 | 372 | 351 | 381 | 360 |
+| hem_v2 | 68 | 223 | 642 | 658 | 230 | 478 | 420 | 171 |
+
+- **raj_v10 led this block**: +9.9k PnL and +456 orders vs raj_v3, +5.6k vs raj_v8 at slightly more flow, 1st on the
+  field's points and on the live-like grid. Hem's tilt moves fills out of the mid band (Q2 352 -> 267) into the large ones
+  (Q3 + Q4 1,274 -> 1,464), and its large fills hold up in the last quarter (360 vs 251).
+- **hem_v2 lost to raj_v3 here (-9.4k)**, its first negative block after +7.6k / +15.7k / +11.7k. Over the 21 team-field
+  sessions so far Hem's add-ons on raj_v3 are worth about +6.9k a session; on raj_v8 they gave +5.6k in this block. The
+  two estimates agree, but each block's se is 8-16k: three sessions cannot separate raj_v10 from raj_v8.
+- **raj_v8 pooled over J2 + J3 (6 sessions): +8.1k vs raj_v3 (t +1.1, ahead in 5/6)**, orders +181, notional equal.
+  raj_v6 +6.1k (t +1.1); raj_v8 - raj_v6 +2.0k (t +0.4).
+- raj_v11 (group relief alone) is below raj_v10 on PnL and flow: the tilt is the part that adds flow.
+- Next: J3 block 2 (seeds 979009-979011, same field) to pool raj_v10 / raj_v8 / raj_v3 over 6 sessions.
