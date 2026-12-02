@@ -62,10 +62,18 @@ class Dealer:
                  # fair
                  fit_s0=3.0, fit_x=0.10, fit_c=3.0, fit_iter=4,
                  # close
-                 end_intervals=3, last_trade=1):
+                 end_intervals=3, last_trade=1,
+                 # options (off by default = own_base)
+                 toxic_bps=None, ack_fix=False):
+        # toxic_bps  no points bonus for an RFQ whose expected move against us is worse than this (bps): only its edge, move
+        #            and inventory relief can make it worth quoting (live R8: 28 % of our notional was in RFQs worse than
+        #            -30 bps, which cost -56 bps)
+        # ack_fix    exchange orders in flight are released per batch (acks come back in the order batches were sent), not
+        #            all at once by whichever ack arrives first; anything older than 1.5 s still lapses
         for k, v in list(locals().items()):
             if k != "self":
                 setattr(self, k, v)
+        self.pend = []                    # ack_fix: [time sent, [(product, signed lots), ...]] per batch, oldest first
         self.H = int(horizon)
         self.ready = False
         self.errors = 0
@@ -322,7 +330,19 @@ class Dealer:
         return bool(market.get("closing")) or (self.n_int is not None and self.n_int - int(market.get("interval_id", 0)) < self.end_intervals)
 
     def _room(self, pos, ending, quotes=True):
-        if time.time() - self.t_p > 1.5:
+        if self.ack_fix:
+            now = time.time()
+            del self.pend[:-50]                       # an ack that never came must not leave the queue growing
+            self.up_p[:] = 0.0
+            self.dn_p[:] = 0.0
+            for t, items in self.pend:
+                if now - t <= 1.5:
+                    for i, q in items:
+                        if q > 0:
+                            self.up_p[i] += q
+                        else:
+                            self.dn_p[i] -= q
+        elif time.time() - self.t_p > 1.5:
             self.up_p[:] = 0.0
             self.dn_p[:] = 0.0
         up, dn = pos + self.up_p, pos - self.dn_p
@@ -391,6 +411,9 @@ class Dealer:
                         "limit_price": float(self.S[i] * math.exp(s * self.lim_frac * net[i]))})
         if out:
             self.t_p = time.time()
+            if self.ack_fix:
+                self.pend.append([self.t_p, [(self.ix[o["product_id"]], o["quantity"] if o["side"] == "BUY" else -o["quantity"])
+                                             for o in out]])
         return out
 
     def _stop(self, portfolio):
@@ -430,6 +453,8 @@ class Dealer:
             ending = self._ending(market)
             fix = self._repair(pos, ending, bool(market.get("closing")))
             if fix:
+                if self.ack_fix:
+                    self.pend.append([time.time(), []])   # its ack must not release another batch
                 return fix
             if not self.flow_on or market.get("closing") or self._stop(portfolio) or self.n_int is not None and self.n_int - k < self.last_trade:
                 return []
@@ -480,8 +505,12 @@ class Dealer:
                     self.X[i] += v
                     self.y[i] += v
             if "executions" in a or (a.get("status") == "rejected" and a.get("code") not in ("STALE_QUOTE", "UNKNOWN_ORDER")):
-                self.up_p[:] = 0.0
-                self.dn_p[:] = 0.0
+                if self.ack_fix:
+                    if self.pend:
+                        self.pend.pop(0)
+                else:
+                    self.up_p[:] = 0.0
+                    self.dn_p[:] = 0.0
         except Exception:
             self._oops()
 
@@ -566,6 +595,8 @@ class Dealer:
         alpha = -sd * self._alpha(1.0)[pi] * 1e4
         relief = -self.relief_bps * np.sign(d) * (pos[pi] + 0.5 * d) / self.lim[pi]
         bonus = self.lam * (self.v_flow + self.v_order / nt * 1e4)
+        if self.toxic_bps is not None:
+            bonus = np.where(alpha < -float(self.toxic_bps), 0.0, bonus)
         value = self.q_alpha * alpha + relief + bonus
         X, s0 = self._features(nt, cls, alpha, np.minimum(qty / self.lim[pi], 1.0))
         mu = X @ self.th
