@@ -321,4 +321,40 @@ raj_v3 was 7th on field points; deepV was 1st (P(1st) 0.94).
   add-ons on raj_v8 gave +5.8k.
 - Pooled over our team fields (J, J2, J3, J4: 20 sessions), raj_v6 - raj_v3 = **+8.1k (t +1.8, ahead 12/20), +599
   orders (t +3.6)**, notional equal.
-- Block 2 (seeds 979020-979022) is running.
+- Block 2 (seeds 979020-979022) is below (lost once to a container restart, re-run).
+
+## Field J4 at 7 sessions (seeds 979017-979021, 979023-979024; same files, now 7 sessions; `bt9_j4_fills.txt`)
+
+Seed 979022 ran twice and was excluded both times (`out/bt9_j4_excluded/`): the container restarted mid-session, then
+the re-run (the first session after the restart) stalled. Its tick lateness was p99 245 ms / max 1.4 s (others 122-147),
+reaction p50 was ~545 ms for every seat (others 334-385), and 13 seats had one slow warning at the same moment. It is
+being re-run a third time with seeds 979025-979026. The 7 sessions kept are clean: rc 0, no stops, no slow warnings.
+
+Paired, 7 sessions (raj_v3 itself: 116.7k, 1,640 orders, 13.3M a session):
+
+| seat | dPnL vs raj_v3 | t | ahead | d orders | t | dPnL vs raj_v6 | t | live-like (d vs raj_v3) | field points (rank) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| raj_v3 | | | | | | +0.1k | +0.0 | 3,691 | 3,256 (2nd) |
+| raj_v6 | -0.1k | -0.0 | 4/7 | +522 | +1.4 | | | 3,732 (+41) | 3,147 (3rd) |
+| raj_v12 | -11.4k | -1.9 | 2/7 | +355 | +1.4 | -11.3k | -1.7 | 3,648 (-43) | 2,370 (10th) |
+| raj_v8 | -7.1k | -0.8 | 2/7 | +690 | +1.4 | -7.0k | -0.6 | 3,736 (+44) | 2,774 (7th) |
+| raj_v10 | -16.2k | -2.1 | 2/7 | +283 | +1.9 | -16.1k | -2.5 | 3,532 (-159) | 1,744 (15th) |
+| hem_v2 | -13.9k | -1.9 | 2/7 | -48 | -0.3 | -13.9k | -2.2 | 3,558 (-134) | 2,299 (11th) |
+| pnl1 | +23.9k | +1.8 | 5/7 | -1,035 | -4.6 | +23.9k | +2.0 | 3,063 (-628) | 2,803 (6th) |
+| deepV | -9.8k | -1.8 | 2/7 | +2,763 | +5.8 | | | 3,954 (+263) | 3,329 (1st) |
+
+- **raj_v12 is dropped.** Hem's group relief + mid-order tilt on raj_v6 cost -11.3k (t -1.7, behind in 5/7) and
+  gained no orders (-167). With raj_v10 (the same add-ons on raj_v8) also behind raj_v8, the add-ons do not help our
+  code. Hem's own bot, hem_v2, trails raj_v3 by 13.9k here (over 24 team-field sessions: -2.0k, t -0.4).
+- **raj_v6 vs raj_v3 in J4: equal PnL, +522 orders (t +1.4).** On the live-like grid that is only +41. Field points
+  put raj_v3 one place higher, because raj_v6 has a wider spread (p5-p95 2,283-3,672 vs 2,639-3,289). Pooled over our
+  team fields (J, J2, J3, J4; 24 sessions), raj_v6 - raj_v3 = **+6.1k (t +1.4, ahead 14/24), +543 orders (t +3.8)**,
+  notional equal. Over the 20 sessions before this block it was +8.1k (t +1.8).
+- **sep_all: less negative than after block 1.** raj_v8 beat raj_v6 in 2 of the 4 new sessions (s979020 +39.8k,
+  s979023 +21.7k). Over J3 + J4 (18 sessions): raj_v8 - raj_v6 = -7.2k (t -1.5); raj_v10 - raj_v6 = -7.2k (t -1.8).
+  The earlier -11.7k (t -2.7) on 14 sessions was partly noise, but nothing suggests sep_all helps. It stays dropped.
+- Kalp's deepV led the field on points again (P(1st) 0.46), and it is the only seat ahead of raj_v3 on the live-like
+  grid (+263). It gives up 9.8k of PnL for +2,763 orders and +3.0M notional a session. pnl1 makes the most PnL
+  (+23.9k) but loses -628 live-like points to its thin flow.
+- Small-order fills (`bt9_j4_fills.txt`, Q1 = RFQs <= 678 notional): raj_v6 503 a session vs raj_v3 38. In the larger
+  quarters they are equal (Q3 + Q4: 1,300 vs 1,306).
