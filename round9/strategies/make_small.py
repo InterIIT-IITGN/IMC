@@ -1,6 +1,7 @@
 """Build round9/strategies/raj_r9_small.py: raj_r9_v3 (the R9 baseline) + cheap points from SMALL customer orders.
 
-    python3 round9/strategies/make_small.py
+    python3 round9/strategies/make_small.py          # raj_r9_small.py (all options off by default except size_learn, cost_cap 2)
+    python3 round9/strategies/make_small.py --c4s    # raj_r9_small_c4s.py: the sz_c4s candidate as defaults
 
 Why (team analysis of R8, checked on the R9 kit and our sessions, round9/SMALL_ORDERS.md):
   - Orders points count filled RFQs, whatever their size. The smallest 25 % of R9 RFQs (notional <= ~680) hold 1.4 % of
@@ -26,6 +27,11 @@ Changes (everything else is raj_r9_v3 byte for byte):
      fewer orders above 1,682 a session than raj_v3, more the deeper the cap, while its small fills took 8-13k units of
      room (raj_v3's whole customer flow: ~18k). cap_last accepts the cap-funded quotes (edge deeper than base_floor) only
      after all others in the best-first limit pass; cap_qty > 0 gives the cap only to orders of at most cap_qty units.
+  6. sep_all (with cap_sep): a cap-funded fill's whole cost (edge + alpha) goes to the small budget, not only the depth
+     beyond base_floor_bps. Solo field I (round9/SMALL_ORDERS.md): c4s alone kept pace on orders above 1,682 for 100
+     intervals, then filled about half as many as raj_v3, at the same edges: the 40 bps base of its ~6,400 small fills a
+     session still drained the shared budget that sets lam. With sep_all the shared budget pays only for what raj_v3
+     also buys; small_frac / small_per_k then cover the whole small-order spend (raise them).
 With size_learn=False, cost_cap=0 and cap_adapt=False the decisions are the baseline's (the deeper GRID only splits the
 learner's lowest bin, and with no censoring below -40 the product-limit P(win) at -40 and above is unchanged).
 """
@@ -49,7 +55,7 @@ PATCHES = [
      "                 bridge=True, cust_lag=0, mix_clip=False, mix_min_prec=0.0, mix_mode=\"center\", trace=False,\n"
      "                 size_learn=True, size_cuts=(700.0, 1700.0, 4800.0), cost_cap=2.0, base_floor_bps=40.0,\n"
      "                 cap_adapt=False, cap_lo=0.5, cap_hi=6.0, cap_step=0.03,\n"
-     "                 cap_sep=False, small_frac=0.08, small_per_k=10.0, cap_last=False, cap_qty=0.0):\n"),
+     "                 cap_sep=False, small_frac=0.08, small_per_k=10.0, cap_last=False, cap_qty=0.0, sep_all=False):\n"),
     # 4. store them (after book_gamma, a line that exists once)
     ("        self.book_gamma = book_gamma           # 1 = size as if we were alone; larger = leave room for rivals / error\n",
      "        self.book_gamma = book_gamma           # 1 = size as if we were alone; larger = leave room for rivals / error\n"
@@ -61,7 +67,8 @@ PATCHES = [
      "        self.cap_step = float(cap_step)\n"
      "        self.cap_sep = bool(cap_sep); self.small_frac = float(small_frac); self.small_per_k = float(small_per_k)\n"
      "        self.small_pnl = 0.0; self._cap_on = True      # the cap's own spending; whether it is still allowed\n"
-     "        self.cap_last = bool(cap_last); self.cap_qty = float(cap_qty)   # limit room: cap-funded quotes go last\n"),
+     "        self.cap_last = bool(cap_last); self.cap_qty = float(cap_qty)   # limit room: cap-funded quotes go last\n"
+     "        self.sep_all = bool(sep_all)           # cap_sep: a cap-funded fill's WHOLE cost goes to the small budget\n"),
     # 5. the learner's key: customer + notional bucket (fixed for the interval at the first parse of its RFQs)
     ("            qty = np.fromiter(map(float, qs), dtype=float, count=m)\n"
      "            d = -sd * qty                                                          # what the fill does to OUR position\n",
@@ -100,7 +107,9 @@ PATCHES = [
      "                self.cost_cap = max(self.cap_lo, self.cost_cap * (1.0 - self.cap_step))\n"),
     # 8. cap_sep: what a fill cost beyond base_floor goes to small_pnl, the rest to flow_pnl as before (same sum)
     ("                    self.flow_pnl += (mine + alpha) * notional / 1e4      # what this fill should earn (or cost) us\n",
-     "                    if self.cap_sep and mine < -self.base_floor:   # the cap's extra depth has its own budget\n"
+     "                    if self.cap_sep and mine < -self.base_floor and self.sep_all:   # all of it: own budget\n"
+     "                        self.small_pnl += (mine + alpha) * notional / 1e4\n"
+     "                    elif self.cap_sep and mine < -self.base_floor:   # the cap's extra depth has its own budget\n"
      "                        self.small_pnl += (mine + self.base_floor) * notional / 1e4\n"
      "                        self.flow_pnl += (alpha - self.base_floor) * notional / 1e4\n"
      "                    else:\n"
@@ -120,11 +129,28 @@ PATCHES = [
 ]
 
 
+# --c4s: the candidate tested as sz_c4s in fields F-H (cap 4 + own budget, per-size learner) with those settings as the
+# DEFAULTS, since the live runner calls Dealer() with no parameters. Only the constructor's default values differ.
+C4S = [
+    ("                 size_learn=True, size_cuts=(700.0, 1700.0, 4800.0), cost_cap=2.0, base_floor_bps=40.0,\n",
+     "                 size_learn=True, size_cuts=(700.0, 1700.0, 4800.0), cost_cap=4.0, base_floor_bps=40.0,\n"),
+    ("                 cap_sep=False, small_frac=0.08, small_per_k=10.0, cap_last=False, cap_qty=0.0, sep_all=False):\n",
+     "                 cap_sep=True, small_frac=0.08, small_per_k=10.0, cap_last=False, cap_qty=0.0, sep_all=False):\n"),
+    ("# raj_r9_small: + per-size rival learner and a per-order cost cap for small orders (round9/strategies/make_small.py,\n",
+     "# raj_r9_small_c4s: defaults = sz_c4s (cost_cap 4, cap_sep). + per-size rival learner and a per-order cost cap for\n"
+     "# small orders (round9/strategies/make_small.py --c4s,\n"),
+]
+OUT_C4S = HERE / "raj_r9_small_c4s.py"
+
+
 def main():
     import sys
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
+    args = sys.argv[1:]
+    c4s = "--c4s" in args
+    args = [a for a in args if a != "--c4s"]
+    out = Path(args[0]) if args else (OUT_C4S if c4s else OUT)
     src = SRC.read_text(encoding="utf-8")
-    for old, new in PATCHES:
+    for old, new in PATCHES + (C4S if c4s else []):
         n = src.count(old)
         assert n == 1, (n, old[:80])
         src = src.replace(old, new)

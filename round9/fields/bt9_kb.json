@@ -1,0 +1,211 @@
+[
+ {
+  "name": "raj_v6",
+  "file": "round9/raj_bots/raj_v6.py",
+  "params": {}
+ },
+ {
+  "name": "pnl1",
+  "file": "round9/strategies/raj_r9_v3.py",
+  "params": {
+   "loss_frac": 0.1,
+   "flow_adapt": false,
+   "book_gamma": 2.5
+  }
+ },
+ {
+  "name": "harsh_v2",
+  "file": "round9/strategies/harsh_r9_v2.py",
+  "params": {}
+ },
+ {
+  "name": "v2_qpos",
+  "file": "round9/strategies/harsh_r9_v2.py",
+  "params": {
+   "q_pos": 3.0
+  }
+ },
+ {
+  "name": "qpos",
+  "file": "round9/strategies/harsh_r9_v2.py",
+  "params": {
+   "flow_mult": 1.0,
+   "q_pos": 3.0
+  }
+ },
+ {
+  "name": "harsh_v1",
+  "file": "round9/strategies/harsh_r9_v1.py",
+  "params": {}
+ },
+ {
+  "name": "best_r9",
+  "file": "round9/strategies/best_r9.py",
+  "params": {}
+ },
+ {
+  "name": "hem_v2",
+  "file": "round9/team_bots/hem_r9_v2.py",
+  "params": {}
+ },
+ {
+  "name": "own_base",
+  "file": "round9/team_bots/kalp_own_r9.py",
+  "params": {}
+ },
+ {
+  "name": "own_sel",
+  "file": "round9/team_bots/kalp_own_r9.py",
+  "params": {
+   "q_alpha": 1.8,
+   "relief_bps": 4
+  }
+ },
+ {
+  "name": "own_flow",
+  "file": "round9/team_bots/kalp_own_r9.py",
+  "params": {
+   "share": 0.45,
+   "lam0": 1.8,
+   "lam_max": 6
+  }
+ },
+ {
+  "name": "deepO",
+  "file": "round9/team_bots/kalp_r9_v1.py",
+  "params": {
+   "grid_lo": -400.0,
+   "rival_key": "class",
+   "edge_beta": true,
+   "order_val_max": 15.0,
+   "flow_val_max": 40.0,
+   "skew_bps": 8.0,
+   "q_alpha": 1.5,
+   "l2_cut": 30.0,
+   "order_bonus": 12.0,
+   "flow_bonus_bps": 3.0,
+   "loss_frac": 0.4,
+   "book_gamma": 3.0
+  }
+ },
+ {
+  "name": "deepV",
+  "file": "round9/team_bots/kalp_r9_v1.py",
+  "params": {
+   "grid_lo": -400.0,
+   "rival_key": "class",
+   "edge_beta": true,
+   "order_val_max": 10.0,
+   "flow_val_max": 60.0,
+   "skew_bps": 8.0,
+   "q_alpha": 1.5,
+   "l2_cut": 30.0,
+   "order_bonus": 3.0,
+   "flow_bonus_bps": 10.0,
+   "loss_frac": 0.5,
+   "book_gamma": 3.0
+  }
+ },
+ {
+  "name": "gapper",
+  "file": "round9/team_bots/kalp_r9_v1.py",
+  "params": {
+   "grid_lo": -400.0,
+   "rival_key": "class",
+   "edge_beta": true,
+   "order_val_max": 10.0,
+   "flow_val_max": 40.0,
+   "skew_bps": 8.0,
+   "q_alpha": 1.5,
+   "l2_cut": 30.0,
+   "gap_k": 0.3,
+   "gap_margin_bps": 4.0,
+   "gap_every": 0.4,
+   "gap_skew": true,
+   "gap_max_lots": 6,
+   "book_margin_bps": 4.0,
+   "book_gamma": 2.5
+  }
+ },
+ {
+  "name": "crowd0",
+  "file": "round9/strategies/kalp_r9_core.py",
+  "params": {
+   "book_lambda": null,
+   "book_gamma": 0.75,
+   "book_formula": false,
+   "book_vs_screen": false,
+   "book_frac": 1.0,
+   "cap_frac": 0.97,
+   "order_bonus": 3.0
+  }
+ },
+ {
+  "name": "crowd1",
+  "file": "round9/strategies/kalp_r9_core.py",
+  "params": {
+   "book_lambda": null,
+   "book_gamma": 0.75,
+   "book_formula": false,
+   "book_vs_screen": false,
+   "book_frac": 1.0,
+   "cap_frac": 0.97,
+   "order_bonus": 3.0
+  }
+ },
+ {
+  "name": "crowd3",
+  "file": "round9/strategies/kalp_r9_core.py",
+  "params": {
+   "book_formula": true,
+   "book_vs_screen": false,
+   "cap_frac": 0.97,
+   "book_frac": 1.0,
+   "hedge_frac": 0.99,
+   "book_gamma": 1.5,
+   "order_bonus": 6.0,
+   "vol_bonus_bps": 6.0,
+   "bonus_budget": 50.0
+  }
+ },
+ {
+  "name": "crowd4",
+  "file": "round9/strategies/kalp_r9_core.py",
+  "params": {
+   "book_formula": true,
+   "book_vs_screen": false,
+   "cap_frac": 0.97,
+   "book_frac": 1.0,
+   "hedge_frac": 0.99,
+   "book_gamma": 1.5,
+   "order_bonus": 6.0,
+   "vol_bonus_bps": 6.0,
+   "bonus_budget": 50.0
+  }
+ },
+ {
+  "name": "impact01",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact02",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact03",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact04",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ },
+ {
+  "name": "impact05",
+  "file": "examples/impact_dealer.py",
+  "params": {}
+ }
+]

@@ -170,7 +170,7 @@ class Dealer:
                  bridge=True, cust_lag=0, mix_clip=False, mix_min_prec=0.0, mix_mode="center", trace=False,
                  size_learn=True, size_cuts=(700.0, 1700.0, 4800.0), cost_cap=2.0, base_floor_bps=40.0,
                  cap_adapt=False, cap_lo=0.5, cap_hi=6.0, cap_step=0.03,
-                 cap_sep=False, small_frac=0.08, small_per_k=10.0, cap_last=False, cap_qty=0.0):
+                 cap_sep=False, small_frac=0.08, small_per_k=10.0, cap_last=False, cap_qty=0.0, sep_all=False):
         # cust_lag 1 (signal agent, R8): score each customer against the fair one interval BEFORE its RFQs arrived and
         # undo the dilution (theta_dil): faster dealers' book trades on those RFQs are in the fair of the RFQ interval's
         # own open, which makes every customer look ~0.4x as informed as it is from a late seat (probe_inf_s23.txt).
@@ -264,6 +264,7 @@ class Dealer:
         self.cap_sep = bool(cap_sep); self.small_frac = float(small_frac); self.small_per_k = float(small_per_k)
         self.small_pnl = 0.0; self._cap_on = True      # the cap's own spending; whether it is still allowed
         self.cap_last = bool(cap_last); self.cap_qty = float(cap_qty)   # limit room: cap-funded quotes go last
+        self.sep_all = bool(sep_all)           # cap_sep: a cap-funded fill's WHOLE cost goes to the small budget
         self.book_stop = book_stop             # no new book trades in the last few intervals
         self.h = int(horizon)                  # intervals over which a customer's information plays out
         self.alpha_scale = alpha_scale         # 1 = trust the measured accuracies fully
@@ -1263,7 +1264,9 @@ class Dealer:
                         st[0] += 1.0; st[1] += float(px) * q; st[2] += (e + alpha) * fair * q / 1e4
             if traded:                                     # we won: the best rival was somewhere beyond our edge
                 if mine is not None:
-                    if self.cap_sep and mine < -self.base_floor:   # the cap's extra depth has its own budget
+                    if self.cap_sep and mine < -self.base_floor and self.sep_all:   # all of it: own budget
+                        self.small_pnl += (mine + alpha) * notional / 1e4
+                    elif self.cap_sep and mine < -self.base_floor:   # the cap's extra depth has its own budget
                         self.small_pnl += (mine + self.base_floor) * notional / 1e4
                         self.flow_pnl += (alpha - self.base_floor) * notional / 1e4
                     else:

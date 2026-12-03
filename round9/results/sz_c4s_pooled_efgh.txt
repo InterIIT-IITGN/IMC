@@ -1,0 +1,8 @@
+fields ['f', 'g', 'h'] n 18
+  dpnl: +4,045 se 5,945 t +0.7  ahead 11/18
+  dcustomer_trades: +2,804 se 413 t +6.8  ahead 18/18
+  dcustomer_notional: +694,800 se 1,046,164 t +0.7  ahead 10/18
+fields ['f', 'g', 'h', 'e'] n 24
+  dpnl: +2,292 se 4,756 t +0.5  ahead 14/24
+  dcustomer_trades: +2,785 se 340 t +8.2  ahead 24/24
+  dcustomer_notional: +333,703 se 841,267 t +0.4  ahead 12/24
