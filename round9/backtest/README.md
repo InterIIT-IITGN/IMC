@@ -29,3 +29,32 @@ the yardstick; `kalp_r9_v1` (built by `make_kalp.py`) only plays the deep-quotin
   `own_fade` (counts impact in our favour in full).
 
 A submission decision needs more sessions (`round8/TESTING.md`: 100).
+
+## Improvement test for pnl1 and own_base (`run_imp.sh`, field `round9/fields/bt9_imp.json`)
+
+```
+uptime; docker ps; nproc                                 # quiet machine; PAR = (free cores - 2) / 6
+mkdir -p out
+PAR=2 SESSIONS=24 setsid nohup bash round9/backtest/run_imp.sh > out/imp.log 2>&1 < /dev/null &
+tail -f out/imp.log                                      # checks + 12-interval smoke first (~6 min), then turns of 4 sessions
+```
+
+- Stopped half way: the same command resumes (finished sessions are skipped). Seeds 940000.. (new; not paired with bt9_team).
+- **Send back:** `out/imp.log`, `round9/results/bt9_imp_report.txt`, `bt9_imp_paired.txt`, `bt9_imp_live_points.txt`,
+  `bt9_imp_edges.txt`, `bt9_team_decomp.txt`.
+
+| bot | file | change | judged against |
+| --- | --- | --- | --- |
+| pnl1 | kalp_pnl_r9.py | `loss_frac 0.1, flow_adapt off, book_gamma 2.5` (= pnl1 of bt9_team, same code at these defaults) | raj_v3 |
+| pnl_nf | | P1: no paid flow (`flow_bonus_bps 0, order_bonus 0, bonus_budget 0`) | pnl1 |
+| pnl_ros | | P1 + P2: whole-history roster (`roster_set full`) | pnl_nf |
+| pnl_frz | | P1 + P3: roster frozen (`prior_strength 1e6`) | pnl_nf |
+| pnl_fade | | P1 + P4: post-batch overshoot fade (`fade_k 0.5`, make_fade.py's module) | pnl_nf |
+| pnl_lim | | P1 + P5: book limit price at 60 % of the net gain (`book_lim 0.6`) | pnl_nf |
+| own_base | kalp_own_r9.py | defaults (= own_base of bt9_team) | pnl1 |
+| own_ord | | O1: points budget moved to orders (`v_flow 10, v_order 8`) | own_base |
+| own_open | | O3: bigger open book (`open_eta 0.45, open_margin 1`) | own_base |
+| own_tox | | O2 + O6: no bonus on RFQs worse than -25 bps (`toxic_bps 25`); in-flight orders released per batch (`ack_fix`) | own_base |
+
+The backtester's customers are the whole-history roster, so pnl_ros has the true accuracies by construction: a gain there
+overstates what to expect live. Effects below ~10k a session will not reach t = 2 in 24 sessions.
