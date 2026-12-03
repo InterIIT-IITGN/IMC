@@ -69,6 +69,8 @@ After 6 seeds: **raj_v6 -6.5k (t -2.0, 1/6), +1,019 orders (t +3.6, 6/6), -1.44M
 field points 2nd in its field (raj_v3 1st in its own). The PnL difference is noise-sized (the decomposition swings
 between the customer and the exchange side from field to field); the orders gain and the notional loss are stable.
 raj_v13 (raj_v6 with flow_bonus_bps 12) is the attempt to keep the orders and win back the notional (field K_d).
+After 3 seeds raj_v13 wins the orders above 12k notional back (+1.0M a session on them vs raj_v3) at -11.0k PnL
+(t -11.1, 0/3) vs raj_v3 and -8.8k vs raj_v6; live-like +103 (raj_v6 +90 on the same seeds).
 Live-like = grid-mean points vs raj_v3 on the live-like table (`round8/harsh/live_points.py`).
 
 Details: `round9/TEAM_BOTS.md` (team field, fields J / J2 / J3 / J4), `round9/SMALL_ORDERS.md` (raj_v5-raj_v9, fields E-I),

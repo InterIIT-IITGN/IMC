@@ -515,3 +515,24 @@ quotes shallower there; with the tilt at its orders end (we trail the deep quote
 unit of notional is worth only flow_bonus_bps / 2 = 3 bps. **Next: raj_v13 = raj_v6 with flow_bonus_bps 12** (the
 notional bonus doubled; orders bonus unchanged), field K_d (`round9/fields/bt9_kd.json`), seeds 980000-980005, paired
 with K_a and K_b.
+
+**Field K_d, seeds 980000-980002 (`bt9_k_pair_v13.txt`, `bt9_k_pair_v13_vs_v6.txt`).** All rc 0; no stops, slow
+warnings or breaches; raj_v13's reaction max 924-1,038 ms; one 1.5 s pause (980001). Clean.
+
+| per session, 3 seeds | raj_v3 | raj_v6 | raj_v13 |
+| --- | ---: | ---: | ---: |
+| PnL | 127.2k | 124.9k | 116.2k |
+| orders | 1,862 | 3,018 | 2,814 |
+| notional | 15.95M | 14.58M | 16.90M |
+| d PnL vs raj_v3 (t, ahead) | | -2.2k (-0.9, 1/3) | **-11.0k (-11.1, 0/3)** |
+| d notional vs raj_v3 (t) | | -1.37M (-3.4) | +0.95M (+0.4; +2.3M, -4.1M, +4.7M) |
+| live-like vs raj_v3 | | +90 | +103 |
+| fills / notional / edge, orders > 12k | 349 / 9.85M / -35.0k | 302 / 8.40M / -28.9k | 360 / 10.86M / -38.4k |
+| fills / notional, orders 4.8-12k | 517 / 3.78M | 442 / 3.27M | 442 / 3.25M |
+| fills, orders < 700 | 106 | 1,170 | 988 |
+| total customer edge | -61.8k | -57.7k | -64.5k |
+
+- The doubled notional bonus wins the largest orders back (above raj_v3's), but not the 4.8-12k ones, and costs
+  about 9k a session against raj_v6 (t -3.0) and 11k against raj_v3 at the same seeds, steadily (0/3).
+- Notional per session swings by 4M either way: a few orders above 12k notional make the difference.
+- Live-like +103 vs raj_v6's +90 on the same three seeds: no better yet. Seeds 980003-980005 running.
