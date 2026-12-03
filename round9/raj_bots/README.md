@@ -81,6 +81,9 @@ session pooled (30): raj_v6 - raj_v3 +4.9k (t +1.1), +559 orders (t +4.4). Next:
 **Field K at 9 seeds: raj_v13 - raj_v3 -6.0k (t -1.8, 3/9), +645 orders (t +2.3), notional +0.13M (t +0.1); live-like
 +62, field points 3,294 vs raj_v3's 3,355.** The edge over raj_v3 is small and not clearly positive. Next: raj_v6 on the same
 seeds (K_b 980006-980008).
+**All three at 9 seeds in field K:** raj_v6 -4.5k (t -1.1), +816 orders (t +2.9), -1.60M notional (t -2.0), live-like +35;
+field points raj_v3 3,355 (2nd), raj_v13 3,294 (2nd), raj_v6 3,027 (5th). **In the one-seat field neither beats raj_v3: keep
+raj_v3 (the submission).**
 Live-like = grid-mean points vs raj_v3 on the live-like table (`round8/harsh/live_points.py`).
 
 Details: `round9/TEAM_BOTS.md` (team field, fields J / J2 / J3 / J4), `round9/SMALL_ORDERS.md` (raj_v5-raj_v9, fields E-I),

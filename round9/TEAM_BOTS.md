@@ -617,3 +617,27 @@ messages a session in K, as at 6 seeds: a property of the heavier field, not of 
 - **raj_v13 vs raj_v3 in the one-seat field: +645 orders (t +2.3), notional equal, -6.0k PnL (t -1.8): +62 on the
   live-like grid, and 61 points behind raj_v3 on the field's own points.** The gain is small and not clearly
   positive. Next: K_b (raj_v6) on 980006-980008, so all three have the same 9 seeds.
+
+**Field K, all three at 9 seeds (980000-980008; `bt9_k_pair_v6.txt`, `bt9_k_pair_v13.txt`, `bt9_k_pair_v13_vs_v6.txt`,
+`bt9_ka/kb/kd_report.txt`).** K_b 980006-980008 rc 0; no stops or slow warnings of ours (reaction max 0.79-1.43 s);
+980008 had one 2.3 s pause (tick lateness 2.1 s, four rivals' worst reaction 2.4-2.8 s), inside K's earlier range
+(kb 980002: 2.8 s, kept). Kept.
+
+| per session, 9 seeds, one seat of ours | raj_v3 | raj_v6 | raj_v13 |
+| --- | ---: | ---: | ---: |
+| PnL | 110.8k | 106.3k | 104.7k |
+| d PnL vs raj_v3 (t, ahead) | | -4.5k (-1.1, 2/9) | -6.0k (-1.8, 3/9) |
+| d orders vs raj_v3 (t, ahead) | | +816 (+2.9, 8/9) | +645 (+2.3, 7/9) |
+| d notional vs raj_v3 (t) | | -1.60M (-2.0) | +0.13M (+0.1) |
+| live-like vs raj_v3 | | +35 | +62 |
+| field points in its own field (rank) | **3,355.4 (2nd)** | 3,026.9 (5th) | 3,294.0 (2nd) |
+
+raj_v13 - raj_v6: -1.6k (t -0.3), -171 orders (t -0.7), +1.73M notional (t +1.8, 7/9); live-like -37 vs raj_v6.
+
+- **In the one-seat field (the live set-up) neither raj_v6 nor raj_v13 beats raj_v3.** Both buy 650-800 orders a
+  session (t +2.3 to +2.9) for 4.5-6k PnL (t -1.1 to -1.8); on the live-like grid that is worth +35 / +62 (about 1-2 %),
+  and on the field's own PS points raj_v3 is ahead of both.
+- The team fields (30 sessions, five of our seats sharing the small orders) favoured raj_v6 more (+4.9k, t +1.1,
+  +559 orders; J4 live-like +190), but J5 showed how much those fields depend on our own seats competing.
+- **Conclusion: keep raj_v3 as the submission.** raj_v6 / raj_v13 are an orders-for-PnL trade whose points value is
+  inside the noise in every field we ran.
