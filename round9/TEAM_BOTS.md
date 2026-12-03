@@ -406,3 +406,21 @@ of ours sharing the small orders. Field K has both: J4's rivals (pnl1, hem_v2, o
 deepV, gapper, crowd0/1/3/4, impact01-05), the five non-raj rivals of field I (harsh_v2, v2_qpos, qpos, harsh_v1,
 best_r9), and one seat of ours: raj_v3 (K_a), raj_v6 (K_b) or raj_v8 (K_c). The three fields run on the same seeds
 and are paired by seed.
+
+**Seeds 980000-980001 (`round9/results/bt9_k_pair_v6.txt`, `bt9_k_pair_v8.txt`, `bt9_k_pair_v8_vs_v6.txt`).** All six
+runs rc 0, no stops, slow warnings or breaches; our seat's reaction p50 354-425 ms. Field K is heavier than J4 (rivals
+trade inside the interval; load ~10-12 on 4 CPUs) and every run has one or two short pauses (the longest gap between
+trades inside an interval: 1.6-2.2 s, once per session, mid- or late-session, in all three seats' runs, not at our own
+activity). In K_a's two runs 15-16 seats saw one reaction above 2 s from it. Kept: about half an interval in 400.
+
+| per session, paired by seed | raj_v3 (K_a) | raj_v6 (K_b) | raj_v8 (K_c) |
+| --- | ---: | ---: | ---: |
+| s980000 PnL / orders / notional | 95.2k / 1,509 / 15.7M | 91.4k / 3,499 / 15.2M | 72.1k / 2,320 / 13.7M |
+| s980001 | 110.0k / 1,987 / 14.7M | 104.6k / 2,188 / 12.8M | 112.7k / 2,537 / 14.5M |
+| d PnL vs raj_v3 (t) | | -4.6k (-5.7, 0/2) | -10.2k (-0.8, 1/2) |
+| d orders vs raj_v3 | | +1,096 | +680 |
+| live-like vs raj_v3 | | +69 | -62 |
+
+- Against the deep quoters, the small-order code adds far fewer orders than in field I (+700 to +1,100 a session, not
+  +5,400 to +5,600): own_* and deep* already take most small orders. The PnL cost is small for raj_v6.
+- The rivals' PnL moves by 2-48k between runs on the same seed. Two seeds are a direction only.

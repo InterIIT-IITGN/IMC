@@ -1,0 +1,27 @@
+# raj_v8 (out/bt9_kc) vs raj_v3 (out/bt9_ka): 2 paired sessions
+
+| seed | pnl raj_v3 | pnl raj_v8 | d | customer_trades raj_v3 | customer_trades raj_v8 | d | customer_notional raj_v3 | customer_notional raj_v8 | d |
+|---|---|---|---|---|---|---|---|---|---|
+| s980000 | 95,224 | 72,074 | -23,150 | 1,509 | 2,320 | +811 | 15,719,880 | 13,693,654 | -2,026,226 |
+| s980001 | 109,968 | 112,680 | +2,712 | 1,987 | 2,537 | +550 | 14,689,609 | 14,541,510 | -148,099 |
+
+dpnl: -10,219 se 12,931 t -0.8  ahead 1/2
+dcustomer_trades: +680 se 130 t +5.2  ahead 2/2
+dcustomer_notional: -1,087,163 se 939,063 t -1.2  ahead 0/2
+
+rivals' PnL change between the two runs (same seeds), mean |d| per session:
+  best_r9      mean   +10,041  mean|d|    16,504
+  deepO        mean    -7,334  mean|d|    12,258
+  deepV        mean   -14,117  mean|d|    14,117
+  gapper       mean    -1,303  mean|d|     1,303
+  harsh_v1     mean   +22,229  mean|d|    22,229
+  harsh_v2     mean   -10,640  mean|d|    10,640
+  hem_v2       mean   +19,102  mean|d|    19,102
+  own_base     mean   -13,406  mean|d|    16,003
+  own_flow     mean    -2,430  mean|d|     8,819
+  own_sel      mean   -16,561  mean|d|    16,561
+  pnl1         mean   -24,325  mean|d|    24,325
+  qpos         mean    +5,960  mean|d|     6,927
+  v2_qpos      mean    -7,151  mean|d|     7,151
+
+live-like points: ratios pnl 0.900 notional 0.928 orders 1.389; diagonal 5000 4579 3362 2871 2335; grid mean 3629 (-62 vs raj_v3); ranks at g 2 (6, 4, 1)
