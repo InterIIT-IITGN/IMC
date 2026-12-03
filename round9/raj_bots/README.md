@@ -1,4 +1,4 @@
-# Our R9 bots, numbered (raj_v3 ... raj_v12)
+# Our R9 bots, numbered (raj_v3 ... raj_v13)
 
 Every file here is a standalone bot: drop it into a field or the kit with no parameters. Each is a copy of its source
 in `round9/strategies/` with the tested settings written into the constructor defaults, generated and verified by
@@ -21,6 +21,7 @@ results table, Kalp's included, uses that name for it. The new bots continue the
 | raj_v10 | raj_v8 + Hem's group relief and mid-order tilt (hem_r9_v2's add-ons) | `raj_r9_c4s_hem.py` (`make_hem.py`), as raj_v8 | raj_v10 |
 | raj_v11 | raj_v8 + Hem's group relief only | as raj_v10, mid_order_tilt 0 | raj_v11 |
 | raj_v12 | raj_v6 + Hem's group relief and mid-order tilt (raj_v10 without sep_all) | `raj_r9_c4s_hem.py` (its defaults) | raj_v12 |
+| raj_v13 | raj_v6 with the notional bonus doubled (flow_bonus_bps 12) | `raj_r9_small_c4s.py`, flow_bonus_bps 12 | raj_v13 |
 
 ## Results so far (real-time backtester, per session, paired vs raj_v3 on the same seeds)
 
@@ -64,6 +65,10 @@ raj_v6: **raj_v8 dropped**. raj_v6 moves 6-7k a session of flow spending from or
 (same in J4). Field K continues with raj_v3 and raj_v6 only.
 After 4 seeds: raj_v6 -1.7k (t -1.0, 1/4), +1,175 orders (t +3.2, 4/4), -1.24M notional (t -3.9) vs raj_v3,
 **live-like +104**.
+After 6 seeds: **raj_v6 -6.5k (t -2.0, 1/6), +1,019 orders (t +3.6, 6/6), -1.44M notional (t -2.6), live-like +55**;
+field points 2nd in its field (raj_v3 1st in its own). The PnL difference is noise-sized (the decomposition swings
+between the customer and the exchange side from field to field); the orders gain and the notional loss are stable.
+raj_v13 (raj_v6 with flow_bonus_bps 12) is the attempt to keep the orders and win back the notional (field K_d).
 Live-like = grid-mean points vs raj_v3 on the live-like table (`round8/harsh/live_points.py`).
 
 Details: `round9/TEAM_BOTS.md` (team field, fields J / J2 / J3 / J4), `round9/SMALL_ORDERS.md` (raj_v5-raj_v9, fields E-I),

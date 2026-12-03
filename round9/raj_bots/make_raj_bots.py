@@ -40,6 +40,8 @@ BOTS = [
      "raj_v8 + Hem's group relief only (no mid-order tilt)"),
     ("raj_v12", "raj_r9_c4s_hem.py", {}, "raj_v12",
      "raj_v6 + Hem's group relief and mid-order tilt (raj_v10 without sep_all)"),
+    ("raj_v13", "raj_r9_small_c4s.py", {"flow_bonus_bps": 12.0}, "raj_v13",
+     "raj_v6 with the notional bonus doubled (flow_bonus_bps 12): win back the large orders"),
 ]
 
 

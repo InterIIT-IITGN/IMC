@@ -475,3 +475,43 @@ reaction of 2.1-2.5 s for 11 rival seats; raj_v3's own reaction max was 976 ms. 
 | 4 seeds: d orders (t) | | | +1,175 (+3.2, 4/4) |
 | 4 seeds: d notional (t) | | | -1.24M (-3.9, 0/4) |
 | live-like vs raj_v3 | | | **+104** |
+
+**Seeds 980004-980005: 6 paired seeds (`bt9_k_pair_v6.txt`, `bt9_ka_report.txt`, `bt9_kb_report.txt`,
+`bt9_ka_decomp.md`, `bt9_kb_decomp.md`).** All rc 0; no stops, slow warnings or breaches of ours. K_b 980004 had one
+1.9 s pause at about 1,255 s (12 rival seats had one reaction of 2.3-2.6 s; raj_v6's max was 916 ms), K_b 980005 two
+of 1.6 s, K_a 980005 none. Kept, as before.
+
+| per session | raj_v3 (K_a) | raj_v6 (K_b) | d |
+| --- | ---: | ---: | ---: |
+| s980004 PnL / orders / notional | 101.0k / 2,764 / 17.1M | 87.7k / 2,954 / 13.3M | -13.3k / +190 / -3.79M |
+| s980005 | 111.0k / 1,253 / 13.9M | 92.1k / 2,478 / 14.0M | -19.0k / +1,225 / +0.09M |
+| 6 seeds: d PnL (t, ahead) | | | -6.5k (-2.0, 1/6) |
+| 6 seeds: d orders (t) | | | +1,019 (+3.6, 6/6) |
+| 6 seeds: d notional (t) | | | -1.44M (-2.6, 1/6) |
+| live-like vs raj_v3 | | | +55 |
+| field points (own field, 6 sessions) | 3,369.6, 1st | 3,298.7, 2nd (qpos 1st) | -71 |
+
+Where the PnL goes (`round9/analysis/bt_decomp9.py`, per session):
+
+| | K: raj_v3 | K: raj_v6 | J4 (same sessions): raj_v3 | J4: raj_v6 |
+| --- | ---: | ---: | ---: | ---: |
+| customer flow, net (edge + alpha to settlement) | -76.0k | -63.3k | -38.8k | -48.9k |
+| exchange, net | 221.3k | 204.1k | 153.9k | 169.8k |
+
+- In K, raj_v6 does better on customers (+12.7k) and worse on the exchange (-17.2k). In J4 it is the other way round
+  (-10.1k customers, +15.9k exchange). The book is the same code in both bots, and the exchange result by time
+  bucket swings by tens of k between runs. **The PnL difference between raj_v6 and raj_v3 is noise of this size**:
+  -6.5k (t -2.0) in K, +8.3k (t +2.0) in the team fields.
+- What is stable: raj_v6 adds +600 to +1,200 orders a session; in a field with one seat of ours it loses 1.2-1.4M
+  notional (8-9 %).
+
+Live-like surface (`live_points(r_pnl, r_not, r_ord)` vs raj_v3): raj_v6's ratios (0.942, 0.910, 1.555) give +55; the
+same with notional back to 1.0 gives +141; (0.92, 1.0, 1.5) gives +116; (0.942, 1.0, 1.3) gives +62. Getting the
+notional back while keeping the orders is worth about +60 to +90; trading orders for notional at the same cost is not.
+
+Why the notional falls: raj_v8 (sep_all, the small fills off the main budget) loses as much large-order notional as
+raj_v6, so it is not only the shared budget. The per-size learner sees that rivals quote less deep on large orders and
+quotes shallower there; with the tilt at its orders end (we trail the deep quoters more in fills than in notional), a
+unit of notional is worth only flow_bonus_bps / 2 = 3 bps. **Next: raj_v13 = raj_v6 with flow_bonus_bps 12** (the
+notional bonus doubled; orders bonus unchanged), field K_d (`round9/fields/bt9_kd.json`), seeds 980000-980005, paired
+with K_a and K_b.
