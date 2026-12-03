@@ -71,6 +71,9 @@ between the customer and the exchange side from field to field); the orders gain
 raj_v13 (raj_v6 with flow_bonus_bps 12) is the attempt to keep the orders and win back the notional (field K_d).
 After 3 seeds raj_v13 wins the orders above 12k notional back (+1.0M a session on them vs raj_v3) at -11.0k PnL
 (t -11.1, 0/3) vs raj_v3 and -8.8k vs raj_v6; live-like +103 (raj_v6 +90 on the same seeds).
+**After 6 seeds: raj_v13 -5.0k (t -1.4), +1,020 orders (t +3.2), +0.87M notional vs raj_v3, live-like +158** (raj_v6
++55); vs raj_v6 +1.6k (t +0.2), orders equal, +2.32M notional (t +2.1). Best of the three in field K; next the team
+field J5 (J4 with raj_v13 in raj_v12's seat).
 Live-like = grid-mean points vs raj_v3 on the live-like table (`round8/harsh/live_points.py`).
 
 Details: `round9/TEAM_BOTS.md` (team field, fields J / J2 / J3 / J4), `round9/SMALL_ORDERS.md` (raj_v5-raj_v9, fields E-I),

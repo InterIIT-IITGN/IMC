@@ -536,3 +536,24 @@ warnings or breaches; raj_v13's reaction max 924-1,038 ms; one 1.5 s pause (9800
   about 9k a session against raj_v6 (t -3.0) and 11k against raj_v3 at the same seeds, steadily (0/3).
 - Notional per session swings by 4M either way: a few orders above 12k notional make the difference.
 - Live-like +103 vs raj_v6's +90 on the same three seeds: no better yet. Seeds 980003-980005 running.
+
+**Field K_d at 6 seeds (`bt9_k_pair_v13.txt`, `bt9_k_pair_v13_vs_v6.txt`, `bt9_kd_report.txt`).** Seeds 980003-980005
+rc 0; no stops, slow warnings or breaches; one 1.7 s pause (980003). Clean.
+
+| per session, 6 seeds | raj_v3 (K_a) | raj_v6 (K_b) | raj_v13 (K_d) |
+| --- | ---: | ---: | ---: |
+| d PnL vs raj_v3 (t, ahead) | | -6.5k (-2.0, 1/6) | -5.0k (-1.4, 2/6) |
+| d orders vs raj_v3 (t) | | +1,019 (+3.6) | +1,020 (+3.2, 6/6) |
+| d notional vs raj_v3 (t) | | -1.44M (-2.6) | **+0.87M (+0.7, 4/6)** |
+| live-like vs raj_v3 | | +55 | **+158** |
+| field points (own field) | 3,369.6, 1st | 3,298.7, 2nd | 3,449.9, 2nd (qpos 1st; P(1st) 0.28) |
+| fills / notional / edge, orders > 12k | 347 / 10.01M / -36.3k | 318 / 8.56M / -30.8k | 353 / 11.12M / -42.1k |
+| fills / notional, 4.8-12k | 509 / 3.72M | 445 / 3.32M | 414 / 3.07M |
+| fills, < 700 | 98 | 1,116 | 1,087 |
+| total customer edge | -62.7k | -59.7k | -67.9k |
+
+raj_v13 - raj_v6: +1.6k (t +0.2, 2/6), orders equal, **+2.32M notional (t +2.1, 5/6)**. raj_v13 keeps all of
+raj_v6's orders gain and wins the notional back (now above raj_v3), paying about 8k a session more customer edge; the
+PnL difference is again inside the noise. **raj_v13 is the best of the three in the one-seat field.** Next: team field
+J5 (`round9/fields/bt9_j5.json` = J4 with raj_v13 in raj_v12's seat; seeds 979027..) to set it beside raj_v6 and
+raj_v3 in the same sessions.
