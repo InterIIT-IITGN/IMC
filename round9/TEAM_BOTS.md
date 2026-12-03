@@ -557,3 +557,32 @@ raj_v6's orders gain and wins the notional back (now above raj_v3), paying about
 PnL difference is again inside the noise. **raj_v13 is the best of the three in the one-seat field.** Next: team field
 J5 (`round9/fields/bt9_j5.json` = J4 with raj_v13 in raj_v12's seat; seeds 979027..) to set it beside raj_v6 and
 raj_v3 in the same sessions.
+
+## Field J5, block 1 (seeds 979027-979029; `bt9_j5_report.txt`, `bt9_j5_live_points.txt`, `bt9_j5_live_points_vs_v6.txt`, `bt9_j5_fills.txt`, `bt9_j5_decomp.md`)
+
+J5 = J4 with raj_v13 in raj_v12's seat. Three sessions, rc 0, no stops or slow warnings; tick lateness max 216-414 ms;
+the only trade gaps are the session end; own_sel / own_flow breach once each (rivals). Clean, all kept.
+
+| per session, 3 seeds | raj_v3 | raj_v6 | raj_v13 | raj_v8 |
+| --- | ---: | ---: | ---: | ---: |
+| PnL | 146.7k | 120.7k | 118.4k | 146.8k |
+| d PnL vs raj_v3 (t) | | -26.0k (-2.3) | -28.3k (-4.1) | +0.1k (+0.0) |
+| orders (d vs raj_v3, t) | 1,836 | 1,908 (+72, +0.4) | **1,177 (-659, -1.8)** | 2,326 (+490, +3.3) |
+| notional | 16.06M | 12.42M | 14.84M | 15.84M |
+| fills Q1 <= 678 / Q2 / Q3 / Q4 | 27 / 194 / 730 / 885 | 443 / 290 / 507 / 667 | **87** / 113 / 335 / 642 | 473 / 299 / 692 / 861 |
+| live-like vs raj_v3 | | -428 | -603 | +79 |
+| field points (rank) | 3,249.1 (2nd) | 2,169.2 (11th) | 2,006.1 (13th) | 3,501.9 (1st) |
+
+- **raj_v13 loses the small orders to its own siblings here.** Alone in field K it fills 1,065 orders below 700
+  notional a session (raj_v6 alone: 1,090); in J5, next to raj_v6 and raj_v8, only 87 (raj_v6 443, raj_v8 473), and
+  fewer mid orders too. Probable cause: the doubled notional bonus spends the same flow budget faster, so the budget
+  multiplier `lam` settles lower and raj_v13 bids less on small orders than raj_v6, which then takes them at the
+  same learned prices. Live there is one bot of ours, so J5 understates raj_v13; but it also shows raj_v13 is weaker
+  than raj_v6 against a rival that bids for small orders the way raj_v6 does.
+- The PnL gaps flip between sides again (`bt9_j5_decomp.md`): raj_v13 is +28k better than raj_v3 on customers and
+  55k worse on the exchange (alpha 35.6 vs 39.0 bps on ~144M); raj_v6 the other way round. Three seeds, noise-sized.
+- These three seeds are bad for the raj_v6 family. Pooled over every team-field session (J, J2, J3, J4, J5; c4s =
+  raj_v6, c4s_sa = raj_v8): **raj_v6 - raj_v3 = +4.9k (t +1.1, ahead 17/30), +559 orders (t +4.4)**; raj_v8 - raj_v6
+  -2.4k (t -0.6, 27), raj_v8 - raj_v3 -0.0k, +536 orders (t +3.3).
+- Next: the decision is between raj_v3, raj_v6 and raj_v13 as the single seat we will have live, so the next blocks
+  extend the one-seat field K (K_d raj_v13 and K_a raj_v3, seeds 980006-980008) instead of J5.

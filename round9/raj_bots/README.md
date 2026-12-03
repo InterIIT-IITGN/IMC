@@ -74,6 +74,10 @@ After 3 seeds raj_v13 wins the orders above 12k notional back (+1.0M a session o
 **After 6 seeds: raj_v13 -5.0k (t -1.4), +1,020 orders (t +3.2), +0.87M notional vs raj_v3, live-like +158** (raj_v6
 +55); vs raj_v6 +1.6k (t +0.2), orders equal, +2.32M notional (t +2.1). Best of the three in field K; next the team
 field J5 (J4 with raj_v13 in raj_v12's seat).
+In team field J5 (3 seeds, next to raj_v6 and raj_v8) raj_v13 fills only 87 small orders a session (alone in K:
+1,065): its larger notional bonus lowers its budget multiplier, so its siblings take the small orders. J5 understates it
+(live we have one seat), but raj_v13 is weaker than raj_v6 against a raj_v6-like small-order rival. Every team-field
+session pooled (30): raj_v6 - raj_v3 +4.9k (t +1.1), +559 orders (t +4.4). Next: more one-seat field K seeds.
 Live-like = grid-mean points vs raj_v3 on the live-like table (`round8/harsh/live_points.py`).
 
 Details: `round9/TEAM_BOTS.md` (team field, fields J / J2 / J3 / J4), `round9/SMALL_ORDERS.md` (raj_v5-raj_v9, fields E-I),
