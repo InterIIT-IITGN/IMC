@@ -58,7 +58,10 @@ J4 at 10 sessions (979022 excluded twice and re-run): **raj_v6 +7.8k / +718 orde
 points 1st, P(1st) 0.61)**; raj_v12 -11.8k vs raj_v6 (t -1.6): dropped; raj_v8 -8.7k vs raj_v6. Over 27 team-field
 sessions, **raj_v6 - raj_v3 = +8.3k (t +2.0, 17/27), +614 orders (t +4.5)**; raj_v8 - raj_v6 = -6.0k (t -1.5, 24).
 In the solo field I, raj_v8 beat raj_v6 instead (3 seeds). Field K (one seat of ours against J4's rivals: raj_v3 /
-raj_v6 / raj_v8 on the same seeds) settles which one to submit.
+raj_v6 / raj_v8 on the same seeds) settles which one to submit. After 3 seeds: **raj_v6 -2.2k (t -0.9), +1,156 orders
+(t +2.2), -1.37M notional (t -3.4) vs raj_v3, live-like +90**; raj_v8 -24.4k (t -1.5), live-like -257, and -22.1k vs
+raj_v6: **raj_v8 dropped**. raj_v6 moves 6-7k a session of flow spending from orders above 12k notional to small ones
+(same in J4). Field K continues with raj_v3 and raj_v6 only.
 Live-like = grid-mean points vs raj_v3 on the live-like table (`round8/harsh/live_points.py`).
 
 Details: `round9/TEAM_BOTS.md` (team field, fields J / J2 / J3 / J4), `round9/SMALL_ORDERS.md` (raj_v5-raj_v9, fields E-I),

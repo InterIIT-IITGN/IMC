@@ -424,3 +424,41 @@ activity). In K_a's two runs 15-16 seats saw one reaction above 2 s from it. Kep
 - Against the deep quoters, the small-order code adds far fewer orders than in field I (+700 to +1,100 a session, not
   +5,400 to +5,600): own_* and deep* already take most small orders. The PnL cost is small for raj_v6.
 - The rivals' PnL moves by 2-48k between runs on the same seed. Two seeds are a direction only.
+
+**Seed 980002 (3 seeds now; same files, overwritten).** All three runs rc 0, no stops, slow warnings or breaches in
+our seats (impact01-05 breach 11-16 times in every K run, as designed). Pauses: K_a one 1.7 s gap, K_c none, K_b one
+2.8 s gap at about 1,981 s (interval ~396), when harsh_v1, best_r9 and gapper had their one reaction near 3 s and the
+tick was 2.5 s late. Kept, like the earlier ones (the field's own load: nothing else ran). The 4.2-4.6 s gap at about
+2,003 s in every run is the session end, not a pause.
+
+| per session, paired by seed | raj_v3 (K_a) | raj_v6 (K_b) | raj_v8 (K_c) |
+| --- | ---: | ---: | ---: |
+| s980000 PnL / orders / notional | 95.2k / 1,509 / 15.7M | 91.4k / 3,499 / 15.2M | 72.1k / 2,320 / 13.7M |
+| s980001 | 110.0k / 1,987 / 14.7M | 104.6k / 2,188 / 12.8M | 112.7k / 2,537 / 14.5M |
+| s980002 | 176.4k / 2,091 / 17.4M | 178.9k / 3,368 / 15.7M | 123.7k / 2,766 / 16.1M |
+| d PnL vs raj_v3 (t, ahead) | | -2.2k (-0.9, 1/3) | -24.4k (-1.5, 1/3) |
+| d orders vs raj_v3 (t) | | +1,156 (+2.2) | +679 (+9.0) |
+| d notional vs raj_v3 (t) | | -1.37M (-3.4) | -1.16M (-2.1) |
+| live-like vs raj_v3 | | **+90** | -257 |
+
+raj_v8 - raj_v6: -22.1k (t -1.2, 1/3), -477 orders, live-like -316. **raj_v8 is dropped**: it trails raj_v6 here and
+over 27 team-field sessions (-6.0k, t -1.5). Field K continues with K_a and K_b only.
+
+Where raj_v6's notional goes (customer fills per session by order notional; edge = what we paid against the reference
+price at the fill; `python3` snippet over `trades.csv`, same split in J4's 10 sessions):
+
+| order notional | K: raj_v3 fills / notional / edge | K: raj_v6 | J4: raj_v3 | J4: raj_v6 |
+| --- | ---: | ---: | ---: | ---: |
+| < 700 | 106 / 0.05M / -0.3k | 1,170 / 0.42M / -4.3k | 33 / 0.02M / -0.1k | 551 / 0.20M / -2.0k |
+| 700-1.7k | 258 / 0.32M / -1.6k | 439 / 0.49M / -2.5k | 257 / 0.32M / -1.5k | 360 / 0.41M / -2.0k |
+| 1.7k-4.8k | 633 / 1.95M / -8.9k | 665 / 2.00M / -8.5k | 548 / 1.67M / -7.1k | 636 / 1.96M / -8.4k |
+| 4.8k-12k | 517 / 3.78M / -16.1k | 442 / 3.27M / -13.5k | 419 / 3.08M / -12.1k | 448 / 3.32M / -13.6k |
+| > 12k | 349 / 9.85M / -35.0k | 302 / 8.40M / -28.9k | 314 / 9.07M / -33.0k | 295 / 7.97M / -25.9k |
+| total edge | -61.8k | -57.7k | -53.8k | -51.9k |
+
+- The total spent on flow is about the same: the budget binds. raj_v6 moves 6-7k a session from orders above 12k
+  notional into small and middle orders. That is +600 to +1,200 orders for -1.1 to -1.5M notional, and live-like
+  points count it as a gain (+90 in K, +190 in J4).
+- A small fill is charged to the main flow budget up to the 40 bps floor and only the rest goes to the small budget
+  (cap_sep), so small orders still take from the large ones. raj_v8 (`sep_all`) charges all of it to the small budget,
+  but it gets fewer small fills, about the same large-order notional and a worse PnL.
