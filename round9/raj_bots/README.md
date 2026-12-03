@@ -78,6 +78,9 @@ In team field J5 (3 seeds, next to raj_v6 and raj_v8) raj_v13 fills only 87 smal
 1,065): its larger notional bonus lowers its budget multiplier, so its siblings take the small orders. J5 understates it
 (live we have one seat), but raj_v13 is weaker than raj_v6 against a raj_v6-like small-order rival. Every team-field
 session pooled (30): raj_v6 - raj_v3 +4.9k (t +1.1), +559 orders (t +4.4). Next: more one-seat field K seeds.
+**Field K at 9 seeds: raj_v13 - raj_v3 -6.0k (t -1.8, 3/9), +645 orders (t +2.3), notional +0.13M (t +0.1); live-like
++62, field points 3,294 vs raj_v3's 3,355.** The edge over raj_v3 is small and not clearly positive. Next: raj_v6 on the same
+seeds (K_b 980006-980008).
 Live-like = grid-mean points vs raj_v3 on the live-like table (`round8/harsh/live_points.py`).
 
 Details: `round9/TEAM_BOTS.md` (team field, fields J / J2 / J3 / J4), `round9/SMALL_ORDERS.md` (raj_v5-raj_v9, fields E-I),

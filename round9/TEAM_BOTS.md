@@ -586,3 +586,34 @@ the only trade gaps are the session end; own_sel / own_flow breach once each (ri
   -2.4k (t -0.6, 27), raj_v8 - raj_v3 -0.0k, +536 orders (t +3.3).
 - Next: the decision is between raj_v3, raj_v6 and raj_v13 as the single seat we will have live, so the next blocks
   extend the one-seat field K (K_d raj_v13 and K_a raj_v3, seeds 980006-980008) instead of J5.
+
+**Field K at 9 seeds (K_a raj_v3 and K_d raj_v13, seeds 980000-980008; `bt9_k_pair_v13.txt`, `bt9_ka_report.txt`,
+`bt9_kd_report.txt`).** Seeds 980006-980008 rc 0 in both runs; no stops, slow warnings or breaches of ours (crowd4
+breached once); our seats' reaction max 0.82-1.12 s; tick lateness max 0.22-1.53 s and one or two 1.6-1.8 s pauses
+(K_a 980006: two, with ten rivals' worst reaction 2.1-2.4 s; K_d 980007: one), the same as K's first six seeds
+(0.21-2.50 s). Kept. Every seat on the subprocess runner (ours, pnl1, harsh_v2, qpos, hem_v2) has ~240 late = rejected
+messages a session in K, as at 6 seeds: a property of the heavier field, not of our bot.
+
+| per session | raj_v13 - raj_v3, 6 seeds | 980006-980008 | **9 seeds** |
+| --- | ---: | ---: | ---: |
+| d PnL (t, ahead) | -5.0k (-1.4, 2/6) | +5.3k, -23.1k, -6.7k | **-6.0k (-1.8, 3/9)** |
+| d orders (t) | +1,020 (+3.2) | +344, -206, -453 | **+645 (+2.3, 7/9)** |
+| d notional (t) | +0.87M (+0.7) | -0.60M, +0.16M, -3.64M | **+0.13M (+0.1, 5/9)** |
+| live-like vs raj_v3 | +158 | | **+62** |
+| field points (own field) | 3,449.9 vs 3,369.6 | | **3,294.0 (2nd) vs 3,355.4 (2nd)** |
+
+| orders by notional, 9 seeds, a session | raj_v3 fills / notional / edge | raj_v13 |
+| --- | --- | --- |
+| < 700 | 104 / 0.05M / -0.2k | 930 / 0.33M / -3.3k |
+| 700-1,700 | 287 / 0.35M / -1.6k | 318 / 0.35M / -1.7k |
+| 1,700-4,800 | 638 / 1.95M / -8.8k | 554 / 1.69M / -7.2k |
+| 4,800-12k | 497 / 3.62M / -15.5k | 376 / 2.78M / -11.5k |
+| > 12k | 331 / 9.58M / -35.4k | 325 / 10.53M / -41.1k |
+| total customer edge | -61.4k | -64.8k |
+
+- On the new seeds raj_v13 still takes 520-711 small orders a session (raj_v3 25-227), but raj_v3 takes more of the
+  mid orders (1.7-12k), so the orders gain fell (two of three seeds below raj_v3). Fill counts are bursty: one
+  100-interval block can hold 2,500 of a session's fills, so a seed's order count swings by +-1,000.
+- **raj_v13 vs raj_v3 in the one-seat field: +645 orders (t +2.3), notional equal, -6.0k PnL (t -1.8): +62 on the
+  live-like grid, and 61 points behind raj_v3 on the field's own points.** The gain is small and not clearly
+  positive. Next: K_b (raj_v6) on 980006-980008, so all three have the same 9 seeds.
