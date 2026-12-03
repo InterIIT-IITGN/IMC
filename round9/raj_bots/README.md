@@ -39,12 +39,12 @@ Pooled, paired vs raj_v3:
 
 | bot | J3, 11 sessions (one disturbed run excluded, seed re-run) | every team-field session we ran (J, J2, J3, J4) |
 | --- | --- | --- |
-| raj_v6 | +4.9k (t +1.0, 6/11), +585 orders (t +3.3); live-like +79; field points 2nd | 24: +6.1k (t +1.4, 14/24), +543 orders (t +3.8) (17 before J4: +8.6k, t +1.7; with Kalp's 12: ~+9.6k, t +2.7) |
-| raj_v10 | +3.3k (t +0.6, 7/11), +884 orders (t +2.7); **+193; field points 1st** | 18: -4.2k (t -0.8), +650 orders (t +3.1) |
-| raj_v8 | -2.5k (t -0.3), +534 orders (t +2.3); +41; 6th | 21: -2.0k (t -0.4), +510 orders (t +2.5) |
+| raj_v6 | +4.9k (t +1.0, 6/11), +585 orders (t +3.3); live-like +79; field points 2nd | **27: +8.3k (t +2.0, 17/27), +614 orders (t +4.5)** |
+| raj_v10 | +3.3k (t +0.6, 7/11), +884 orders (t +2.7); **+193; field points 1st** | 21: -2.8k (t -0.6), +669 orders (t +3.6) |
+| raj_v8 | -2.5k (t -0.3), +534 orders (t +2.3); +41; 6th | 24: -0.0k, +541 orders (t +3.0); vs raj_v6 -6.0k (t -1.5) |
 | raj_v11 | -7.2k (t -0.9), +406 orders; -20; 12th | 11: same |
-| raj_v12 | (not in J3) | 7 (J4): -11.4k (t -1.9, 2/7), +355 orders (t +1.4); vs raj_v6 -11.3k (t -1.7): dropped |
-| raj_v4 | -3.2k (t -0.6), -396 orders (t -2.1); -190; 14th | 24: -2.3k (t -0.8), -358 orders (t -2.8) |
+| raj_v12 | (not in J3) | 10 (J4): -4.0k (t -0.6, 4/10), +514 orders (t +2.6); vs raj_v6 -11.8k (t -1.6): dropped |
+| raj_v4 | -3.2k (t -0.6), -396 orders (t -2.1); -190; 14th | 27: -1.0k (t -0.4), -305 orders (t -2.6) |
 
 The small-order code adds ~550-900 orders a session at the same notional and does not cost PnL. **sep_all costs PnL in
 the crowded team field**: raj_v8 - raj_v6 is -7.4k (t -1.8) over J3's 11 sessions at equal flow, so it is dropped.
@@ -54,10 +54,11 @@ in field J4 (`round9/fields/bt9_j4.json` = J3 with raj_v12 in raj_v11's seat).
 J4 block 1 (seeds 979017-979019): raj_v6 +5.3k / +868 orders vs raj_v3 (live-like +193, field points 2nd); raj_v12
 -6.6k / +909 orders (+152, 4th); raj_v10 -21.1k; raj_v8 -22.2k. Over J3 + J4 (14 sessions), raj_v8 - raj_v6 = -11.7k
 (t -2.7). Over 20 team-field sessions, raj_v6 - raj_v3 = +8.1k (t +1.8), +599 orders (t +3.6). 
-J4 at 7 sessions (979022 excluded twice, re-run with 979025-979026): raj_v6 -0.1k / +522 orders vs raj_v3
-(live-like +41, field points 3rd, raj_v3 2nd); **raj_v12 -11.3k vs raj_v6 (t -1.7): dropped** (Hem's add-ons do not
-help our code); raj_v8 - raj_v6 over J3 + J4 (18 sessions) -7.2k (t -1.5). Over 24 team-field sessions,
-raj_v6 - raj_v3 = +6.1k (t +1.4, 14/24), +543 orders (t +3.8). Kalp's deepV led J4 on points (live-like +263).
+J4 at 10 sessions (979022 excluded twice and re-run): **raj_v6 +7.8k / +718 orders vs raj_v3 (live-like +190, field
+points 1st, P(1st) 0.61)**; raj_v12 -11.8k vs raj_v6 (t -1.6): dropped; raj_v8 -8.7k vs raj_v6. Over 27 team-field
+sessions, **raj_v6 - raj_v3 = +8.3k (t +2.0, 17/27), +614 orders (t +4.5)**; raj_v8 - raj_v6 = -6.0k (t -1.5, 24).
+In the solo field I, raj_v8 beat raj_v6 instead (3 seeds). Field K (one seat of ours against J4's rivals: raj_v3 /
+raj_v6 / raj_v8 on the same seeds) settles which one to submit.
 Live-like = grid-mean points vs raj_v3 on the live-like table (`round8/harsh/live_points.py`).
 
 Details: `round9/TEAM_BOTS.md` (team field, fields J / J2 / J3 / J4), `round9/SMALL_ORDERS.md` (raj_v5-raj_v9, fields E-I),

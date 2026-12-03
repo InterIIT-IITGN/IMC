@@ -327,8 +327,8 @@ raj_v3 was 7th on field points; deepV was 1st (P(1st) 0.94).
 
 Seed 979022 ran twice and was excluded both times (`out/bt9_j4_excluded/`): the container restarted mid-session, then
 the re-run (the first session after the restart) stalled. Its tick lateness was p99 245 ms / max 1.4 s (others 122-147),
-reaction p50 was ~545 ms for every seat (others 334-385), and 13 seats had one slow warning at the same moment. It is
-being re-run a third time with seeds 979025-979026. The 7 sessions kept are clean: rc 0, no stops, no slow warnings.
+reaction p50 was ~545 ms for every seat (others 334-385), and 13 seats had one slow warning at the same moment. It was
+re-run a third time with seeds 979025-979026 (clean; results in the next section). The 7 sessions kept are clean: rc 0, no stops, no slow warnings.
 
 Paired, 7 sessions (raj_v3 itself: 116.7k, 1,640 orders, 13.3M a session):
 
@@ -358,3 +358,51 @@ Paired, 7 sessions (raj_v3 itself: 116.7k, 1,640 orders, 13.3M a session):
   (+23.9k) but loses -628 live-like points to its thin flow.
 - Small-order fills (`bt9_j4_fills.txt`, Q1 = RFQs <= 678 notional): raj_v6 503 a session vs raj_v3 38. In the larger
   quarters they are equal (Q3 + Q4: 1,300 vs 1,306).
+
+## Field J4 at 10 sessions (seeds 979017-979026; `bt9_j4_report.txt`, `bt9_j4_live_points.txt`, `bt9_j4_live_points_vs_v6.txt`, `bt9_j4_fills.txt`)
+
+The third run of 979022 and the new seeds 979025-979026 are clean: tick p99 138-150 ms, max <= 230 ms, raj_v3 reaction
+p50 359-388 ms, no stops or slow warnings. The files above now cover all 10 sessions.
+
+Paired, 10 sessions (raj_v3 itself: 114.0k, 1,572 orders, 14.2M a session):
+
+| seat | dPnL vs raj_v3 | t | ahead | d orders | t | dPnL vs raj_v6 | t | live-like (d vs raj_v3) | field points (rank) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| raj_v3 | | | | | | -7.8k | -1.0 | 3,691 | 3,136 (2nd) |
+| **raj_v6** | **+7.8k** | +1.0 | 7/10 | **+718** | +2.5 | | | **3,881 (+190)** | **3,497 (1st, P(1st) 0.61)** |
+| raj_v12 | -4.0k | -0.6 | 4/10 | +514 | +2.6 | -11.8k | -1.6 | 3,788 (+97) | 2,613 (9th) |
+| raj_v8 | -0.9k | -0.1 | 5/10 | +711 | +2.1 | -8.7k | -1.1 | 3,830 (+138) | 2,769 (7th) |
+| raj_v10 | -9.6k | -1.3 | 4/10 | +433 | +2.7 | -17.3k | -2.1 | 3,642 (-49) | 2,105 (13th) |
+| raj_v4 | -0.4k | -0.1 | 4/10 | -159 | -0.8 | | | 3,563 (-128) | 2,545 (10th) |
+| hem_v2 | -11.1k | -2.0 | 3/10 | -18 | -0.1 | | | 3,585 (-106) | 2,153 (12th) |
+| pnl1 | +28.6k | +2.9 | 8/10 | -985 | -6.0 | | | 3,021 (-670) | 2,803 (6th) |
+| deepV | -10.2k | -2.6 | 2/10 | +2,956 | +8.3 | | | 3,897 (+206) | 3,008 (3rd) |
+
+Pooled, paired:
+
+| comparison | J3 + J4 (21 sessions) | every team-field session (J, J2, J3, J4) |
+| --- | --- | --- |
+| raj_v6 - raj_v3 | +6.3k (t +1.4, 13/21), +648 orders (t +4.0) | **27: +8.3k (t +2.0, 17/27), +614 orders (t +4.5)** |
+| raj_v8 - raj_v6 | -8.0k (t -1.9, 7/21), -30 orders | 24: -6.0k (t -1.5, 9/24), -32 orders |
+| raj_v10 - raj_v6 | -9.1k (t -1.9, 8/21), +21 orders | 21: same |
+| raj_v4 - raj_v3 | -1.9k, -283 orders (t -2.1) | 27: -1.0k, -305 orders (t -2.6) |
+| hem_v2 - raj_v3 | -6.8k (t -1.5) | 27: -2.3k (t -0.5), -77 orders |
+| pnl1 - raj_v3 | +27.1k (t +4.8), -1,143 orders | 27: +31.7k (t +6.3), -1,209 orders (t -10.7) |
+| deepV - raj_v3 | -14.7k (t -3.3), +2,615 orders | 27: -12.7k (t -3.5), +2,603 orders (t +12.4) |
+
+- **raj_v6 is the best of our seats in the crowded team fields:** +8.3k PnL (t +2.0) and +614 orders (t +4.5) over
+  raj_v3 in 27 sessions, notional equal. In J4 it is 1st on field points and +190 on the live-like grid. Its small-order
+  fills (Q1 <= 678) are 533 a session against raj_v3's 30, and it also fills more mid and large orders (Q3 + Q4 1,384 vs
+  1,287).
+- raj_v12 (Hem's add-ons on raj_v6) stays dropped: -11.8k vs raj_v6 (t -1.6) and -204 orders.
+- **sep_all (raj_v8) loses to raj_v6 here (-6.0k, t -1.5, 24 sessions) but won in the solo field I** (+14.7k, t +2.2,
+  3 seeds; `round9/SMALL_ORDERS.md`). In the team fields five of our variants share the small orders; live there is
+  one bot of ours. The next test removes that difference (field K below).
+
+## Field K: one seat of ours against J4's rivals (fresh seeds 980000..; `round9/fields/bt9_ka.json`, `bt9_kb.json`, `bt9_kc.json`)
+
+Field I had one seat of ours but older rivals (no deep quoters); fields J-J4 had the strong rivals but five or six seats
+of ours sharing the small orders. Field K has both: J4's rivals (pnl1, hem_v2, own_base / own_sel / own_flow, deepO,
+deepV, gapper, crowd0/1/3/4, impact01-05), the five non-raj rivals of field I (harsh_v2, v2_qpos, qpos, harsh_v1,
+best_r9), and one seat of ours: raj_v3 (K_a), raj_v6 (K_b) or raj_v8 (K_c). The three fields run on the same seeds
+and are paired by seed.
