@@ -462,3 +462,16 @@ price at the fill; `python3` snippet over `trades.csv`, same split in J4's 10 se
 - A small fill is charged to the main flow budget up to the 40 bps floor and only the rest goes to the small budget
   (cap_sep), so small orders still take from the large ones. raj_v8 (`sep_all`) charges all of it to the small budget,
   but it gets fewer small fills, about the same large-order notional and a worse PnL.
+
+**Seeds 980003-980004 (K_a and K_b only from here; `bt9_k_pair_v6.txt` overwritten, 4 paired seeds; K_a 980004 waits
+for its K_b run).** All rc 0; no stops, slow warnings or breaches. K_b 980003 and K_a 980004 clean (no gap above 1.5 s
+except the session end). K_a 980003 had three short pauses (1.5-1.8 s) between about 1,477 and 1,531 s, with one
+reaction of 2.1-2.5 s for 11 rival seats; raj_v3's own reaction max was 976 ms. Kept, as before.
+
+| per session | raj_v3 (K_a) | raj_v6 (K_b) | d |
+| --- | ---: | ---: | ---: |
+| s980003 PnL / orders / notional | 84.8k / 1,413 / 17.2M | 84.7k / 2,646 / 16.4M | -0.1k / +1,233 / -0.84M |
+| 4 seeds: d PnL (t, ahead) | | | -1.7k (-1.0, 1/4) |
+| 4 seeds: d orders (t) | | | +1,175 (+3.2, 4/4) |
+| 4 seeds: d notional (t) | | | -1.24M (-3.9, 0/4) |
+| live-like vs raj_v3 | | | **+104** |

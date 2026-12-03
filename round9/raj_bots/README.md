@@ -62,6 +62,8 @@ raj_v6 / raj_v8 on the same seeds) settles which one to submit. After 3 seeds: *
 (t +2.2), -1.37M notional (t -3.4) vs raj_v3, live-like +90**; raj_v8 -24.4k (t -1.5), live-like -257, and -22.1k vs
 raj_v6: **raj_v8 dropped**. raj_v6 moves 6-7k a session of flow spending from orders above 12k notional to small ones
 (same in J4). Field K continues with raj_v3 and raj_v6 only.
+After 4 seeds: raj_v6 -1.7k (t -1.0, 1/4), +1,175 orders (t +3.2, 4/4), -1.24M notional (t -3.9) vs raj_v3,
+**live-like +104**.
 Live-like = grid-mean points vs raj_v3 on the live-like table (`round8/harsh/live_points.py`).
 
 Details: `round9/TEAM_BOTS.md` (team field, fields J / J2 / J3 / J4), `round9/SMALL_ORDERS.md` (raj_v5-raj_v9, fields E-I),
