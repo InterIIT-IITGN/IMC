@@ -1,0 +1,22 @@
+{
+ "cmd": "run",
+ "out": "round8/results/live/bt_e17_smoke",
+ "teams": 23,
+ "us": "3089",
+ "boot": 0,
+ "cpus": 6,
+ "field": "round8/fields/bt_e17.json",
+ "sessions": 1,
+ "seed0": 929500,
+ "intervals": 12,
+ "interval": null,
+ "hidden": "{\"IMPACT_CAP\": [0.002, 0.010]}",
+ "mode": "live",
+ "parallel": 1,
+ "memory": "16g",
+ "keep_audit": false,
+ "profile_exchange": false,
+ "native": false,
+ "python": null,
+ "cpuset": null
+}

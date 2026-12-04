@@ -1,0 +1,88 @@
+30 session(s), 4 at a time, 400 intervals each -> /home/workstation/imc_r8/IMC/round9/results/bt9_all
+[1/30] seed 950000: skipped (done)
+[2/30] seed 950001: skipped (done)
+[3/30] seed 950002: skipped (done)
+[4/30] seed 950003: skipped (done)
+[5/30] seed 950004: skipped (done)
+[6/30] seed 950005: skipped (done)
+[7/30] seed 950006: skipped (done)
+[8/30] seed 950007: skipped (done)
+[9/30] seed 950008: skipped (done)
+[10/30] seed 950009: skipped (done)
+[11/30] seed 950010: skipped (done)
+[12/30] seed 950011: skipped (done)
+[13/30] seed 950012: skipped (done)
+[14/30] seed 950013: skipped (done)
+[15/30] seed 950014: skipped (done)
+[16/30] seed 950015: skipped (done)
+[17/30] seed 950016: skipped (done)
+[18/30] seed 950017: skipped (done)
+[19/30] seed 950018: skipped (done)
+[20/30] seed 950019: skipped (done)
+[21/30] seed 950020: skipped (done)
+[22/30] seed 950021: skipped (done)
+[23/30] seed 950022: skipped (done)
+[24/30] seed 950023: skipped (done)
+[25/30] seed 950024: skipped (done)
+[26/30] seed 950025: skipped (done)
+[27/30] seed 950026: skipped (done)
+[28/30] seed 950027: skipped (done)
+[29/30] seed 950028: rc 0 in 2015 s
+[30/30] seed 950029: rc 0 in 2015 s
+
+30 completed session(s), 400 intervals; PS points with N = 23, P = 2500
+ # dealer            mean PnL        se        notional    orders   points        p5-p95  P(1st)
+------------------------------------------------------------------------------------------------
+ 1 harsh_r9           169,186    10,644     547,831,247   136,220   3790.2     2828-4298    0.70
+ 2 own_tox            122,751     8,848   1,047,384,775   227,593   3319.9     3091-3426    0.25
+ 3 own_base           115,045     7,549   1,023,389,827   240,475   3192.3     2760-3299    0.04 <
+ 4 nf_fl              173,382     9,500      49,628,424     3,954   3022.2     2228-3072    0.00
+ 5 pnl_nf             169,844    10,274      34,682,935     2,724   2431.5     1380-2644    0.00
+ 6 deepV               94,397     7,279     616,832,614   158,354   2218.8     2127-2290    0.00
+ 7 nf_fl45            166,805     9,942      53,621,278     4,173   2211.7     1744-3072    0.01
+ 8 raj_v8             109,038     7,780     549,903,012   112,750   2183.4     1914-2417    0.00
+ 9 nf_lim             167,406     9,286      42,259,954     3,047   2121.9     1441-2519    0.00
+10 nf_frz             166,916     9,580      46,550,633     3,658   2048.7     1477-2732    0.00
+11 nf_all             166,007     9,942      51,522,334     3,866   1888.0     1586-2765    0.00
+12 deepO               97,399     6,142     460,547,519   223,255   1876.2     1737-2084    0.00
+13 raj_v3             113,372     6,522     512,400,233    79,579   1826.6     1477-2115    0.00
+14 hem_v2             110,470     6,468     522,813,268    79,531   1736.8     1465-2065    0.00
+15 raj_v6             107,960     7,096     493,687,626    95,735   1670.6     1378-1968    0.00
+16 nf_ff              165,953     9,783      48,233,473     3,541   1552.5     1406-2630    0.00
+17 nf_fade            160,199    10,215      37,115,273     2,648   1207.5     1160-1876    0.00
+18 crowd4              70,203    10,136     458,685,995    94,235   1186.2      981-1536    0.00
+19 crowd3              70,418     9,957     452,056,455    87,994   1101.1      917-1380    0.00
+20 crowd1              -7,327     7,331     532,869,541   107,552      0.0        0-1524    0.00
+21 impact01          -145,226    34,312      26,592,976       723      0.0           0-0    0.00
+22 impact02          -190,393    37,981      25,084,905       638      0.0           0-0    0.00
+23 impact03          -128,819    23,975      25,877,403       653      0.0           0-0    0.00
+
+health (counts summed over sessions; reaction = price broadcast -> trade arrival, median of session p50 / worst p99):
+  dealer          react p50      p99 slow_warning         late     rejected   reconnects breach_count skipped_upda  stops / halts / not conn.
+  pnl_nf            213.2ms    524ms            0            0            0            0            0       298202  0 / 0 / 0
+  nf_frz            209.3ms    541ms            0            0            0            0            0       298259  0 / 0 / 0
+  nf_lim            215.7ms    529ms            0            0            0            0            0       298152  0 / 0 / 0
+  nf_fade            55.7ms    477ms            0            0            0            0            0       298959  0 / 0 / 0
+  nf_fl             210.5ms    533ms            0            0            0            0            0       298143  0 / 0 / 0
+  nf_ff              51.1ms    491ms            0            0            0            0            0       298835  0 / 0 / 0
+  nf_all             51.1ms    485ms            0            0            0            0            0       299230  0 / 0 / 0
+  nf_fl45           212.5ms    537ms            0            0            0            0            0       298118  0 / 0 / 0
+  own_base           29.6ms    423ms            0            0            0            0            5       301807  0 / 0 / 0
+  raj_v3            212.8ms    531ms            0            0            0            0            0       298527  0 / 0 / 0
+  raj_v6            212.6ms    545ms            0            0            0            0            0       299548  0 / 0 / 0
+  raj_v8            213.4ms    543ms            0            0            0            0            0       299790  0 / 0 / 0
+  harsh_r9           30.4ms    417ms            0            0            0            0            8       302530  0 / 0 / 0
+  deepO             210.4ms    535ms            0            0            0            0            0       300293  0 / 0 / 0
+  deepV             210.7ms    542ms            0            0            0            0            0       300326  0 / 0 / 0
+  hem_v2            212.2ms    546ms            0            0            0            0            0       299336  0 / 0 / 0
+  crowd1            213.0ms    550ms            0            0            0            0            0       290722  0 / 0 / 0
+  crowd3            210.3ms    517ms            0            0            0            0            3       289559  0 / 0 / 0
+  crowd4            210.2ms    514ms            0            0            0            0            1       289601  0 / 0 / 0
+  impact01           74.2ms    610ms            0            0           48            0          347        84802  0 / 30 / 0
+  impact02           74.3ms    574ms            0            0           29            0          358        80590  0 / 30 / 0
+  impact03           81.7ms    612ms            0            0           45            0          347        81320  0 / 30 / 0
+  own_tox            29.5ms    416ms            0            0            0            0            7       301789  0 / 0 / 0
+
+exchange tick lateness: median of session p50 13.0 ms, worst p99 72.9 ms, worst 138.2 ms
+
+CPU: 1.26 CPUs busy on average (of 6); throttled in 4.9% of scheduler periods; python 3.12.13, numpy 2.3.5, websockets 16.0

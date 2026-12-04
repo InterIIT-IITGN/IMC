@@ -1,0 +1,234 @@
+20 session(s), 5 at a time, 400 intervals each -> /home/workstation/imc_r8/IMC/round8/results/bt_e17
+[1/20] seed 920000: rc 0 in 2022 s
+[2/20] seed 920001: rc 0 in 2021 s
+[3/20] seed 920002: rc 0 in 2022 s
+[4/20] seed 920003: rc 0 in 2021 s
+[5/20] seed 920004: rc 0 in 2021 s
+[6/20] seed 920005: rc 0 in 2023 s
+[7/20] seed 920006: rc 0 in 2023 s
+[8/20] seed 920007: rc 0 in 2024 s
+[9/20] seed 920008: rc 0 in 2025 s
+[10/20] seed 920009: rc 0 in 2023 s
+[11/20] seed 920010: rc 0 in 2024 s
+[12/20] seed 920011: rc 0 in 2024 s
+[13/20] seed 920012: rc 0 in 2025 s
+[14/20] seed 920013: rc 0 in 2025 s
+[15/20] seed 920014: rc 0 in 2023 s
+[16/20] seed 920015: rc 0 in 2023 s
+[17/20] seed 920016: rc 0 in 2023 s
+[18/20] seed 920017: rc 0 in 2023 s
+[19/20] seed 920018: rc 0 in 2022 s
+[20/20] seed 920019: rc 0 in 2025 s
+
+20 completed session(s), 400 intervals; PS points with N = 23, P = 2500
+ # dealer            mean PnL        se        notional    orders   points        p5-p95  P(1st)
+------------------------------------------------------------------------------------------------
+ 1 R_L2c              204,441    12,411     337,979,491    83,611   4274.6                      
+ 2 raj_v3             185,751     8,576     392,101,502   111,275   4031.2                      
+ 3 R_L1off            187,925     9,148     366,479,024    97,134   3993.4                      
+ 4 R_LC               215,250    11,564     247,844,988    61,348   3445.2                      
+ 5 best_r8_qa3        170,077    10,050     321,156,280    90,125   3353.0                      
+ 6 B_LC               203,643    13,393     184,711,977    36,096   2698.5                      
+ 7 harsh_v1           163,817     9,820     316,684,617    82,383   2632.3                      
+ 8 B_L2c              193,309    14,012     245,087,484    48,490   2613.4                      
+ 9 best_r8            169,602    11,609     289,330,883    78,742   2433.8                      
+10 B_L1off            169,710     8,167     277,794,963    65,376   2355.9                      
+11 crowd4             137,623    11,201     158,242,065    82,315   1682.4                      
+12 crowd3             139,390    11,237     146,371,734    71,811   1481.6                      
+13 crowd5             135,474    11,176     153,173,700    79,305   1446.1                      
+14 crowd0                 554     5,569     182,048,741    61,499   1101.1                      
+15 crowd2               2,112     6,504     180,796,196    61,322   1009.0                      
+16 crowd1               2,999     6,372     178,250,260    61,264    994.8                      
+17 impact01           -73,151     9,320      18,663,766       731      0.0                      
+18 impact02           -78,335     9,801      19,016,888       791      0.0                      
+19 impact03           -72,697     7,222      19,645,730       824      0.0                      
+20 impact04           -80,461     8,772      16,483,539       659      0.0                      
+21 impact05           -80,848    11,494      17,754,250       683      0.0                      
+22 impact06           -74,188     9,429      18,976,794       799      0.0                      
+23 impact07          -102,248    25,092      20,332,942       833      0.0                      
+
+health (counts summed over sessions; reaction = price broadcast -> trade arrival, median of session p50 / worst p99):
+  dealer          react p50      p99 slow_warning         late     rejected   reconnects breach_count skipped_upda  stops / halts / not conn.
+  best_r8            69.9ms    394ms            0         7170         7170            0            0       844878  0 / 0 / 0
+  best_r8_qa3        70.1ms    405ms            0         7101         7101            0            0       844685  0 / 0 / 0
+  harsh_v1           69.8ms    392ms            0         7386         7386            0            0       845542  0 / 0 / 0
+  raj_v3            217.4ms    601ms            0         6833         6833            0            0       826021  0 / 0 / 0
+  R_L2c             224.6ms    604ms            0         5398         5398            0            0       818363  0 / 0 / 0
+  B_L2c              70.1ms    396ms            0         6156         6156            0            0       840754  0 / 0 / 0
+  R_L1off           219.8ms    634ms            0         6424         6424            0            0       823474  0 / 0 / 0
+  B_L1off            69.6ms    400ms            0         6960         6960            0            0       843569  0 / 0 / 0
+  B_LC               71.1ms    399ms            0         5842         5842            0            0       839105  0 / 0 / 0
+  R_LC              223.5ms    627ms            0         4948         4948            0            0       815611  0 / 0 / 0
+  crowd0            258.8ms    641ms            0         2150         2150            0            0       793811  0 / 0 / 0
+  crowd1            256.6ms    629ms            0         2195         2195            0            0       794078  0 / 0 / 0
+  crowd2            263.3ms    699ms            0         2163         2163            0            0       794091  0 / 0 / 0
+  crowd3            253.7ms    604ms            0         2097         2097            0            1       794147  0 / 0 / 0
+  crowd4            254.6ms    615ms            0         2116         2116            0            0       794063  0 / 0 / 0
+  crowd5            256.0ms    635ms            0         2135         2135            0            1       794389  0 / 0 / 0
+  impact01          167.6ms    634ms            0          684          702            0          225       579779  0 / 20 / 0
+  impact02          171.5ms    645ms            0          756          784            0          224       589369  0 / 20 / 0
+  impact03          168.5ms    694ms            0          743          776            0          223       586493  0 / 20 / 0
+  impact04          170.5ms    609ms            0          690          719            0          227       579450  0 / 20 / 0
+  impact05          166.3ms    660ms            0          715          743            0          224       582783  0 / 20 / 0
+  impact06          171.4ms    638ms            0          659          691            0          223       578218  0 / 20 / 0
+  impact07          169.6ms    675ms            0          712          734            0          226       586835  0 / 20 / 0
+
+exchange tick lateness: median of session p50 26.5 ms, worst p99 111.9 ms, worst 181.9 ms
+
+CPU: 4.69 CPUs busy on average (of 6); throttled in 51.5% of scheduler periods; python 3.12.13, numpy 2.3.5, websockets 16.0
+40 session(s), 5 at a time, 400 intervals each -> /home/workstation/imc_r8/IMC/round8/results/bt_e17
+[1/40] seed 920000: skipped (done)
+[2/40] seed 920001: skipped (done)
+[3/40] seed 920002: skipped (done)
+[4/40] seed 920003: skipped (done)
+[5/40] seed 920004: skipped (done)
+[6/40] seed 920005: skipped (done)
+[7/40] seed 920006: skipped (done)
+[8/40] seed 920007: skipped (done)
+[9/40] seed 920008: skipped (done)
+[10/40] seed 920009: skipped (done)
+[11/40] seed 920010: skipped (done)
+[12/40] seed 920011: skipped (done)
+[13/40] seed 920012: skipped (done)
+[14/40] seed 920013: skipped (done)
+[15/40] seed 920014: skipped (done)
+[16/40] seed 920015: skipped (done)
+[17/40] seed 920016: skipped (done)
+[18/40] seed 920017: skipped (done)
+[19/40] seed 920018: skipped (done)
+[20/40] seed 920019: skipped (done)
+[21/40] seed 920020: rc 0 in 2024 s
+[22/40] seed 920021: rc 0 in 2024 s
+[23/40] seed 920022: rc 0 in 2025 s
+[24/40] seed 920023: rc 0 in 2023 s
+[25/40] seed 920024: rc 0 in 2023 s
+[26/40] seed 920025: rc 0 in 2022 s
+[27/40] seed 920026: rc 0 in 2022 s
+[28/40] seed 920027: rc 0 in 2022 s
+[29/40] seed 920028: rc 0 in 2022 s
+[30/40] seed 920029: rc 0 in 2023 s
+[31/40] seed 920030: rc 0 in 2022 s
+[32/40] seed 920031: rc 0 in 2022 s
+[33/40] seed 920032: rc 0 in 2023 s
+[34/40] seed 920033: rc 0 in 2023 s
+[35/40] seed 920034: rc 0 in 2026 s
+[36/40] seed 920035: rc 0 in 2027 s
+[37/40] seed 920036: rc 0 in 2024 s
+[38/40] seed 920037: rc 0 in 2026 s
+[39/40] seed 920038: rc 0 in 2023 s
+[40/40] seed 920039: rc 0 in 2029 s
+
+37 completed session(s), 400 intervals; PS points with N = 23, P = 2500
+ # dealer            mean PnL        se        notional    orders   points        p5-p95  P(1st)
+------------------------------------------------------------------------------------------------
+ 1 raj_v3             199,235     7,047     767,290,393   216,025   4390.4                      
+ 2 R_L1off            194,987     7,393     708,897,884   185,049   3818.5                      
+ 3 R_L2c              217,829    10,182     619,360,230   153,078   3794.9                      
+ 4 R_LC               232,381     9,192     456,796,315   112,854   3341.2                      
+ 5 best_r8_qa3        182,856     9,094     613,686,410   167,064   3260.9                      
+ 6 harsh_v1           170,535     7,247     636,301,348   161,826   2913.5                      
+ 7 B_LC               218,966    10,879     336,335,951    65,605   2724.5                      
+ 8 best_r8            174,223     8,597     564,094,155   150,653   2511.8                      
+ 9 B_L2c              196,894    10,429     425,667,111    85,837   2429.1                      
+10 B_L1off            179,668     6,880     540,493,254   125,554   2355.9                      
+11 crowd5             138,240     9,394     294,964,348   155,168   1661.2                      
+12 crowd4             142,985     9,989     286,583,580   145,318   1595.0                      
+13 crowd3             141,355     8,547     270,093,714   128,862   1363.4                      
+14 crowd2               4,834     5,307     339,680,972   113,714   1212.2                      
+15 crowd1               1,948     5,145     340,653,330   114,213   1164.9                      
+16 crowd0               4,327     4,901     339,377,907   113,428   1009.0                      
+17 impact01           -81,086     7,566      34,986,935     1,389      0.0                      
+18 impact02           -79,911     6,940      36,570,327     1,532      0.0                      
+19 impact03           -72,030     5,383      39,938,243     1,630      0.0                      
+20 impact04          -103,860    23,201      34,854,715     1,408      0.0                      
+21 impact05           -85,465     8,398      32,768,638     1,297      0.0                      
+22 impact06           -94,450    18,320      33,895,831     1,366      0.0                      
+23 impact07           -82,405     8,003      36,884,717     1,478      0.0                      
+
+health (counts summed over sessions; reaction = price broadcast -> trade arrival, median of session p50 / worst p99):
+  dealer          react p50      p99 slow_warning         late     rejected   reconnects breach_count skipped_upda  stops / halts / not conn.
+  best_r8            69.9ms    371ms            0        13589        13589            0            0      1575618  0 / 0 / 0
+  best_r8_qa3        69.4ms    372ms            0        13457        13457            0            0      1574612  0 / 0 / 0
+  harsh_v1           68.9ms    370ms            0        14033        14033            0            0      1576450  0 / 0 / 0
+  raj_v3            218.8ms    588ms            0        13007        13007            0            0      1539327  0 / 0 / 0
+  R_L2c             230.8ms    593ms            0        10324        10324            0            0      1525190  0 / 0 / 0
+  B_L2c              70.0ms    374ms            0        11569        11569            0            0      1567081  0 / 0 / 0
+  R_L1off           222.2ms    590ms            0        12063        12063            0            0      1534343  0 / 0 / 0
+  B_L1off            69.5ms    373ms            0        13235        13235            0            0      1572385  0 / 0 / 0
+  B_LC               70.7ms    370ms            0        11015        11015            0            0      1564387  0 / 0 / 0
+  R_LC              226.9ms    588ms            0         9307         9307            0            0      1520182  0 / 0 / 0
+  crowd0            263.4ms    602ms            0         3976         3976            0            0      1479137  0 / 0 / 0
+  crowd1            256.9ms    602ms            0         4059         4059            0            0      1478972  0 / 0 / 0
+  crowd2            263.7ms    590ms            0         3953         3953            0            0      1479435  0 / 0 / 0
+  crowd3            258.4ms    573ms            0         3857         3857            0            2      1479935  0 / 0 / 0
+  crowd4            261.8ms    592ms            0         3865         3865            0            2      1479927  0 / 0 / 0
+  crowd5            260.2ms    605ms            0         3966         3966            0            1      1479686  0 / 0 / 0
+  impact01          166.9ms    734ms            0         1256         1297            0          416      1079450  0 / 37 / 0
+  impact02          169.0ms    675ms            0         1403         1454            0          418      1100854  0 / 37 / 0
+  impact03          165.7ms    662ms            0         1387         1437            0          414      1099283  0 / 37 / 0
+  impact04          167.8ms    624ms            0         1291         1338            0          421      1085952  0 / 37 / 0
+  impact05          166.3ms    660ms            0         1266         1316            0          418      1082550  0 / 37 / 0
+  impact06          165.5ms    638ms            0         1254         1312            0          417      1079420  0 / 37 / 0
+  impact07          168.4ms    658ms            0         1286         1330            0          416      1089176  0 / 37 / 0
+
+exchange tick lateness: median of session p50 26.8 ms, worst p99 109.1 ms, worst 538.1 ms
+
+CPU: 4.72 CPUs busy on average (of 6); throttled in 52.5% of scheduler periods; python 3.12.13, numpy 2.3.5, websockets 16.0
+60 session(s), 5 at a time, 400 intervals each -> /home/workstation/imc_r8/IMC/round8/results/bt_e17
+[1/60] seed 920000: skipped (done)
+[2/60] seed 920001: skipped (done)
+[3/60] seed 920002: skipped (done)
+[4/60] seed 920003: skipped (done)
+[5/60] seed 920004: skipped (done)
+[6/60] seed 920005: skipped (done)
+[7/60] seed 920006: skipped (done)
+[8/60] seed 920007: skipped (done)
+[9/60] seed 920008: skipped (done)
+[10/60] seed 920009: skipped (done)
+[11/60] seed 920010: skipped (done)
+[12/60] seed 920011: skipped (done)
+[13/60] seed 920012: skipped (done)
+[14/60] seed 920013: rc 0 in 2025 s
+[15/60] seed 920014: rc 0 in 2023 s
+[16/60] seed 920015: skipped (done)
+[17/60] seed 920016: skipped (done)
+[18/60] seed 920017: skipped (done)
+[19/60] seed 920018: skipped (done)
+[20/60] seed 920019: skipped (done)
+[21/60] seed 920020: skipped (done)
+[22/60] seed 920021: skipped (done)
+[23/60] seed 920022: skipped (done)
+[24/60] seed 920023: skipped (done)
+[25/60] seed 920024: skipped (done)
+[26/60] seed 920025: skipped (done)
+[27/60] seed 920026: skipped (done)
+[28/60] seed 920027: skipped (done)
+[29/60] seed 920028: skipped (done)
+[30/60] seed 920029: rc 0 in 2022 s
+[31/60] seed 920030: skipped (done)
+[32/60] seed 920031: skipped (done)
+[33/60] seed 920032: skipped (done)
+[34/60] seed 920033: skipped (done)
+[35/60] seed 920034: skipped (done)
+[36/60] seed 920035: skipped (done)
+[37/60] seed 920036: skipped (done)
+[38/60] seed 920037: skipped (done)
+[39/60] seed 920038: skipped (done)
+[40/60] seed 920039: skipped (done)
+[41/60] seed 920040: rc 0 in 2023 s
+[42/60] seed 920041: rc 0 in 2026 s
+[43/60] seed 920042: rc 0 in 2023 s
+[44/60] seed 920043: rc 0 in 2023 s
+[45/60] seed 920044: rc 0 in 2023 s
+[46/60] seed 920045: rc 0 in 2023 s
+[47/60] seed 920046: rc 0 in 2025 s
+[48/60] seed 920047: rc 0 in 2021 s
+[49/60] seed 920048: rc 0 in 2022 s
+[50/60] seed 920049: rc 0 in 2022 s
+[51/60] seed 920050: rc 0 in 2023 s
+[52/60] seed 920051: rc 0 in 2024 s
+[53/60] seed 920052: rc 0 in 2024 s
+[54/60] seed 920053: rc 0 in 2026 s
+[55/60] seed 920054: rc 0 in 2025 s
+[56/60] seed 920055: rc 0 in 2030 s
+[57/60] seed 920056: rc 0 in 2026 s

@@ -1,0 +1,59 @@
+1 session(s), 1 at a time, 12 intervals each -> /home/workstation/imc_r8/IMC/round8/results/live/bt_e17_smoke
+[1/1] seed 929500: rc 0 in 65 s
+
+1 completed session(s), 12 intervals; PS points with N = 23, P = 2500
+ # dealer            mean PnL        se        notional    orders   points        p5-p95  P(1st)
+------------------------------------------------------------------------------------------------
+ 1 R_L1off              4,661       nan         234,337        96   4681.0                      
+ 2 B_L1off              3,251       nan         218,729       152   4477.8                      
+ 3 B_L2c                5,272       nan         199,930        50   4390.4                      
+ 4 R_LC                 1,205       nan         129,124        58   3785.4                      
+ 5 impact07                14       nan         204,623        11   3426.3                      
+ 6 impact04                85       nan          26,425         3   3237.2                      
+ 7 best_r8             -3,127       nan          29,541        36      0.0                      
+ 8 best_r8_qa3         -1,428       nan         441,675       217      0.0                      
+ 9 harsh_v1              -478       nan         317,181       168      0.0                      
+10 raj_v3              -2,048       nan         101,147        47      0.0                      
+11 R_L2c               -2,343       nan         182,564        94      0.0                      
+12 B_LC                -2,009       nan         154,286        47      0.0                      
+13 crowd0              -1,727       nan         491,633       126      0.0                      
+14 crowd1                -459       nan         359,399       138      0.0                      
+15 crowd2                -637       nan         419,598       135      0.0                      
+16 crowd3              -4,464       nan         571,458       192      0.0                      
+17 crowd4              -3,425       nan         648,290       192      0.0                      
+18 crowd5              -3,320       nan         317,299        84      0.0                      
+19 impact01            -4,573       nan         381,323        12      0.0                      
+20 impact02            -2,867       nan         542,769        12      0.0                      
+21 impact03            -1,052       nan         222,564        11      0.0                      
+22 impact05            -3,412       nan         368,608        10      0.0                      
+23 impact06            -2,556       nan         242,420         9      0.0                      
+
+health (counts summed over sessions; reaction = price broadcast -> trade arrival, median of session p50 / worst p99):
+  dealer          react p50      p99 slow_warning         late     rejected   reconnects breach_count skipped_upda  stops / halts / not conn.
+  best_r8            46.0ms    227ms            0            2            2            0            0         1117  0 / 0 / 0
+  best_r8_qa3        47.1ms    226ms            0            5            5            0            0         1156  0 / 0 / 0
+  harsh_v1           42.5ms    245ms            0            4            4            0            0         1145  0 / 0 / 0
+  raj_v3            156.4ms    365ms            0            1            1            0            0         1090  0 / 0 / 0
+  R_L2c             195.0ms    315ms            0            0            0            0            0         1092  0 / 0 / 0
+  B_L2c              51.5ms    283ms            0            4            4            0            0         1138  0 / 0 / 0
+  R_L1off           156.1ms    395ms            0            2            2            0            0         1108  0 / 0 / 0
+  B_L1off            40.3ms    250ms            0            4            4            0            0         1134  0 / 0 / 0
+  B_LC               47.2ms    241ms            0            1            1            0            0         1135  0 / 0 / 0
+  R_LC              173.2ms    371ms            0            0            0            0            0         1097  0 / 0 / 0
+  crowd0            182.6ms    451ms            0            0            0            0            0         1077  0 / 0 / 0
+  crowd1            162.9ms    316ms            0            0            0            0            0         1078  0 / 0 / 0
+  crowd2            171.2ms    265ms            0            0            0            0            0         1064  0 / 0 / 0
+  crowd3            169.0ms    291ms            0            0            0            0            0         1054  0 / 0 / 0
+  crowd4            205.9ms    381ms            0            0            0            0            0         1077  0 / 0 / 0
+  crowd5            162.6ms    273ms            0            0            0            0            0         1067  0 / 0 / 0
+  impact01          133.8ms    258ms            0            0            0            0            8         1061  0 / 0 / 0
+  impact02          100.7ms    290ms            0            0            0            0            9         1062  0 / 0 / 0
+  impact03          100.9ms    376ms            0            0            0            0            4         1055  0 / 0 / 0
+  impact04           99.0ms    240ms            0            0            0            0            0         1059  0 / 0 / 0
+  impact05           98.9ms    282ms            0            0            0            0            9         1049  0 / 0 / 0
+  impact06           83.8ms    307ms            0            0            0            0            7         1055  0 / 0 / 0
+  impact07           95.1ms    304ms            0            0            0            0            0         1058  0 / 0 / 0
+
+exchange tick lateness: median of session p50 9.7 ms, worst p99 71.4 ms, worst 83.0 ms
+
+CPU: 3.38 CPUs busy on average (of 6); throttled in 51.4% of scheduler periods; python 3.12.13, numpy 2.3.5, websockets 16.0

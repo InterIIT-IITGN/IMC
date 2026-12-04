@@ -1,0 +1,7 @@
+[2026-11-25 21:04:03] e17 start: fast simulator
+[2026-11-25 23:30:38] fast done; selecting
+[2026-11-25 23:30:39] selected: E17 field (promising): best_r8 {}, best_r8_qa3 {"q_alpha": 3.0}, harsh_v1 {}, raj_v3 {}, R_L2c {"l2_cut": 10.0}, B_L2c {"l2_cut": 10.0}, R_L1off {"smart_off": true}, B_L1off {"smart_off": true}, B_LC {"l2_cut": 10.0, "smart_off": true}, R_LC {"l2_cut": 10.0, "smart_off": true}
+smoke: completed tick lateness {'n': 123, 'p50_ms': 9.7, 'p90_ms': 22.9, 'p99_ms': 71.4, 'max_ms': 83.0} bad: []
+[2026-11-25 23:31:44] real time start
+[2026-11-26 01:47:45] 20 sessions
+[2026-11-26 04:04:49] 40 sessions

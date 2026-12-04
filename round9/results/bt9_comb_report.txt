@@ -1,0 +1,9 @@
+16 session(s), 4 at a time, 400 intervals each -> /home/workstation/imc_r8/IMC/round9/results/bt9_comb
+[1/16] seed 960000: skipped (done)
+[2/16] seed 960001: skipped (done)
+[3/16] seed 960002: skipped (done)
+[4/16] seed 960003: skipped (done)
+[5/16] seed 960004: skipped (done)
+[6/16] seed 960005: skipped (done)
+[7/16] seed 960006: skipped (done)
+[8/16] seed 960007: skipped (done)

@@ -1,0 +1,98 @@
+40 session(s), 4 at a time, 400 intervals each -> /home/workstation/imc_r8/IMC/round9/results/bt9_ob
+[1/40] seed 970000: skipped (done)
+[2/40] seed 970001: skipped (done)
+[3/40] seed 970002: skipped (done)
+[4/40] seed 970003: skipped (done)
+[5/40] seed 970004: skipped (done)
+[6/40] seed 970005: skipped (done)
+[7/40] seed 970006: skipped (done)
+[8/40] seed 970007: skipped (done)
+[9/40] seed 970008: skipped (done)
+[10/40] seed 970009: skipped (done)
+[11/40] seed 970010: skipped (done)
+[12/40] seed 970011: skipped (done)
+[13/40] seed 970012: skipped (done)
+[14/40] seed 970013: skipped (done)
+[15/40] seed 970014: skipped (done)
+[16/40] seed 970015: skipped (done)
+[17/40] seed 970016: skipped (done)
+[18/40] seed 970017: skipped (done)
+[19/40] seed 970018: skipped (done)
+[20/40] seed 970019: skipped (done)
+[21/40] seed 970020: skipped (done)
+[22/40] seed 970021: skipped (done)
+[23/40] seed 970022: skipped (done)
+[24/40] seed 970023: skipped (done)
+[25/40] seed 970024: skipped (done)
+[26/40] seed 970025: skipped (done)
+[27/40] seed 970026: skipped (done)
+[28/40] seed 970027: skipped (done)
+[29/40] seed 970028: skipped (done)
+[30/40] seed 970029: skipped (done)
+[31/40] seed 970030: skipped (done)
+[32/40] seed 970031: skipped (done)
+[33/40] seed 970032: skipped (done)
+[34/40] seed 970033: skipped (done)
+[35/40] seed 970034: skipped (done)
+[36/40] seed 970035: skipped (done)
+[37/40] seed 970036: rc 0 in 2021 s
+[38/40] seed 970037: rc 0 in 2020 s
+[39/40] seed 970038: rc 0 in 2020 s
+[40/40] seed 970039: rc 0 in 2020 s
+
+40 completed session(s), 400 intervals; PS points with N = 23, P = 2500
+ # dealer            mean PnL        se        notional    orders   points        p5-p95  P(1st)
+------------------------------------------------------------------------------------------------
+ 1 ob_cheap           125,288     8,876     985,333,428   133,954   2845.0     2580-3147    0.68
+ 2 ob_rank            168,055    12,375     373,448,233   112,827   2738.7     2436-2864    0.07
+ 3 deepO              120,903     6,560     471,501,014   232,963   2575.6     2122-2713    0.02
+ 4 nf_fl              187,259     9,011      52,859,550     3,982   2575.6     2363-2576    0.00
+ 5 deepV              119,248     6,240     760,210,627   160,460   2509.5     1921-3112    0.22
+ 6 hc_pnl             178,100    10,451      85,299,360    20,836   2405.5     2405-2618    0.00
+ 7 own_tox            117,558     7,403     709,732,027   163,617   2405.5     1949-2651    0.00
+ 8 hc_ack             163,735    11,249     334,869,490    95,233   2327.5     1942-2472    0.00
+ 9 ob_buckets         117,381     7,091     779,339,655   150,678   2296.8     2011-2734    0.00
+10 harsh_r9           162,488    11,116     394,278,423   106,279   2282.6     2063-2526    0.00 <
+11 ob_rankbk          162,381    11,738     422,634,287   111,490   2270.8     2157-2639    0.01
+12 own_base           116,079     7,263     690,765,528   171,667   2221.2     1909-2602    0.00
+13 ob_room            113,970     6,914     768,523,389   152,363   2088.8     1680-2417    0.00
+14 ob_params          113,491     6,983     780,503,032   143,616   2051.0     1602-2297    0.00
+15 raj_v3             130,972     7,331     675,155,428    92,007   2020.3     1864-2335    0.00
+16 hem_v2             127,141     5,521     684,332,202    92,149   1977.8     1718-2207    0.00
+17 ob_bookcap         113,082     7,114     776,706,583   151,132   1942.3     1680-2379    0.00
+18 crowd1              14,575     7,262     411,773,859    78,207    512.8       418-567    0.00
+19 crowd4             105,662    11,928     328,439,422    56,530    401.7       340-924    0.00
+20 crowd3             103,086    11,101     313,292,770    53,169    288.3       288-553    0.00
+21 impact01          -151,931    17,463      37,877,508       961      0.0           0-0    0.00
+22 impact02          -176,523    30,710      33,356,090       836      0.0           0-0    0.00
+23 impact03          -135,623    19,433      37,736,736     1,032      0.0           0-0    0.00
+
+health (counts summed over sessions; reaction = price broadcast -> trade arrival, median of session p50 / worst p99):
+  dealer          react p50      p99 slow_warning         late     rejected   reconnects breach_count skipped_upda  stops / halts / not conn.
+  harsh_r9           49.2ms    398ms            0            0            0            0            5      1326680  0 / 0 / 0
+  own_base           46.7ms    383ms            0            1            1            0            3      1325854  0 / 0 / 0
+  own_tox            46.1ms    405ms            0            0            0            0            2      1325940  0 / 0 / 0
+  hc_ack             48.6ms    391ms            0            0            0            0            5      1326594  0 / 0 / 0
+  hc_pnl             48.0ms    403ms            0            1            1            0            0      1326346  0 / 0 / 0
+  raj_v3            172.7ms    470ms            0            6            6            0            0      1322539  0 / 0 / 0
+  hem_v2            171.5ms    491ms            0            5            5            0            0      1323495  0 / 0 / 0
+  nf_fl             173.1ms    462ms            0            2            2            0            0      1322236  0 / 0 / 0
+  deepO             172.3ms    469ms            0            3            3            0            0      1324778  0 / 0 / 0
+  deepV             171.5ms    462ms            0            3            3            0            0      1324676  0 / 0 / 0
+  crowd1            174.9ms    503ms            0            2            2            0            0      1313113  0 / 0 / 0
+  crowd3            175.9ms    462ms            0            6            6            0            2      1310431  0 / 0 / 0
+  crowd4            174.4ms    458ms            0            5            5            0            1      1310492  0 / 0 / 0
+  impact01          101.7ms    535ms            0            0           54            0          471       379612  0 / 40 / 0
+  impact02          100.5ms    504ms            0            0           44            0          464       369961  0 / 40 / 0
+  impact03           94.6ms    514ms            0            0           34            0          458       384414  0 / 40 / 0
+  ob_params          47.4ms    396ms            0            2            2            0            1      1325943  0 / 0 / 0
+  ob_cheap           47.7ms    399ms            0            0            0            0            3      1326147  0 / 0 / 0
+  ob_buckets         47.5ms    398ms            0            0            0            0            2      1326426  0 / 0 / 0
+  ob_rank            47.6ms    398ms            0            0            0            0            0      1326313  0 / 0 / 0
+  ob_room            46.1ms    391ms            0            0            0            0            5      1325723  0 / 0 / 0
+  ob_bookcap         48.0ms    404ms            0            1            1            0            4      1326174  0 / 0 / 0
+  ob_rankbk          48.3ms    393ms            0            0            0            0            1      1326376  0 / 0 / 0
+
+exchange tick lateness: median of session p50 11.6 ms, worst p99 59.9 ms, worst 586.8 ms
+
+CPU: 1.39 CPUs busy on average (of 6); throttled in 3.5% of scheduler periods; python 3.12.13, numpy 2.3.5, websockets 16.0

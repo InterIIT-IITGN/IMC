@@ -1,0 +1,6 @@
+[2026-11-25 17:52:02] tick p50 median(last 5) 40.5 ms, fast cpus 8
+[2026-11-25 18:22:02] tick p50 median(last 5) 40.5 ms, fast cpus 4
+[2026-11-25 18:52:02] tick p50 median(last 5) 33.4 ms, fast cpus 4
+[2026-11-25 19:22:02] tick p50 median(last 5) 33.9 ms, fast cpus 4
+[2026-11-25 19:52:02] tick p50 median(last 5) 34.9 ms, fast cpus 4
+[2026-11-25 20:22:03] tick p50 median(last 5) 33.0 ms, fast cpus 4

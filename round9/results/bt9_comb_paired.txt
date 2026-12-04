@@ -1,0 +1,39 @@
+round9/results/bt9_comb: 8 sessions
+
+per bot (mean per session):
+  nf_fl      pnl   175,881  orders      81  notional   1.23M  fees  22,370  pen      0  breaches 0
+  hc_pnl     pnl   161,730  orders     469  notional   2.63M  fees  13,790  pen      7  breaches 0
+  hc_ack     pnl   151,960  orders   2,550  notional   9.56M  fees  13,621  pen     22  breaches 0
+  hc_tox     pnl   151,722  orders   1,844  notional   7.27M  fees  13,814  pen      3  breaches 0
+  harsh_r9   pnl   140,193  orders   2,944  notional  11.80M  fees  13,786  pen     50  breaches 0
+  hc_relief  pnl   139,457  orders   2,219  notional   8.74M  fees  13,673  pen     25  breaches 0
+  hc_cap     pnl   138,237  orders   2,260  notional  11.30M  fees  14,298  pen    140  breaches 1
+  hc_both    pnl   135,610  orders   2,213  notional   9.42M  fees  13,632  pen     12  breaches 0
+  hc_alpha   pnl   122,325  orders   3,364  notional  17.26M  fees  13,738  pen    377  breaches 3
+  raj_v3     pnl   122,084  orders   2,566  notional  18.36M  fees  32,326  pen      0  breaches 0
+  hem_v2     pnl   120,186  orders   2,611  notional  18.03M  fees  31,659  pen      0  breaches 0
+  hc_share   pnl   116,996  orders   3,803  notional  15.71M  fees  13,977  pen     45  breaches 1
+  hc_flow    pnl   103,038  orders   4,804  notional  20.77M  fees  13,938  pen     66  breaches 0
+  deepO      pnl   101,155  orders   6,012  notional  13.71M  fees  23,298  pen      0  breaches 0
+  own_tox    pnl    98,757  orders   4,792  notional  24.26M  fees  15,157  pen    179  breaches 1
+  deepV      pnl    95,384  orders   4,200  notional  19.17M  fees  23,060  pen      0  breaches 0
+  own_base   pnl    95,363  orders   4,878  notional  23.47M  fees  15,211  pen     95  breaches 1
+  crowd4     pnl    69,959  orders     971  notional   7.24M  fees  20,263  pen      0  breaches 0
+  crowd3     pnl    67,243  orders   1,184  notional   7.60M  fees  20,039  pen      0  breaches 0
+  crowd1     pnl   -20,495  orders   1,981  notional  11.73M  fees   2,448  pen      0  breaches 0
+  impact01   pnl   -91,267  orders      14  notional   0.60M  fees      88  pen 92,226  breaches 90
+  impact02   pnl  -188,469  orders      15  notional   0.73M  fees     111  pen 191,715  breaches 98
+  impact03   pnl  -214,217  orders      20  notional   0.84M  fees     129  pen 210,988  breaches 96
+
+paired: variant - reference
+  variant    reference    n      dPnL      se      t  ahead  dorders      t   dnotM      t
+  pnl_nf     pnl1       fewer than 2 sessions
+  pnl_ros    pnl_nf     fewer than 2 sessions
+  pnl_frz    pnl_nf     fewer than 2 sessions
+  pnl_fade   pnl_nf     fewer than 2 sessions
+  pnl_lim    pnl_nf     fewer than 2 sessions
+  own_ord    own_base   fewer than 2 sessions
+  own_open   own_base   fewer than 2 sessions
+  own_tox    own_base     8    +3,394   3,659   +0.9   0.62      -86   -0.3   +0.79   +0.6
+  own_base   pnl1       fewer than 2 sessions
+  pnl1       raj_v3     fewer than 2 sessions

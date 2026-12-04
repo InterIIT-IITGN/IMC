@@ -1,0 +1,16 @@
+[impact04] PnL=233.0000 customer_trades=1
+[impact04] PnL=198.1014 customer_trades=1
+[impact04] PnL=198.1014 customer_trades=1
+[impact04] PnL=198.1014 customer_trades=1
+[impact04] PnL=355.4014 customer_trades=2
+[impact04] PnL=356.2836 customer_trades=4
+[impact04] PnL=316.8776 customer_trades=4
+[impact04] PnL=316.8776 customer_trades=4
+[impact04] PnL=374.4776 customer_trades=5
+[impact04] PENALTY MAX-RISK BREACH 1 in interval 10 group MG27: 30 units beyond limit, charged 202.5000
+[impact04] PENALTY interval 10 group MG27: 80 units beyond limit, charged 108.0000
+[impact04] PENALTY interval 10 group MG41: 35 units beyond limit, charged 61.9500
+[impact04] PnL=-164.1834 customer_trades=8
+[impact04] PnL=-588.3020 customer_trades=8
+[impact04] FINAL PnL=-588.3020 customer_trades=8
+[impact04] NOTE: your bot fell behind and skipped 901 stale price update(s); quote() and hedge() were called on the newest prices only

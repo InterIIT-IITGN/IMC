@@ -275,6 +275,15 @@ with quote-through-fair and the adaptive controller, hedge fills, keep average P
   size / class / signal, no quote floor; small exchange slices all interval. Correctness: `round9/analysis/check_own.py` (not a
   ranking tool). Overnight test: `round9/backtest/run_own.sh`. No 23-bot result yet.
 - Run nothing heavy on Kalp's laptop: workstation only.
+- **FINAL (2026-12-04): `round9/final_submission/3089_round9.py` (zip `IIT_3089_round9.zip`) = `kalp_final`**
+  (`round9/strategies/kalp_final_r9.py`, built by `make_finals.py`): own_base + lam_max 2 + toxic_bps 25 + ack_fix + x_fade 0.9 +
+  chase_max_bps 80; comments/docstrings scrubbed, AST-identical, pre-flight and kit demo passed. Previous file (raj_v3) in
+  `final_submission/candidates/`.
+  - Final field bt9_final (70 sessions, seeds 990000..): kalp_final 1st on points (3,079, P(1st) 0.64), 129.1k PnL, 3,436 orders,
+    24.9M notional; +11.9k (t +6.5) vs ob_cheap at equal flow. harsh_final (harsh_r9 + x_fade 0.9 + chase cap) 2nd, 158.0k PnL.
+  - Changes come from the 100-session R8 live analysis (`round9/R8_LIVE_FULL.md`, `round9/results/live8_full.txt`) and the
+    exact-clean-price diagnostic of our own bots (`round9/analysis/own_diag.py`, `round9/results/own_diag_bt9_ob.txt`).
+  - Speed: `round9/perf/` (recorder + replay); compute per callback is < 1 ms (on_market p99 1.7 ms); the runner's IPC dominates.
 - **Harsh's own R9 bot (branch `harsh_r9`, 2026-12-02): `round9/harsh/harsh_r9_v1.py`** (start at `round9/harsh/README.md`): own_body
   plumbing + a new flow engine (rival clearing curve per notional bucket, rank controller pricing one more order / unit of notional
   from the rivals' live counts, spend brake). Training half only. 8-session real-time test in Kalp's team field: beats raj_v3

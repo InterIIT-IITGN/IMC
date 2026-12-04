@@ -1,0 +1,28 @@
+[impact02] PnL=0.0000 customer_trades=0
+[impact02] PENALTY MAX-RISK BREACH 1 in interval 2 group MG33: 60 units beyond limit, charged 528.0000
+[impact02] PENALTY MAX-RISK BREACH 2 in interval 2 group MG42: 280 units beyond limit, charged 1078.0000
+[impact02] PENALTY interval 2 group MG33: 110 units beyond limit, charged 193.6000
+[impact02] PENALTY interval 2 group MG42: 330 units beyond limit, charged 254.1000
+[impact02] PnL=-934.4000 customer_trades=4
+[impact02] PENALTY MAX-RISK BREACH 3 in interval 3 group MG33: 18 units beyond limit, charged 158.4000
+[impact02] PENALTY MAX-RISK BREACH 4 in interval 3 group MG42: 194 units beyond limit, charged 746.9000
+[impact02] PENALTY MAX-RISK BREACH 5 in interval 3 group MG42: 108 units beyond limit, charged 415.8000
+[impact02] PENALTY MAX-RISK BREACH 6 in interval 3 group MG42: 22 units beyond limit, charged 84.7000
+[impact02] PnL=-1996.2881 customer_trades=6
+[impact02] PnL=-1991.0138 customer_trades=7
+[impact02] PENALTY MAX-RISK BREACH 7 in interval 5 group MG42: 90 units beyond limit, charged 346.5000
+[impact02] PENALTY interval 5 group MG33: 20 units beyond limit, charged 35.2000
+[impact02] PENALTY interval 5 group MG42: 140 units beyond limit, charged 107.8000
+[impact02] PnL=-2197.9519 customer_trades=10
+[impact02] PENALTY MAX-RISK BREACH 8 in interval 6 group MG42: 42 units beyond limit, charged 161.7000
+[impact02] PnL=-2750.2786 customer_trades=10
+[impact02] PENALTY MAX-RISK BREACH 9 in interval 7 group MG27: 30 units beyond limit, charged 202.5000
+[impact02] PENALTY interval 7 group MG27: 80 units beyond limit, charged 108.0000
+[impact02] PENALTY interval 7 group MG41: 35 units beyond limit, charged 61.9500
+[impact02] PnL=-2684.1286 customer_trades=11
+[impact02] PnL=-2827.9616 customer_trades=11
+[impact02] PnL=-2827.9616 customer_trades=11
+[impact02] PnL=-2827.9616 customer_trades=11
+[impact02] PnL=-2827.9616 customer_trades=11
+[impact02] FINAL PnL=-2866.7707 customer_trades=12
+[impact02] NOTE: your bot fell behind and skipped 1062 stale price update(s); quote() and hedge() were called on the newest prices only

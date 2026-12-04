@@ -1,0 +1,128 @@
+70 session(s), 4 at a time, 400 intervals each -> /home/workstation/imc_r8/IMC/round9/results/bt9_final
+[1/70] seed 990000: skipped (done)
+[2/70] seed 990001: skipped (done)
+[3/70] seed 990002: skipped (done)
+[4/70] seed 990003: skipped (done)
+[5/70] seed 990004: skipped (done)
+[6/70] seed 990005: skipped (done)
+[7/70] seed 990006: skipped (done)
+[8/70] seed 990007: skipped (done)
+[9/70] seed 990008: skipped (done)
+[10/70] seed 990009: skipped (done)
+[11/70] seed 990010: skipped (done)
+[12/70] seed 990011: skipped (done)
+[13/70] seed 990012: skipped (done)
+[14/70] seed 990013: skipped (done)
+[15/70] seed 990014: skipped (done)
+[16/70] seed 990015: skipped (done)
+[17/70] seed 990016: skipped (done)
+[18/70] seed 990017: skipped (done)
+[19/70] seed 990018: skipped (done)
+[20/70] seed 990019: skipped (done)
+[21/70] seed 990020: skipped (done)
+[22/70] seed 990021: skipped (done)
+[23/70] seed 990022: skipped (done)
+[24/70] seed 990023: skipped (done)
+[25/70] seed 990024: skipped (done)
+[26/70] seed 990025: skipped (done)
+[27/70] seed 990026: skipped (done)
+[28/70] seed 990027: skipped (done)
+[29/70] seed 990028: skipped (done)
+[30/70] seed 990029: skipped (done)
+[31/70] seed 990030: skipped (done)
+[32/70] seed 990031: skipped (done)
+[33/70] seed 990032: skipped (done)
+[34/70] seed 990033: skipped (done)
+[35/70] seed 990034: skipped (done)
+[36/70] seed 990035: skipped (done)
+[37/70] seed 990036: skipped (done)
+[38/70] seed 990037: skipped (done)
+[39/70] seed 990038: skipped (done)
+[40/70] seed 990039: skipped (done)
+[41/70] seed 990040: skipped (done)
+[42/70] seed 990041: skipped (done)
+[43/70] seed 990042: skipped (done)
+[44/70] seed 990043: skipped (done)
+[45/70] seed 990044: skipped (done)
+[46/70] seed 990045: skipped (done)
+[47/70] seed 990046: skipped (done)
+[48/70] seed 990047: skipped (done)
+[49/70] seed 990048: skipped (done)
+[50/70] seed 990049: skipped (done)
+[51/70] seed 990050: skipped (done)
+[52/70] seed 990051: skipped (done)
+[53/70] seed 990052: skipped (done)
+[54/70] seed 990053: skipped (done)
+[55/70] seed 990054: skipped (done)
+[56/70] seed 990055: skipped (done)
+[57/70] seed 990056: skipped (done)
+[58/70] seed 990057: skipped (done)
+[59/70] seed 990058: skipped (done)
+[60/70] seed 990059: skipped (done)
+[61/70] seed 990060: skipped (done)
+[62/70] seed 990061: skipped (done)
+[63/70] seed 990062: skipped (done)
+[64/70] seed 990063: skipped (done)
+[65/70] seed 990064: rc 0 in 2020 s
+[66/70] seed 990065: rc 0 in 2020 s
+[67/70] seed 990066: rc 0 in 2022 s
+[68/70] seed 990067: rc 0 in 2020 s
+[69/70] seed 990068: rc 0 in 2020 s
+[70/70] seed 990069: rc 0 in 2019 s
+
+70 completed session(s), 400 intervals; PS points with N = 23, P = 2500
+ # dealer            mean PnL        se        notional    orders   points        p5-p95  P(1st)
+------------------------------------------------------------------------------------------------
+ 1 kalp_final         129,141     7,191   1,744,521,130   240,499   3078.9     2890-3079    0.64 <
+ 2 harsh_final        157,971     9,031     868,708,892   231,192   2920.6     2526-3091    0.12
+ 3 hf_fade            163,148     8,787     750,007,962   208,485   2887.5     2630-3036    0.06
+ 4 kf_rank            161,434     9,189     805,004,095   220,645   2821.4     2663-3147    0.17
+ 5 ob_cheap           117,232     6,486   1,710,748,422   251,512   2677.2     2481-2923    0.01
+ 6 nf_fl              178,438     8,105     104,735,941     7,954   2618.1     2363-2618    0.00
+ 7 own_base           109,719     6,051   1,315,033,332   326,874   2469.3     2228-2569    0.00
+ 8 hc_pnl             174,441     8,715     193,609,414    37,119   2457.5     2405-2670    0.00
+ 9 kf_noex            118,203     6,861   1,674,326,767   226,204   2445.7     2186-2651    0.00
+10 own_tox            108,708     5,943   1,320,617,641   310,864   2370.0     2110-2460    0.00
+11 ob_rank            156,836     9,150     607,131,350   190,431   2166.8     1942-2422    0.00
+12 deepO              105,837     5,313     830,712,176   417,189   2015.6     1881-2164    0.00
+13 deepV              105,393     5,274   1,297,950,551   289,550   1942.3     1942-2273    0.00
+14 raj_v3             120,729     5,368   1,163,574,013   170,078   1895.1     1571-1949    0.00
+15 harsh_r9           152,542     8,919     661,362,986   179,021   1836.0     1732-2108    0.00
+16 hf_cap             153,732     8,829     560,076,792   159,877   1748.6     1593-2009    0.00
+17 hem_v2             114,027     5,184   1,156,429,802   162,635   1413.0     1314-1649    0.00
+18 crowd3              91,615     8,786     515,712,036    88,751    437.1       319-473    0.00
+19 crowd4              91,216     9,162     513,018,117    90,518    385.2       319-473    0.00
+20 crowd1              -2,219     4,645     738,234,618   146,541      0.0         0-567    0.00
+21 impact01          -166,113    24,900      52,424,220     1,313      0.0           0-0    0.00
+22 impact02          -201,424    34,278      55,458,321     1,392      0.0           0-0    0.00
+23 impact03          -155,554    31,687      54,189,241     1,359      0.0           0-0    0.00
+
+health (counts summed over sessions; reaction = price broadcast -> trade arrival, median of session p50 / worst p99):
+  dealer          react p50      p99 slow_warning         late     rejected   reconnects breach_count skipped_upda  stops / halts / not conn.
+  kalp_final         48.0ms    376ms            0            0            0            0            6      2324052  0 / 0 / 0
+  harsh_final        49.7ms    388ms            0            0            0            0            6      2325125  0 / 0 / 0
+  kf_noex            48.3ms    379ms            0            0            0            0           11      2324372  0 / 0 / 0
+  kf_rank            49.2ms    384ms            0            0            0            0            4      2324645  0 / 0 / 0
+  hf_fade            50.2ms    387ms            0            0            0            0            6      2325605  0 / 0 / 0
+  hf_cap             49.8ms    388ms            0            0            0            0            2      2325717  0 / 0 / 0
+  harsh_r9           49.5ms    383ms            0            0            0            0            2      2325825  0 / 0 / 0
+  own_base           47.4ms    375ms            0            0            0            0            6      2323834  0 / 0 / 0
+  ob_cheap           49.1ms    385ms            0            0            0            0           10      2325032  0 / 0 / 0
+  ob_rank            48.5ms    386ms            0            0            0            0            4      2325267  0 / 0 / 0
+  own_tox            47.0ms    388ms            0            0            0            0            7      2323739  0 / 0 / 0
+  hc_pnl             49.8ms    381ms            0            0            0            0            0      2326064  0 / 0 / 0
+  raj_v3            172.2ms    486ms            0            0            0            0            0      2318968  0 / 0 / 0
+  hem_v2            175.3ms    469ms            0            0            0            0            0      2321134  0 / 0 / 0
+  nf_fl             171.3ms    461ms            0            0            0            0            0      2318990  0 / 0 / 0
+  deepO             171.4ms    460ms            0            0            0            0            0      2322730  0 / 0 / 0
+  deepV             169.9ms    458ms            0            0            0            0            0      2322626  0 / 0 / 0
+  crowd1            173.1ms    478ms            0            0            0            0            0      2302156  0 / 0 / 0
+  crowd3            174.8ms    456ms            0            0            0            0            5      2297733  0 / 0 / 0
+  crowd4            174.8ms    464ms            0            0            0            0            4      2297695  0 / 0 / 0
+  impact01           97.1ms    540ms            0            0           97            0          812       650343  0 / 70 / 0
+  impact02           95.5ms    547ms            0            0           61            0          827       658404  0 / 70 / 0
+  impact03           96.0ms    597ms            0            0           64            0          795       655730  0 / 70 / 0
+
+exchange tick lateness: median of session p50 11.5 ms, worst p99 72.4 ms, worst 111.8 ms
+
+CPU: 1.40 CPUs busy on average (of 6); throttled in 3.3% of scheduler periods; python 3.12.13, numpy 2.3.5, websockets 16.0

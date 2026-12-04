@@ -1,0 +1,13 @@
+[impact04] PnL=0.0000 customer_trades=0
+[impact04] PnL=0.0000 customer_trades=0
+[impact04] PnL=67.9000 customer_trades=2
+[impact04] PnL=80.1773 customer_trades=2
+[impact04] PnL=80.1773 customer_trades=2
+[impact04] PnL=80.1773 customer_trades=2
+[impact04] PnL=80.1773 customer_trades=2
+[impact04] PnL=80.1773 customer_trades=2
+[impact04] PnL=80.1773 customer_trades=2
+[impact04] PnL=80.1773 customer_trades=2
+[impact04] PnL=80.1773 customer_trades=2
+[impact04] FINAL PnL=85.0425 customer_trades=3
+[impact04] NOTE: your bot fell behind and skipped 1059 stale price update(s); quote() and hedge() were called on the newest prices only
